@@ -1,0 +1,1267 @@
+Start testing: Dec 17 11:10 CET
+----------------------------------------------------------
+1/19 Testing: appstreamtest
+1/19 Test: appstreamtest
+Command: "/usr/bin/cmake" "-DAPPSTREAMCLI=/usr/bin/appstreamcli" "-DINSTALL_FILES=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/install_manifest.txt" "-P" "/usr/share/ECM/kde-modules/appstreamtest.cmake"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build
+"appstreamtest" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"appstreamtest" end time: Dec 17 11:10 CET
+"appstreamtest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/19 Testing: buttonbackground
+2/19 Test: buttonbackground
+Command: "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/buttonbackground_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"buttonbackground" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of ButtonBackgroundTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : ButtonBackgroundTest::initTestCase()
+PASS   : ButtonBackgroundTest::idle(1)
+PASS   : ButtonBackgroundTest::idle(1.25)
+PASS   : ButtonBackgroundTest::idle(1.5)
+PASS   : ButtonBackgroundTest::idle(2)
+PASS   : ButtonBackgroundTest::preservesBorder()
+PASS   : ButtonBackgroundTest::opaqueBorderTitleJoin(1)
+PASS   : ButtonBackgroundTest::opaqueBorderTitleJoin(1.25)
+PASS   : ButtonBackgroundTest::opaqueBorderTitleJoin(1.5)
+PASS   : ButtonBackgroundTest::opaqueBorderTitleJoin(2)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1-left)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1-right)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1.25-left)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1.25-right)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1.5-left)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1.5-right)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1.75-left)
+PASS   : ButtonBackgroundTest::sharedOuterContour(1.75-right)
+PASS   : ButtonBackgroundTest::sharedOuterContour(2-left)
+PASS   : ButtonBackgroundTest::sharedOuterContour(2-right)
+PASS   : ButtonBackgroundTest::fractionalSeam(1)
+PASS   : ButtonBackgroundTest::fractionalSeam(1.25)
+PASS   : ButtonBackgroundTest::fractionalSeam(1.5)
+PASS   : ButtonBackgroundTest::fractionalSeam(2)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.1-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.1-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.3-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.3-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.5-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.5-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.7-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.7-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.9-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1-83.9-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.1-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.1-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.3-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.3-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.5-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.5-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.7-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.7-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.9-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.25-83.9-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.1-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.1-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.3-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.3-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.5-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.5-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.7-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.7-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.9-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(1.5-83.9-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.1-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.1-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.3-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.3-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.5-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.5-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.7-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.7-right)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.9-left)
+PASS   : ButtonBackgroundTest::matchesNativePixelCoverage(2-83.9-right)
+PASS   : ButtonBackgroundTest::translucentColors()
+PASS   : ButtonBackgroundTest::cleanupTestCase()
+Totals: 66 passed, 0 failed, 0 skipped, 0 blacklisted, 6ms
+********* Finished testing of ButtonBackgroundTest *********
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"buttonbackground" end time: Dec 17 11:10 CET
+"buttonbackground" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/19 Testing: boxshadowhelper
+3/19 Test: boxshadowhelper
+Command: "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/boxshadowhelper_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"boxshadowhelper" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of BoxShadowHelperTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : BoxShadowHelperTest::initTestCase()
+PASS   : BoxShadowHelperTest::centeredShadow(16-odd)
+PASS   : BoxShadowHelperTest::centeredShadow(16-even)
+PASS   : BoxShadowHelperTest::centeredShadow(32-odd)
+PASS   : BoxShadowHelperTest::centeredShadow(32-even)
+PASS   : BoxShadowHelperTest::centeredShadow(48-odd)
+PASS   : BoxShadowHelperTest::centeredShadow(48-even)
+PASS   : BoxShadowHelperTest::centeredShadow(64-odd)
+PASS   : BoxShadowHelperTest::centeredShadow(64-even)
+PASS   : BoxShadowHelperTest::translatedShadow(small-right)
+PASS   : BoxShadowHelperTest::translatedShadow(small-up)
+PASS   : BoxShadowHelperTest::translatedShadow(right)
+PASS   : BoxShadowHelperTest::translatedShadow(left)
+PASS   : BoxShadowHelperTest::translatedShadow(down)
+PASS   : BoxShadowHelperTest::translatedShadow(up)
+PASS   : BoxShadowHelperTest::translatedShadow(bottom-right)
+PASS   : BoxShadowHelperTest::translatedShadow(top-left)
+PASS   : BoxShadowHelperTest::translatedShadow(top-right)
+PASS   : BoxShadowHelperTest::translatedShadow(bottom-left)
+PASS   : BoxShadowHelperTest::translatedShadow(fractional-right)
+PASS   : BoxShadowHelperTest::translatedShadow(fractional-left)
+PASS   : BoxShadowHelperTest::translatedShadow(fractional-down)
+PASS   : BoxShadowHelperTest::translatedShadow(fractional-up)
+PASS   : BoxShadowHelperTest::translatedShadow(fractional-top-right)
+PASS   : BoxShadowHelperTest::translatedShadow(fractional-bottom-left)
+PASS   : BoxShadowHelperTest::cleanupTestCase()
+Totals: 26 passed, 0 failed, 0 skipped, 0 blacklisted, 28ms
+********* Finished testing of BoxShadowHelperTest *********
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"boxshadowhelper" end time: Dec 17 11:10 CET
+"boxshadowhelper" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/19 Testing: buttoncorneredges
+4/19 Test: buttoncorneredges
+Command: "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/buttoncorneredges_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"buttoncorneredges" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of ButtonCornerEdgesTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : ButtonCornerEdgesTest::initTestCase()
+PASS   : ButtonCornerEdgesTest::adjacentEdges(single-left)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(single-right)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(rtl-interior-menu)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(after-left-spacer)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(before-right-spacer)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(left-border)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(right-border)
+PASS   : ButtonCornerEdgesTest::adjacentEdges(both-edges)
+PASS   : ButtonCornerEdgesTest::toleranceUsesPhysicalPixels()
+PASS   : ButtonCornerEdgesTest::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of ButtonCornerEdgesTest *********
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"buttoncorneredges" end time: Dec 17 11:10 CET
+"buttoncorneredges" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/19 Testing: appmenusearch
+5/19 Test: appmenusearch
+Command: "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/appmenusearch_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"appmenusearch" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of AppMenuSearchTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : AppMenuSearchTest::initTestCase()
+PASS   : AppMenuSearchTest::preservesScores(exact)
+PASS   : AppMenuSearchTest::preservesScores(prefix-tokens)
+PASS   : AppMenuSearchTest::preservesScores(typo)
+PASS   : AppMenuSearchTest::preservesScores(phrase)
+PASS   : AppMenuSearchTest::preservesScores(no-match)
+PASS   : AppMenuSearchTest::respectsSharedDeadline()
+PASS   : AppMenuSearchTest::boundsImpossibleAssignment()
+PASS   : AppMenuSearchTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 39ms
+********* Finished testing of AppMenuSearchTest *********
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"appmenusearch" end time: Dec 17 11:10 CET
+"appmenusearch" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/19 Testing: menumnemonics
+6/19 Test: menumnemonics
+Command: "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/menumnemonics_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"menumnemonics" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of MenuMnemonicsTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : MenuMnemonicsTest::initTestCase()
+QWARN  : MenuMnemonicsTest::synchronizesStyleWithoutSendingKeysToMenu() This plugin does not support raise()
+QWARN  : MenuMnemonicsTest::synchronizesStyleWithoutSendingKeysToMenu() This plugin does not support grabbing the keyboard
+PASS   : MenuMnemonicsTest::synchronizesStyleWithoutSendingKeysToMenu()
+PASS   : MenuMnemonicsTest::assignsPopupMnemonicsWithoutChangingRootOrActions()
+QWARN  : MenuMnemonicsTest::preparesBeforeFirstPaint() This plugin does not support raise()
+QWARN  : MenuMnemonicsTest::preparesBeforeFirstPaint() This plugin does not support grabbing the keyboard
+PASS   : MenuMnemonicsTest::preparesBeforeFirstPaint()
+QWARN  : MenuMnemonicsTest::updatesVisibleMenuAfterAsyncChanges() This plugin does not support raise()
+QWARN  : MenuMnemonicsTest::updatesVisibleMenuAfterAsyncChanges() This plugin does not support grabbing the keyboard
+PASS   : MenuMnemonicsTest::updatesVisibleMenuAfterAsyncChanges()
+PASS   : MenuMnemonicsTest::refreshingDoesNotRescheduleItself()
+QWARN  : MenuMnemonicsTest::preservesEmbeddedWidgetOwnership() This plugin does not support raise()
+QWARN  : MenuMnemonicsTest::preservesEmbeddedWidgetOwnership() This plugin does not support grabbing the keyboard
+PASS   : MenuMnemonicsTest::preservesEmbeddedWidgetOwnership()
+PASS   : MenuMnemonicsTest::destructionCancelsPendingRefresh()
+PASS   : MenuMnemonicsTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 137ms
+********* Finished testing of MenuMnemonicsTest *********
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"menumnemonics" end time: Dec 17 11:10 CET
+"menumnemonics" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/19 Testing: tilingpopup
+7/19 Test: tilingpopup
+Command: "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/tilingpopup_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"tilingpopup" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of TilingPopupTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : TilingPopupTest::initTestCase()
+PASS   : TilingPopupTest::layoutsCoverTheirPreview()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectsEveryZone() This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::selectsEveryZone()
+QWARN  : TilingPopupTest::customLayoutSelectionAndRefresh() This plugin does not support raise()
+QWARN  : TilingPopupTest::customLayoutSelectionAndRefresh() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::customLayoutSelectionAndRefresh() This plugin does not support raise()
+QWARN  : TilingPopupTest::customLayoutSelectionAndRefresh() This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::customLayoutSelectionAndRefresh()
+QWARN  : TilingPopupTest::openingReleaseDoesNotSelect(zone) This plugin does not support raise()
+QWARN  : TilingPopupTest::openingReleaseDoesNotSelect(zone) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::openingReleaseDoesNotSelect(zone)
+QWARN  : TilingPopupTest::openingReleaseDoesNotSelect(popup) This plugin does not support raise()
+QWARN  : TilingPopupTest::openingReleaseDoesNotSelect(popup) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::openingReleaseDoesNotSelect(popup)
+QWARN  : TilingPopupTest::selectiveCornersPreserveGaps() This plugin does not support raise()
+QWARN  : TilingPopupTest::selectiveCornersPreserveGaps() This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::selectiveCornersPreserveGaps()
+PASS   : TilingPopupTest::largeRadiusStaysInsideZone()
+PASS   : TilingPopupTest::animatedHighlightReversesWithoutJump()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777248) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777248) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777248)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777249) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777249) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777249)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777251) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777251) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777251)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777220) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777220) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777220)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777221) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777221) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777221)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(32) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(32) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(32)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777234) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777234) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777234)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777236) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777236) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777236)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777235) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777235) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777235)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777237) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777237) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777237)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777217) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777217) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777217)
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777218) This plugin does not support raise()
+QWARN  : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777218) This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::onlyNavigationKeysStartKeyboardNavigation(16777218)
+QWARN  : TilingPopupTest::keyboardAndCancel() This plugin does not support raise()
+QWARN  : TilingPopupTest::keyboardAndCancel() This plugin does not support grabbing the keyboard
+QWARN  : TilingPopupTest::keyboardAndCancel() This plugin does not support raise()
+QWARN  : TilingPopupTest::keyboardAndCancel() This plugin does not support grabbing the keyboard
+PASS   : TilingPopupTest::keyboardAndCancel()
+PASS   : TilingPopupTest::cleanupTestCase()
+Totals: 23 passed, 0 failed, 0 skipped, 0 blacklisted, 337ms
+********* Finished testing of TilingPopupTest *********
+<end of output>
+Test time =   0.36 sec
+----------------------------------------------------------
+Test Passed.
+"tilingpopup" end time: Dec 17 11:10 CET
+"tilingpopup" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/19 Testing: navigablemenu
+8/19 Test: navigablemenu
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/navigablemenu_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"navigablemenu" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of NavigableMenuTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : NavigableMenuTest::initTestCase()
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(ltr-left) This plugin does not support raise()
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(ltr-left) This plugin does not support grabbing the keyboard
+PASS   : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(ltr-left)
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(ltr-right) This plugin does not support raise()
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(ltr-right) This plugin does not support grabbing the keyboard
+PASS   : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(ltr-right)
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(rtl-left) This plugin does not support raise()
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(rtl-left) This plugin does not support grabbing the keyboard
+PASS   : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(rtl-left)
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(rtl-right) This plugin does not support raise()
+QWARN  : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(rtl-right) This plugin does not support grabbing the keyboard
+PASS   : NavigableMenuTest::horizontalSignalsFollowPhysicalKeys(rtl-right)
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(ltr) This plugin does not support raise()
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(ltr) This plugin does not support grabbing the keyboard
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(ltr) This plugin does not support raise()
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(ltr) This plugin does not support grabbing the keyboard
+PASS   : NavigableMenuTest::submenusKeepQtNavigation(ltr)
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(rtl) This plugin does not support raise()
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(rtl) This plugin does not support grabbing the keyboard
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(rtl) This plugin does not support raise()
+QWARN  : NavigableMenuTest::submenusKeepQtNavigation(rtl) This plugin does not support grabbing the keyboard
+PASS   : NavigableMenuTest::submenusKeepQtNavigation(rtl)
+PASS   : NavigableMenuTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 78ms
+********* Finished testing of NavigableMenuTest *********
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"navigablemenu" end time: Dec 17 11:10 CET
+"navigablemenu" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/19 Testing: dbusmenuimporter
+9/19 Test: dbusmenuimporter
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/dbusmenuimporter_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"dbusmenuimporter" start time: Dec 17 11:10 CET
+Output:
+----------------------------------------------------------
+********* Start testing of DBusMenuImporterTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : DBusMenuImporterTest::initTestCase()
+PASS   : DBusMenuImporterTest::layoutResetsOmittedProperties()
+PASS   : DBusMenuImporterTest::layoutReconcilesIconSources()
+PASS   : DBusMenuImporterTest::restoresNameAfterIncrementalIconData(incremental-name)
+PASS   : DBusMenuImporterTest::restoresNameAfterIncrementalIconData(layout-name)
+PASS   : DBusMenuImporterTest::incrementalUpdatesPreserveUnspecifiedProperties()
+PASS   : DBusMenuImporterTest::decodingBoundsLayoutNodes(below-limit)
+PASS   : DBusMenuImporterTest::decodingBoundsLayoutNodes(at-limit)
+PASS   : DBusMenuImporterTest::decodingBoundsLayoutNodes(over-limit)
+PASS   : DBusMenuImporterTest::decodingBoundsLayoutNodes(shared-budget)
+QWARN  : DBusMenuImporterTest::oversizedLayoutPreservesMenu() org.kde.libdbusmenuqt: Ignoring menu layout exceeding 5000 actions for 0
+PASS   : DBusMenuImporterTest::oversizedLayoutPreservesMenu()
+PASS   : DBusMenuImporterTest::oversizedActivationTreeDoesNotImportPartialPath()
+QWARN  : DBusMenuImporterTest::duplicateIdsPreserveLayout(adjacent) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 0 with child ID 1
+PASS   : DBusMenuImporterTest::duplicateIdsPreserveLayout(adjacent)
+QWARN  : DBusMenuImporterTest::duplicateIdsPreserveLayout(separated) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 0 with child ID 1
+PASS   : DBusMenuImporterTest::duplicateIdsPreserveLayout(separated)
+QWARN  : DBusMenuImporterTest::duplicateIdsPreserveLayout(multiple) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 0 with child ID 1
+PASS   : DBusMenuImporterTest::duplicateIdsPreserveLayout(multiple)
+QWARN  : DBusMenuImporterTest::invalidReferencesPreserveLayout(reserved-root-id) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 0 with child ID 0
+PASS   : DBusMenuImporterTest::invalidReferencesPreserveLayout(reserved-root-id)
+QWARN  : DBusMenuImporterTest::invalidReferencesPreserveLayout(self-reference) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 1 with child ID 1
+PASS   : DBusMenuImporterTest::invalidReferencesPreserveLayout(self-reference)
+QWARN  : DBusMenuImporterTest::invalidReferencesPreserveLayout(ancestor-reference) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 3 with child ID 1
+PASS   : DBusMenuImporterTest::invalidReferencesPreserveLayout(ancestor-reference)
+PASS   : DBusMenuImporterTest::proxySubmenuUsesReferencedRootId(submenu-root)
+PASS   : DBusMenuImporterTest::proxySubmenuUsesReferencedRootId(flattened-section)
+QWARN  : DBusMenuImporterTest::invalidProxyRootsPreserveLayout(nonzero-main-root) org.kde.libdbusmenuqt: Ignoring root menu layout with nonzero root ID 1000000
+PASS   : DBusMenuImporterTest::invalidProxyRootsPreserveLayout(nonzero-main-root)
+QWARN  : DBusMenuImporterTest::invalidProxyRootsPreserveLayout(child-is-referenced-root) org.kde.libdbusmenuqt: Ignoring invalid menu layout for 1 with child ID 1000000
+PASS   : DBusMenuImporterTest::invalidProxyRootsPreserveLayout(child-is-referenced-root)
+PASS   : DBusMenuImporterTest::kdeTitlePreservesInitialProperties()
+PASS   : DBusMenuImporterTest::kdeTitleTracksUpdates(layout)
+PASS   : DBusMenuImporterTest::kdeTitleTracksUpdates(incremental)
+PASS   : DBusMenuImporterTest::kdeTitleRetiresAndReusesId()
+PASS   : DBusMenuImporterTest::independentMenuRevisions()
+QWARN  : DBusMenuImporterTest::childLimitStillApplies() org.kde.libdbusmenuqt: Menu children count 1001 exceeds limit 1000 . Truncating.
+PASS   : DBusMenuImporterTest::childLimitStillApplies()
+PASS   : DBusMenuImporterTest::changedSignalSeesTransferredOwnership(action)
+PASS   : DBusMenuImporterTest::changedSignalSeesTransferredOwnership(submenu)
+PASS   : DBusMenuImporterTest::movesBetweenMenus(leaf-new-parent-first)
+PASS   : DBusMenuImporterTest::movesBetweenMenus(leaf-old-parent-first)
+PASS   : DBusMenuImporterTest::movesBetweenMenus(submenu-new-parent-first)
+PASS   : DBusMenuImporterTest::movesBetweenMenus(submenu-old-parent-first)
+PASS   : DBusMenuImporterTest::reusedIdSurvivesDeferredDestruction()
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(filename)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(unlisted-extension)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(extension-with-symbols)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(numeric-extension)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(filename-with-brackets)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(numeric-filename)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(recent-file-with-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(filename-before-annotations)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(extensionless-with-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(extensionless-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(non-path-brackets)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(nested-path-in-description)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(extension-inside-description)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(command-with-path-suffix)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(command-with-underscore-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(command-with-windows-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(filename-with-spaces)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(filename-in-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(filename-in-windows-path)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(absolute-path-directory-underscore)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(absolute-path-with-spaces)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(windows-directory-underscore)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(unc-directory-underscore)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(extensionless-absolute-directory)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(literal-ampersand)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(gtk-escaped)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(gtk-mixed-escapes)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(gtk-mnemonic-and-escape)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(numbered-mnemonic)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(path-mnemonic)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(ordinary-mnemonic)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(ordinary-ellipsis)
+PASS   : DBusMenuImporterTest::importsFilenameUnderscores(ambiguous-extensionless)
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(same-command) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(same-command) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::refreshedIdsPreserveSelection(same-command)
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(icon-only-command) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(icon-only-command) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::refreshedIdsPreserveSelection(icon-only-command)
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(ambiguous-replacement) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(ambiguous-replacement) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::refreshedIdsPreserveSelection(ambiguous-replacement)
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(different-command) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(different-command) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::refreshedIdsPreserveSelection(different-command)
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(reassigned-mnemonic) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::refreshedIdsPreserveSelection(reassigned-mnemonic) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::refreshedIdsPreserveSelection(reassigned-mnemonic)
+PASS   : DBusMenuImporterTest::initialLoadDoesNotFetchSubmenus()
+PASS   : DBusMenuImporterTest::unknownItemLoadsOnlyItsAncestors()
+PASS   : DBusMenuImporterTest::unknownIdDoesNotLoadUnrelatedMenus()
+PASS   : DBusMenuImporterTest::removedItemDoesNotRetryForever()
+PASS   : DBusMenuImporterTest::newerRequestSupersedesPendingRequest()
+PASS   : DBusMenuImporterTest::cancelledRequestDoesNotActivateAfterLoading()
+PASS   : DBusMenuImporterTest::receiverCanCancelRequestDuringActivation()
+PASS   : DBusMenuImporterTest::itemLoadedWhileTreeRequestIsPending()
+QWARN  : DBusMenuImporterTest::destroyDuringRetry(ltr) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::destroyDuringRetry(ltr) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::destroyDuringRetry(ltr)
+QWARN  : DBusMenuImporterTest::destroyDuringRetry(rtl) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::destroyDuringRetry(rtl) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::destroyDuringRetry(rtl)
+QWARN  : DBusMenuImporterTest::replacedSubmenuCancelsRetry() This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::replacedSubmenuCancelsRetry() This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::replacedSubmenuCancelsRetry()
+QWARN  : DBusMenuImporterTest::coldSubmenu(open-after-loading) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::coldSubmenu(open-after-loading) This plugin does not support grabbing the keyboard
+QWARN  : DBusMenuImporterTest::coldSubmenu(open-after-loading) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::coldSubmenu(open-after-loading) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::coldSubmenu(open-after-loading)
+QWARN  : DBusMenuImporterTest::coldSubmenu(close-parent) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::coldSubmenu(close-parent) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::coldSubmenu(close-parent)
+QWARN  : DBusMenuImporterTest::coldSubmenu(select-other-item) This plugin does not support raise()
+QWARN  : DBusMenuImporterTest::coldSubmenu(select-other-item) This plugin does not support grabbing the keyboard
+PASS   : DBusMenuImporterTest::coldSubmenu(select-other-item)
+PASS   : DBusMenuImporterTest::cleanupTestCase()
+Totals: 88 passed, 0 failed, 0 skipped, 0 blacklisted, 15041ms
+********* Finished testing of DBusMenuImporterTest *********
+<end of output>
+Test time =  15.07 sec
+----------------------------------------------------------
+Test Passed.
+"dbusmenuimporter" end time: Dec 17 11:11 CET
+"dbusmenuimporter" time elapsed: 00:00:15
+----------------------------------------------------------
+
+10/19 Testing: dbusmenustalelayout
+10/19 Test: dbusmenustalelayout
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/dbusmenustalelayout_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"dbusmenustalelayout" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of DBusMenuStaleLayoutTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : DBusMenuStaleLayoutTest::initTestCase()
+PASS   : DBusMenuStaleLayoutTest::staleRootReplyDoesNotRestorePreviousLayout(layout-update)
+PASS   : DBusMenuStaleLayoutTest::staleRootReplyDoesNotRestorePreviousLayout(about-to-show)
+PASS   : DBusMenuStaleLayoutTest::repeatedUpdatesApplyOnlyLatest()
+QWARN  : DBusMenuStaleLayoutTest::dbusErrorDoesNotBlockLaterUpdates() org.kde.libdbusmenuqt: "planned failure"
+PASS   : DBusMenuStaleLayoutTest::dbusErrorDoesNotBlockLaterUpdates()
+QWARN  : DBusMenuStaleLayoutTest::aboutErrorRecoversSupersededLayout(layout-success) org.kde.libdbusmenuqt: Call to AboutToShow() failed: "planned failure"
+PASS   : DBusMenuStaleLayoutTest::aboutErrorRecoversSupersededLayout(layout-success)
+QWARN  : DBusMenuStaleLayoutTest::aboutErrorRecoversSupersededLayout(layout-error) org.kde.libdbusmenuqt: Call to AboutToShow() failed: "planned failure"
+QWARN  : DBusMenuStaleLayoutTest::aboutErrorRecoversSupersededLayout(layout-error) org.kde.libdbusmenuqt: "planned failure"
+PASS   : DBusMenuStaleLayoutTest::aboutErrorRecoversSupersededLayout(layout-error)
+QWARN  : DBusMenuStaleLayoutTest::staleRecoveryDoesNotStrandPending(latest-layout-success) org.kde.libdbusmenuqt: Call to AboutToShow() failed: "planned failure"
+PASS   : DBusMenuStaleLayoutTest::staleRecoveryDoesNotStrandPending(latest-layout-success)
+QWARN  : DBusMenuStaleLayoutTest::staleRecoveryDoesNotStrandPending(latest-layout-error) org.kde.libdbusmenuqt: Call to AboutToShow() failed: "planned failure"
+QWARN  : DBusMenuStaleLayoutTest::staleRecoveryDoesNotStrandPending(latest-layout-error) org.kde.libdbusmenuqt: "planned failure"
+PASS   : DBusMenuStaleLayoutTest::staleRecoveryDoesNotStrandPending(latest-layout-error)
+PASS   : DBusMenuStaleLayoutTest::obsoleteAboutErrorDoesNotUnlockNewRequest()
+PASS   : DBusMenuStaleLayoutTest::recreatedMenuIgnoresPreviousInstanceReply()
+PASS   : DBusMenuStaleLayoutTest::customRootMenuFactory()
+PASS   : DBusMenuStaleLayoutTest::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 3910ms
+********* Finished testing of DBusMenuStaleLayoutTest *********
+<end of output>
+Test time =   3.97 sec
+----------------------------------------------------------
+Test Passed.
+"dbusmenustalelayout" end time: Dec 17 11:11 CET
+"dbusmenustalelayout" time elapsed: 00:00:03
+----------------------------------------------------------
+
+11/19 Testing: menucolorssettings
+11/19 Test: menucolorssettings
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/menucolorssettings_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"menucolorssettings" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of MenuColorsSettingsTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : MenuColorsSettingsTest::initTestCase()
+PASS   : MenuColorsSettingsTest::defaultsAndOverrides()
+PASS   : MenuColorsSettingsTest::exceptionRoundTrip()
+PASS   : MenuColorsSettingsTest::existingExceptionsInherit()
+PASS   : MenuColorsSettingsTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 7ms
+********* Finished testing of MenuColorsSettingsTest *********
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"menucolorssettings" end time: Dec 17 11:11 CET
+"menucolorssettings" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/19 Testing: buttonsvg
+12/19 Test: buttonsvg
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/buttonsvg_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"buttonsvg" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of ButtonSvgTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : ButtonSvgTest::initTestCase()
+PASS   : ButtonSvgTest::alignedStrokes(minimize-50)
+PASS   : ButtonSvgTest::alignedStrokes(maximize-50)
+PASS   : ButtonSvgTest::alignedStrokes(restore-50)
+PASS   : ButtonSvgTest::alignedStrokes(minimize-48)
+PASS   : ButtonSvgTest::alignedStrokes(maximize-48)
+PASS   : ButtonSvgTest::alignedStrokes(restore-48)
+PASS   : ButtonSvgTest::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 107ms
+********* Finished testing of ButtonSvgTest *********
+<end of output>
+Test time =   0.13 sec
+----------------------------------------------------------
+Test Passed.
+"buttonsvg" end time: Dec 17 11:11 CET
+"buttonsvg" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/19 Testing: tabletreply
+13/19 Test: tabletreply
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/tabletreply_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"tabletreply" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+Set MATERIAL_TEST_WAYLAND_DISPLAY to run this test with a Wayland compositor.
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"tabletreply" end time: Dec 17 11:11 CET
+"tabletreply" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/19 Testing: outlinecolor
+14/19 Test: outlinecolor
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/outlinecolor_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"outlinecolor" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of OutlineColorTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : OutlineColorTest::initTestCase()
+PASS   : OutlineColorTest::colorSelection(light-inactive-border-0)
+PASS   : OutlineColorTest::colorSelection(light-inactive-border-1)
+PASS   : OutlineColorTest::colorSelection(light-inactive-border-2)
+PASS   : OutlineColorTest::colorSelection(light-inactive-border-3)
+PASS   : OutlineColorTest::colorSelection(light-active-border-0)
+PASS   : OutlineColorTest::colorSelection(light-active-border-1)
+PASS   : OutlineColorTest::colorSelection(light-active-border-2)
+PASS   : OutlineColorTest::colorSelection(light-active-border-3)
+PASS   : OutlineColorTest::colorSelection(dark-inactive-border-0)
+PASS   : OutlineColorTest::colorSelection(dark-inactive-border-1)
+PASS   : OutlineColorTest::colorSelection(dark-inactive-border-2)
+PASS   : OutlineColorTest::colorSelection(dark-inactive-border-3)
+PASS   : OutlineColorTest::colorSelection(dark-active-border-0)
+PASS   : OutlineColorTest::colorSelection(dark-active-border-1)
+PASS   : OutlineColorTest::colorSelection(dark-active-border-2)
+PASS   : OutlineColorTest::colorSelection(dark-active-border-3)
+PASS   : OutlineColorTest::cleanupTestCase()
+Totals: 18 passed, 0 failed, 0 skipped, 0 blacklisted, 169ms
+********* Finished testing of OutlineColorTest *********
+<end of output>
+Test time =   0.20 sec
+----------------------------------------------------------
+Test Passed.
+"outlinecolor" end time: Dec 17 11:11 CET
+"outlinecolor" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/19 Testing: decorationstate
+15/19 Test: decorationstate
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/decorationstate_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"decorationstate" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of DecorationStateTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : DecorationStateTest::initTestCase()
+PASS   : DecorationStateTest::inactiveTilingAccess(disabled)
+PASS   : DecorationStateTest::inactiveTilingAccess(tooltip-without-script)
+QWARN  : DecorationStateTest::inactiveTilingAccess(hover-without-script) This plugin does not support raise()
+PASS   : DecorationStateTest::inactiveTilingAccess(hover-without-script)
+PASS   : DecorationStateTest::inactiveTilingAccess(tooltip-with-script)
+PASS   : DecorationStateTest::shadowReuse(scale-1-radius-0)
+PASS   : DecorationStateTest::shadowReuse(scale-1-radius-6)
+PASS   : DecorationStateTest::shadowReuse(scale-1-radius-16)
+PASS   : DecorationStateTest::shadowReuse(scale-1.25-radius-0)
+PASS   : DecorationStateTest::shadowReuse(scale-1.25-radius-6)
+PASS   : DecorationStateTest::shadowReuse(scale-1.25-radius-16)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-0-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-0-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-1-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-1-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-2-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-2-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-3-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-3-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-4-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-4-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-5-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-5-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-6-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-6-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-7-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-7-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-8-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-8-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-9-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-9-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-10-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-10-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-11-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-11-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-12-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-12-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-13-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-13-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-14-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-14-scale-1.25)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-15-scale-1)
+PASS   : DecorationStateTest::shadowScreenEdges(edges-15-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-0-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-0-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-0-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-0-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-0-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-0-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-1-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-1-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-1-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-1-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-1-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-1-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-2-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-2-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-2-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-2-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-2-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-2-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-3-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-3-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-3-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-3-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-3-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-3-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-4-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-4-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-4-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-4-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-4-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-4-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-5-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-5-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-5-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-5-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-5-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-5-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-6-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-6-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-6-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-6-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-6-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-6-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-7-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-7-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-7-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-7-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-7-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-7-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-8-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-8-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-8-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-8-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-8-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-8-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-9-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-9-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-9-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-9-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-9-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-9-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-10-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-10-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-10-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-10-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-10-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-10-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-11-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-11-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-11-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-11-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-11-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-11-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-12-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-12-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-12-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-12-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-12-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-12-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-13-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-13-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-13-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-13-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-13-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-13-radius-16-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-14-radius-0-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-14-radius-0-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-14-radius-6-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-14-radius-6-scale-1.25)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-14-radius-16-scale-1)
+PASS   : DecorationStateTest::snappedShadowMatchesScreenClip(edges-14-radius-16-scale-1.25)
+PASS   : DecorationStateTest::shadedShadowKeepsBottomEdge()
+PASS   : DecorationStateTest::shadowCacheEviction()
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-0)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-1)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-2)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-3)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-4)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-5)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-6)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-7)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-8)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-9)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-10)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-11)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-12)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-13)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-14)
+PASS   : DecorationStateTest::previewShadowTileContinuity(edges-15)
+PASS   : DecorationStateTest::resizeBorders(none)
+PASS   : DecorationStateTest::resizeBorders(no-sides)
+PASS   : DecorationStateTest::resizeBorders(tiny)
+PASS   : DecorationStateTest::resizeBorders(normal)
+PASS   : DecorationStateTest::resizeBorders(large)
+PASS   : DecorationStateTest::buttonRepaints(1-ltr-native)
+PASS   : DecorationStateTest::buttonRepaints(1-ltr-gtk)
+PASS   : DecorationStateTest::buttonRepaints(1-rtl-native)
+PASS   : DecorationStateTest::buttonRepaints(1-rtl-gtk)
+PASS   : DecorationStateTest::buttonRepaints(1.25-ltr-native)
+PASS   : DecorationStateTest::buttonRepaints(1.25-ltr-gtk)
+PASS   : DecorationStateTest::buttonRepaints(1.25-rtl-native)
+PASS   : DecorationStateTest::buttonRepaints(1.25-rtl-gtk)
+PASS   : DecorationStateTest::buttonRepaints(1.5-ltr-native)
+PASS   : DecorationStateTest::buttonRepaints(1.5-ltr-gtk)
+PASS   : DecorationStateTest::buttonRepaints(1.5-rtl-native)
+PASS   : DecorationStateTest::buttonRepaints(1.5-rtl-gtk)
+PASS   : DecorationStateTest::buttonRepaints(2-ltr-native)
+PASS   : DecorationStateTest::buttonRepaints(2-ltr-gtk)
+PASS   : DecorationStateTest::buttonRepaints(2-rtl-native)
+PASS   : DecorationStateTest::buttonRepaints(2-rtl-gtk)
+PASS   : DecorationStateTest::queuedButtonLayout()
+PASS   : DecorationStateTest::hamburgerIcon()
+QWARN  : DecorationStateTest::overflowHideCallbacks(replace-popup) This plugin does not support raise()
+QWARN  : DecorationStateTest::overflowHideCallbacks(replace-popup) This plugin does not support grabbing the keyboard
+QWARN  : DecorationStateTest::overflowHideCallbacks(replace-popup) This plugin does not support raise()
+QWARN  : DecorationStateTest::overflowHideCallbacks(replace-popup) This plugin does not support grabbing the keyboard
+PASS   : DecorationStateTest::overflowHideCallbacks(replace-popup)
+QWARN  : DecorationStateTest::overflowHideCallbacks(reset-buttons) This plugin does not support raise()
+QWARN  : DecorationStateTest::overflowHideCallbacks(reset-buttons) This plugin does not support grabbing the keyboard
+PASS   : DecorationStateTest::overflowHideCallbacks(reset-buttons)
+QWARN  : DecorationStateTest::overflowHideCallbacks(overflow-disappears) This plugin does not support raise()
+QWARN  : DecorationStateTest::overflowHideCallbacks(overflow-disappears) This plugin does not support grabbing the keyboard
+PASS   : DecorationStateTest::overflowHideCallbacks(overflow-disappears)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-0-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-2-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1-3-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-0-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-2-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.25-3-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-0-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-2-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(1.5-3-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-0-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-2-1-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-0-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-0-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-0-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-0-1-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-1-0-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-1-0-faded-source)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-1-1-opaque)
+PASS   : DecorationStateTest::previewButtonBackdrop(2-3-1-1-faded-source)
+PASS   : DecorationStateTest::opaqueState()
+PASS   : DecorationStateTest::cleanupTestCase()
+Totals: 275 passed, 0 failed, 0 skipped, 0 blacklisted, 3269ms
+********* Finished testing of DecorationStateTest *********
+<end of output>
+Test time =   3.31 sec
+----------------------------------------------------------
+Test Passed.
+"decorationstate" end time: Dec 17 11:11 CET
+"decorationstate" time elapsed: 00:00:03
+----------------------------------------------------------
+
+16/19 Testing: outlinesettings
+16/19 Test: outlinesettings
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/outlinesettings_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"outlinesettings" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of OutlineSettingsTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : OutlineSettingsTest::initTestCase()
+PASS   : OutlineSettingsTest::defaultsAndInheritance()
+PASS   : OutlineSettingsTest::persistence()
+PASS   : OutlineSettingsTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 5ms
+********* Finished testing of OutlineSettingsTest *********
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"outlinesettings" end time: Dec 17 11:11 CET
+"outlinesettings" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/19 Testing: longpressaction
+17/19 Test: longpressaction
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/longpressaction_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"longpressaction" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of LongPressActionTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : LongPressActionTest::initTestCase()
+PASS   : LongPressActionTest::availability(missing-native-action)
+PASS   : LongPressActionTest::availability(available-native-action)
+PASS   : LongPressActionTest::availability(stale-script-shortcut)
+PASS   : LongPressActionTest::availability(loaded-but-no-shortcut)
+PASS   : LongPressActionTest::availability(available-script)
+PASS   : LongPressActionTest::destroyedButtonDoesNotReceiveCallback()
+PASS   : LongPressActionTest::unavailableService()
+PASS   : LongPressActionTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 356ms
+********* Finished testing of LongPressActionTest *********
+<end of output>
+Test time =   0.37 sec
+----------------------------------------------------------
+Test Passed.
+"longpressaction" end time: Dec 17 11:11 CET
+"longpressaction" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/19 Testing: tilingcontroller
+18/19 Test: tilingcontroller
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/tilingcontroller_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"tilingcontroller" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of TilingControllerTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : TilingControllerTest::initTestCase()
+PASS   : TilingControllerTest::identifiesOwnerAndRejectsInvalidTargets()
+QWARN  : TilingControllerTest::returnsTilingResultsImmediately() Material script: "Error: layout changed"
+PASS   : TilingControllerTest::returnsTilingResultsImmediately()
+PASS   : TilingControllerTest::validatesLayoutWithoutPartialResults()
+PASS   : TilingControllerTest::handlesMissingAndReloadedScript()
+QWARN  : TilingControllerTest::matchesSavedWindowStateWithoutRestoring() Material script: "Error: matcher failed"
+PASS   : TilingControllerTest::matchesSavedWindowStateWithoutRestoring()
+QWARN  : TilingControllerTest::restoresFixedSizeWindowsSynchronously() Material script: "Error: invalid state"
+QWARN  : TilingControllerTest::restoresFixedSizeWindowsSynchronously() Material script: "Error: prepare failed"
+PASS   : TilingControllerTest::restoresFixedSizeWindowsSynchronously()
+PASS   : TilingControllerTest::toleratesDecorationDestructionDuringTiling()
+PASS   : TilingControllerTest::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 13ms
+********* Finished testing of TilingControllerTest *********
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"tilingcontroller" end time: Dec 17 11:11 CET
+"tilingcontroller" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/19 Testing: windowstate
+19/19 Test: windowstate
+Command: "/usr/bin/dbus-run-session" "--" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/windowstate_test"
+Directory: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests
+"windowstate" start time: Dec 17 11:11 CET
+Output:
+----------------------------------------------------------
+********* Start testing of WindowStateTest *********
+Config: Using QtTest library 6.10.2, Qt 6.10.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), pika 4
+PASS   : WindowStateTest::initTestCase()
+PASS   : WindowStateTest::conflictingScriptDisablesRestorationWithoutChangingPreference()
+PASS   : WindowStateTest::defaultsAndSettingsCopy()
+PASS   : WindowStateTest::additionalWindowPlacement(policy-disabled)
+PASS   : WindowStateTest::additionalWindowPlacement(first-window)
+PASS   : WindowStateTest::additionalWindowPlacement(same-application)
+PASS   : WindowStateTest::additionalWindowPlacement(different-tags)
+PASS   : WindowStateTest::additionalWindowPlacement(minimized-sibling)
+PASS   : WindowStateTest::additionalWindowPlacement(resource-class-fallback)
+PASS   : WindowStateTest::additionalWindowPlacement(other-application)
+PASS   : WindowStateTest::additionalWindowPlacement(closing-sibling)
+PASS   : WindowStateTest::additionalWindowPlacement(dialog)
+PASS   : WindowStateTest::additionalWindowPlacement(transient)
+PASS   : WindowStateTest::additionalWindowPolicyIsRecheckedAtFirstFrame(still-additional)
+PASS   : WindowStateTest::additionalWindowPolicyIsRecheckedAtFirstFrame(identity-changed)
+PASS   : WindowStateTest::additionalWindowPolicyIsRecheckedAtFirstFrame(policy-disabled)
+PASS   : WindowStateTest::additionalWindowPolicyIsRecheckedAtFirstFrame(sibling-closed)
+PASS   : WindowStateTest::additionalWindowPolicyIsRecheckedAtFirstFrame(user-moved-identity-changed)
+PASS   : WindowStateTest::additionalWindowPolicyIsRecheckedAtFirstFrame(user-moved-policy-disabled)
+PASS   : WindowStateTest::additionalWindowWaitsForWorkspace(preparation-first)
+PASS   : WindowStateTest::additionalWindowWaitsForWorkspace(preparation-additional)
+PASS   : WindowStateTest::additionalWindowWaitsForWorkspace(first-frame-first)
+PASS   : WindowStateTest::additionalWindowWaitsForWorkspace(first-frame-additional)
+PASS   : WindowStateTest::missingWorkspaceNeverAppliesSavedPlacement()
+PASS   : WindowStateTest::siblingAppearsAfterPreparation()
+PASS   : WindowStateTest::disabledDoesNotCreateOrDiscoverAnything()
+PASS   : WindowStateTest::topologyMonitoringFollowsActiveControllers()
+PASS   : WindowStateTest::mappedWindowStartsTrackingWithoutRestoration()
+PASS   : WindowStateTest::defaultPolicyKeepsTheOpeningDesktop()
+PASS   : WindowStateTest::snapRestorationSettings()
+PASS   : WindowStateTest::restoresWithCurrentPolicy(screen-0-desktop-0)
+PASS   : WindowStateTest::restoresWithCurrentPolicy(screen-0-desktop-1)
+PASS   : WindowStateTest::restoresWithCurrentPolicy(screen-1-desktop-0)
+PASS   : WindowStateTest::restoresWithCurrentPolicy(screen-1-desktop-1)
+PASS   : WindowStateTest::resizeOtherTiledWindowsPolicy()
+PASS   : WindowStateTest::turningOffDesktopBeforeMappingReleasesPreparation()
+PASS   : WindowStateTest::disablingPreparationIgnoresDeletedDesktops(all-desktops)
+PASS   : WindowStateTest::disablingPreparationIgnoresDeletedDesktops(only-desktop-deleted)
+PASS   : WindowStateTest::disablingPreparationIgnoresDeletedDesktops(one-of-two-deleted)
+PASS   : WindowStateTest::policySettingsRoundTripAndInheritThroughExceptions()
+PASS   : WindowStateTest::lateOptionsApplyAtFirstFrame(initially-enabled-0-desktop-0)
+PASS   : WindowStateTest::lateOptionsApplyAtFirstFrame(initially-enabled-0-desktop-1)
+PASS   : WindowStateTest::lateOptionsApplyAtFirstFrame(initially-enabled-1-desktop-0)
+PASS   : WindowStateTest::lateOptionsApplyAtFirstFrame(initially-enabled-1-desktop-1)
+PASS   : WindowStateTest::identifiesApplicationsAndTags()
+PASS   : WindowStateTest::windowPositionExceptions()
+PASS   : WindowStateTest::lateAppIdRestoresAtFirstFrameWithoutRestartingPreparation()
+PASS   : WindowStateTest::capturesNativeValuesAndRoundTrips()
+PASS   : WindowStateTest::rejectsUnsupportedStateVersions()
+PASS   : WindowStateTest::capturesNativeTileBindings()
+PASS   : WindowStateTest::keepsTileBindingWhenCloseCleanupClearsTheProperty()
+PASS   : WindowStateTest::persistsQuickTileProportions(left)
+PASS   : WindowStateTest::persistsQuickTileProportions(right)
+PASS   : WindowStateTest::persistsQuickTileProportions(top)
+PASS   : WindowStateTest::persistsQuickTileProportions(bottom)
+PASS   : WindowStateTest::persistsQuickTileProportions(top-left)
+PASS   : WindowStateTest::persistsQuickTileProportions(top-right)
+PASS   : WindowStateTest::persistsQuickTileProportions(bottom-left)
+PASS   : WindowStateTest::persistsQuickTileProportions(bottom-right)
+PASS   : WindowStateTest::preservesQuickTileModeWhenAnOuterEdgeIsResized()
+PASS   : WindowStateTest::rejectsInvalidQuickTileProportions()
+PASS   : WindowStateTest::remembersResizedTileBeforeCloseCleanup(interactive-finish-before-buffer)
+PASS   : WindowStateTest::remembersResizedTileBeforeCloseCleanup(frame-committed)
+PASS   : WindowStateTest::quickTileProportionsRequireUserResize(untouched)
+PASS   : WindowStateTest::quickTileProportionsRequireUserResize(layout-change)
+PASS   : WindowStateTest::quickTileProportionsRequireUserResize(move)
+PASS   : WindowStateTest::quickTileProportionsRequireUserResize(resize)
+PASS   : WindowStateTest::quickTileProportionsRequireUserResize(resize-no-change)
+PASS   : WindowStateTest::resizeIndividualFrameBackToSharedTile(resize-back)
+PASS   : WindowStateTest::resizeIndividualFrameBackToSharedTile(resize-back-delayed-buffer)
+PASS   : WindowStateTest::resizeIndividualFrameBackToSharedTile(no-change)
+PASS   : WindowStateTest::reenableRetainsOnlyMatchingCustomTile(same-window)
+PASS   : WindowStateTest::reenableRetainsOnlyMatchingCustomTile(changed-window)
+PASS   : WindowStateTest::reenableRetainsOnlyMatchingCustomTile(standard-tile)
+PASS   : WindowStateTest::reenableRetainsCustomLayoutNormalSize(compatible)
+PASS   : WindowStateTest::reenableRetainsCustomLayoutNormalSize(changed)
+PASS   : WindowStateTest::missingScriptProtectsSavedTile(unchanged)
+PASS   : WindowStateTest::missingScriptProtectsSavedTile(new-user-choice)
+PASS   : WindowStateTest::savesNormalSizeOnlyWithValidTileMetadata()
+PASS   : WindowStateTest::remembersNormalSizeAcrossTilingAndMaximizing(normal-to-tile)
+PASS   : WindowStateTest::remembersNormalSizeAcrossTilingAndMaximizing(maximize-to-tile)
+PASS   : WindowStateTest::preservesStoredNormalSizeDuringRestore()
+PASS   : WindowStateTest::newSiblingSizeHint(matching)
+PASS   : WindowStateTest::newSiblingSizeHint(different-size)
+PASS   : WindowStateTest::newSiblingSizeHint(different-identity)
+PASS   : WindowStateTest::newSiblingSizeHint(excluded-source)
+PASS   : WindowStateTest::newSiblingSizeHint(special-target)
+PASS   : WindowStateTest::newSiblingSizeHint(fixed-target)
+PASS   : WindowStateTest::newSiblingSizeHint(uncommitted-source)
+PASS   : WindowStateTest::newSiblingSizeHint(ambiguous-source)
+PASS   : WindowStateTest::newSiblingSizeHint(kwin-placement)
+PASS   : WindowStateTest::newSiblingSizeHint(kwin-placement-retry)
+PASS   : WindowStateTest::newSiblingSizeHint(kwin-placement-retry-sibling-closed)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(normal-close-new)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(normal-close-existing)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(normal-snapshot-new)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(normal-snapshot-existing)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(blocked-close-new)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(blocked-close-existing)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(blocked-snapshot-new)
+PASS   : WindowStateTest::decorationlessControllerRespectsConflict(blocked-snapshot-existing)
+PASS   : WindowStateTest::savesOnlyOnCloseAndSurvivesDecorationRemoval()
+PASS   : WindowStateTest::disabledNeverRestoresOrWrites()
+PASS   : WindowStateTest::restoresOnceAndRespectsDisabling()
+PASS   : WindowStateTest::retriesWhenSynchronousScriptBecomesAvailable()
+PASS   : WindowStateTest::userInteractionCancelsPendingRestore(move)
+PASS   : WindowStateTest::userInteractionCancelsPendingRestore(resize)
+PASS   : WindowStateTest::applicationGeometryChangeDoesNotCancelPendingRestore()
+PASS   : WindowStateTest::doesNotRetryExecutionFailure()
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(unavailable-untouched-close)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(unavailable-untouched-snapshot)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(unavailable-user-moved-close)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(unavailable-user-moved-snapshot)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(execution-failed-untouched-close)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(execution-failed-untouched-snapshot)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(execution-failed-user-moved-close)
+PASS   : WindowStateTest::preservesPreviousStateWhenRestoreFails(execution-failed-user-moved-snapshot)
+PASS   : WindowStateTest::newWindowStillSavesWithoutScript()
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(no-script-new-close)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(no-script-new-snapshot)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(no-script-existing-close)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(no-script-existing-snapshot)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(script-new-close)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(script-new-snapshot)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(script-existing-close)
+PASS   : WindowStateTest::siblingWindowsSaveInClosingOrder(script-existing-snapshot)
+PASS   : WindowStateTest::snapshotBatchesWindowsAndCloseStillSyncs()
+PASS   : WindowStateTest::successfulRestoreStillSavesCurrentState()
+PASS   : WindowStateTest::restoresBeforeMappingSignalReturns()
+PASS   : WindowStateTest::preparesDesktopBeforeMappingAndReleasesGuard()
+PASS   : WindowStateTest::disablingBeforeMappingCancelsPreparation()
+PASS   : WindowStateTest::retriesPreparationWhenScriptStartsBeforeMapping()
+PASS   : WindowStateTest::preparationStopsAtLifecycleBoundary()
+PASS   : WindowStateTest::preparationFailureIsNotRetried()
+PASS   : WindowStateTest::preparationRetriesHaveABoundedBudget()
+PASS   : WindowStateTest::configurationIdentityAndScopedStorage()
+PASS   : WindowStateTest::reloadsStateWhenOpeningConfigurationChanges(1-missing)
+PASS   : WindowStateTest::reloadsStateWhenOpeningConfigurationChanges(1-saved)
+PASS   : WindowStateTest::reloadsStateWhenOpeningConfigurationChanges(2-missing)
+PASS   : WindowStateTest::reloadsStateWhenOpeningConfigurationChanges(2-saved)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(desktops-empty-no-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(desktops-empty-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(desktops-existing-no-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(desktops-existing-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(screens-empty-no-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(screens-empty-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(screens-existing-no-script)
+PASS   : WindowStateTest::siblingWindowsSaveAfterConfigurationChange(screens-existing-script)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(untouched-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(untouched-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(untouched-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(untouched-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(application-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(application-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(application-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(application-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(no-step-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(no-step-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(no-step-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(no-step-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(move-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(move-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(move-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(move-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(resize-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(resize-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(resize-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(resize-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(both-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(both-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(both-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(both-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(before-removal-then-close-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(before-removal-then-close-failed-initial-restore)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(before-removal-then-topology-new)
+PASS   : WindowStateTest::manualPlacementAfterOutputRemoval(before-removal-then-topology-failed-initial-restore)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-automatic-close-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-automatic-close-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-automatic-snapshot-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-automatic-snapshot-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-new-user-move-close-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-new-user-move-close-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-new-user-move-snapshot-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(user-moved-new-user-move-snapshot-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-automatic-close-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-automatic-close-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-automatic-snapshot-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-automatic-snapshot-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-new-user-move-close-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-new-user-move-close-screens)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-new-user-move-snapshot-desktops)
+PASS   : WindowStateTest::saveAuthorizationIsScoped(restored-new-user-move-snapshot-screens)
+PASS   : WindowStateTest::snapshotsBeforeOutputEvacuation()
+PASS   : WindowStateTest::cleanupTestCase()
+Totals: 194 passed, 0 failed, 0 skipped, 0 blacklisted, 11481ms
+********* Finished testing of WindowStateTest *********
+<end of output>
+Test time =  11.56 sec
+----------------------------------------------------------
+Test Passed.
+"windowstate" end time: Dec 17 11:11 CET
+"windowstate" time elapsed: 00:00:11
+----------------------------------------------------------
+
+End testing: Dec 17 11:11 CET
+
+wayland =   0.02 sec*proc
+

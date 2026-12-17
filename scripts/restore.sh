@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Restore files from a timed backup created by install.sh/backup.sh.
+# Only paths recorded in the backup manifest.json are touched.
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+usage() {
+  cat <<'EOF'
+Usage: restore.sh [BACKUP_DIR] [--dry-run] [--list]
+
+Restores the exact files recorded in BACKUP_DIR/manifest.json. Paths that did
+not exist when the backup was made are removed only if they appear in that
+manifest. No unrelated files are deleted.
+
+With no BACKUP_DIR, the most recent backup under kde-backups/ is used.
+
+  --dry-run   Show planned actions without changing files
+  --list      List available backups and exit
+EOF
+}
+
+backup_dir=""
+dry_run=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) dry_run="--dry-run"; shift ;;
+    --list)
+      if [[ -d "$BACKUP_ROOT" ]]; then
+        find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??_??-??-??*' -printf '%f\n' | sort -r
+      fi
+      exit 0 ;;
+    -h|--help) usage; exit 0 ;;
+    --*) die "Unknown option: $1" ;;
+    *)
+      [[ -z "$backup_dir" ]] || die "Only one backup directory may be given"
+      backup_dir="$1"; shift ;;
+  esac
+done
+
+if [[ -z "$backup_dir" ]]; then
+  backup_dir="$(latest_backup_dir || true)"
+  [[ -n "$backup_dir" ]] || die "No backups found under $BACKUP_ROOT"
+fi
+[[ -f "$backup_dir/manifest.json" ]] || die "Backup manifest not found: $backup_dir/manifest.json"
+
+"$PYTHON_BIN" - "$backup_dir/manifest.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+print(f"==> Backup: {sys.argv[1]}")
+print(f"    Action : {m.get('action')}")
+print(f"    Created: {m.get('createdAt')}")
+print(f"    Entries: {len(m.get('entries', []))}")
+PY
+
+if [[ -n "$dry_run" ]]; then
+  log "Dry run — no files will be modified"
+fi
+restore_backup_dir "$backup_dir" "$dry_run"
+if [[ -z "$dry_run" ]]; then
+  log "Restore complete. Re-login (or restart plasmashell/Plasma apps) to reload settings."
+fi

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+  <defs>
+    <linearGradient id="active" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4944"/><stop offset="1" stop-color="#3c3b37"/>
+    </linearGradient>
+    <linearGradient id="inactive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a5852"/><stop offset="1" stop-color="#4a4944"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="240" fill="#f2f1f0"/>
+  <!-- Active titlebar prototype (design reference only; window decoration is Phase 3). -->
+  <rect x="24" y="24" width="672" height="30" rx="6" fill="url(#active)"/>
+  <rect x="24" y="24" width="672" height="1" fill="#f07746" opacity="0.55"/>
+  <circle cx="44" cy="39" r="9" fill="#f07746"/>
+  <path d="M 40.5 35.5 L 47.5 42.5 M 47.5 35.5 L 40.5 42.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="68" cy="39" r="9" fill="#2c2b29" fill-opacity="0.55" stroke="#d6d2c9" stroke-opacity="0.45"/>
+  <path d="M 63.5 43 H 72.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="92" cy="39" r="9" fill="#2c2b29" fill-opacity="0.55" stroke="#d6d2c9" stroke-opacity="0.45"/>
+  <rect x="87.5" y="34.5" width="9" height="9" rx="1" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="360" y="44" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="15" font-weight="600" fill="#ffffff">Unity Ambiance — Active</text>
+  <rect x="24" y="74" width="672" height="30" rx="6" fill="url(#inactive)"/>
+  <circle cx="44" cy="89" r="9" fill="#77736e"/>
+  <path d="M 40.5 85.5 L 47.5 92.5 M 47.5 85.5 L 40.5 92.5" stroke="#d6d2c9" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="68" cy="89" r="9" fill="#3c3b37" fill-opacity="0.5" stroke="#d6d2c9" stroke-opacity="0.3"/>
+  <path d="M 63.5 93 H 72.5" stroke="#d6d2c9" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="92" cy="89" r="9" fill="#3c3b37" fill-opacity="0.5" stroke="#d6d2c9" stroke-opacity="0.3"/>
+  <rect x="87.5" y="84.5" width="9" height="9" rx="1" fill="none" stroke="#d6d2c9" stroke-width="1.4"/>
+  <text x="360" y="94" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="15" font-weight="500" fill="#d6d2c9">Unity Ambiance — Inactive</text>
+  <rect x="24" y="124" width="672" height="92" rx="6" fill="#ffffff" stroke="#beb9b3"/>
+  <rect x="24" y="124" width="672" height="30" rx="6" fill="url(#active)"/>
+  <text x="360" y="144" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="15" font-weight="600" fill="#ffffff">Window content preview</text>
+  <text x="48" y="180" font-family="Noto Sans, sans-serif" font-size="13" fill="#333333">Primary text #333333 on base #FFFFFF — contrast 12.63:1</text>
+  <text x="48" y="200" font-family="Noto Sans, sans-serif" font-size="12" fill="#67635e">Secondary text #67635E on base #FFFFFF — contrast 5.96:1</text>
+  <rect x="590" y="180" width="80" height="24" rx="3" fill="#c23c0e"/>
+  <text x="630" y="196" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="11" font-weight="500" fill="#ffffff">Selected</text>
+</svg>

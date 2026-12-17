@@ -1,0 +1,46 @@
+# Managed by Unity Ambiance for KDE Plasma 6 (--lim).
+# Sourced by the Plasma session before KWin/Plasma start. Removed by uninstall/restore.
+unity_ambiance_qt_plugins='/home/serhii/.local/share/unity-ambiance/qt6/plugins'
+case ":${QT_PLUGIN_PATH:-}:" in
+  *":${unity_ambiance_qt_plugins}:"*) ;;
+  *) export QT_PLUGIN_PATH="${unity_ambiance_qt_plugins}${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}" ;;
+esac
+unset unity_ambiance_qt_plugins
+
+# Prefer the Wayland GTK3 AppMenu module when installed; drop conflicting X11 module names.
+_unity_ambiance_has_wayland_mod=0
+for _unity_ambiance_so in   /usr/lib/*/gtk-3.0/modules/libappmenu-gtk-module-wayland.so   /usr/lib/gtk-3.0/modules/libappmenu-gtk-module-wayland.so   /usr/lib64/gtk-3.0/modules/libappmenu-gtk-module-wayland.so   /usr/local/lib*/gtk-3.0/modules/libappmenu-gtk-module-wayland.so; do
+  if [ -e "$_unity_ambiance_so" ]; then
+    _unity_ambiance_has_wayland_mod=1
+    break
+  fi
+done
+_unity_ambiance_gtk_modules=""
+_unity_ambiance_gtk_has_wayland=0
+_unity_ambiance_old_ifs="$IFS"
+IFS=':'
+for _unity_ambiance_mod in ${GTK_MODULES:-}; do
+  case "$_unity_ambiance_mod" in
+    ""|appmenu-gtk-module|appmenu-gtk3-module) ;;
+    appmenu-gtk-module-wayland)
+      if [ "$_unity_ambiance_has_wayland_mod" -eq 1 ]; then
+        _unity_ambiance_gtk_has_wayland=1
+        _unity_ambiance_gtk_modules="${_unity_ambiance_gtk_modules:+$_unity_ambiance_gtk_modules:}$_unity_ambiance_mod"
+      fi
+      ;;
+    *)
+      _unity_ambiance_gtk_modules="${_unity_ambiance_gtk_modules:+$_unity_ambiance_gtk_modules:}$_unity_ambiance_mod"
+      ;;
+  esac
+done
+IFS="$_unity_ambiance_old_ifs"
+if [ "$_unity_ambiance_has_wayland_mod" -eq 1 ] && [ "$_unity_ambiance_gtk_has_wayland" -eq 0 ]; then
+  _unity_ambiance_gtk_modules="${_unity_ambiance_gtk_modules:+$_unity_ambiance_gtk_modules:}appmenu-gtk-module-wayland"
+fi
+if [ -n "$_unity_ambiance_gtk_modules" ]; then
+  export GTK_MODULES="$_unity_ambiance_gtk_modules"
+else
+  unset GTK_MODULES
+fi
+export UBUNTU_MENUPROXY=1
+unset _unity_ambiance_gtk_modules _unity_ambiance_gtk_has_wayland _unity_ambiance_has_wayland_mod _unity_ambiance_so _unity_ambiance_old_ifs _unity_ambiance_mod

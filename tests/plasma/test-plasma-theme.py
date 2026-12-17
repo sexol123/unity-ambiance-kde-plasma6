@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Verify Plasma 6 Styles (UnityAmbiance6 and UnityAmbiance6-Dark) dark-shell consistency."""
+from __future__ import annotations
+
+import gzip
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def parse_ini(text: str) -> dict[str, dict[str, str]]:
+    sections: dict[str, dict[str, str]] = {}
+    cur = ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith(";"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            cur = line[1:-1]
+            sections.setdefault(cur, {})
+        elif "=" in line:
+            k, v = line.split("=", 1)
+            sections.setdefault(cur, {})[k.strip()] = v.strip()
+    return sections
+
+
+def read_svg(style: str, rel: str) -> tuple[str, ET.Element]:
+    path = ROOT / "plasma" / style / rel
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        text = fh.read()
+    return text, ET.fromstring(text)
+
+
+def main() -> None:
+    expected_panel = {
+        "UnityAmbiance6": "#3c3b37",
+        "UnityAmbiance6-Dark": "#2c2b29",
+    }
+    checks = 0
+
+    for style in ("UnityAmbiance6", "UnityAmbiance6-Dark"):
+        colors_ini = parse_ini((ROOT / "plasma" / style / "colors").read_text(encoding="utf-8"))
+        win = colors_ini.get("Colors:Window", {})
+        assert win.get("BackgroundNormal") == "65,64,59", f"{style}: expected dark Window bg, got {win.get('BackgroundNormal')}"
+        assert win.get("ForegroundNormal") == "235,235,235", f"{style}: expected light Window fg, got {win.get('ForegroundNormal')}"
+        checks += 2
+
+        _, tasks_root = read_svg(style, "widgets/tasks.svgz")
+        for suffix in ("bottom", "top", "left", "right"):
+            gid = f"group-expander-{suffix}"
+            el = next((e for e in tasks_root.iter() if e.get("id") == gid), None)
+            assert el is not None and el.tag.split("}")[-1] == "g", f"{style}: {gid} missing or not <g>"
+            rect = next((c for c in el if c.tag.split("}")[-1] == "rect"), None)
+            assert rect is not None and rect.get("width") == "16" and rect.get("height") == "16", (
+                f"{style}: {gid} must have 16x16 bounding rect"
+            )
+            checks += 2
+        norm_center = next((e for e in tasks_root.iter() if e.get("id") == "normal-center"), None)
+        assert norm_center is not None and any(
+            c.get("fill-opacity") == "0" for c in norm_center
+        ), f"{style}: normal-center task tile should be transparent (no opaque stripes)"
+        west_focus_left = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-left"), None)
+        assert west_focus_left is not None and any(
+            c.tag.split("}")[-1] == "rect" and c.get("x") == "0" and c.get("width") == "3"
+            for c in west_focus_left
+        ), f"{style}: west-focus-left should carry outer-left 3px indicator"
+        checks += 2
+
+        _, heading_root = read_svg(style, "widgets/plasmoidheading.svgz")
+        footer = next((e for e in heading_root.iter() if e.get("id") == "footer-center"), None)
+        assert footer is not None, f"{style}: missing footer-center"
+        footer_fills = [c.get("fill", "").lower() for c in footer.iter() if c.get("fill")]
+        assert "#41403b" in footer_fills and "#f2f1f0" not in footer_fills, (
+            f"{style}: footer-center should be dark #41403b, got {footer_fills}"
+        )
+        for edge_id in ("footer-top", "header-bottom"):
+            edge = next((e for e in heading_root.iter() if e.get("id") == edge_id), None)
+            assert edge is not None and not any(
+                c.get("stroke") and c.get("stroke") != "none" for c in edge.iter()
+            ), f"{style}: plasmoidheading {edge_id} must be borderless"
+        checks += 2
+
+        panel_text, panel_root = read_svg(style, "widgets/panel-background.svgz")
+        center = next((e for e in panel_root.iter() if e.get("id") == "center"), None)
+        assert center is not None, f"{style}: missing panel-background center"
+        panel_fills = [c.get("fill", "").lower() for c in center.iter() if c.get("fill")]
+        assert expected_panel[style] in panel_fills, (
+            f"{style}: panel-background center expected {expected_panel[style]}, got {panel_fills}"
+        )
+        assert "url(#shadow-grad-" in panel_text, f"{style}: panel-background missing gradient shadows"
+        shadow_center = next((e for e in panel_root.iter() if e.get("id") == "shadow-center"), None)
+        assert shadow_center is not None and any(
+            c.get("fill-opacity") == "0" for c in shadow_center
+        ), f"{style}: panel-background shadow-center must be transparent"
+        top_margin = next((e for e in panel_root.iter() if e.get("id") == "hint-top-margin"), None)
+        assert top_margin is not None and top_margin.get("height") == "2", (
+            f"{style}: panel-background hint-top-margin should be height=2"
+        )
+        bottom_inset = next((e for e in panel_root.iter() if e.get("id") == "shadow-hint-bottom-inset"), None)
+        assert bottom_inset is not None and bottom_inset.get("height") == "6", (
+            f"{style}: panel-background shadow-hint-bottom-inset should be height=6"
+        )
+        checks += 5
+
+        timer_text, timer_root = read_svg(style, "widgets/timer.svgz")
+        digit = next((e for e in timer_root.iter() if e.get("id") == "0"), None)
+        assert digit is not None and "ColorScheme-Text" in digit.get("class", ""), (
+            f"{style}: timer digit should use ColorScheme-Text"
+        )
+        assert re.search(r"\.ColorScheme-Text\s*\{\s*color:#ebebeb", timer_text), (
+            f"{style}: timer ColorScheme-Text must be light (#ebebeb)"
+        )
+        checks += 2
+
+        plot_text, plot_root = read_svg(style, "widgets/plot-background.svgz")
+        plotbg = next((e for e in plot_root.iter() if e.get("id") == "plotbg"), None)
+        assert plotbg is not None and "ColorScheme-ViewBackground" in plotbg.get("class", ""), (
+            f"{style}: plotbg should use ColorScheme-ViewBackground"
+        )
+        assert re.search(r"\.ColorScheme-ViewBackground\s*\{\s*color:#2e2d2a", plot_text), (
+            f"{style}: plot-background ViewBackground must be dark (#2e2d2a)"
+        )
+        checks += 2
+
+        # Verify stroke-free 9-slice tiles (prevents QSvgRenderer boundsOnElement
+        # overflow and popup border tick marks).
+        for nine_rel in ("dialogs/background.svgz", "widgets/background.svgz", "widgets/button.svgz", "widgets/tabbar.svgz", "widgets/bar_meter_horizontal.svgz"):
+            _, nine_root = read_svg(style, nine_rel)
+            for el in nine_root.iter():
+                if el.tag.split("}")[-1] == "g" and any(
+                    (el.get("id") or "").endswith(sfx)
+                    for sfx in ("left", "right", "top", "bottom", "topleft", "topright", "bottomleft", "bottomright", "center")
+                ):
+                    assert not any(
+                        c.get("stroke") and c.get("stroke") != "none" for c in el.iter()
+                    ), f"{style}: {nine_rel} #{el.get('id')} must use stroke-free filled borders"
+            checks += 1
+
+        # TabBar: north-active-tab underline faces content at the bottom, with transparent body.
+        _, tab_root = read_svg(style, "widgets/tabbar.svgz")
+        north_bottom = next((e for e in tab_root.iter() if e.get("id") == "north-active-tab-bottom"), None)
+        north_center = next((e for e in tab_root.iter() if e.get("id") == "north-active-tab-center"), None)
+        assert north_bottom is not None and any(c.tag.split("}")[-1] == "rect" for c in north_bottom), (
+            f"{style}: north-active-tab-bottom must carry accent underline rect"
+        )
+        assert north_center is not None and any(c.get("fill-opacity") == "0" for c in north_center), (
+            f"{style}: north-active-tab-center must be transparent"
+        )
+        checks += 2
+
+        # Progress bar (bar_meter_horizontal): seamless 9-slice groups + 6x6 bar-size hint.
+        _, bar_root = read_svg(style, "widgets/bar_meter_horizontal.svgz")
+        bar_c = next((e for e in bar_root.iter() if e.get("id") == "bar-active-center"), None)
+        bar_hint = next((e for e in bar_root.iter() if e.get("id") == "hint-bar-size"), None)
+        assert bar_c is not None and bar_c.tag.split("}")[-1] == "g", f"{style}: bar-active-center must be 9-slice <g>"
+        assert bar_hint is not None and bar_hint.get("height") == "6", f"{style}: bar_meter hint-bar-size should be height=6"
+        checks += 2
+
+        # Switch, Slider & RadioButton visual polish checks.
+        _, sw_root = read_svg(style, "widgets/switch.svgz")
+        sw_hint = next((e for e in sw_root.iter() if e.get("id") == "hint-bar-size"), None)
+        assert sw_hint is not None and sw_hint.get("width") == "38" and sw_hint.get("height") == "20", (
+            f"{style}: switch hint-bar-size expected 38x20"
+        )
+        _, sl_root = read_svg(style, "widgets/slider.svgz")
+        sl_handle = next((e for e in sl_root.iter() if e.get("id") == "horizontal-slider-handle"), None)
+        assert sl_handle is not None and any(
+            (c.get("fill") or "").lower() == "#f2f1f0" for c in sl_handle.iter()
+        ), f"{style}: slider handle should be crisp light #f2f1f0"
+        _, rb_root = read_svg(style, "widgets/radiobutton.svgz")
+        rb_norm = next((e for e in rb_root.iter() if e.get("id") == "normal"), None)
+        assert rb_norm is not None and any(
+            (c.get("stroke") or "").lower() == "#8c877e" for c in rb_norm.iter()
+        ), f"{style}: radiobutton normal must have visible #8c877e ring"
+        checks += 3
+
+    print(f"Plasma theme tests: PASS ({checks} assertions)")
+
+
+if __name__ == "__main__":
+    main()

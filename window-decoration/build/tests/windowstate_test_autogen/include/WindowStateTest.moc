@@ -1,0 +1,1248 @@
+/****************************************************************************
+** Meta object code from reading C++ file 'WindowStateTest.cc'
+**
+** Created by: The Qt Meta Object Compiler version 69 (Qt 6.10.2)
+**
+** WARNING! All changes made in this file will be lost!
+*****************************************************************************/
+
+#include <QtCore/qmetatype.h>
+#include <QtCore/QList>
+
+#include <QtCore/qtmochelpers.h>
+
+#include <memory>
+
+
+#include <QtCore/qxptype_traits.h>
+#if !defined(Q_MOC_OUTPUT_REVISION)
+#error "The header file 'WindowStateTest.cc' doesn't include <QObject>."
+#elif Q_MOC_OUTPUT_REVISION != 69
+#error "This file was generated using the moc from 6.10.2. It"
+#error "cannot be used with the include files from this version of Qt."
+#error "(The moc has changed too much.)"
+#endif
+
+#ifndef Q_CONSTINIT
+#define Q_CONSTINIT
+#endif
+
+QT_WARNING_PUSH
+QT_WARNING_DISABLE_DEPRECATED
+QT_WARNING_DISABLE_GCC("-Wuseless-cast")
+namespace {
+struct qt_meta_tag_ZN4KWin4TileE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto KWin::Tile::qt_create_metaobjectdata<qt_meta_tag_ZN4KWin4TileE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "KWin::Tile",
+        "relativeGeometryChanged",
+        "",
+        "relativeGeometry",
+        "QRectF"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+        // Signal 'relativeGeometryChanged'
+        QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+    };
+    QtMocHelpers::UintData qt_properties {
+        // property 'relativeGeometry'
+        QtMocHelpers::PropertyData<QRectF>(3, 0x80000000 | 4, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag, 0),
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<Tile, qt_meta_tag_ZN4KWin4TileE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject KWin::Tile::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin4TileE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin4TileE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN4KWin4TileE_t>.metaTypes,
+    nullptr
+} };
+
+void KWin::Tile::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<Tile *>(_o);
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->relativeGeometryChanged(); break;
+        default: ;
+        }
+    }
+    if (_c == QMetaObject::IndexOfMethod) {
+        if (QtMocHelpers::indexOfMethod<void (Tile::*)()>(_a, &Tile::relativeGeometryChanged, 0))
+            return;
+    }
+    if (_c == QMetaObject::ReadProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: *reinterpret_cast<QRectF*>(_v) = _t->m_region; break;
+        default: break;
+        }
+    }
+    if (_c == QMetaObject::WriteProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0:
+            if (QtMocHelpers::setProperty(_t->m_region, *reinterpret_cast<QRectF*>(_v)))
+                Q_EMIT _t->relativeGeometryChanged();
+            break;
+        default: break;
+        }
+    }
+}
+
+const QMetaObject *KWin::Tile::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *KWin::Tile::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin4TileE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int KWin::Tile::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 1)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 1;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 1)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 1;
+    }
+    if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
+            || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
+            || _c == QMetaObject::RegisterPropertyMetaType) {
+        qt_static_metacall(this, _c, _id, _a);
+        _id -= 1;
+    }
+    return _id;
+}
+
+// SIGNAL 0
+void KWin::Tile::relativeGeometryChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, nullptr);
+}
+namespace {
+struct qt_meta_tag_ZN4KWin13QuickRootTileE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto KWin::QuickRootTile::qt_create_metaobjectdata<qt_meta_tag_ZN4KWin13QuickRootTileE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "KWin::QuickRootTile"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<QuickRootTile, qt_meta_tag_ZN4KWin13QuickRootTileE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject KWin::QuickRootTile::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin13QuickRootTileE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin13QuickRootTileE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN4KWin13QuickRootTileE_t>.metaTypes,
+    nullptr
+} };
+
+void KWin::QuickRootTile::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<QuickRootTile *>(_o);
+    (void)_t;
+    (void)_c;
+    (void)_id;
+    (void)_a;
+}
+
+const QMetaObject *KWin::QuickRootTile::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *KWin::QuickRootTile::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin13QuickRootTileE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int KWin::QuickRootTile::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    return _id;
+}
+namespace {
+struct qt_meta_tag_ZN4KWin13WaylandWindowE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto KWin::WaylandWindow::qt_create_metaobjectdata<qt_meta_tag_ZN4KWin13WaylandWindowE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "KWin::WaylandWindow",
+        "closed",
+        "",
+        "readyForPaintingChanged",
+        "tileChanged",
+        "KWin::Tile*",
+        "tile",
+        "requestedTileChanged",
+        "frameGeometryAboutToChange",
+        "frameGeometryChanged",
+        "maximizedAboutToChange",
+        "mode",
+        "maximizedChanged",
+        "fullScreenChanged",
+        "interactiveMoveResizeStepped",
+        "QRectF",
+        "geometry",
+        "interactiveMoveResizeStarted",
+        "interactiveMoveResizeFinished",
+        "desktops",
+        "QList<QObject*>"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+        // Signal 'closed'
+        QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'readyForPaintingChanged'
+        QtMocHelpers::SignalData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'tileChanged'
+        QtMocHelpers::SignalData<void(KWin::Tile *)>(4, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 5, 6 },
+        }}),
+        // Signal 'requestedTileChanged'
+        QtMocHelpers::SignalData<void()>(7, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'frameGeometryAboutToChange'
+        QtMocHelpers::SignalData<void()>(8, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'frameGeometryChanged'
+        QtMocHelpers::SignalData<void()>(9, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'maximizedAboutToChange'
+        QtMocHelpers::SignalData<void(int)>(10, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 11 },
+        }}),
+        // Signal 'maximizedChanged'
+        QtMocHelpers::SignalData<void()>(12, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'fullScreenChanged'
+        QtMocHelpers::SignalData<void()>(13, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'interactiveMoveResizeStepped'
+        QtMocHelpers::SignalData<void(const QRectF &)>(14, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 15, 16 },
+        }}),
+        // Signal 'interactiveMoveResizeStarted'
+        QtMocHelpers::SignalData<void()>(17, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'interactiveMoveResizeFinished'
+        QtMocHelpers::SignalData<void()>(18, 2, QMC::AccessPublic, QMetaType::Void),
+    };
+    QtMocHelpers::UintData qt_properties {
+        // property 'desktops'
+        QtMocHelpers::PropertyData<QList<QObject*>>(19, 0x80000000 | 20, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag),
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<WaylandWindow, qt_meta_tag_ZN4KWin13WaylandWindowE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject KWin::WaylandWindow::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin13WaylandWindowE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin13WaylandWindowE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN4KWin13WaylandWindowE_t>.metaTypes,
+    nullptr
+} };
+
+void KWin::WaylandWindow::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<WaylandWindow *>(_o);
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->closed(); break;
+        case 1: _t->readyForPaintingChanged(); break;
+        case 2: _t->tileChanged((*reinterpret_cast<std::add_pointer_t<KWin::Tile*>>(_a[1]))); break;
+        case 3: _t->requestedTileChanged(); break;
+        case 4: _t->frameGeometryAboutToChange(); break;
+        case 5: _t->frameGeometryChanged(); break;
+        case 6: _t->maximizedAboutToChange((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 7: _t->maximizedChanged(); break;
+        case 8: _t->fullScreenChanged(); break;
+        case 9: _t->interactiveMoveResizeStepped((*reinterpret_cast<std::add_pointer_t<QRectF>>(_a[1]))); break;
+        case 10: _t->interactiveMoveResizeStarted(); break;
+        case 11: _t->interactiveMoveResizeFinished(); break;
+        default: ;
+        }
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        switch (_id) {
+        default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
+        case 2:
+            switch (*reinterpret_cast<int*>(_a[1])) {
+            default: *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType(); break;
+            case 0:
+                *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType::fromType< KWin::Tile* >(); break;
+            }
+            break;
+        }
+    }
+    if (_c == QMetaObject::IndexOfMethod) {
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::closed, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::readyForPaintingChanged, 1))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)(KWin::Tile * )>(_a, &WaylandWindow::tileChanged, 2))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::requestedTileChanged, 3))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::frameGeometryAboutToChange, 4))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::frameGeometryChanged, 5))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)(int )>(_a, &WaylandWindow::maximizedAboutToChange, 6))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::maximizedChanged, 7))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::fullScreenChanged, 8))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)(const QRectF & )>(_a, &WaylandWindow::interactiveMoveResizeStepped, 9))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::interactiveMoveResizeStarted, 10))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (WaylandWindow::*)()>(_a, &WaylandWindow::interactiveMoveResizeFinished, 11))
+            return;
+    }
+    if (_c == QMetaObject::RegisterPropertyMetaType) {
+        switch (_id) {
+        default: *reinterpret_cast<int*>(_a[0]) = -1; break;
+        case 0:
+            *reinterpret_cast<int*>(_a[0]) = qRegisterMetaType< QList<QObject*> >(); break;
+        }
+    }
+    if (_c == QMetaObject::ReadProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: *reinterpret_cast<QList<QObject*>*>(_v) = _t->m_desktops; break;
+        default: break;
+        }
+    }
+    if (_c == QMetaObject::WriteProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: QtMocHelpers::setProperty(_t->m_desktops, *reinterpret_cast<QList<QObject*>*>(_v)); break;
+        default: break;
+        }
+    }
+}
+
+const QMetaObject *KWin::WaylandWindow::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *KWin::WaylandWindow::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN4KWin13WaylandWindowE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int KWin::WaylandWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 12)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 12;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 12)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 12;
+    }
+    if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
+            || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
+            || _c == QMetaObject::RegisterPropertyMetaType) {
+        qt_static_metacall(this, _c, _id, _a);
+        _id -= 1;
+    }
+    return _id;
+}
+
+// SIGNAL 0
+void KWin::WaylandWindow::closed()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, nullptr);
+}
+
+// SIGNAL 1
+void KWin::WaylandWindow::readyForPaintingChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 1, nullptr);
+}
+
+// SIGNAL 2
+void KWin::WaylandWindow::tileChanged(KWin::Tile * _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 2, nullptr, _t1);
+}
+
+// SIGNAL 3
+void KWin::WaylandWindow::requestedTileChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, nullptr);
+}
+
+// SIGNAL 4
+void KWin::WaylandWindow::frameGeometryAboutToChange()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, nullptr);
+}
+
+// SIGNAL 5
+void KWin::WaylandWindow::frameGeometryChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, nullptr);
+}
+
+// SIGNAL 6
+void KWin::WaylandWindow::maximizedAboutToChange(int _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 6, nullptr, _t1);
+}
+
+// SIGNAL 7
+void KWin::WaylandWindow::maximizedChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 7, nullptr);
+}
+
+// SIGNAL 8
+void KWin::WaylandWindow::fullScreenChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 8, nullptr);
+}
+
+// SIGNAL 9
+void KWin::WaylandWindow::interactiveMoveResizeStepped(const QRectF & _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 9, nullptr, _t1);
+}
+
+// SIGNAL 10
+void KWin::WaylandWindow::interactiveMoveResizeStarted()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, nullptr);
+}
+
+// SIGNAL 11
+void KWin::WaylandWindow::interactiveMoveResizeFinished()
+{
+    QMetaObject::activate(this, &staticMetaObject, 11, nullptr);
+}
+namespace {
+struct qt_meta_tag_ZN13NativeDesktopE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto NativeDesktop::qt_create_metaobjectdata<qt_meta_tag_ZN13NativeDesktopE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "NativeDesktop"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<NativeDesktop, qt_meta_tag_ZN13NativeDesktopE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject NativeDesktop::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN13NativeDesktopE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN13NativeDesktopE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN13NativeDesktopE_t>.metaTypes,
+    nullptr
+} };
+
+void NativeDesktop::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<NativeDesktop *>(_o);
+    (void)_t;
+    (void)_c;
+    (void)_id;
+    (void)_a;
+}
+
+const QMetaObject *NativeDesktop::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *NativeDesktop::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN13NativeDesktopE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int NativeDesktop::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    return _id;
+}
+namespace {
+struct qt_meta_tag_ZN13DesktopWindowE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto DesktopWindow::qt_create_metaobjectdata<qt_meta_tag_ZN13DesktopWindowE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "DesktopWindow",
+        "desktops",
+        "QList<NativeDesktop*>"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+    };
+    QtMocHelpers::UintData qt_properties {
+        // property 'desktops'
+        QtMocHelpers::PropertyData<QList<NativeDesktop*>>(1, 0x80000000 | 2, QMC::DefaultPropertyFlags | QMC::Writable | QMC::EnumOrFlag | QMC::StdCppSet),
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<DesktopWindow, qt_meta_tag_ZN13DesktopWindowE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject DesktopWindow::staticMetaObject = { {
+    QMetaObject::SuperData::link<KWin::WaylandWindow::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN13DesktopWindowE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN13DesktopWindowE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN13DesktopWindowE_t>.metaTypes,
+    nullptr
+} };
+
+void DesktopWindow::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<DesktopWindow *>(_o);
+    if (_c == QMetaObject::RegisterPropertyMetaType) {
+        switch (_id) {
+        default: *reinterpret_cast<int*>(_a[0]) = -1; break;
+        case 0:
+            *reinterpret_cast<int*>(_a[0]) = qRegisterMetaType< QList<NativeDesktop*> >(); break;
+        }
+    }
+    if (_c == QMetaObject::ReadProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: *reinterpret_cast<QList<NativeDesktop*>*>(_v) = _t->desktops(); break;
+        default: break;
+        }
+    }
+    if (_c == QMetaObject::WriteProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: _t->setDesktops(*reinterpret_cast<QList<NativeDesktop*>*>(_v)); break;
+        default: break;
+        }
+    }
+}
+
+const QMetaObject *DesktopWindow::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *DesktopWindow::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN13DesktopWindowE_t>.strings))
+        return static_cast<void*>(this);
+    return KWin::WaylandWindow::qt_metacast(_clname);
+}
+
+int DesktopWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = KWin::WaylandWindow::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
+            || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty
+            || _c == QMetaObject::RegisterPropertyMetaType) {
+        qt_static_metacall(this, _c, _id, _a);
+        _id -= 1;
+    }
+    return _id;
+}
+namespace {
+struct qt_meta_tag_ZN15NativeRectangleE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto NativeRectangle::qt_create_metaobjectdata<qt_meta_tag_ZN15NativeRectangleE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "NativeRectangle",
+        "x",
+        "y",
+        "width",
+        "height"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+    };
+    QtMocHelpers::UintData qt_properties {
+        // property 'x'
+        QtMocHelpers::PropertyData<double>(1, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable),
+        // property 'y'
+        QtMocHelpers::PropertyData<double>(2, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable),
+        // property 'width'
+        QtMocHelpers::PropertyData<double>(3, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable),
+        // property 'height'
+        QtMocHelpers::PropertyData<double>(4, QMetaType::Double, QMC::DefaultPropertyFlags | QMC::Writable),
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<NativeRectangle, qt_meta_tag_ZN15NativeRectangleE_t>(QMC::PropertyAccessInStaticMetaCall, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject NativeRectangle::staticMetaObject = { {
+    nullptr,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN15NativeRectangleE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN15NativeRectangleE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN15NativeRectangleE_t>.metaTypes,
+    nullptr
+} };
+
+void NativeRectangle::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = reinterpret_cast<NativeRectangle *>(_o);
+    if (_c == QMetaObject::ReadProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: *reinterpret_cast<double*>(_v) = _t->x; break;
+        case 1: *reinterpret_cast<double*>(_v) = _t->y; break;
+        case 2: *reinterpret_cast<double*>(_v) = _t->width; break;
+        case 3: *reinterpret_cast<double*>(_v) = _t->height; break;
+        default: break;
+        }
+    }
+    if (_c == QMetaObject::WriteProperty) {
+        void *_v = _a[0];
+        switch (_id) {
+        case 0: QtMocHelpers::setProperty(_t->x, *reinterpret_cast<double*>(_v)); break;
+        case 1: QtMocHelpers::setProperty(_t->y, *reinterpret_cast<double*>(_v)); break;
+        case 2: QtMocHelpers::setProperty(_t->width, *reinterpret_cast<double*>(_v)); break;
+        case 3: QtMocHelpers::setProperty(_t->height, *reinterpret_cast<double*>(_v)); break;
+        default: break;
+        }
+    }
+}
+namespace {
+struct qt_meta_tag_ZN14ScopeWorkspaceE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto ScopeWorkspace::qt_create_metaobjectdata<qt_meta_tag_ZN14ScopeWorkspaceE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "ScopeWorkspace",
+        "outputRemoved",
+        "",
+        "output",
+        "outputAdded",
+        "outputsChanged",
+        "desktopsChanged",
+        "desktopLayoutChanged"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+        // Signal 'outputRemoved'
+        QtMocHelpers::SignalData<void(QObject *)>(1, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QObjectStar, 3 },
+        }}),
+        // Signal 'outputAdded'
+        QtMocHelpers::SignalData<void(QObject *)>(4, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::QObjectStar, 3 },
+        }}),
+        // Signal 'outputsChanged'
+        QtMocHelpers::SignalData<void()>(5, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'desktopsChanged'
+        QtMocHelpers::SignalData<void()>(6, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'desktopLayoutChanged'
+        QtMocHelpers::SignalData<void()>(7, 2, QMC::AccessPublic, QMetaType::Void),
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<ScopeWorkspace, qt_meta_tag_ZN14ScopeWorkspaceE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject ScopeWorkspace::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN14ScopeWorkspaceE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN14ScopeWorkspaceE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN14ScopeWorkspaceE_t>.metaTypes,
+    nullptr
+} };
+
+void ScopeWorkspace::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<ScopeWorkspace *>(_o);
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->outputRemoved((*reinterpret_cast<std::add_pointer_t<QObject*>>(_a[1]))); break;
+        case 1: _t->outputAdded((*reinterpret_cast<std::add_pointer_t<QObject*>>(_a[1]))); break;
+        case 2: _t->outputsChanged(); break;
+        case 3: _t->desktopsChanged(); break;
+        case 4: _t->desktopLayoutChanged(); break;
+        default: ;
+        }
+    }
+    if (_c == QMetaObject::IndexOfMethod) {
+        if (QtMocHelpers::indexOfMethod<void (ScopeWorkspace::*)(QObject * )>(_a, &ScopeWorkspace::outputRemoved, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (ScopeWorkspace::*)(QObject * )>(_a, &ScopeWorkspace::outputAdded, 1))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (ScopeWorkspace::*)()>(_a, &ScopeWorkspace::outputsChanged, 2))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (ScopeWorkspace::*)()>(_a, &ScopeWorkspace::desktopsChanged, 3))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (ScopeWorkspace::*)()>(_a, &ScopeWorkspace::desktopLayoutChanged, 4))
+            return;
+    }
+}
+
+const QMetaObject *ScopeWorkspace::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *ScopeWorkspace::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN14ScopeWorkspaceE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int ScopeWorkspace::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 5)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 5;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 5)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 5;
+    }
+    return _id;
+}
+
+// SIGNAL 0
+void ScopeWorkspace::outputRemoved(QObject * _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 0, nullptr, _t1);
+}
+
+// SIGNAL 1
+void ScopeWorkspace::outputAdded(QObject * _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 1, nullptr, _t1);
+}
+
+// SIGNAL 2
+void ScopeWorkspace::outputsChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 2, nullptr);
+}
+
+// SIGNAL 3
+void ScopeWorkspace::desktopsChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, nullptr);
+}
+
+// SIGNAL 4
+void ScopeWorkspace::desktopLayoutChanged()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, nullptr);
+}
+namespace {
+struct qt_meta_tag_ZN15WindowStateTestE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto WindowStateTest::qt_create_metaobjectdata<qt_meta_tag_ZN15WindowStateTestE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "WindowStateTest",
+        "initTestCase",
+        "",
+        "init",
+        "conflictingScriptDisablesRestorationWithoutChangingPreference",
+        "defaultsAndSettingsCopy",
+        "additionalWindowPlacement_data",
+        "additionalWindowPlacement",
+        "additionalWindowPolicyIsRecheckedAtFirstFrame_data",
+        "additionalWindowPolicyIsRecheckedAtFirstFrame",
+        "additionalWindowWaitsForWorkspace_data",
+        "additionalWindowWaitsForWorkspace",
+        "missingWorkspaceNeverAppliesSavedPlacement",
+        "siblingAppearsAfterPreparation",
+        "disabledDoesNotCreateOrDiscoverAnything",
+        "topologyMonitoringFollowsActiveControllers",
+        "mappedWindowStartsTrackingWithoutRestoration",
+        "defaultPolicyKeepsTheOpeningDesktop",
+        "snapRestorationSettings",
+        "restoresWithCurrentPolicy_data",
+        "restoresWithCurrentPolicy",
+        "resizeOtherTiledWindowsPolicy",
+        "turningOffDesktopBeforeMappingReleasesPreparation",
+        "disablingPreparationIgnoresDeletedDesktops_data",
+        "disablingPreparationIgnoresDeletedDesktops",
+        "policySettingsRoundTripAndInheritThroughExceptions",
+        "lateOptionsApplyAtFirstFrame_data",
+        "lateOptionsApplyAtFirstFrame",
+        "identifiesApplicationsAndTags",
+        "windowPositionExceptions",
+        "lateAppIdRestoresAtFirstFrameWithoutRestartingPreparation",
+        "capturesNativeValuesAndRoundTrips",
+        "rejectsUnsupportedStateVersions",
+        "capturesNativeTileBindings",
+        "keepsTileBindingWhenCloseCleanupClearsTheProperty",
+        "persistsQuickTileProportions_data",
+        "persistsQuickTileProportions",
+        "preservesQuickTileModeWhenAnOuterEdgeIsResized",
+        "rejectsInvalidQuickTileProportions",
+        "remembersResizedTileBeforeCloseCleanup_data",
+        "remembersResizedTileBeforeCloseCleanup",
+        "quickTileProportionsRequireUserResize_data",
+        "quickTileProportionsRequireUserResize",
+        "resizeIndividualFrameBackToSharedTile_data",
+        "resizeIndividualFrameBackToSharedTile",
+        "reenableRetainsOnlyMatchingCustomTile_data",
+        "reenableRetainsOnlyMatchingCustomTile",
+        "reenableRetainsCustomLayoutNormalSize_data",
+        "reenableRetainsCustomLayoutNormalSize",
+        "missingScriptProtectsSavedTile_data",
+        "missingScriptProtectsSavedTile",
+        "savesNormalSizeOnlyWithValidTileMetadata",
+        "remembersNormalSizeAcrossTilingAndMaximizing_data",
+        "remembersNormalSizeAcrossTilingAndMaximizing",
+        "preservesStoredNormalSizeDuringRestore",
+        "newSiblingSizeHint_data",
+        "newSiblingSizeHint",
+        "decorationlessControllerRespectsConflict_data",
+        "decorationlessControllerRespectsConflict",
+        "savesOnlyOnCloseAndSurvivesDecorationRemoval",
+        "disabledNeverRestoresOrWrites",
+        "restoresOnceAndRespectsDisabling",
+        "retriesWhenSynchronousScriptBecomesAvailable",
+        "userInteractionCancelsPendingRestore_data",
+        "userInteractionCancelsPendingRestore",
+        "applicationGeometryChangeDoesNotCancelPendingRestore",
+        "doesNotRetryExecutionFailure",
+        "preservesPreviousStateWhenRestoreFails_data",
+        "preservesPreviousStateWhenRestoreFails",
+        "newWindowStillSavesWithoutScript",
+        "siblingWindowsSaveInClosingOrder_data",
+        "siblingWindowsSaveInClosingOrder",
+        "snapshotBatchesWindowsAndCloseStillSyncs",
+        "successfulRestoreStillSavesCurrentState",
+        "restoresBeforeMappingSignalReturns",
+        "preparesDesktopBeforeMappingAndReleasesGuard",
+        "disablingBeforeMappingCancelsPreparation",
+        "retriesPreparationWhenScriptStartsBeforeMapping",
+        "preparationStopsAtLifecycleBoundary",
+        "preparationFailureIsNotRetried",
+        "preparationRetriesHaveABoundedBudget",
+        "configurationIdentityAndScopedStorage",
+        "reloadsStateWhenOpeningConfigurationChanges_data",
+        "reloadsStateWhenOpeningConfigurationChanges",
+        "siblingWindowsSaveAfterConfigurationChange_data",
+        "siblingWindowsSaveAfterConfigurationChange",
+        "manualPlacementAfterOutputRemoval_data",
+        "manualPlacementAfterOutputRemoval",
+        "saveAuthorizationIsScoped_data",
+        "saveAuthorizationIsScoped",
+        "snapshotsBeforeOutputEvacuation"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+        // Slot 'initTestCase'
+        QtMocHelpers::SlotData<void()>(1, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'init'
+        QtMocHelpers::SlotData<void()>(3, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'conflictingScriptDisablesRestorationWithoutChangingPreference'
+        QtMocHelpers::SlotData<void()>(4, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'defaultsAndSettingsCopy'
+        QtMocHelpers::SlotData<void()>(5, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'additionalWindowPlacement_data'
+        QtMocHelpers::SlotData<void()>(6, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'additionalWindowPlacement'
+        QtMocHelpers::SlotData<void()>(7, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'additionalWindowPolicyIsRecheckedAtFirstFrame_data'
+        QtMocHelpers::SlotData<void()>(8, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'additionalWindowPolicyIsRecheckedAtFirstFrame'
+        QtMocHelpers::SlotData<void()>(9, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'additionalWindowWaitsForWorkspace_data'
+        QtMocHelpers::SlotData<void()>(10, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'additionalWindowWaitsForWorkspace'
+        QtMocHelpers::SlotData<void()>(11, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'missingWorkspaceNeverAppliesSavedPlacement'
+        QtMocHelpers::SlotData<void()>(12, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'siblingAppearsAfterPreparation'
+        QtMocHelpers::SlotData<void()>(13, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'disabledDoesNotCreateOrDiscoverAnything'
+        QtMocHelpers::SlotData<void()>(14, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'topologyMonitoringFollowsActiveControllers'
+        QtMocHelpers::SlotData<void()>(15, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'mappedWindowStartsTrackingWithoutRestoration'
+        QtMocHelpers::SlotData<void()>(16, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'defaultPolicyKeepsTheOpeningDesktop'
+        QtMocHelpers::SlotData<void()>(17, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'snapRestorationSettings'
+        QtMocHelpers::SlotData<void()>(18, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'restoresWithCurrentPolicy_data'
+        QtMocHelpers::SlotData<void()>(19, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'restoresWithCurrentPolicy'
+        QtMocHelpers::SlotData<void()>(20, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'resizeOtherTiledWindowsPolicy'
+        QtMocHelpers::SlotData<void()>(21, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'turningOffDesktopBeforeMappingReleasesPreparation'
+        QtMocHelpers::SlotData<void()>(22, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'disablingPreparationIgnoresDeletedDesktops_data'
+        QtMocHelpers::SlotData<void()>(23, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'disablingPreparationIgnoresDeletedDesktops'
+        QtMocHelpers::SlotData<void()>(24, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'policySettingsRoundTripAndInheritThroughExceptions'
+        QtMocHelpers::SlotData<void()>(25, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'lateOptionsApplyAtFirstFrame_data'
+        QtMocHelpers::SlotData<void()>(26, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'lateOptionsApplyAtFirstFrame'
+        QtMocHelpers::SlotData<void()>(27, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'identifiesApplicationsAndTags'
+        QtMocHelpers::SlotData<void()>(28, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'windowPositionExceptions'
+        QtMocHelpers::SlotData<void()>(29, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'lateAppIdRestoresAtFirstFrameWithoutRestartingPreparation'
+        QtMocHelpers::SlotData<void()>(30, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'capturesNativeValuesAndRoundTrips'
+        QtMocHelpers::SlotData<void()>(31, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'rejectsUnsupportedStateVersions'
+        QtMocHelpers::SlotData<void()>(32, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'capturesNativeTileBindings'
+        QtMocHelpers::SlotData<void()>(33, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'keepsTileBindingWhenCloseCleanupClearsTheProperty'
+        QtMocHelpers::SlotData<void()>(34, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'persistsQuickTileProportions_data'
+        QtMocHelpers::SlotData<void()>(35, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'persistsQuickTileProportions'
+        QtMocHelpers::SlotData<void()>(36, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preservesQuickTileModeWhenAnOuterEdgeIsResized'
+        QtMocHelpers::SlotData<void()>(37, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'rejectsInvalidQuickTileProportions'
+        QtMocHelpers::SlotData<void()>(38, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'remembersResizedTileBeforeCloseCleanup_data'
+        QtMocHelpers::SlotData<void()>(39, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'remembersResizedTileBeforeCloseCleanup'
+        QtMocHelpers::SlotData<void()>(40, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'quickTileProportionsRequireUserResize_data'
+        QtMocHelpers::SlotData<void()>(41, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'quickTileProportionsRequireUserResize'
+        QtMocHelpers::SlotData<void()>(42, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'resizeIndividualFrameBackToSharedTile_data'
+        QtMocHelpers::SlotData<void()>(43, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'resizeIndividualFrameBackToSharedTile'
+        QtMocHelpers::SlotData<void()>(44, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'reenableRetainsOnlyMatchingCustomTile_data'
+        QtMocHelpers::SlotData<void()>(45, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'reenableRetainsOnlyMatchingCustomTile'
+        QtMocHelpers::SlotData<void()>(46, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'reenableRetainsCustomLayoutNormalSize_data'
+        QtMocHelpers::SlotData<void()>(47, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'reenableRetainsCustomLayoutNormalSize'
+        QtMocHelpers::SlotData<void()>(48, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'missingScriptProtectsSavedTile_data'
+        QtMocHelpers::SlotData<void()>(49, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'missingScriptProtectsSavedTile'
+        QtMocHelpers::SlotData<void()>(50, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'savesNormalSizeOnlyWithValidTileMetadata'
+        QtMocHelpers::SlotData<void()>(51, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'remembersNormalSizeAcrossTilingAndMaximizing_data'
+        QtMocHelpers::SlotData<void()>(52, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'remembersNormalSizeAcrossTilingAndMaximizing'
+        QtMocHelpers::SlotData<void()>(53, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preservesStoredNormalSizeDuringRestore'
+        QtMocHelpers::SlotData<void()>(54, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'newSiblingSizeHint_data'
+        QtMocHelpers::SlotData<void()>(55, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'newSiblingSizeHint'
+        QtMocHelpers::SlotData<void()>(56, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'decorationlessControllerRespectsConflict_data'
+        QtMocHelpers::SlotData<void()>(57, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'decorationlessControllerRespectsConflict'
+        QtMocHelpers::SlotData<void()>(58, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'savesOnlyOnCloseAndSurvivesDecorationRemoval'
+        QtMocHelpers::SlotData<void()>(59, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'disabledNeverRestoresOrWrites'
+        QtMocHelpers::SlotData<void()>(60, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'restoresOnceAndRespectsDisabling'
+        QtMocHelpers::SlotData<void()>(61, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'retriesWhenSynchronousScriptBecomesAvailable'
+        QtMocHelpers::SlotData<void()>(62, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'userInteractionCancelsPendingRestore_data'
+        QtMocHelpers::SlotData<void()>(63, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'userInteractionCancelsPendingRestore'
+        QtMocHelpers::SlotData<void()>(64, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'applicationGeometryChangeDoesNotCancelPendingRestore'
+        QtMocHelpers::SlotData<void()>(65, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'doesNotRetryExecutionFailure'
+        QtMocHelpers::SlotData<void()>(66, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preservesPreviousStateWhenRestoreFails_data'
+        QtMocHelpers::SlotData<void()>(67, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preservesPreviousStateWhenRestoreFails'
+        QtMocHelpers::SlotData<void()>(68, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'newWindowStillSavesWithoutScript'
+        QtMocHelpers::SlotData<void()>(69, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'siblingWindowsSaveInClosingOrder_data'
+        QtMocHelpers::SlotData<void()>(70, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'siblingWindowsSaveInClosingOrder'
+        QtMocHelpers::SlotData<void()>(71, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'snapshotBatchesWindowsAndCloseStillSyncs'
+        QtMocHelpers::SlotData<void()>(72, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'successfulRestoreStillSavesCurrentState'
+        QtMocHelpers::SlotData<void()>(73, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'restoresBeforeMappingSignalReturns'
+        QtMocHelpers::SlotData<void()>(74, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preparesDesktopBeforeMappingAndReleasesGuard'
+        QtMocHelpers::SlotData<void()>(75, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'disablingBeforeMappingCancelsPreparation'
+        QtMocHelpers::SlotData<void()>(76, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'retriesPreparationWhenScriptStartsBeforeMapping'
+        QtMocHelpers::SlotData<void()>(77, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preparationStopsAtLifecycleBoundary'
+        QtMocHelpers::SlotData<void()>(78, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preparationFailureIsNotRetried'
+        QtMocHelpers::SlotData<void()>(79, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'preparationRetriesHaveABoundedBudget'
+        QtMocHelpers::SlotData<void()>(80, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'configurationIdentityAndScopedStorage'
+        QtMocHelpers::SlotData<void()>(81, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'reloadsStateWhenOpeningConfigurationChanges_data'
+        QtMocHelpers::SlotData<void()>(82, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'reloadsStateWhenOpeningConfigurationChanges'
+        QtMocHelpers::SlotData<void()>(83, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'siblingWindowsSaveAfterConfigurationChange_data'
+        QtMocHelpers::SlotData<void()>(84, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'siblingWindowsSaveAfterConfigurationChange'
+        QtMocHelpers::SlotData<void()>(85, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'manualPlacementAfterOutputRemoval_data'
+        QtMocHelpers::SlotData<void()>(86, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'manualPlacementAfterOutputRemoval'
+        QtMocHelpers::SlotData<void()>(87, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'saveAuthorizationIsScoped_data'
+        QtMocHelpers::SlotData<void()>(88, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'saveAuthorizationIsScoped'
+        QtMocHelpers::SlotData<void()>(89, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'snapshotsBeforeOutputEvacuation'
+        QtMocHelpers::SlotData<void()>(90, 2, QMC::AccessPrivate, QMetaType::Void),
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<WindowStateTest, qt_meta_tag_ZN15WindowStateTestE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject WindowStateTest::staticMetaObject = { {
+    QMetaObject::SuperData::link<QObject::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN15WindowStateTestE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN15WindowStateTestE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN15WindowStateTestE_t>.metaTypes,
+    nullptr
+} };
+
+void WindowStateTest::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<WindowStateTest *>(_o);
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->initTestCase(); break;
+        case 1: _t->init(); break;
+        case 2: _t->conflictingScriptDisablesRestorationWithoutChangingPreference(); break;
+        case 3: _t->defaultsAndSettingsCopy(); break;
+        case 4: _t->additionalWindowPlacement_data(); break;
+        case 5: _t->additionalWindowPlacement(); break;
+        case 6: _t->additionalWindowPolicyIsRecheckedAtFirstFrame_data(); break;
+        case 7: _t->additionalWindowPolicyIsRecheckedAtFirstFrame(); break;
+        case 8: _t->additionalWindowWaitsForWorkspace_data(); break;
+        case 9: _t->additionalWindowWaitsForWorkspace(); break;
+        case 10: _t->missingWorkspaceNeverAppliesSavedPlacement(); break;
+        case 11: _t->siblingAppearsAfterPreparation(); break;
+        case 12: _t->disabledDoesNotCreateOrDiscoverAnything(); break;
+        case 13: _t->topologyMonitoringFollowsActiveControllers(); break;
+        case 14: _t->mappedWindowStartsTrackingWithoutRestoration(); break;
+        case 15: _t->defaultPolicyKeepsTheOpeningDesktop(); break;
+        case 16: _t->snapRestorationSettings(); break;
+        case 17: _t->restoresWithCurrentPolicy_data(); break;
+        case 18: _t->restoresWithCurrentPolicy(); break;
+        case 19: _t->resizeOtherTiledWindowsPolicy(); break;
+        case 20: _t->turningOffDesktopBeforeMappingReleasesPreparation(); break;
+        case 21: _t->disablingPreparationIgnoresDeletedDesktops_data(); break;
+        case 22: _t->disablingPreparationIgnoresDeletedDesktops(); break;
+        case 23: _t->policySettingsRoundTripAndInheritThroughExceptions(); break;
+        case 24: _t->lateOptionsApplyAtFirstFrame_data(); break;
+        case 25: _t->lateOptionsApplyAtFirstFrame(); break;
+        case 26: _t->identifiesApplicationsAndTags(); break;
+        case 27: _t->windowPositionExceptions(); break;
+        case 28: _t->lateAppIdRestoresAtFirstFrameWithoutRestartingPreparation(); break;
+        case 29: _t->capturesNativeValuesAndRoundTrips(); break;
+        case 30: _t->rejectsUnsupportedStateVersions(); break;
+        case 31: _t->capturesNativeTileBindings(); break;
+        case 32: _t->keepsTileBindingWhenCloseCleanupClearsTheProperty(); break;
+        case 33: _t->persistsQuickTileProportions_data(); break;
+        case 34: _t->persistsQuickTileProportions(); break;
+        case 35: _t->preservesQuickTileModeWhenAnOuterEdgeIsResized(); break;
+        case 36: _t->rejectsInvalidQuickTileProportions(); break;
+        case 37: _t->remembersResizedTileBeforeCloseCleanup_data(); break;
+        case 38: _t->remembersResizedTileBeforeCloseCleanup(); break;
+        case 39: _t->quickTileProportionsRequireUserResize_data(); break;
+        case 40: _t->quickTileProportionsRequireUserResize(); break;
+        case 41: _t->resizeIndividualFrameBackToSharedTile_data(); break;
+        case 42: _t->resizeIndividualFrameBackToSharedTile(); break;
+        case 43: _t->reenableRetainsOnlyMatchingCustomTile_data(); break;
+        case 44: _t->reenableRetainsOnlyMatchingCustomTile(); break;
+        case 45: _t->reenableRetainsCustomLayoutNormalSize_data(); break;
+        case 46: _t->reenableRetainsCustomLayoutNormalSize(); break;
+        case 47: _t->missingScriptProtectsSavedTile_data(); break;
+        case 48: _t->missingScriptProtectsSavedTile(); break;
+        case 49: _t->savesNormalSizeOnlyWithValidTileMetadata(); break;
+        case 50: _t->remembersNormalSizeAcrossTilingAndMaximizing_data(); break;
+        case 51: _t->remembersNormalSizeAcrossTilingAndMaximizing(); break;
+        case 52: _t->preservesStoredNormalSizeDuringRestore(); break;
+        case 53: _t->newSiblingSizeHint_data(); break;
+        case 54: _t->newSiblingSizeHint(); break;
+        case 55: _t->decorationlessControllerRespectsConflict_data(); break;
+        case 56: _t->decorationlessControllerRespectsConflict(); break;
+        case 57: _t->savesOnlyOnCloseAndSurvivesDecorationRemoval(); break;
+        case 58: _t->disabledNeverRestoresOrWrites(); break;
+        case 59: _t->restoresOnceAndRespectsDisabling(); break;
+        case 60: _t->retriesWhenSynchronousScriptBecomesAvailable(); break;
+        case 61: _t->userInteractionCancelsPendingRestore_data(); break;
+        case 62: _t->userInteractionCancelsPendingRestore(); break;
+        case 63: _t->applicationGeometryChangeDoesNotCancelPendingRestore(); break;
+        case 64: _t->doesNotRetryExecutionFailure(); break;
+        case 65: _t->preservesPreviousStateWhenRestoreFails_data(); break;
+        case 66: _t->preservesPreviousStateWhenRestoreFails(); break;
+        case 67: _t->newWindowStillSavesWithoutScript(); break;
+        case 68: _t->siblingWindowsSaveInClosingOrder_data(); break;
+        case 69: _t->siblingWindowsSaveInClosingOrder(); break;
+        case 70: _t->snapshotBatchesWindowsAndCloseStillSyncs(); break;
+        case 71: _t->successfulRestoreStillSavesCurrentState(); break;
+        case 72: _t->restoresBeforeMappingSignalReturns(); break;
+        case 73: _t->preparesDesktopBeforeMappingAndReleasesGuard(); break;
+        case 74: _t->disablingBeforeMappingCancelsPreparation(); break;
+        case 75: _t->retriesPreparationWhenScriptStartsBeforeMapping(); break;
+        case 76: _t->preparationStopsAtLifecycleBoundary(); break;
+        case 77: _t->preparationFailureIsNotRetried(); break;
+        case 78: _t->preparationRetriesHaveABoundedBudget(); break;
+        case 79: _t->configurationIdentityAndScopedStorage(); break;
+        case 80: _t->reloadsStateWhenOpeningConfigurationChanges_data(); break;
+        case 81: _t->reloadsStateWhenOpeningConfigurationChanges(); break;
+        case 82: _t->siblingWindowsSaveAfterConfigurationChange_data(); break;
+        case 83: _t->siblingWindowsSaveAfterConfigurationChange(); break;
+        case 84: _t->manualPlacementAfterOutputRemoval_data(); break;
+        case 85: _t->manualPlacementAfterOutputRemoval(); break;
+        case 86: _t->saveAuthorizationIsScoped_data(); break;
+        case 87: _t->saveAuthorizationIsScoped(); break;
+        case 88: _t->snapshotsBeforeOutputEvacuation(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+const QMetaObject *WindowStateTest::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *WindowStateTest::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN15WindowStateTestE_t>.strings))
+        return static_cast<void*>(this);
+    return QObject::qt_metacast(_clname);
+}
+
+int WindowStateTest::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 89)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 89;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 89)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 89;
+    }
+    return _id;
+}
+QT_WARNING_POP

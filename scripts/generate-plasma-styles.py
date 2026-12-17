@@ -1,0 +1,1332 @@
+#!/usr/bin/env python3
+"""Generate the original Unity Ambiance Plasma 6 styles from shared tokens.
+
+The generator consumes scripts/plasma-contract.json, a semantic inventory of
+widget element IDs required by the Plasma 6.7 widget contract. Every SVG is
+drawn from scratch by this script; no Breeze or legacy Unity Ambiance artwork
+is copied. Output is written as compressed SVGZ packages under plasma/.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import shutil
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parent.parent
+TOKENS = json.loads((ROOT / "design" / "tokens" / "colors.json").read_text(encoding="utf-8"))
+CONTRACT = json.loads((ROOT / "scripts" / "plasma-contract.json").read_text(encoding="utf-8"))
+
+DEFAULT_VIEWBOX = {
+    "widgets/frame.svg": (64, 64),
+    "widgets/lineedit.svg": (64, 64),
+    "widgets/listitem.svg": (64, 64),
+    "widgets/tabbar.svg": (64, 64),
+    "widgets/slider.svg": (64, 64),
+    "widgets/scrollbar.svg": (64, 64),
+    "widgets/viewitem.svg": (64, 64),
+    "widgets/toolbar.svg": (64, 64),
+    "widgets/pager.svg": (64, 64),
+    "widgets/media-delegate.svg": (64, 64),
+    "widgets/scrollwidget.svg": (64, 64),
+    "widgets/containment-controls.svg": (64, 64),
+    "widgets/dragger.svg": (64, 64),
+    "widgets/clock.svg": (64, 64),
+    "widgets/analog_meter.svg": (64, 64),
+    "widgets/bar_meter_horizontal.svg": (64, 16),
+    "widgets/bar_meter_vertical.svg": (16, 64),
+    "widgets/branding.svg": (64, 64),
+    "widgets/line.svg": (16, 16),
+    "widgets/margins-highlight.svg": (64, 64),
+    "widgets/picker.svg": (64, 64),
+    "widgets/timer.svg": (64, 64),
+    "weather/wind-arrows.svg": (44, 44),
+    # The Breeze source had no viewBox on these; choose the same usable canvas size.
+    "widgets/background.svg": (157, 64),
+    "translucent/widgets/background.svg": (157, 64),
+}
+
+
+def hx(value: str) -> str:
+    return "#" + value.lstrip("#").lower()
+
+
+def shell_colors(variant: str) -> dict[str, str]:
+    """Return Plasma Shell colour tokens (dark shell surfaces in both variants).
+
+    Unity 7 Ambiance keeps panels, dash, and shell popups dark graphite even
+    when application windows use the Light colour scheme. Overriding only the
+    panel/header keys from the Light variant preserves the #3C3B37 top panel
+    while keeping popup/widget fills, borders, and text dark-shell coherent.
+    """
+    colors = dict(TOKENS["variants"]["dark"]["colors"])
+    if variant == "light":
+        light = TOKENS["variants"]["light"]["colors"]
+        for key in (
+            "panel",
+            "panelAlternate",
+            "panelBorder",
+            "header",
+            "headerAlternate",
+            "headerInactive",
+            "headerInactiveAlternate",
+            "panelText",
+            "panelTextSecondary",
+        ):
+            colors[key] = light[key]
+    return colors
+
+
+def css_palette(variant: str) -> dict[str, str]:
+    c = shell_colors(variant)
+    return {
+        "Text": c["textPrimary"],
+        "Background": c["window"],
+        "Highlight": c["selection"],
+        "HighlightedText": c["selectionText"],
+        "ViewText": c["textPrimary"],
+        "ViewBackground": c["base"],
+        "ViewHover": c["baseAlternate"],
+        "ViewFocus": c["selection"],
+        "ButtonText": c["textPrimary"],
+        "ButtonBackground": c["button"],
+        "ButtonHover": c["windowAlternate"],
+        "ButtonFocus": c["focusRing"],
+        "NeutralText": c["neutral"],
+        "PositiveText": c["positive"],
+        "NegativeText": c["negative"],
+        "Frame": c["border"],
+        "TooltipText": c["textOnDark"],
+        "TooltipBackground": c["tooltip"],
+    }
+
+
+def style_block(pal: dict[str, str]) -> str:
+    rules = []
+    for key, value in pal.items():
+        rules.append(
+            f"      .ColorScheme-{key} {{ color:{hx(value)}; stop-color:{hx(value)}; }}"
+        )
+    return (
+        '    <style type="text/css" id="current-color-scheme">\n'
+        + "\n".join(rules)
+        + "\n    </style>"
+    )
+
+
+class Painter:
+    def __init__(self, rel: str, variant: str, palette: dict[str, str]) -> None:
+        self.rel = rel
+        self.variant = variant
+        self.pal = palette
+        self.c = shell_colors(variant)
+        self.contract = CONTRACT[rel]["ids"]
+        self.contract_set = set(self.contract)
+        info_vb = CONTRACT[rel]["viewBox"]
+        if info_vb:
+            vals = [float(x) for x in info_vb.split()]
+            self.minx, self.miny, self.w, self.h = vals
+        else:
+            self.minx = self.miny = 0.0
+            self.w, self.h = DEFAULT_VIEWBOX.get(rel, (64, 64))
+        self.items: list[str] = []
+        self.defs: list[str] = []
+        self.ids: set[str] = set()
+        # Content margin hints (prefix -> pixels) recorded while painting 9-slice
+        # frames so hint elements carry the intended values.
+        self.hint_margins: dict[str, float] = {}
+        self.hint_axis_margins: dict[str, tuple[float, float]] = {}
+        self.hint_insets: dict[str, float] = {}
+
+    # ---- low level SVG helpers -------------------------------------------------
+    def add(self, markup: str, element_id: str | None = None) -> None:
+        if element_id is not None:
+            if element_id in self.ids:
+                return
+            if element_id not in self.contract_set:
+                return
+            self.ids.add(element_id)
+        self.items.append(markup)
+
+    def filled_path(
+        self,
+        element_id: str,
+        d: str,
+        *,
+        cls: str | None = None,
+        fill: str | None = None,
+        opacity: float = 1.0,
+    ) -> None:
+        if element_id not in self.contract_set or element_id in self.ids:
+            return
+        attrs = [f'id="{element_id}"', f'd="{d}"']
+        if cls:
+            attrs.append(f'class="ColorScheme-{cls}"')
+            attrs.append('fill="currentColor"')
+        elif fill:
+            attrs.append(f'fill="{fill}"')
+        else:
+            attrs.append('fill="none"')
+        if opacity != 1.0:
+            attrs.append(f'opacity="{opacity:g}"')
+        self.add("<path " + " ".join(attrs) + "/>", element_id)
+        self.ids.add(element_id)
+
+    def rect(
+        self,
+        element_id: str,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        *,
+        cls: str | None = None,
+        fill: str | None = None,
+        opacity: float = 1.0,
+        stroke: str | None = None,
+        stroke_cls: str | None = None,
+        sw: float = 1.0,
+        rx: float = 0.0,
+    ) -> None:
+        if element_id not in self.contract_set or element_id in self.ids:
+            return
+        if fill is not None:
+            fill_attr = f'fill="{fill}"'
+        elif cls:
+            fill_attr = 'fill="currentColor"'
+        else:
+            fill_attr = 'fill="none"'
+        attrs = [
+            f'id="{element_id}"',
+            f'x="{x:g}"',
+            f'y="{y:g}"',
+            f'width="{w:g}"',
+            f'height="{h:g}"',
+        ]
+        if rx:
+            attrs.append(f'rx="{rx:g}" ry="{rx:g}"')
+        if cls:
+            attrs.append(f'class="ColorScheme-{cls}"')
+        attrs.append(fill_attr)
+        if stroke_cls:
+            if cls is None:
+                attrs.append(f'stroke="currentColor" class="ColorScheme-{stroke_cls}"')
+            else:
+                # A shape can only have one currentColor class; keep the fill
+                # class and resolve the stroke from the palette directly.
+                attrs.append(f'stroke="{self.pal.get(stroke_cls, "#888888")}"')
+        elif stroke:
+            attrs.append(f'stroke="{stroke}"')
+        if (stroke or stroke_cls) and sw:
+            attrs.append(f'stroke-width="{sw:g}"')
+        if opacity != 1.0:
+            attrs.append(f'opacity="{opacity:g}"')
+        self.add("<rect " + " ".join(attrs) + "/>", element_id)
+        self.ids.add(element_id)
+
+    def circle(
+        self,
+        element_id: str,
+        cx: float,
+        cy: float,
+        r: float,
+        *,
+        cls: str = "Background",
+        fill: str | None = None,
+        stroke: str | None = None,
+        sw: float = 1.0,
+        opacity: float = 1.0,
+    ) -> None:
+        if element_id not in self.contract_set:
+            return
+        attrs = [
+            f'id="{element_id}"',
+            f'cx="{cx:g}"',
+            f'cy="{cy:g}"',
+            f'r="{r:g}"',
+        ]
+        if fill:
+            attrs.append(f'fill="{fill}"')
+        else:
+            attrs.append('fill="currentColor"')
+            attrs.append(f'class="ColorScheme-{cls}"')
+        if stroke:
+            attrs.append(f'stroke="{stroke}" stroke-width="{sw:g}"')
+        if opacity != 1.0:
+            attrs.append(f'opacity="{opacity:g}"')
+        self.add("<circle " + " ".join(attrs) + "/>", element_id)
+        self.ids.add(element_id)
+
+    def path(
+        self,
+        element_id: str,
+        d: str,
+        *,
+        cls: str | None = "Text",
+        fill: str = "none",
+        stroke: str | None = None,
+        sw: float = 1.5,
+        opacity: float = 1.0,
+        linecap: str = "round",
+    ) -> None:
+        if element_id not in self.contract_set or element_id in self.ids:
+            return
+        attrs = [f'id="{element_id}"', f'd="{d}"']
+        if cls:
+            attrs.append(f'class="ColorScheme-{cls}"')
+        if fill == "currentColor":
+            attrs.append('fill="currentColor"')
+        elif fill == "none":
+            attrs.append('fill="none"')
+        else:
+            attrs.append(f'fill="{fill}"')
+        if stroke == "currentColor":
+            attrs.append('stroke="currentColor"')
+        elif stroke:
+            attrs.append(f'stroke="{stroke}"')
+        attrs += [
+            f'stroke-width="{sw:g}"',
+            f'stroke-linecap="{linecap}"',
+            'stroke-linejoin="round"',
+        ]
+        if opacity != 1.0:
+            attrs.append(f'opacity="{opacity:g}"')
+        self.add("<path " + " ".join(attrs) + "/>", element_id)
+        self.ids.add(element_id)
+
+    # ---- geometry helpers ------------------------------------------------------
+    @staticmethod
+    def _path_rect(x: float, y: float, w: float, h: float, *, tl: float = 0.0, tr: float = 0.0, br: float = 0.0, bl: float = 0.0) -> str:
+        """Closed rounded-rectangle path with independently rounded corners."""
+        f = lambda v: f"{v:g}"
+        out = [f"M {f(x + tl)} {f(y)}", f"H {f(x + w - tr)}"]
+        if tr > 0:
+            out.append(f"A {f(tr)} {f(tr)} 0 0 1 {f(x + w)} {f(y + tr)}")
+        out.append(f"V {f(y + h - br)}")
+        if br > 0:
+            out.append(f"A {f(br)} {f(br)} 0 0 1 {f(x + w - br)} {f(y + h)}")
+        out.append(f"H {f(x + bl)}")
+        if bl > 0:
+            out.append(f"A {f(bl)} {f(bl)} 0 0 1 {f(x)} {f(y + h - bl)}")
+        out.append(f"V {f(y + tl)}")
+        if tl > 0:
+            out.append(f"A {f(tl)} {f(tl)} 0 0 1 {f(x + tl)} {f(y)}")
+        out.append("Z")
+        return " ".join(out)
+
+    @classmethod
+    def _filled_border_markup(
+        cls,
+        suffix: str,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        sw: float,
+        rx: float,
+        b_attrs_str: str,
+    ) -> str | None:
+        """Return a stroke-free filled border primitive strictly inside [x..x+w, y..y+h].
+
+        Using filled shapes instead of SVG strokes prevents QSvgRenderer's
+        boundsOnElement() from expanding tile bounds by sw/2, which otherwise
+        creates 1 px transparent horizontal/vertical slits when FrameSvg tiles
+        dialog/popup borders.
+        """
+        if suffix == "center" or sw <= 0.0:
+            return None
+        t = min(sw, w, h)
+        if suffix == "top":
+            return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{t:g}" {b_attrs_str}/>'
+        if suffix == "bottom":
+            return f'<rect x="{x:g}" y="{y + h - t:g}" width="{w:g}" height="{t:g}" {b_attrs_str}/>'
+        if suffix == "left":
+            return f'<rect x="{x:g}" y="{y:g}" width="{t:g}" height="{h:g}" {b_attrs_str}/>'
+        if suffix == "right":
+            return f'<rect x="{x + w - t:g}" y="{y:g}" width="{t:g}" height="{h:g}" {b_attrs_str}/>'
+        r = max(0.0, min(rx, w, h))
+        ir = max(0.0, r - t)
+        iw = max(0.0, w - t)
+        ih = max(0.0, h - t)
+        if suffix == "topleft":
+            outer = cls._path_rect(x, y, w, h, tl=r)
+            inner = cls._path_rect(x + t, y + t, iw, ih, tl=ir) if iw > 0 and ih > 0 else ""
+        elif suffix == "topright":
+            outer = cls._path_rect(x, y, w, h, tr=r)
+            inner = cls._path_rect(x, y + t, iw, ih, tr=ir) if iw > 0 and ih > 0 else ""
+        elif suffix == "bottomleft":
+            outer = cls._path_rect(x, y, w, h, bl=r)
+            inner = cls._path_rect(x + t, y, iw, ih, bl=ir) if iw > 0 and ih > 0 else ""
+        elif suffix == "bottomright":
+            outer = cls._path_rect(x, y, w, h, br=r)
+            inner = cls._path_rect(x, y, iw, ih, br=ir) if iw > 0 and ih > 0 else ""
+        else:
+            return None
+        d = f"{outer} {inner}".strip()
+        return f'<path fill-rule="evenodd" {b_attrs_str} d="{d}"/>'
+
+    def tile_family(
+        self,
+        family: str,
+        *,
+        fill_cls: str | None = None,
+        fill: str | None = None,
+        fill_opacity: float = 1.0,
+        border: str | None = None,
+        border_cls: str | None = None,
+        sw: float = 1.0,
+        rx: float = 0.0,
+        margin: float = 8.0,
+        opacity: float = 1.0,
+        indicator: tuple[str, str] | None = None,
+        indicator_thickness: float | None = None,
+        box_w: float | None = None,
+        box_h: float | None = None,
+    ) -> None:
+        """Emit a seamless, stroke-free 9-slice frame.
+
+        Every tile is filled edge-to-edge (with rounded outer corners only on
+        the four corner tiles). Outer borders are rendered as filled 1 px strips
+        strictly within the tile bounding box so QSvgRenderer::boundsOnElement
+        never overflows and tiled popup edges have zero seams or tick marks.
+        """
+        W = min(self.w, box_w) if box_w is not None else self.w
+        H = min(self.h, box_h) if box_h is not None else self.h
+        m = max(1.0, min(margin, W / 3.0, H / 3.0))
+        self.hint_margins.setdefault(family, m)
+        parts = {
+            "center": (m, m, max(1.0, W - 2 * m), max(1.0, H - 2 * m)),
+            "top": (m, 0, max(1.0, W - 2 * m), m),
+            "bottom": (m, H - m, max(1.0, W - 2 * m), m),
+            "left": (0, m, m, max(1.0, H - 2 * m)),
+            "right": (W - m, m, m, max(1.0, H - 2 * m)),
+            "topleft": (0, 0, m, m),
+            "topright": (W - m, 0, m, m),
+            "bottomleft": (0, H - m, m, m),
+            "bottomright": (W - m, H - m, m, m),
+        }
+        corner_key = {"topleft": "tl", "topright": "tr", "bottomleft": "bl", "bottomright": "br"}
+        edge_tiles = {
+            "bottom": {"bottom", "bottomleft", "bottomright"},
+            "top": {"top", "topleft", "topright"},
+            "left": {"left", "topleft", "bottomleft"},
+            "right": {"right", "topright", "bottomright"},
+        }
+        for suffix, (lx, ly, lw, lh) in parts.items():
+            eid = f"{family}-{suffix}" if family else suffix
+            if eid not in self.contract_set or eid in self.ids:
+                continue
+            x, y = self.minx + lx, self.miny + ly
+            r = max(0.0, min(rx, lw, lh))
+            radii = {"tl": 0.0, "tr": 0.0, "br": 0.0, "bl": 0.0}
+            if suffix in corner_key:
+                radii[corner_key[suffix]] = r
+            fpath = self._path_rect(x, y, lw, lh, **radii)
+            attrs: list[str]
+            if fill_cls:
+                attrs = [f'class="ColorScheme-{fill_cls}"', 'fill="currentColor"']
+            elif fill is not None:
+                attrs = [f'fill="{fill}"']
+            else:
+                attrs = ['fill="#000000"', 'fill-opacity="0"']
+            if fill_opacity != 1.0 and 'fill-opacity="0"' not in attrs:
+                attrs.append(f'fill-opacity="{fill_opacity:g}"')
+            children = [f'<path {" ".join(attrs)} d="{fpath}"/>']
+            if (border or border_cls) and sw > 0.0:
+                if border_cls:
+                    b_attrs_str = f'class="ColorScheme-{border_cls}" fill="currentColor"'
+                else:
+                    b_attrs_str = f'fill="{border}"'
+                b_markup = self._filled_border_markup(suffix, x, y, lw, lh, sw, r, b_attrs_str)
+                if b_markup:
+                    children.append(b_markup)
+            if indicator and suffix in edge_tiles.get(indicator[0], set()):
+                edge, color = indicator
+                default_th = 3.0 if edge in ("left", "right") else 2.5
+                th = min(lh if edge in ("top", "bottom") else lw, indicator_thickness if indicator_thickness is not None else default_th)
+                if edge == "bottom":
+                    children.append(f'<rect x="{x:g}" y="{y + lh - th:g}" width="{lw:g}" height="{th:g}" fill="{color}"/>')
+                elif edge == "top":
+                    children.append(f'<rect x="{x:g}" y="{y:g}" width="{lw:g}" height="{th:g}" fill="{color}"/>')
+                elif edge == "left":
+                    children.append(f'<rect x="{x:g}" y="{y:g}" width="{th:g}" height="{lh:g}" fill="{color}"/>')
+                elif edge == "right":
+                    children.append(f'<rect x="{x + lw - th:g}" y="{y:g}" width="{th:g}" height="{lh:g}" fill="{color}"/>')
+            g_open = f'<g id="{eid}"'
+            if opacity != 1.0:
+                g_open += f' opacity="{opacity:g}"'
+            g_open += ">"
+            self.add(g_open + "".join(children) + "</g>", eid)
+
+    def box_family(
+        self,
+        family: str,
+        *,
+        fill_cls: str | None = "Background",
+        fill: str | None = None,
+        fill_opacity: float = 1.0,
+        stroke: str | None = None,
+        stroke_cls: str | None = None,
+        sw: float = 1.0,
+        rx: float = 3.0,
+        opacity: float = 1.0,
+        corner: float | None = None,
+        box_w: float | None = 32.0,
+        box_h: float | None = 32.0,
+    ) -> None:
+        """Emit compact 9-slice IDs for a family, only for IDs present in the contract."""
+        eff_w = min(self.w, box_w) if box_w is not None else self.w
+        eff_h = min(self.h, box_h) if box_h is not None else self.h
+        m = corner if corner is not None else max(2.0, min(6.0, min(eff_w, eff_h) / 6))
+        self.tile_family(
+            family,
+            fill_cls=fill_cls,
+            fill=fill,
+            fill_opacity=fill_opacity,
+            border=stroke,
+            border_cls=stroke_cls,
+            sw=sw,
+            rx=rx,
+            margin=m,
+            opacity=opacity,
+            box_w=box_w,
+            box_h=box_h,
+        )
+
+    def plain_box(
+        self,
+        *,
+        fill_cls: str | None = "Background",
+        fill: str | None = None,
+        stroke: str | None = None,
+        sw: float = 1.0,
+        rx: float = 4.0,
+        opacity: float = 1.0,
+        margin: float = 0.0,
+    ) -> None:
+        m = max(margin, 4.0, min(8.0, min(self.w, self.h) / 8))
+        border = stroke if stroke is not None else self.c["border"]
+        self.tile_family("", fill_cls=fill_cls, fill=fill, border=border, sw=sw, rx=rx, margin=m, opacity=opacity)
+
+    def hints(self, *, fill: str = "#ff6600", size: float = 5.0) -> None:
+        """Create every hint element declared by the contract in a tidy row."""
+        idx = 0
+        for eid in self.contract:
+            if not (eid.startswith("hint-") or "-hint-" in eid):
+                continue
+            if eid in self.ids:
+                continue
+            if "-hint-" in eid:
+                prefix, suffix = eid.split("-hint-", 1)
+            else:
+                prefix, suffix = "", eid[len("hint-"):]
+            if suffix == "tile-center":
+                w = h = 8.0
+            elif suffix == "stretch-borders":
+                w = h = 5.0
+            elif suffix.endswith("-margin"):
+                direction = suffix.split("-", 1)[0]
+                if prefix in self.hint_axis_margins:
+                    hx_m, hy_m = self.hint_axis_margins[prefix]
+                    val = max(1.0, hx_m if direction in ("left", "right") else hy_m)
+                else:
+                    val = max(1.0, self.hint_margins.get(prefix, 5.0))
+                if direction in ("left", "right"):
+                    w, h = val, 4.0
+                else:
+                    w, h = 4.0, val
+            elif suffix.endswith("-inset"):
+                direction = suffix.split("-", 1)[0]
+                inset_val = self.hint_insets.get(prefix, 0.001)
+                if direction in ("left", "right"):
+                    w, h = inset_val, 4.0
+                else:
+                    w, h = 4.0, inset_val
+            elif suffix == "bar-size":
+                w, h = 10.0, 4.0
+            elif suffix == "handle-size":
+                w = h = 16.0
+            elif suffix == "scrollbar-size":
+                w, h = 8.0, 12.0
+            elif suffix in ("size", "preferred-icon-size"):
+                w = h = 16.0
+            elif suffix == "rotation-angle":
+                w, h = 8.0, 4.0
+            elif suffix in ("focus-over-base", "compose-over-border", "show-separator", "glow-radius"):
+                w = h = 4.0
+            else:
+                w = h = size
+            x = self.minx + (idx * 7.0) % max(1.0, self.w - w)
+            y = self.miny + ((idx // max(1, int(self.w // 7))) * 7.0) % max(1.0, self.h - h)
+            idx += 1
+            self.rect(eid, x, y, w, h, cls=None, fill=fill, opacity=0.9, rx=0)
+
+    def shadow_family(self, prefix: str = "shadow", *, opacity: float = 0.22, margin: float = 10.0) -> None:
+        has_shadow = any(eid == prefix or eid.startswith(prefix + "-") for eid in self.contract)
+        if has_shadow:
+            W, H = self.w, self.h
+            m = max(1.0, min(margin, W / 2.0, H / 2.0))
+            self.hint_margins[prefix] = m
+            self.hint_insets[prefix] = m
+
+            op0 = f"{opacity:.3f}"
+            op1 = f"{opacity * 0.32:.3f}"
+            stops = (
+                f'<stop offset="0%" stop-color="#000000" stop-opacity="{op0}"/>'
+                f'<stop offset="45%" stop-color="#000000" stop-opacity="{op1}"/>'
+                f'<stop offset="100%" stop-color="#000000" stop-opacity="0"/>'
+            )
+            linear_specs = {
+                "top": ("0%", "100%", "0%", "0%"),
+                "bottom": ("0%", "0%", "0%", "100%"),
+                "left": ("100%", "0%", "0%", "0%"),
+                "right": ("0%", "0%", "100%", "0%"),
+            }
+            for edge, (x1, y1, x2, y2) in linear_specs.items():
+                self.defs.append(
+                    f'    <linearGradient id="{prefix}-grad-{edge}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'
+                    f'{stops}</linearGradient>'
+                )
+            radial_specs = {
+                "topleft": ("100%", "100%"),
+                "topright": ("0%", "100%"),
+                "bottomleft": ("100%", "0%"),
+                "bottomright": ("0%", "0%"),
+            }
+            for corner, (cx, cy) in radial_specs.items():
+                self.defs.append(
+                    f'    <radialGradient id="{prefix}-grad-{corner}" cx="{cx}" cy="{cy}" r="100%" fx="{cx}" fy="{cy}">'
+                    f'{stops}</radialGradient>'
+                )
+
+            parts = {
+                "center": (m, m, max(1.0, W - 2 * m), max(1.0, H - 2 * m)),
+                "top": (m, 0, max(1.0, W - 2 * m), m),
+                "bottom": (m, H - m, max(1.0, W - 2 * m), m),
+                "left": (0, m, m, max(1.0, H - 2 * m)),
+                "right": (W - m, m, m, max(1.0, H - 2 * m)),
+                "topleft": (0, 0, m, m),
+                "topright": (W - m, 0, m, m),
+                "bottomleft": (0, H - m, m, m),
+                "bottomright": (W - m, H - m, m, m),
+            }
+            for suffix, (lx, ly, lw, lh) in parts.items():
+                eid = f"{prefix}-{suffix}"
+                if eid not in self.contract_set or eid in self.ids:
+                    continue
+                x, y = self.minx + lx, self.miny + ly
+                if suffix == "center":
+                    child = f'<rect x="{x:g}" y="{y:g}" width="{lw:g}" height="{lh:g}" fill="#000000" fill-opacity="0"/>'
+                else:
+                    child = f'<rect x="{x:g}" y="{y:g}" width="{lw:g}" height="{lh:g}" fill="url(#{prefix}-grad-{suffix})"/>'
+                self.add(f'<g id="{eid}">{child}</g>', eid)
+
+        standard = {"center", "top", "bottom", "left", "right", "topleft", "topright", "bottomleft", "bottomright"}
+        for eid in self.contract:
+            if eid == prefix or eid.startswith(prefix + "-"):
+                if "-hint-" in eid or eid in self.ids:
+                    continue
+                suffix = eid[len(prefix):].lstrip("-")
+                # Auxiliary shadow elements (for example shadow-side) are not
+                # used by FrameSvg; keep them tiny instead of drawing a large
+                # dark overlay.
+                if suffix not in standard:
+                    self.rect(eid, self.minx, self.miny, 1.0, 1.0, fill="#000000", opacity=0.001)
+
+    def finish(self) -> str:
+        # Hints carry geometry (margin/inset sizes), so create them before the
+        # generic placeholder pass.
+        self.hints()
+        # Fill any contract IDs that a painter did not cover with a neutral,
+        # correctly-classed placeholder so the semantic contract is complete.
+        for eid in self.contract:
+            if eid in self.ids:
+                continue
+            if any(k in eid for k in ("selected", "active", "pressed", "checked", "progress", "attention")):
+                self.rect(eid, self.minx + 2, self.miny + 2, max(1, self.w - 4), max(1, self.h - 4), cls="Highlight", rx=2)
+            elif any(k in eid for k in ("hover", "focus")):
+                self.rect(eid, self.minx + 2, self.miny + 2, max(1, self.w - 4), max(1, self.h - 4), cls="ButtonHover", rx=2)
+            else:
+                self.rect(eid, self.minx + 2, self.miny + 2, max(1, self.w - 4), max(1, self.h - 4), cls="Background", rx=2)
+        body = "\n    ".join(self.items)
+        defs_extra = ("\n" + "\n".join(self.defs)) if self.defs else ""
+        return (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w:g}" height="{self.h:g}" '
+            f'viewBox="{self.minx:g} {self.miny:g} {self.w:g} {self.h:g}">\n'
+            "  <defs>\n"
+            + style_block(self.pal)
+            + defs_extra
+            + "\n  </defs>\n  "
+            + body
+            + "\n</svg>\n"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Per-file painters
+# ---------------------------------------------------------------------------
+
+
+def paint_background(p: Painter, *, mode: str, fill_cls: str | None = "Background") -> None:
+    c = p.c
+    if mode == "panel":
+        # Graphite Unity panel, kept dark in both variants. Deliberately taken
+        # from the token palette so the Light scheme keeps its dark Unity panel.
+        # Avoid 4-sided borders and keep vertical margin tight (2 px) so a 24 px
+        # top bar does not squeeze clock/tray widgets or draw edge seams.
+        p.tile_family("", fill=c["panel"], border=None, sw=0.0, rx=0.0, margin=4.0)
+        p.hint_axis_margins[""] = (4.0, 2.0)
+        p.hint_margins.setdefault("thick", 4.0)
+        if "thick-center" in p.contract_set:
+            p.rect("thick-center", p.minx, p.miny, p.w, p.h, fill=c["panelAlternate"], opacity=0.001)
+        p.shadow_family("shadow", opacity=0.22, margin=6.0)
+    elif mode == "tooltip":
+        p.tile_family("", fill=c["tooltip"], border="#5A5852", sw=1.0, rx=4.0, margin=6.0, box_w=44.0, box_h=44.0)
+        p.shadow_family("shadow", opacity=0.26, margin=10.0)
+    elif mode == "translucent":
+        p.tile_family("", fill_cls=fill_cls, border="#5A5852", sw=1.0, rx=5.0, margin=6.0, opacity=0.94, box_w=44.0, box_h=44.0)
+        p.shadow_family("shadow", opacity=0.26, margin=10.0)
+    else:
+        p.tile_family("", fill_cls=fill_cls, border="#5A5852", sw=1.0, rx=5.0, margin=6.0, box_w=44.0, box_h=44.0)
+        p.shadow_family("shadow", opacity=0.26, margin=10.0)
+    if "toolbutton-pressed-center" in p.contract_set:
+        p.rect("toolbutton-pressed-center", 8, 8, 24, 24, fill=c["accent"], opacity=0.32, rx=3)
+
+
+def paint_button(p: Painter) -> None:
+    c = p.c
+    # Raised warm charcoal buttons so controls (e.g. "Test..." in Audio Volume)
+    # stand out crisply against #41403B popup surfaces instead of looking black.
+    p.box_family("normal", fill_cls=None, fill="#4C4B45", stroke="#67635E", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("hover", fill_cls=None, fill="#58564F", stroke="#8C877E", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("pressed", fill_cls=None, fill=c["accent"], fill_opacity=0.38, stroke=c["panelActiveLine"], sw=1.0, rx=3.5, corner=4.0)
+    # Keyboard focus is an overlay ring with a transparent center so the
+    # underlying button face and label remain intact.
+    p.box_family("focus", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke=c["focusRing"], sw=1.5, rx=3.5, corner=4.0)
+    p.box_family("toolbutton-hover", fill_cls=None, fill="#FFFFFF", fill_opacity=0.10, stroke="#67635E", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("toolbutton-focus", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke=c["focusRing"], sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("toolbutton-pressed", fill_cls=None, fill=c["accent"], fill_opacity=0.32, stroke=c["panelActiveLine"], sw=1.0, rx=3.5, corner=4.0)
+    p.shadow_family("shadow", opacity=0.12, margin=4.0)
+    # Compose-over-border markers let KDE hide doubled borders for linked buttons.
+    for eid in ("normal-hint-compose-over-border", "pressed-hint-compose-over-border"):
+        if eid in p.contract_set:
+            p.rect(eid, 0, 0, 4, 4, fill="#00ff00", opacity=0.9)
+
+
+def paint_lineedit(p: Painter) -> None:
+    c = p.c
+    p.box_family("base", fill_cls="ViewBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("hover", fill_cls="ViewBackground", stroke="#8C877E", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("focus", fill_cls="ViewBackground", stroke=c["panelActiveLine"], sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("focusframe", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke=c["focusRing"], sw=1.5, rx=4.0, corner=4.0)
+    if "hint-focus-over-base" in p.contract_set:
+        p.rect("hint-focus-over-base", 0, 0, 4, 4, fill="#ff00ff", opacity=0.9)
+
+
+def paint_frame(p: Painter) -> None:
+    p.box_family("sunken", fill_cls="ViewBackground", stroke="#52504A", sw=1.0, rx=3.0, corner=4.0)
+    p.box_family("plain", fill_cls="Background", stroke="#52504A", sw=1.0, rx=3.0, corner=4.0)
+    p.box_family("raised", fill_cls="ButtonBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=4.0)
+
+
+def paint_lineedit_like(p: Painter) -> None:
+    paint_frame(p)
+
+
+def paint_listitem(p: Painter) -> None:
+    # Keep normal list rows transparent over popup surfaces (matching Breeze)
+    # and section headers borderless so lists never draw horizontal edge ticks.
+    p.box_family("normal", fill_cls=None, fill="#000000", fill_opacity=0.0, rx=3.0, corner=3.0)
+    p.box_family("hover", fill_cls=None, fill="#FFFFFF", fill_opacity=0.08, rx=3.0, corner=3.0)
+    p.box_family("pressed", fill_cls="Highlight", rx=3.0, corner=3.0)
+    p.box_family("section", fill_cls=None, fill="#FFFFFF", fill_opacity=0.05, rx=2.0, corner=3.0)
+    p.rect("separator", 4, p.h / 2 - 0.5, p.w - 8, 1, fill="#52504A", opacity=0.65)
+
+
+def paint_viewitem(p: Painter) -> None:
+    p.box_family("normal", fill_cls=None, fill="#000000", fill_opacity=0.0, rx=3.0, corner=3.0)
+    p.box_family("hover", fill_cls=None, fill="#FFFFFF", fill_opacity=0.10, rx=3.0, corner=3.0)
+    p.box_family("selected", fill_cls="Highlight", rx=3.0, corner=3.0)
+    p.box_family("selected+hover", fill_cls="Highlight", rx=3.0, corner=3.0)
+
+
+def paint_menubaritem(p: Painter) -> None:
+    p.box_family("normal", fill_cls=None, fill="#000000", fill_opacity=0.0, rx=2.5, corner=3.0)
+    p.box_family("hover", fill_cls=None, fill="#FFFFFF", fill_opacity=0.12, rx=2.5, corner=3.0)
+    p.box_family("pressed", fill_cls="Highlight", rx=2.5, corner=3.0)
+
+
+def paint_toolbar(p: Painter) -> None:
+    p.box_family("", fill_cls="ButtonBackground", stroke="#52504A", sw=1.0, rx=0.0, corner=4.0)
+
+
+def paint_tabbar(p: Painter) -> None:
+    c = p.c
+    # Plasma TabBar naming: north-active-tab sits ABOVE content, so its accent
+    # underline faces the content at the bottom edge (matching Breeze).
+    for side, edge in (("north", "bottom"), ("south", "top"), ("west", "right"), ("east", "left")):
+        p.tile_family(
+            f"{side}-active-tab",
+            fill="#000000",
+            fill_opacity=0.0,
+            border=None,
+            sw=0.0,
+            rx=0.0,
+            margin=4.0,
+            indicator=(edge, c["panelActiveLine"]),
+            indicator_thickness=2.5,
+            box_w=32.0,
+            box_h=24.0,
+        )
+
+
+def paint_plasmoidheading(p: Painter) -> None:
+    c = p.c
+    p.hint_margins.setdefault("", 4.0)
+    p.tile_family(
+        "header",
+        fill=c["header"],
+        border=None,
+        sw=0.0,
+        rx=0.0,
+        margin=4.0,
+        indicator=("bottom", "#52504A"),
+        indicator_thickness=1.0,
+        box_w=44.0,
+        box_h=32.0,
+    )
+    p.tile_family(
+        "footer",
+        fill=c["window"],
+        border=None,
+        sw=0.0,
+        rx=0.0,
+        margin=4.0,
+        indicator=("top", "#52504A"),
+        indicator_thickness=1.0,
+        box_w=44.0,
+        box_h=32.0,
+    )
+
+
+def paint_pager(p: Painter) -> None:
+    p.box_family("normal", fill_cls="ButtonBackground", stroke="#5A5852", sw=1.0, rx=2.0, corner=3.0)
+    p.box_family("hover", fill_cls="ButtonHover", stroke="#8C877E", sw=1.0, rx=2.0, corner=3.0)
+    p.box_family("active", fill_cls="Highlight", rx=2.0, corner=3.0)
+
+
+def paint_tasks(p: Painter) -> None:
+    c = p.c
+    accent = c["panelActiveLine"]
+    # Keep normal/minimized backgrounds transparent over the dock/panel so task
+    # slots never paint boxy horizontal stripes across the Unity dock.
+    # (fill, fill_opacity, indicator colour on the panel-outer screen edge)
+    states = {
+        "normal": ("#000000", 0.0, None),
+        "hover": ("#FFFFFF", 0.07, None),
+        "focus": ("#FFFFFF", 0.11, accent),
+        "attention": (c["accent"], 0.26, accent),
+        "minimized": ("#000000", 0.0, None),
+        "progress": ("#FFFFFF", 0.09, accent),
+    }
+    directions = {"": "bottom", "north-": "bottom", "west-": "left", "east-": "right"}
+    for direction, edge in directions.items():
+        for state, (fill, fill_opacity, indicator_color) in states.items():
+            fam = f"{direction}{state}"
+            if not any(eid.startswith(fam + "-") for eid in p.contract_set):
+                continue
+            indicator = (edge, indicator_color) if indicator_color else None
+            p.tile_family(
+                fam,
+                fill=fill,
+                fill_opacity=fill_opacity,
+                rx=3.5,
+                margin=4.0,
+                indicator=indicator,
+                box_w=36.0,
+                box_h=36.0,
+            )
+    expander_paths = {
+        "group-expander-bottom": "M 5 6 L 8 10 L 11 6",
+        "group-expander-top": "M 5 10 L 8 6 L 11 10",
+        "group-expander-left": "M 10 5 L 6 8 L 10 11",
+        "group-expander-right": "M 6 5 L 10 8 L 6 11",
+    }
+    for eid, d in expander_paths.items():
+        if eid in p.contract_set and eid not in p.ids:
+            p.add(
+                f'<g id="{eid}">'
+                f'<rect x="0" y="0" width="16" height="16" fill="#000000" fill-opacity="0"/>'
+                f'<path d="{d}" fill="none" stroke="{c["panelText"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                f"</g>",
+                eid,
+            )
+
+
+def paint_switch(p: Painter) -> None:
+    c = p.c
+    # Sleek 38x20 pill track: left & right end caps have width == r == 10 so
+    # arcs never exceed cap width (eliminates vertical self-intersection seam).
+    track_w = 38.0
+    track_h = 20.0
+    track_y = 2.0
+    r = track_h / 2.0
+    cap_w = r
+    mid_w = track_w - 2.0 * cap_w
+    for side, fill in (
+        ("active", c["accent"]),
+        ("inactive", "#5A5852"),
+    ):
+        p.filled_path(
+            f"{side}-left",
+            p._path_rect(2.0, track_y, cap_w, track_h, tl=r, bl=r),
+            fill=fill,
+        )
+        p.filled_path(
+            f"{side}-center",
+            p._path_rect(2.0 + cap_w, track_y, mid_w, track_h),
+            fill=fill,
+        )
+        p.filled_path(
+            f"{side}-right",
+            p._path_rect(2.0 + cap_w + mid_w, track_y, cap_w, track_h, tr=r, br=r),
+            fill=fill,
+        )
+    for eid, inner in (
+        ("handle", '<circle cx="10" cy="10" r="8" fill="#FFFFFF"/>'),
+        ("handle-hover", f'<circle cx="10" cy="10" r="8.2" fill="#FFFFFF" stroke="{c["panelActiveLine"]}" stroke-width="1.4"/>'),
+        ("handle-pressed", f'<circle cx="10" cy="10" r="7.8" fill="#F2F1F0" stroke="{c["accent"]}" stroke-width="1.4"/>'),
+        ("handle-focus", f'<circle cx="10" cy="10" r="8.6" fill="#000000" fill-opacity="0" stroke="{c["focusRing"]}" stroke-width="1.8"/>'),
+        ("handle-shadow", '<circle cx="10" cy="11.2" r="8" fill="#000000" fill-opacity="0.24"/>'),
+    ):
+        if eid in p.contract_set and eid not in p.ids:
+            p.add(
+                f'<g id="{eid}"><rect x="0" y="0" width="20" height="20" fill="#000000" fill-opacity="0"/>{inner}</g>',
+                eid,
+            )
+    if "hint-bar-size" in p.contract_set:
+        p.rect("hint-bar-size", 0, 0, track_w, track_h, fill="#ff6600", opacity=0.9)
+        p.ids.add("hint-bar-size")
+    if "hint-stretch-borders" in p.contract_set:
+        p.rect("hint-stretch-borders", 0, 0, 5, 5, fill="#ff6600", opacity=0.9)
+        p.ids.add("hint-stretch-borders")
+
+
+def paint_checkmarks(p: Painter) -> None:
+    c = p.c
+    if "checkbox" in p.contract_set:
+        p.items.append(
+            f'<g id="checkbox">'
+            f'<rect x="1" y="1" width="14" height="14" rx="2.5" fill="{c["accent"]}" stroke="{c["panelActiveLine"]}" stroke-width="1"/>'
+            f'<path d="M 4 8.2 L 6.8 11 L 12 5.2" fill="none" stroke="#FFFFFF" stroke-width="1.9" '
+            f'stroke-linecap="round" stroke-linejoin="round"/></g>'
+        )
+        p.ids.add("checkbox")
+    if "radiobutton" in p.contract_set:
+        p.items.append(
+            f'<g id="radiobutton">'
+            f'<circle cx="8" cy="24" r="7" fill="{c["accent"]}" stroke="{c["panelActiveLine"]}" stroke-width="1"/>'
+            f'<circle cx="8" cy="24" r="3" fill="#FFFFFF"/></g>'
+        )
+        p.ids.add("radiobutton")
+
+
+def paint_radiobutton(p: Painter) -> None:
+    c = p.c
+    specs = {
+        "normal": '<circle cx="10" cy="10" r="8.2" fill="#2E2D2A" stroke="#8C877E" stroke-width="1.5"/>',
+        "hover": f'<circle cx="10" cy="10" r="8.2" fill="#373632" stroke="{c["panelActiveLine"]}" stroke-width="1.6"/>',
+        "focus": f'<circle cx="10" cy="10" r="8.4" fill="#373632" stroke="{c["focusRing"]}" stroke-width="2"/>',
+        "checked": f'<circle cx="10" cy="10" r="8.2" fill="{c["accent"]}" stroke="{c["panelActiveLine"]}" stroke-width="1.2"/>',
+        "symbol": '<circle cx="10" cy="10" r="3.5" fill="#FFFFFF"/>',
+    }
+    for eid, inner in specs.items():
+        if eid in p.contract_set and eid not in p.ids:
+            p.add(
+                f'<g id="{eid}"><rect x="0" y="0" width="20" height="20" fill="#000000" fill-opacity="0"/>{inner}</g>',
+                eid,
+            )
+    if "hint-size" in p.contract_set:
+        p.rect("hint-size", 0, 0, 20, 20, fill="#ff6600", opacity=0.9)
+        p.ids.add("hint-size")
+
+
+def paint_slider(p: Painter) -> None:
+    c = p.c
+    # Compact 18x6 9-slice groove so horizontal/vertical slider tracks render
+    # at a sleek 6 px thickness instead of a fat 12 px bar, paired with a crisp
+    # light 20x20 handle knob matching the toggle switch knob.
+    p.tile_family("groove", fill="#2A2927", border="#5A5852", sw=1.0, rx=2.5, margin=2.0, box_w=18.0, box_h=6.0)
+    p.tile_family("groove-highlight", fill=c["accent"], border=None, sw=0.0, rx=2.5, margin=2.0, box_w=18.0, box_h=6.0)
+    handle_specs = (
+        (("horizontal-slider-handle", "vertical-slider-handle"), '<circle cx="10" cy="10" r="8" fill="#F2F1F0" stroke="#5A5852" stroke-width="1.3"/>'),
+        (("horizontal-slider-hover", "vertical-slider-hover"), f'<circle cx="10" cy="10" r="8.2" fill="#FFFFFF" stroke="{c["panelActiveLine"]}" stroke-width="1.7"/>'),
+        (("horizontal-slider-focus", "vertical-slider-focus"), f'<circle cx="10" cy="10" r="8.4" fill="#FFFFFF" stroke="{c["focusRing"]}" stroke-width="2"/>'),
+        (("vertical-slider-shadow", "horizontal-slider-shadow"), '<circle cx="10" cy="11.2" r="8.2" fill="#000000" fill-opacity="0.22"/>'),
+    )
+    for eids, inner in handle_specs:
+        for eid in eids:
+            if eid in p.contract_set and eid not in p.ids:
+                p.add(
+                    f'<g id="{eid}"><rect x="0" y="0" width="20" height="20" fill="#000000" fill-opacity="0"/>{inner}</g>',
+                    eid,
+                )
+    if "hint-handle-size" in p.contract_set:
+        p.rect("hint-handle-size", 0, 0, 20, 20, fill="#ff6600", opacity=0.9)
+        p.ids.add("hint-handle-size")
+
+
+def paint_scrollbar(p: Painter) -> None:
+    c = p.c
+    # Base strips per orientation.
+    for orient in ("background-horizontal", "background-vertical"):
+        p.box_family(orient, fill_cls="ButtonBackground", opacity=0.55, rx=3, corner=4)
+    p.box_family("slider", fill_cls="Frame", opacity=0.95, rx=4, corner=4)
+    p.box_family("mouseover-slider", fill_cls="ButtonHover", opacity=0.9, rx=4, corner=4)
+    for suffix, (x, y, w, h) in {
+        "top": (4, 0, p.w - 8, 4),
+        "bottom": (4, p.h - 4, p.w - 8, 4),
+        "left": (0, 4, 4, p.h - 8),
+        "right": (p.w - 4, 4, 4, p.h - 8),
+        "center": (4, 4, p.w - 8, p.h - 8),
+    }.items():
+        for fam in ("background-horizontal", "background-vertical", "slider", "mouseover-slider"):
+            eid = f"{fam}-{suffix}"
+            if eid in p.contract_set and eid not in p.ids:
+                p.rect(eid, x, y, w, h, cls="Frame" if fam.startswith("slider") else "ButtonBackground", rx=3)
+    if "private-hint-show-separator" in p.contract_set:
+        p.rect("private-hint-show-separator", 0, 0, 4, 4, fill="#00ffff", opacity=0.9)
+        p.ids.add("private-hint-show-separator")
+    if "hint-scrollbar-size" in p.contract_set:
+        p.rect("hint-scrollbar-size", 0, 0, 8, 12, fill="#ff6600", opacity=0.9)
+        p.ids.add("hint-scrollbar-size")
+
+
+def paint_actionbutton(p: Painter) -> None:
+    c = p.c
+    families = ["22-22", "24-24", "16-16"]
+    for fam in families:
+        p.box_family(fam, fill_cls="ButtonBackground", stroke=c["border"], sw=1, rx=3, corner=4)
+        for state, stroke, fill in (
+            ("normal", c["border"], "ButtonBackground"),
+            ("hover", c["borderStrong"], "ButtonHover"),
+            ("pressed", c["selection"], "ButtonBackground"),
+            ("focus", c["focusRing"], "ButtonBackground"),
+        ):
+            eid = f"{fam}-{state}"
+            if eid in p.contract_set:
+                size = float(fam.split("-")[0])
+                p.rect(eid, 0, 0, size, size, cls=fill, stroke=stroke, sw=1.5 if state == "focus" else 1, rx=3)
+    for state, cls in (("normal", "ButtonBackground"), ("hover", "ButtonHover"), ("pressed", "ButtonBackground"), ("focus", "ButtonBackground")):
+        if state in p.contract_set:
+            p.rect(state, 4, 4, p.w - 8, p.h - 8, cls=cls, rx=3)
+
+
+def paint_action_overlays(p: Painter) -> None:
+    c = p.c
+    for action in ("add", "remove", "open"):
+        for state in ("normal", "hover", "pressed"):
+            eid = f"{action}-{state}"
+            if eid not in p.contract_set:
+                continue
+            fill = c["selection"] if state == "pressed" else (c["accentHover"] if state == "hover" else c["selection"])
+            p.circle(eid, p.w / 2, p.h / 2, min(p.w, p.h) / 2 - 2, fill=fill)
+            # Child glyph uses inline path inside a group is simpler; circle alone
+            # already communicates the overlay state.
+    # Glyphs layered as separate SVG groups with generated non-contract children.
+    p.items.append(
+        f'<g fill="none" stroke="{c["selectionText"]}" stroke-width="2.2" stroke-linecap="round">'
+        f'<path d="M 12 18 H 24 M 18 12 V 24"/>'
+        f'<path d="M 12 18 H 24"/>'
+        f'<path d="M 14 14 L 24 18 L 14 22 Z"/></g>'
+    )
+
+
+def paint_arrows(p: Painter) -> None:
+    c = p.c
+    for eid, d in {
+        "down-arrow": "M 8 16 L 22 34 L 36 16 Z",
+        "up-arrow": "M 8 28 L 22 10 L 36 28 Z",
+        "left-arrow": "M 16 8 L 34 22 L 16 36 Z",
+        "right-arrow": "M 28 8 L 10 22 L 28 36 Z",
+    }.items():
+        p.path(eid, d, cls="Text", fill="currentColor", stroke="currentColor", sw=1.0)
+
+
+def paint_configuration_icons(p: Painter) -> None:
+    c = p.c
+    icons = {
+        "menu": "M 4 5 H 12 M 4 9 H 12 M 4 13 H 12",
+        "configure": "M 8 4 L 9.5 6 L 12 6.5 L 10.5 8.5 L 10.5 11 L 8 10 L 5.5 11 L 5.5 8.5 L 4 6.5 L 6.5 6 Z",
+        "rotate": "M 11 8 A 4 4 0 1 1 8 4 M 8 2 L 8 6 L 11 5",
+        "move": "M 8 2 V 14 M 2 8 H 14 M 6 4 L 8 2 L 10 4 M 6 12 L 8 14 L 10 12 M 4 6 L 2 8 L 4 10 M 12 6 L 14 8 L 12 10",
+        "size-vertical": "M 8 3 V 13 M 5 6 L 8 3 L 11 6 M 5 10 L 8 13 L 11 10",
+        "size-horizontal": "M 3 8 H 13 M 6 5 L 3 8 L 6 11 M 10 5 L 13 8 L 10 11",
+        "size-diagonal-tr2bl": "M 4 4 L 12 12 M 4 8 L 4 4 L 8 4 M 8 12 L 12 12 L 12 8",
+        "size-diagonal-tl2br": "M 4 12 L 12 4 M 4 8 L 4 12 L 8 12 M 8 4 L 12 4 L 12 8",
+        "maximize": "M 4 4 H 12 V 12 H 4 Z",
+        "unmaximize": "M 5 7 H 12 V 13 H 5 Z M 7 7 V 5 H 13 V 11 H 12",
+        "status": "M 4 4 H 12 V 12 H 4 Z M 6 4 V 12",
+        "collapse": "M 4 6 L 8 10 L 12 6",
+        "return-to-source": "M 12 5 H 7 V 3 L 3 6 L 7 9 V 7 H 12 Z",
+        "restore": "M 5 7 H 12 V 13 H 5 Z M 7 7 V 4 H 13 V 10 H 12",
+        "help": "M 5 6 A 3 3 0 1 1 8 9 V 10 M 8 12 V 12.5",
+        "delete": "M 4 5 H 12 M 6 5 V 13 H 10 V 5 M 6 3 H 10",
+        "add": "M 8 4 V 12 M 4 8 H 12",
+        "remove": "M 4 8 H 12",
+        "close": "M 4 4 L 12 12 M 12 4 L 4 12",
+        "showbackground": "M 2 4 H 14 V 12 H 2 Z M 4 6 H 12 V 10 H 4 Z",
+    }
+    for eid, d in icons.items():
+        p.path(eid, d, cls="ButtonText", stroke="currentColor", sw=1.5)
+    if not all(eid in p.ids for eid in p.contract):
+        # Some IDs (such as size/maximize grouping) might be groups; fallback
+        # placeholder elements are added in finish().
+        pass
+
+
+def paint_busy(p: Painter) -> None:
+    c = p.c
+    cx, cy = p.w / 2, p.h / 2
+    for eid in p.contract:
+        if eid.startswith("ellipse"):
+            p.path(eid, f"M {cx-10} {cy} A 10 10 0 0 1 {cx+10} {cy}", cls="Highlight", stroke="currentColor", sw=3)
+    if "hint-rotation-angle" in p.contract_set:
+        p.rect("hint-rotation-angle", 0, 0, 8, 4, fill="#ff6600", opacity=0.9)
+        p.ids.add("hint-rotation-angle")
+    for eid in ("busywidget", "22-22-busywidget", "16-16-busywidget"):
+        if eid in p.contract_set:
+            r = 14.0 if eid == "busywidget" else (11.0 if eid.startswith("22") else 8.0)
+            p.path(eid, f"M {cx-r} {cy} A {r} {r} 0 1 1 {cx} {cy+r}", cls="Highlight", stroke="currentColor", sw=3)
+
+
+def paint_simple_shapes(p: Painter) -> None:
+    c = p.c
+    rel = p.rel
+    if rel == "widgets/calendar.svg":
+        p.rect("event", 6, 6, 18, 18, cls="Highlight", rx=4, opacity=0.9)
+    elif rel == "widgets/clock.svg":
+        cx, cy = p.w / 2, p.h / 2
+        ids = {"ClockFace": p.circle, "HandCenterScrew": p.circle}
+        p.circle("ClockFace", cx, cy, min(p.w, p.h) / 2 - 2, cls="Background", stroke=c["border"], sw=1.5)
+        p.circle("Glass", cx, cy, min(p.w, p.h) / 2 - 5, cls="ViewBackground", opacity=0.5)
+        p.path("HourHand", f"M {cx} {cy} L {cx} {cy-10}", cls="Text", stroke="currentColor", sw=2.2)
+        p.path("MinuteHand", f"M {cx} {cy} L {cx+12} {cy+2}", cls="Text", stroke="currentColor", sw=1.6)
+        p.path("SecondHand", f"M {cx} {cy} L {cx-4} {cy-14}", cls="NegativeText", stroke="currentColor", sw=1.0)
+        p.path("HourHandShadow", f"M {cx+1} {cy+1} L {cx+1} {cy-9}", fill=c["shadow"], stroke=c["shadow"], sw=1.2, opacity=0.25)
+        p.path("MinuteHandShadow", f"M {cx+1} {cy+1} L {cx+13} {cy+3}", fill=c["shadow"], stroke=c["shadow"], sw=1.0, opacity=0.25)
+        p.path("SecondHandShadow", f"M {cx+1} {cy+1} L {cx-3} {cy-13}", fill=c["shadow"], stroke=c["shadow"], sw=0.8, opacity=0.2)
+        p.circle("HandCenterScrew", cx, cy, 2.5, cls="Highlight")
+        p.items.append(f'<rect id="hint-hands-shadow-offset-to-south" x="0" y="0" width="4" height="4" fill="#ff6600" opacity="0.9"/>')
+        p.ids.add("hint-hands-shadow-offset-to-south")
+    elif rel == "widgets/branding.svg":
+        p.path("brilliant", "M 0 0 H 4 V 4 H 0 Z", fill="#ff6600", stroke="none", sw=0)
+    elif rel == "widgets/margins-highlight.svg":
+        p.rect("fill", 0, 0, p.w, p.h, cls="Highlight", opacity=0.5)
+        p.rect("topleft", 0, 0, 16, 16, cls="Highlight", opacity=0.6)
+        p.rect("topright", p.w - 16, 0, 16, 16, cls="Highlight", opacity=0.6)
+        p.rect("bottomleft", 0, p.h - 16, 16, 16, cls="Highlight", opacity=0.6)
+        p.rect("bottomright", p.w - 16, p.h - 16, 16, 16, cls="Highlight", opacity=0.6)
+    elif rel == "weather/wind-arrows.svg":
+        for idx, eid in enumerate(p.contract):
+            y = 4 + (idx % 4) * 10
+            p.path(eid, f"M 4 {y} H 34 M 29 {y-3} L 34 {y} L 29 {y+3}", cls="Text", stroke="currentColor", sw=1.6)
+    elif rel == "widgets/line.svg":
+        p.rect("vertical-line", p.w / 2 - 0.5, 0, 1, p.h, cls="Frame")
+        p.rect("horizontal-line", 0, p.h / 2 - 0.5, p.w, 1, cls="Frame")
+    elif rel == "widgets/glowbar.svg":
+        p.tile_family("", fill=c["accent"], rx=6.0, margin=14.0, opacity=0.35)
+        if "hint-glow-radius" in p.contract_set:
+            p.rect("hint-glow-radius", 0, 0, 4, 4, fill="#ff6600", opacity=0.9)
+            p.ids.add("hint-glow-radius")
+    elif rel in ("widgets/bar_meter_horizontal.svg", "widgets/bar_meter_vertical.svg"):
+        is_horiz = rel == "widgets/bar_meter_horizontal.svg"
+        bw, bh = (18.0, 6.0) if is_horiz else (6.0, 18.0)
+        p.tile_family("bar-inactive", fill="#262523", border="#5A5852", sw=1.0, rx=2.5, margin=2.0, box_w=bw, box_h=bh)
+        p.tile_family("bar-active", fill=c["accent"], border=None, sw=0.0, rx=2.5, margin=2.0, box_w=bw, box_h=bh)
+        if "hint-bar-size" in p.contract_set:
+            p.rect("hint-bar-size", 0, 0, 6, 6, fill="#ff6600", opacity=0.9)
+            p.ids.add("hint-bar-size")
+    elif rel == "widgets/analog_meter.svg":
+        for eid in p.contract:
+            if eid in ("background", "foreground"):
+                p.rect(eid, 4, 4, p.w - 8, p.h - 8, cls="Background", stroke=c["border"], sw=1, rx=4)
+            elif eid == "pointer":
+                p.path(eid, f"M {p.w/2} {p.h/2} L {p.w/2+12} {p.h/2-14}", cls="Highlight", stroke="currentColor", sw=2)
+            elif eid.startswith("label"):
+                p.rect(eid, 6, 6, 8, 8, fill=c["textSecondary"], opacity=0.7)
+            elif eid == "pointer-shadow":
+                p.path(eid, f"M {p.w/2+1} {p.h/2+1} L {p.w/2+13} {p.h/2-13}", fill=c["shadow"], stroke=c["shadow"], sw=2, opacity=0.25)
+            else:
+                p.rect(eid, 0, 0, 4, 4, fill="#ff6600", opacity=0.9)
+    elif rel == "widgets/notes.svg":
+        colors = {
+            "yellow-notes": "#E8D66B", "green-notes": "#9CCB7A", "red-notes": "#E08A82",
+            "blue-notes": "#7FAFD9", "white-notes": "#F7F5EF", "pink-notes": "#E6A5C4",
+            "orange-notes": "#F0A35E", "black-notes": "#2C2B29", "transluscent-notes": "#FFFFFF",
+        }
+        for eid, fill in colors.items():
+            if eid in p.contract_set:
+                p.rect(eid, 8, 8, p.w - 16, p.h - 16, fill=fill, opacity=0.55 if "transluscent" in eid else 0.95, stroke=c["border"], sw=1, rx=4)
+    elif rel == "widgets/picker.svg":
+        p.plain_box(fill_cls="Background", rx=3)
+        if "hint-compose-over-border" in p.contract_set:
+            p.rect("hint-compose-over-border", 0, 0, 4, 4, fill="#00ff00", opacity=0.9)
+            p.ids.add("hint-compose-over-border")
+        if "hint-stretch-borders" in p.contract_set:
+            p.rect("hint-stretch-borders", 0, 0, 5, 5, fill="#ff6600", opacity=0.9)
+            p.ids.add("hint-stretch-borders")
+    elif rel == "widgets/dragger.svg":
+        p.tile_family("", fill=c["accent"], rx=2.0, margin=10.0, opacity=0.45)
+        for eid in ("background-vertical-top", "background-vertical-topleft", "background-vertical-topright"):
+            p.rect(eid, 8, 8, p.w - 16, p.h - 16, fill=c["accent"], opacity=0.3, rx=2)
+        for eid in ("hint-stretch-borders", "hint-preferred-icon-size"):
+            if eid in p.contract_set:
+                p.rect(eid, 0, 0, 5, 5, fill="#ff6600", opacity=0.9)
+                p.ids.add(eid)
+    elif rel == "widgets/scrollwidget.svg":
+        p.box_family("border", fill_cls="Background", stroke=c["border"], sw=1, rx=0, corner=4)
+    elif rel == "widgets/media-delegate.svg":
+        p.box_family("picture", fill_cls="ViewBackground", stroke=c["border"], sw=1, rx=3, corner=4)
+        p.box_family("picture-selected", fill_cls="Highlight", opacity=0.35, stroke=c["selection"], sw=1.5, rx=3, corner=4)
+        p.box_family("focus", fill_cls=None, stroke=c["focusRing"], sw=2, rx=3, corner=4)
+    elif rel == "widgets/containment-controls.svg":
+        for eid in p.contract:
+            if eid == "hint-tile-center":
+                p.rect(eid, 0, 0, 8, 8, fill="#ff6600", opacity=0.9)
+            elif any(side in eid for side in ("north", "south", "east", "west")):
+                fill = c["accent"] if "center" in eid or "indicator" in eid else c["border"]
+                p.rect(eid, 8, 8, p.w - 16, p.h - 16, fill=fill, opacity=0.55, rx=3)
+            elif "indicator" in eid:
+                p.rect(eid, 16, 16, p.w - 32, p.h - 32, fill=c["accent"], opacity=0.8, rx=2)
+    elif rel == "widgets/timer.svg":
+        for eid in p.contract:
+            if eid in ("separator", "separator_1", "separatorB", "separatorB_1", "separatorC", "separatorC_1"):
+                p.rect(eid, 0, 0, 2, p.h, cls="Text")
+            else:
+                p.rect(eid, 8, 8, p.w - 16, p.h - 16, cls="Text", opacity=0.85, rx=2)
+    elif rel == "widgets/monitor.svg":
+        for eid in p.contract:
+            p.rect(eid, 8, 8, p.w - 16, p.h - 16, fill=c["panel"], opacity=0.7, rx=2)
+        if "hint-stretch-borders" in p.contract_set:
+            p.rect("hint-stretch-borders", 0, 0, 5, 5, fill="#ff6600", opacity=0.9)
+            p.ids.add("hint-stretch-borders")
+    elif rel == "widgets/plot-background.svg":
+        p.items.append(
+            f'<rect id="plotbg" x="0" y="0" width="{p.w}" height="{p.h}" '
+            f'class="ColorScheme-ViewBackground" fill="currentColor"/>'
+        )
+    else:
+        p.plain_box(fill_cls="Background", rx=3)
+
+
+PAINTERS = {
+    "dialogs/background.svg": lambda p: paint_background(p, mode="background"),
+    "opaque/dialogs/background.svg": lambda p: paint_background(p, mode="tooltip"),
+    "opaque/widgets/panel-background.svg": lambda p: paint_background(p, mode="panel"),
+    "opaque/widgets/tooltip.svg": lambda p: paint_background(p, mode="tooltip"),
+    "solid/dialogs/background.svg": lambda p: paint_background(p, mode="background"),
+    "solid/widgets/background.svg": lambda p: paint_background(p, mode="background"),
+    "solid/widgets/panel-background.svg": lambda p: paint_background(p, mode="panel"),
+    "solid/widgets/tooltip.svg": lambda p: paint_background(p, mode="tooltip"),
+    "translucent/dialogs/background.svg": lambda p: paint_background(p, mode="translucent"),
+    "translucent/widgets/background.svg": lambda p: paint_background(p, mode="translucent"),
+    "translucent/widgets/panel-background.svg": lambda p: paint_background(p, mode="panel"),
+    "translucent/widgets/tooltip.svg": lambda p: paint_background(p, mode="tooltip"),
+    "widgets/background.svg": lambda p: paint_background(p, mode="background"),
+    "widgets/panel-background.svg": lambda p: paint_background(p, mode="panel"),
+    "widgets/tooltip.svg": lambda p: paint_background(p, mode="tooltip"),
+    "widgets/translucentbackground.svg": lambda p: paint_background(p, mode="translucent"),
+    "widgets/actionbutton.svg": paint_actionbutton,
+    "widgets/action-overlays.svg": paint_action_overlays,
+    "widgets/arrows.svg": paint_arrows,
+    "widgets/busywidget.svg": paint_busy,
+    "widgets/button.svg": paint_button,
+    "widgets/checkmarks.svg": paint_checkmarks,
+    "widgets/configuration-icons.svg": paint_configuration_icons,
+    "widgets/frame.svg": paint_frame,
+    "widgets/lineedit.svg": paint_lineedit,
+    "widgets/listitem.svg": paint_listitem,
+    "widgets/menubaritem.svg": paint_menubaritem,
+    "widgets/pager.svg": paint_pager,
+    "widgets/plasmoidheading.svg": paint_plasmoidheading,
+    "widgets/radiobutton.svg": paint_radiobutton,
+    "widgets/scrollbar.svg": paint_scrollbar,
+    "widgets/slider.svg": paint_slider,
+    "widgets/switch.svg": paint_switch,
+    "widgets/tabbar.svg": paint_tabbar,
+    "widgets/tasks.svg": paint_tasks,
+    "widgets/toolbar.svg": paint_toolbar,
+    "widgets/viewitem.svg": paint_viewitem,
+}
+
+
+def render_file(rel: str, variant: str) -> str:
+    p = Painter(rel, variant, css_palette(variant))
+    painter = PAINTERS.get(rel, paint_simple_shapes)
+    painter(p)
+    return p.finish()
+
+
+def metadata(variant: str) -> dict[str, object]:
+    meta = TOKENS["variants"][variant]
+    return {
+        "KPackageStructure": "Plasma/Theme",
+        "KPlugin": {
+            "Authors": [{"Name": "Unity Ambiance for KDE Plasma 6 contributors"}],
+            "Category": "Plasma Style",
+            "Description": (
+                "Original Unity Ambiance inspired Plasma 6 style. "
+                + ("Graphite panels with Ubuntu orange accents." if variant == "light" else "Dark graphite variant with Ubuntu orange accents.")
+            ),
+            "Id": meta["plasmaThemeId"],
+            "License": "MIT",
+            "Name": meta["name"] + " (Plasma Style)",
+            "Version": "1.0.0",
+        },
+        "X-Plasma-API": "5.0",
+    }
+
+
+def main() -> None:
+    plasma_dir = ROOT / "plasma"
+    for variant, meta in TOKENS["variants"].items():
+        out = plasma_dir / meta["plasmaThemeId"]
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
+        for rel in CONTRACT:
+            svg = render_file(rel, variant)
+            target = out / (rel + "z")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # mtime=0 keeps repeated builds byte-for-byte reproducible.
+            with target.open("wb") as raw:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
+                    gz.write(svg.encode("utf-8"))
+        (out / "metadata.json").write_text(json.dumps(metadata(variant), indent=2) + "\n", encoding="utf-8")
+        (out / "plasmarc").write_text(
+            "[Wallpaper]\n"
+            "defaultWallpaperTheme=UnityAmbiance\n"
+            "defaultFileSuffix=.png\n"
+            "defaultWidth=1920\n"
+            "defaultHeight=1080\n\n"
+            "[AdaptiveTransparency]\n"
+            "enabled=false\n",
+            encoding="utf-8",
+        )
+        # Plasma Shell (panels, KickerDash, indicator popups, notifications) is
+        # always dark graphite in Unity 7 Ambiance, even when application windows
+        # use the Light colour scheme. Using the dark shell palette for
+        # plasma/*/colors ensures panel clock/tray text, KickerDash categories,
+        # and popups always have high-contrast light text on dark surfaces.
+        shell_scheme = TOKENS["variants"]["dark"]["schemeName"]
+        scheme = (ROOT / "colors" / f"{shell_scheme}.colors").read_text(encoding="utf-8")
+        lines = [ln for ln in scheme.splitlines() if not ln.startswith("#")]
+        (out / "colors").write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
+        print(f"generated {out.relative_to(ROOT)} ({len(CONTRACT)} SVGZ files)")
+
+
+if __name__ == "__main__":
+    main()

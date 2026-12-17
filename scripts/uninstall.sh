@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Remove only files installed by scripts/install.sh using its install manifest.
+# Pre-existing user files that were replaced are restored from the backup.
+# Never removes the legacy UnityAmbiance theme, backups, or unrelated data.
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+usage() {
+  cat <<'EOF'
+Usage: uninstall.sh [--dry-run]
+
+Removes the packages installed by install.sh:
+  - colour schemes, Plasma Styles, Kvantum themes, Global Themes,
+    layout templates and wallpaper packages belonging to this project
+  - the project state directory (~/.local/share/unity-ambiance)
+If a managed destination existed before installation, its backup copy is
+restored instead of being deleted.
+
+Does not remove kde-backups/, does not touch the legacy
+~/.local/share/plasma/desktoptheme/UnityAmbiance, and does not touch system
+directories. KDE configuration keys pointing at the removed theme are restored
+to their pre-install values where available.
+EOF
+}
+
+dry_run=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "Unknown option: $arg" ;;
+  esac
+done
+
+[[ -f "$INSTALL_MANIFEST" ]] || die "Install manifest not found: $INSTALL_MANIFEST (nothing installed by this project?)"
+
+log "Reading install manifest: $INSTALL_MANIFEST"
+"$PYTHON_BIN" - "$INSTALL_MANIFEST" "$dry_run" <<'PY'
+import json, shutil, sys
+from pathlib import Path
+manifest_path = Path(sys.argv[1])
+dry_run = sys.argv[2] == "1"
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+for t in manifest.get("targets", []):
+    path = Path(t["path"])
+    if t.get("preexisting") and t.get("backupDir") and t.get("backupPath"):
+        src = Path(t["backupDir"]) / t["backupPath"]
+        if src.exists() or src.is_symlink():
+            if dry_run:
+                print(f"[dry-run] restore pre-existing {path} from {src}")
+                continue
+            if path.exists() or path.is_symlink():
+                if path.is_dir() and not path.is_symlink():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_dir() and not src.is_symlink():
+                shutil.copytree(src, path, symlinks=True)
+            else:
+                shutil.copy2(src, path, follow_symlinks=False)
+            print(f"restored pre-existing {path}")
+            continue
+    if path.exists() or path.is_symlink():
+        if dry_run:
+            print(f"[dry-run] remove {path}")
+            continue
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+        print(f"removed {path}")
+PY
+
+# Restore individual config keys to pre-install values when they still point at
+# the theme being removed. Config files themselves are never deleted.
+pre_backup="$(set +o pipefail; "$PYTHON_BIN" - "$INSTALL_MANIFEST" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1], encoding="utf-8")).get("preInstallBackup", ""))
+PY
+)"
+
+restore_key_if_ours() {
+  local current_file="$1" backup_file="$2" section="$3" key="$4"; shift 4
+  local current old allowed
+  [[ -f "$current_file" ]] || return 0
+  current="$(get_ini "$current_file" "$section" "$key" 2>/dev/null || true)"
+  local ours=0
+  for allowed in "$@"; do
+    if [[ "$current" == "$allowed" ]]; then ours=1; break; fi
+  done
+  [[ "$ours" -eq 1 ]] || return 0
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would restore config $section/$key in $current_file"
+    return 0
+  fi
+  old=""
+  if [[ -f "$backup_file" ]]; then
+    old="$(get_ini "$backup_file" "$section" "$key" 2>/dev/null || true)"
+  fi
+  if [[ -n "$old" ]]; then
+    set_ini "$current_file" "$section" "$key" "$old"
+    info "Restored $section/$key=$old in $current_file"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$current_file" "$section" "$key"
+    info "Removed $section/$key from $current_file (it was absent before install)"
+  fi
+}
+
+if [[ -n "$pre_backup" && -d "$pre_backup" ]]; then
+  backup_files_dir="$pre_backup/files"
+  # Find backed-up config files by scanning the backup manifest entries.
+  cfg_backup_for() {
+    "$PYTHON_BIN" - "$pre_backup/manifest.json" "$1" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+for e in m.get("entries", []):
+    if e["path"] == sys.argv[2] and e.get("existed") and e.get("backup_path"):
+        print(str(__import__("pathlib").Path(sys.argv[1]).parent / e["backup_path"]))
+        break
+PY
+  }
+  b_kde="$(cfg_backup_for "$XDG_CONFIG_HOME/kdeglobals")"
+  b_plasmarc="$(cfg_backup_for "$XDG_CONFIG_HOME/plasmarc")"
+  b_kv="$(cfg_backup_for "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig")"
+  b_ksplash="$(cfg_backup_for "$XDG_CONFIG_HOME/ksplashrc")"
+  b_kcminput="$(cfg_backup_for "$XDG_CONFIG_HOME/kcminputrc")"
+  b_kwinrc="$(cfg_backup_for "$XDG_CONFIG_HOME/kwinrc")"
+  b_gtk3="$(cfg_backup_for "$XDG_CONFIG_HOME/gtk-3.0/settings.ini")"
+  b_gtk4="$(cfg_backup_for "$XDG_CONFIG_HOME/gtk-4.0/settings.ini")"
+  b_def_kde="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kdeglobals")"
+  b_def_plasma="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/plasmarc")"
+  b_def_kcminput="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kcminputrc")"
+  b_def_ksplash="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/ksplashrc")"
+  b_def_kwin="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kwinrc")"
+  b_def_pkg="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/package")"
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Wallpaper Image UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru
+  restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop
+  # Phase 3 LIM keys (only restored when they still point at our plugin).
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnLeft XIAN XIA
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows BorderlessMaximizedWindows true
+  # Sync kdedefaults rollback so System Settings Global Theme stays clean after uninstall.
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" "$b_def_kcminput" Mouse cursorTheme Yaru
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 library org.ambiance.unity.decoration
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 theme "Unity Ambiance"
+  if [[ "$dry_run" -eq 0 && -f "$XDG_CONFIG_HOME/kdedefaults/package" ]]; then
+    cur_pkg="$(tr -d '[:space:]' < "$XDG_CONFIG_HOME/kdedefaults/package" 2>/dev/null || true)"
+    if [[ "$cur_pkg" == "org.ambiance.unity.desktop" || "$cur_pkg" == "org.ambiance.unitydark.desktop" ]]; then
+      if [[ -n "$b_def_pkg" && -f "$b_def_pkg" ]]; then
+        cp -a -- "$b_def_pkg" "$XDG_CONFIG_HOME/kdedefaults/package"
+      else
+        rm -f -- "$XDG_CONFIG_HOME/kdedefaults/package"
+      fi
+    fi
+  fi
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would remove managed GTK --lim CSS import/keys in $XDG_CONFIG_HOME/gtk-{3.0,4.0}"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" unconfigure \
+      --config-dir "$XDG_CONFIG_HOME" \
+      --backup-gtk3 "$b_gtk3" --backup-gtk4 "$b_gtk4" || warn "GTK --lim cleanup reported an error"
+  fi
+fi
+
+if [[ "$dry_run" -eq 0 ]]; then
+  if [[ -d "$STATE_DIR" ]]; then
+    rm -rf -- "$STATE_DIR"
+    info "Removed project state directory: $STATE_DIR"
+  fi
+  log "Uninstall complete. Backups in $BACKUP_ROOT were preserved. Re-login to reload desktop configuration."
+else
+  log "Dry run complete; no files were removed."
+fi

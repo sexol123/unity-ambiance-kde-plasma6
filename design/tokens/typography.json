@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Typography tokens. Fonts are not bundled; Ubuntu is preferred when installed, with Noto Sans and DejaVu Sans fallbacks.",
+  "families": {
+    "ui": [
+      "Ubuntu",
+      "Noto Sans",
+      "DejaVu Sans",
+      "sans-serif"
+    ],
+    "monospace": [
+      "Ubuntu Mono",
+      "DejaVu Sans Mono",
+      "Noto Sans Mono",
+      "monospace"
+    ],
+    "display": [
+      "Ubuntu",
+      "Noto Sans",
+      "DejaVu Sans",
+      "sans-serif"
+    ]
+  },
+  "defaultFamily": "Ubuntu",
+  "sizes": {
+    "caption": {
+      "pt": 8,
+      "pxAt96dpi": 11,
+      "weight": 400,
+      "lineHeight": 1.35
+    },
+    "small": {
+      "pt": 9,
+      "pxAt96dpi": 12,
+      "weight": 400,
+      "lineHeight": 1.35
+    },
+    "body": {
+      "pt": 10,
+      "pxAt96dpi": 13,
+      "weight": 400,
+      "lineHeight": 1.4
+    },
+    "label": {
+      "pt": 10,
+      "pxAt96dpi": 13,
+      "weight": 500,
+      "lineHeight": 1.35
+    },
+    "title": {
+      "pt": 11,
+      "pxAt96dpi": 15,
+      "weight": 600,
+      "lineHeight": 1.3
+    },
+    "heading": {
+      "pt": 12,
+      "pxAt96dpi": 16,
+      "weight": 600,
+      "lineHeight": 1.3
+    },
+    "display": {
+      "pt": 24,
+      "pxAt96dpi": 32,
+      "weight": 400,
+      "lineHeight": 1.2
+    }
+  },
+  "roles": {
+    "windowTitle": {
+      "size": "title",
+      "color": "textOnHeader"
+    },
+    "inactiveWindowTitle": {
+      "size": "title",
+      "color": "textOnHeaderSecondary"
+    },
+    "menu": {
+      "size": "body",
+      "color": "textPrimary"
+    },
+    "button": {
+      "size": "label",
+      "color": "textPrimary"
+    },
+    "input": {
+      "size": "body",
+      "color": "textPrimary"
+    },
+    "tooltip": {
+      "size": "small",
+      "color": "textOnDark"
+    },
+    "panel": {
+      "size": "small",
+      "color": "panelText"
+    },
+    "clock": {
+      "size": "body",
+      "weight": 500,
+      "color": "panelText"
+    },
+    "splashTagline": {
+      "size": "heading",
+      "color": "textOnHeader"
+    },
+    "splashFooter": {
+      "size": "small",
+      "color": "textOnHeaderSecondary"
+    }
+  },
+  "kdeKeys": {
+    "font": "Ubuntu,10,-1,5,50,0,0,0,0,0",
+    "fixed": "Ubuntu Mono,10,-1,5,50,0,0,0,0,0",
+    "smallestReadableFont": "Ubuntu,8,-1,5,50,0,0,0,0,0",
+    "toolBarFont": "Ubuntu,10,-1,5,50,0,0,0,0,0",
+    "menuFont": "Ubuntu,10,-1,5,50,0,0,0,0,0",
+    "activeFont": "Ubuntu,10,-1,5,50,0,0,0,0,0",
+    "taskbarFont": "Ubuntu,10,-1,5,50,0,0,0,0,0"
+  }
+}

@@ -1,0 +1,20 @@
+appstreamtest 7 0.0017412
+buttonbackground 7 0.00240135
+boxshadowhelper 7 0.00557081
+buttoncorneredges 7 0.00100611
+appmenusearch 7 0.00638894
+menumnemonics 7 0.0227364
+tilingpopup 7 0.0510327
+navigablemenu 7 0.0163589
+dbusmenuimporter 7 2.15341
+dbusmenustalelayout 7 0.567522
+menucolorssettings 7 0.00963628
+buttonsvg 7 0.0191335
+tabletreply 0 0
+outlinecolor 7 0.0285107
+decorationstate 7 0.473123
+outlinesettings 7 0.010237
+longpressaction 7 0.0532115
+tilingcontroller 7 0.0124862
+windowstate 7 1.65073
+---

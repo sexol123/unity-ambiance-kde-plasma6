@@ -1,0 +1,8 @@
+-I/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/libdbusmenuqt
+-I/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/libdbusmenuqt
+-DQT_USE_QSTRINGBUILDER
+-D_GNU_SOURCE
+-D_LARGEFILE64_SOURCE
+-o
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/libdbusmenuqt/moc_dbusmenu_interface.cpp
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/libdbusmenuqt/dbusmenu_interface.h

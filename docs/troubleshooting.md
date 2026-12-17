@@ -1,0 +1,182 @@
+# Troubleshooting — Unity Ambiance for KDE Plasma 6
+
+All commands are run from `~/Projects/unity-ambiance-plasma6`. Every install,
+apply or layout operation leaves a manifest-backed backup under
+`kde-backups/`; if something goes wrong, inspect with
+`./scripts/restore.sh --list` and roll back with
+`./scripts/restore.sh <backup-dir>` (preview with `--dry-run`).
+
+## Theme installed but colours/Plasma Style did not change immediately
+
+`apply-theme.sh` uses `plasma-apply-colorscheme`,
+`plasma-apply-desktoptheme`, `plasma-apply-cursortheme` and
+`plasma-apply-wallpaperimage` when available. If a helper cannot reach the
+running session, the script falls back to updating KDE config files
+(`kdeglobals`, `plasmarc`, `ksplashrc`, `kcminputrc`, Kvantum config) and
+prints a warning. Log out and back in (or restart plasmashell/apps) to reload
+configuration. Check the current keys:
+
+```bash
+python3 scripts/kde-config-merge.py get ~/.config/kdeglobals General ColorScheme
+python3 scripts/kde-config-merge.py get ~/.config/plasmarc Theme name
+python3 scripts/kde-config-merge.py get ~/.config/Kvantum/kvantum.kvconfig General theme
+```
+
+## Wallpaper warning: "plasma-apply-wallpaperimage did not complete"
+
+The helper needs a running Plasma session. The wallpaper package is installed
+under `~/.local/share/wallpapers/UnityAmbiance[-Dark]` and `plasmarc` is set,
+but the application was not confirmed. Set it manually in System Settings →
+Wallpaper (select "Unity Ambiance" / "Unity Ambiance Dark") or run
+`plasma-apply-wallpaperimage ~/.local/share/wallpapers/UnityAmbiance`
+inside the live session.
+
+## `--apply` printed "Kvantum style plugin not found"
+
+The installer keeps `widgetStyle` unchanged when no Qt6 `libkvantum.so` is
+found under `/usr/lib`/`/usr/local/lib`. Install `qt6-style-kvantum` (system
+package) if you want Kvantum styling, then rerun
+`./scripts/apply-theme.sh light|dark`. The theme files are already installed
+in `~/.config/Kvantum/`.
+
+## Yaru icons/cursor warning
+
+If `Yaru` / `Yaru-dark` icon or cursor themes are not installed, the installer
+keeps your current theme and prints a warning. Install the system Yaru theme
+or select another icon/cursor set in System Settings. Nothing else is broken.
+
+## `--layout` fails: cannot reach Plasma Shell scripting interface
+
+`apply-layout.sh` requires `qdbus6` and a running Plasma 6 session
+(`qdbus6 org.kde.plasmashell /PlasmaShell`). If the interface is unreachable,
+the script exits **before changing panels**; your layout is untouched. Run it
+from within the Plasma Wayland/X11 session after logging in.
+
+If the layout script was submitted but you want your previous panel
+configuration back, restore the `layout-*` backup printed by the script:
+
+```bash
+./scripts/restore.sh --list | head
+./scripts/restore.sh kde-backups/<layout-backup-dir>
+# then log out/in or restart plasmashell
+```
+
+## Panels changed after choosing the Global Theme in System Settings
+
+Our `install.sh --apply` never calls `plasma-apply-lookandfeel` and never
+changes panels. However, selecting the Global Theme in KDE System Settings
+may show KDE's layout reset option; accepting it runs the L&F package's
+`contents/layouts/org.kde.plasma.desktop-layout.js` (Ambiance Modern). If
+that happened and you want the previous layout back, restore the install
+backup's `plasma-org.kde.plasma.desktop-appletsrc` (or the layout backup) with
+`./scripts/restore.sh <backup-dir>`, then re-login. To avoid surprises use
+`./scripts/install.sh --apply light|dark` plus explicit `--layout` only when
+desired.
+
+## Legacy `UnityAmbiance` theme still present / selected
+
+This is intentional. The project installs new IDs (`UnityAmbiance6` /
+`UnityAmbiance6-Dark` for Plasma Style; `UnityAmbiance` /
+`UnityAmbiance-Dark` for colour schemes and Kvantum) and never modifies
+`~/.local/share/plasma/desktoptheme/UnityAmbiance`. If KDE still shows the old
+theme after apply because your config had it selected elsewhere, choose
+`UnityAmbiance6` / `UnityAmbiance6-Dark` in System Settings or rerun
+`./scripts/apply-theme.sh`. You can keep the old theme installed as a
+fallback; uninstall never removes it.
+
+## `--lim` does not work
+
+LIM, the forked Material Decoration decoration, GTK3 AppMenu Wayland wiring and
+`--lim` activation are Phase 3 work (ADR 0008/0009) and are not part of this
+Phase 2 theme release. `install.sh --lim` exits with status 2 and changes
+nothing. The theme works with the currently installed Material Decoration
+untouched.
+
+## Uninstall says install manifest not found
+
+`uninstall.sh` uses `~/.local/share/unity-ambiance/install-manifest.json`.
+If it is missing (for example after a full `restore.sh` of the pre-install
+backup, or if packages were copied manually), uninstall cannot know which
+targets were installed by the project. You can inspect/restore backups or
+manually remove only the project-owned destinations listed in
+`docs/installation.md` (never remove the legacy `UnityAmbiance` theme). To
+restore prior state, use `./scripts/restore.sh <install-backup-dir>`.
+
+## Restore/uninstall left config pointing at theme files that no longer exist
+
+`uninstall.sh` reverts keys only if their current value is one of this
+project's IDs, and restores the pre-install value from the install backup
+(or removes the key if it was absent before). If you changed those keys
+manually after installing, uninstall intentionally leaves them alone. Set
+your preferred values in System Settings or restore the relevant backup:
+
+```bash
+./scripts/backup.sh --list
+./scripts/restore.sh --list
+./scripts/restore.sh kde-backups/<backup-dir> --dry-run
+./scripts/restore.sh kde-backups/<backup-dir>
+```
+
+## Kvantum theme renders oddly / wrong colours
+
+Kvantum themes are adapted from GPL-3.0+ `KvAmbiance`. Verify Qt apps use
+Kvantum (`kdeglobals [KDE] widgetStyle=kvantum`) and that
+`~/.config/Kvantum/kvantum.kvconfig` (capital **K**) contains
+`[General] theme=UnityAmbiance` or `UnityAmbiance-Dark`. Kvantum ignores a
+lowercase `~/.config/kvantum/kvantum.kvconfig`; older builds of this project
+mistakenly wrote that path. If such a lowercase file exists and has no other
+purpose, remove it manually after checking it; the installer never deletes
+pre-existing files it did not record. Restart/relaunch Qt applications (or
+re-login) after changing the Kvantum theme, because running apps keep the
+previous style until reloaded.
+
+If the uppercase config is correct but Qt apps still look like Breeze, check
+`~/.config/kdeglobals [KDE] widgetStyle` as well. On a live session this key
+was rewritten from `kvantum` back to `Breeze` shortly after apply (while
+`~/.config/kdedefaults/kdeglobals` still said `kvantum`). Re-run
+`./scripts/apply-theme.sh dark` (or `light`), or choose Kvantum in System
+Settings → Colors & Themes → Application Style, then restart Qt applications
+and check again.
+
+## Orange outline around the active window
+
+The Phase 2 theme does not modify KWin decorations. The pre-existing Material
+Decoration may have `~/.config/kdecoration_materialrc [Windeco]
+ActiveBorderUsesAccent=true`, which draws an orange accent border around the
+active window. Change it in System Settings → Window Decorations (or set
+`ActiveBorderUsesAccent=false` in a backup-first edit of that file); this is
+independent of `apply-theme.sh`, which intentionally leaves KWin decoration
+configuration untouched. The current Dark spot-check screenshot showed no
+orange outline, but this external setting is not managed by the theme.
+The system `KvAmbiance` theme remains untouched as a safe fallback; select it
+in Kvantum Manager or via config if needed. Report visual issues with desktop
+environment/scale/app details rather than assuming static validation proved
+live rendering.
+
+## Light “panels” have dark background by design
+
+Both Light and Dark Plasma Styles use graphite/dark panel backgrounds to
+preserve Ambiance's dark-panel identity. This is intentional (ADR 0003,
+`docs/components.md`). If panel text has poor contrast under a custom panel
+colour configuration, configure panel text/icons appropriately in System
+Settings or report it as a visual issue for a future token adjustment.
+
+## Validation fails on reference integrity hash
+
+`validate.sh` compares hashes in `tests/fixtures/reference-hashes.json`
+against the legacy user theme and system `/usr/share/Kvantum/KvAmbiance`.
+If one of those changed because you or a package update modified it (not this
+project), restore the original files or update the fixture deliberately after
+review; never use this as a reason to overwrite the legacy theme. In an
+isolated temp HOME for tests, set `UNITY_AMBIANCE_SANDBOX=1` so the legacy
+HOME check is skipped (system check still runs).
+
+## Where to get more detail
+
+```bash
+./scripts/compatibility-check.sh
+./scripts/validate.sh
+./scripts/restore.sh --list
+cat docs/implementation-status.md
+cat docs/compatibility.md
+```

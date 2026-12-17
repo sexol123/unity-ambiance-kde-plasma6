@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/Theme",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 contributors"
+      }
+    ],
+    "Category": "Plasma Style",
+    "Description": "Original Unity Ambiance inspired Plasma 6 style. Dark graphite variant with Ubuntu orange accents.",
+    "Id": "UnityAmbiance6-Dark",
+    "License": "MIT",
+    "Name": "Unity Ambiance Dark (Plasma Style)",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-API": "5.0"
+}

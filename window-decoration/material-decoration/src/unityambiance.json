@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Description": "Unity Ambiance window decoration with Locally Integrated Menu",
+        "EnabledByDefault": true,
+        "Name": "Unity Ambiance",
+        "ServiceTypes": [
+            "org.kde.kdecoration3"
+        ]
+    },
+    "X-KDE-ConfigModule": "unityambiancedecoration_kcm",
+    "org.kde.kdecoration3": {
+        "blur": true,
+        "recommendedBorderSize": "None",
+        "styles": [
+            "shadow",
+            "titled"
+        ]
+    }
+}

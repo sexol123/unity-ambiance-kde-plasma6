@@ -1,0 +1,215 @@
+# Changelog
+
+All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
+Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
+Tested, Verified.
+
+## [1.0.0] — 2026-12-17 — Full Suite (Theme + LIM + Cross-Distro Setup + Packaging)
+
+### Added
+
+- **Cross-distro one-command setup (`setup.sh`):** Detects Debian/Kubuntu/PikaOS
+  (`apt-get`), Fedora KDE (`dnf`), and Arch Linux KDE (`pacman`); supports
+  `--install-deps`, `--print-deps`, `--build-gtk-appmenu`, system KWin plugin
+  installation when `kwin_wayland` uses `cap_sys_nice` (reversible via
+  `--uninstall-system-lim`), and forwards all flags to `scripts/install.sh`.
+- **Phase 3 LIM Window Decoration (`window-decoration/material-decoration`):**
+  Built and staged user-local KDecoration3 plugin
+  (`org.ambiance.unity.decoration`), KCM (`unityambiancedecoration_kcm`), and
+  tiling script (`unity-ambiance-tiling`), with `scripts/build-decoration.sh`
+  auto-build support in `install.sh --lim`.
+- **Optional GTK3/GTK4 CSS presets (`gtk/themes/`) & AppMenu Wayland wiring:**
+  Added `scripts/generate-gtk-themes.py` and `scripts/gtk-lim.py` to manage
+  GTK decoration layout, optional CSS imports, and conflicting X11
+  `appmenu-gtk-module` removal with full backup/uninstall rollback.
+- **Debian packaging (`packaging/debian/`):** Added `control.in`, `build-deb.sh`
+  (builds `unity-ambiance-plasma6_1.0.0_all.deb` without `sudo`), and
+  `packaging/README.md`.
+- **Full component & integration test suite (`tests/run-all.sh`):** Added
+  `tests/plasma/test-plasma-theme.py`, `tests/kvantum/test-kvantum.py`,
+  `tests/appmenu/test-gtk-lim.sh`, `tests/decoration/test-decoration.sh`, and
+  `tests/integration/test-setup-and-packaging.sh`, alongside expanded
+  `tests/test-install-sandbox.sh` (133 assertions).
+
+### Fixed
+
+- **Portable validation (`scripts/validate.sh`, `scripts/validate-project.py`):**
+  Host-specific legacy/system reference hash checks are skipped automatically on
+  hosts/distros where those reference files are absent (strict enforcement moved
+  to `--strict-refs`).
+- **Dark-shell consistency in Light Plasma Style (`scripts/generate-plasma-styles.py`):**
+  `UnityAmbiance6` now uses dark-shell surfaces, borders, text tokens, and
+  `plasma/*/colors` (keeping the `#3C3B37` Light panel/header) so KickerDash
+  categories, panel clocks/trays, `plasmoidheading` footers, `timer`, and
+  `plot-background` remain high-contrast light-on-dark.
+- **Compact task group expanders (`widgets/tasks.svgz`):** Replaced oversized
+  `group-expander-*` paths with compact 16×16 directional chevron groups.
+- **Kvantum visual polish (`scripts/generate-kvantum-themes.py`):** Toned down
+  glaring white inner borders and bright orange outlines in Dark SVG and
+  strengthened Light button outer border opacity for KCalc/control clarity.
+- **Unity Classic layout & LIM/AppMenu de-duplication:** Fixed left dock
+  thickness (`dock.height = 64` per Plasma Scripting API), placed `kickerdash`
+  at the top of the left dock, set `floating = false`, configured `icontasks`,
+  and updated `apply-layout.sh` to omit `org.kde.plasma.appmenu` from the top
+  panel when `--lim` decoration is active in `kwinrc`.
+- **LIM titlebar colour parity (`Decoration.cc`):** `Decoration::updateColors()`
+  now sets dark graphite titlebar background and light foreground colours in
+  both Light and Dark modes to match `paintTitleBarBackground()`.
+- **Safe GTK3 Wayland AppMenu env script (`install.sh`):** Only appends
+  `appmenu-gtk-module-wayland` to `GTK_MODULES` when
+  `libappmenu-gtk-module-wayland.so` actually exists on the host.
+- **KWin button layout & uninstall (`install.sh`, `uninstall.sh`):** `--lim`
+  sets `ButtonsOnLeft=XIAN`, and `uninstall.sh` restores both `XIAN` and `XIA`.
+- **Plasma cache clearing (`apply-theme.sh`):** Clears stale
+  `plasma_theme_*.kcache` / `plasma-svgelements-*` cache files on theme switch.
+- **Gradient panel/dialog shadows & borderless panel SVG (`generate-plasma-styles.py`):**
+  Replaced flat translucent `#000000` shadow bars ("имитация тени") with smooth
+  3-stop SVG `<linearGradient>` / `<radialGradient>` fades and transparent
+  `shadow-center`, removed 4-sided panel/plasmoidheading border strokes, set
+  compact panel axis margins (`4px` horizontal, `2px` vertical), and replaced
+  opaque `tasks.svgz` slot fills + inner indicator lines ("полоски на панели")
+  with transparent overlays and outer-edge accents (`west-*` on `left`).
+- **Light Dolphin toolbar & header contrast (`generate-kvantum-themes.py`, `generate-color-schemes.py`):**
+  Light Kvantum `[Toolbar]`/`[ToolbarButton]` and Light `[Colors:Header]` now
+  use light surfaces with `#333333` text/icons while keeping `[WM]` dark graphite.
+- **Unity Classic top-left corner, single-line clock & `--unity-maximized`:**
+  Creates the left dock before the top panel so the top bar spans the top-left
+  corner cleanly, formats the top-panel clock (`dateDisplayFormat=BesideTime`,
+  `showSeconds=Never`), writes `environment.d/90-unity-ambiance.conf` +
+  `0755` `unity-ambiance.sh`, and adds optional `--unity-maximized`.
+- **Script-free KDE System Settings switching (`generate-look-and-feel.py`, `generate-kvantum-themes.py`, `apply-theme.sh`):**
+  Bundled `contents/colors` inside both Global Themes (fixing `KLookAndFeelManager`
+  hyphen stripping on `UnityAmbiance-Dark`), paired `UnityAmbianceDark.{kvconfig,svg}`
+  inside `kvantum/UnityAmbiance/` with `widgetStyle=kvantum` (Light) /
+  `widgetStyle=kvantum-dark` (Dark), set `org.ambiance.unity.decoration` in
+  Global Theme defaults (guarded when `--lim` is absent), and synced
+  `~/.config/kdedefaults/` so System Settings switches Light/Dark/Breeze cleanly.
+- **`FollowsColorScheme=true` icon wrapper themes (`scripts/generate-icon-themes.py`):**
+  Added `icons/UnityAmbiance` and `icons/UnityAmbiance-Dark` inheriting
+  `Yaru-dark,Yaru,breeze*` with `FollowsColorScheme=true`, original MIT square
+  48×48 `start-here.svg` Unity BFB launcher icon, and `ColorScheme-Text`
+  `open-menu-symbolic.svg` / `application-menu.svg`, eliminating black-on-dark
+  symbolic icons in Plasma popups, system tray, and dark Dolphin/Konsole toolbars.
+- **Stroke-free 9-slice Plasma 6 widget polish & KWin window shadows:**
+  Replaced SVG `stroke` borders in `tile_family()` with exact-bounds filled
+  1 px borders (eliminating popup edge tick marks and vanished toolbutton middle
+  borders), fixed `tabbar.svgz` `north-active-tab` bottom accent underline,
+  made `bar_meter_horizontal.svgz` a continuous 6 px 9-slice pill, eliminated
+  the self-intersecting vertical seam in `switch.svgz`, refined `slider.svgz`
+  (6 px groove + crisp `#F2F1F0` knob) and `radiobutton.svgz` (`#8C877E` ring),
+  and upgraded `kdecoration_unityambiancerc` to `ShadowLarge` + `OutlineActive=true`.
+
+## [Unreleased] — 2026-12-17 — Live visual fix pass (Phase 2)
+
+### Fixed
+
+- **Plasma SVG missing fills:** classed `<rect>` primitives were emitted without
+  a `fill` attribute, so Qt SVG fell back to black and dark popups/controls
+  rendered black with gray seam lines. Every painted primitive now resolves an
+  explicit or inherited fill, and validation rejects missing fills.
+- **Per-tile seam/grid strokes:** 9-slice frames were drawn as separate
+  stroked rounded boxes per tile. Frames are now seamless tiles with flat
+  edge-to-edge fills, rounded outward corners only, and border strokes only on
+  outer edges (also applied to glowbar, dragger and switch track).
+- **Dark hover/task orange boxes:** dark `ViewHover`/`ButtonHover` now resolve
+  to neutral `baseAlternate`/`windowAlternate`; scrollbar and action-button
+  hover are neutral; task focus/hover no longer draw stroked boxes, and active
+  task/tab/progress/attention states use subtle fills with a thin orange
+  inner-edge indicator stripe. Focus rings remain 2 px `focusRing`.
+- **Margin hints:** top/bottom margin hints now use height and left/right
+  margin hints use width matching the frame margins; shadow hints match shadow
+  margins.
+- **Kvantum config path:** `apply-theme.sh`, `lib.sh`, `uninstall.sh`,
+  `docs/troubleshooting.md` and sandbox tests now use
+  `$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig` (capital `K`), the path Kvantum
+  actually reads. Previously theme selection was written to lowercase
+  `kvantum/` and ignored by Kvantum, leaving Qt widgets on the old theme.
+
+### Tests and documentation
+
+- `scripts/validate-project.py` adds regressions for effective SVG fills,
+  neutral hover CSS classes, absence of stroked task focus/hover boxes,
+  accent task indicator stripes, and Kvantum path case.
+- Full validation: 2231 checks PASS; sandbox lifecycle test: 78 assertions
+  PASS; package tests: 20 assertions PASS; compatibility check: 0 warnings;
+  repeated builds produce identical artifact hashes.
+- Documented live findings and remaining live re-verification in
+  `docs/implementation-status.md`, `docs/testing.md`,
+  `docs/compatibility.md`, `docs/troubleshooting.md` and
+  `docs/migration-map.md`.
+- Live re-install check (2026-12-17): the fixed tree was re-installed and
+  applied Dark at 01:28 local on PikaOS 4 / Plasma 6.7.4 Wayland (install and
+  apply backups in `kde-backups/2026-12-17_01-28-15` /
+  `2026-12-17_01-28-16`); all 12 installed targets hash-match this build
+  (59 files per Plasma Style), and config keys select Dark. A 07:50 local
+  screenshot spot-check showed the Dark wallpaper, solid dark top panel and
+  dark Material titlebar without the orange outline. Package/build version in
+  metadata remains `1.0.0`; this section is left Unreleased until the next
+  versioned package/install cycle.
+
+### Known limitations
+
+- Live verification is partial: the fixed tree is installed and applied Dark,
+  but the Light/Dark widget/popup/menu/dialog pass, scaling 100/125/150/200%,
+  FHD/QHD/4K, multi-monitor, panel sizes, long titles, large menus, active
+  window switching, splash/lockscreen and live restore/uninstall remain
+  pending; the theme is not marked `Verified`.
+- Kvantum live rendering is not verified yet: the uppercase config contains
+  `theme=UnityAmbiance-Dark`, but `~/.config/kdeglobals [KDE] widgetStyle`
+  was rewritten to `Breeze` at 01:29 after the apply (while
+  `kdedefaults/kdeglobals` says `kvantum`). Re-run `./scripts/apply-theme.sh
+  dark` or select Kvantum in System Settings, restart Qt apps, then check.
+- Orange window borders from pre-existing Material Decoration
+  (`ActiveBorderUsesAccent=true`) are not modified by `apply-theme.sh`; the
+  current Dark screenshot showed no orange outline, but the external setting
+  remains outside this theme's control. See `docs/troubleshooting.md`.
+
+## [1.0.0-theme] — 2026-12-17 — Phase 2: Theme without LIM
+
+### Added
+
+- Shared design token set in `design/tokens/` (`colors.json`,
+  `dimensions.json`, `typography.json`, `states.json`) plus contrast checker
+  and report (36 pairs, 0 failures).
+- KDE colour schemes `UnityAmbiance` and `UnityAmbiance-Dark` with all KDE 6
+  colour groups, disabled/inactive effects, `[Colors:Header]` and
+  `[Colors:Header][Inactive]`, `Icon`/`Active` extensions and `[WM]`.
+- Plasma 6 Styles `UnityAmbiance6` and `UnityAmbiance6-Dark`: 56 SVGZ files
+  each (43 widgets, dialogs/background, opaque/solid/translucent backgrounds,
+  weather/wind-arrows), full Breeze 6.7.4-derived element-ID contract, colour
+  scheme class palettes, `metadata.json`, `plasmarc`, `colors`.
+- Kvantum themes `UnityAmbiance` and `UnityAmbiance-Dark`, adapted from
+  GPL-3.0-or-later `KvAmbiance` with project naming, dark overrides and
+  attribution in `kvantum/NOTICE.md`.
+- Global Themes `org.ambiance.unity.desktop` and
+  `org.ambiance.unitydark.desktop`: metadata, defaults, colour scheme copies,
+  original splash QML/assets, original wallpapers at 1920×1080, 2560×1440 and
+  3840×2160, previews and layout scripts.
+- Original wallpapers, splash backgrounds, geometric logo, busy indicator and
+  desktop mockup previews generated by `scripts/generate-assets.py`.
+- Layout templates `org.ambiance.unity.classic` (Unity Classic: top panel and
+  left dock) and `org.ambiance.modern` (Ambiance Modern: bottom panel) under
+  `layouts/`; explicit application via `scripts/apply-layout.sh`.
+- Scripts: `build.sh`, `validate.sh`, `install.sh`, `apply-theme.sh`,
+  `apply-layout.sh`, `backup.sh`, `restore.sh`, `uninstall.sh`,
+  `compatibility-check.sh`, plus Python generators/helpers.
+- User-local installer with timestamped manifest backups, `--apply light|dark`,
+  explicit `--layout`, `--lim` Phase 3 rejection, config-key rollback on
+  uninstall and legacy/system protection checks.
+- Isolated sandbox lifecycle test (`tests/test-install-sandbox.sh`, 78
+  assertions) and package installation test (`tests/test-kpackages.sh`).
+- Documentation set: architecture, design system, components, compatibility,
+  installation, testing, troubleshooting, ADRs, updated status and migration
+  map.
+
+### Known limitations
+
+- No live visual application of the theme was performed during Phase 2
+  development; visual verification on the live Wayland session remains a
+  manual acceptance step.
+- `--lim`, forked Material Decoration, GTK3 AppMenu Wayland wiring and
+  GTK4/Flatpak AppMenu support are Phase 3 work (`--lim` is rejected).
+- GTK application visuals inherit the installed GTK theme; no GTK CSS theme
+  is shipped in Phase 2.
+- Debian packaging (`packaging/debian/`) and final release/ARM64/Pi
+  verification are Phase 4 and not yet implemented.

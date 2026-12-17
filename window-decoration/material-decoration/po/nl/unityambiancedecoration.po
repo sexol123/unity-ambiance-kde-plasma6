@@ -1,0 +1,891 @@
+# Copyright (C) 2025 Guido Iodice 
+# This file is distributed under the same license as the unityambiancedecoration package.
+# Guido Iodice, 2025
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: unityambiancedecoration\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-08 13:54+0000\n"
+"PO-Revision-Date: 2025-10-10 10:59+0200\n"
+"Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.6\n"
+
+#: unityambiancedecoration_kcm.json
+msgid "Unity Ambiance Decoration"
+msgstr "Material-decoratie"
+
+#: unityambiancedecoration_kcm.json
+msgid "Configuration module for the Unity Ambiance Decoration"
+msgstr "Instelmodule van de Material-decoratie"
+
+#: config.ui:20
+msgid "Appearance"
+msgstr "Vormgeving"
+
+#: config.ui:26
+msgid "Title alignment"
+msgstr "Titeluitlijning"
+
+#: config.ui:33
+msgid "Button size"
+msgstr "Knopgrootte"
+
+#: config.ui:40
+msgid "Active window opacity"
+msgstr "Dekking van actieve vensters"
+
+#: config.ui:58
+msgid "Inactive window opacity"
+msgstr "Dekking van inactieve vensters"
+
+#: config.ui:76
+msgid "Corner radius"
+msgstr "Hoekstraal"
+
+#: config.ui:95
+msgid "Menu and Search"
+msgstr "Menu en zoeken"
+
+#: config.ui:101
+msgid "Always show application menu"
+msgstr "Programmamenu's altijd tonen"
+
+#: config.ui:108
+msgid "Enable search button"
+msgstr "Zoekknop tonen"
+
+#: config.ui:115
+msgid "Show disabled menu actions"
+msgstr "Uitgeschakelde menu-items tonen"
+
+#: config.ui:122
+msgid "Use hamburger menu"
+msgstr "Hamburgermenu gebruiken"
+
+#: config.ui:129
+msgid "Menu item spacing"
+msgstr "Ruimte tussen menu-items"
+
+#: config.ui:139
+msgid "Shadows"
+msgstr "Schaduwen"
+
+#: config.ui:145
+msgid "Shadow size"
+msgstr "Schaduwomvang"
+
+#: config.ui:152
+msgid "Shadow color"
+msgstr "Schaduwkleur"
+
+#: config.ui:159
+msgid "Shadow strength"
+msgstr "Schaduwsterkte"
+
+#: config.ui:185
+msgid "Animations"
+msgstr "Animaties"
+
+#: config.ui:191
+msgid "Enable animations"
+msgstr "Animaties tonen"
+
+#: config.ui:198
+msgid "Animation duration"
+msgstr "Animatieduur"
+
+#: kcm.cpp:30
+msgid "Left"
+msgstr "Links"
+
+#: kcm.cpp:31
+msgid "Center"
+msgstr "Midden"
+
+#: kcm.cpp:32
+msgid "Center (Full Width)"
+msgstr "Midden (volle breedte)"
+
+#: kcm.cpp:33
+msgid "Right"
+msgstr "Rechts"
+
+#: kcm.cpp:34
+msgid "Hidden"
+msgstr "Verborgen"
+
+#: kcm.cpp:36
+msgid "Very Tiny"
+msgstr "Allerkleinst"
+
+#: kcm.cpp:37
+msgid "Tiny"
+msgstr "Zeer klein"
+
+#: kcm.cpp:38 kcm.cpp:44
+msgid "Small"
+msgstr "Klein"
+
+#: kcm.cpp:39
+msgid "Default"
+msgstr "Standaard"
+
+#: kcm.cpp:40 kcm.cpp:46
+msgid "Large"
+msgstr "Groot"
+
+#: kcm.cpp:41 kcm.cpp:47
+msgid "Very Large"
+msgstr "Erg groot"
+
+#: kcm.cpp:43
+msgid "None"
+msgstr "Geen"
+
+#: kcm.cpp:45
+msgid "Medium"
+msgstr "Gemiddeld"
+
+#: config.ui:136
+msgid "Use system menu font"
+msgstr "Systeemmenulettertype gebruiken"
+
+#: config.ui:110
+msgid "Use custom border and outline colors"
+msgstr "Aangepaste rand- en omtrekkleuren gebruiken"
+
+#: config.ui:117
+msgid "Active window border color"
+msgstr "Randkleur van actief venster"
+
+#: config.ui:127
+msgid "Inactive window border color"
+msgstr "Randkleur van inactief venster"
+
+#: config.ui:145
+msgid "Round bottom corners"
+msgstr "Onderste hoeken afronden"
+
+#: config.ui:154
+msgid "Hide window title when space is limited"
+msgstr "Venstertitel verbergen wanneer de ruimte beperkt is"
+
+msgid "Use system colors"
+msgstr "Systeemkleuren gebruiken"
+
+msgid "Button Options"
+msgstr "Knopopties"
+
+msgid "Allow window dragging from buttons"
+msgstr "Vensters slepen vanaf knoppen toestaan"
+
+msgid "Enable long-press actions on window buttons"
+msgstr "Acties bij lang indrukken op vensterknoppen inschakelen"
+
+msgid ""
+"<html><body><div style=\"width: 350px;\">\n"
+"<p>When enabled:</p>\n"
+"<ul>\n"
+"<li>Long-pressing the close button minimizes the window to the system tray (requires the kwin-minimize2tray plugin)</li>\n"
+"<li>Long-pressing the minimize button minimizes all windows except the current one (requires Plasma 6.6 or later)</li>\n"
+"</ul>\n"
+"</div></body></html>"
+msgstr ""
+"<html><body><div style=\"width: 350px;\">\n"
+"<p>Indien ingeschakeld:</p>\n"
+"<ul>\n"
+"<li>Lang indrukken van de sluitknop minimaliseert het venster naar het systeemvak (vereist de kwin-minimize2tray plug-in)</li>\n"
+"<li>Lang indrukken van de minimaliseerknop minimaliseert alle vensters behalve de huidige (vereist Plasma 6.6 of nieuwer)</li>\n"
+"</ul>\n"
+"</div></body></html>"
+
+msgid "Long-press duration"
+msgstr "Duur voor lang indrukken"
+
+msgid "Minimum reserved space"
+msgstr "Minimaal gereserveerde ruimte"
+
+msgid "Ignore top-level menu labels"
+msgstr "Menu-labels op het hoogste niveau negeren"
+
+msgid "Also ignore submenu labels"
+msgstr "Ook labels van submenu's negeren"
+
+msgid "Paint a thin outline around the window"
+msgstr "Een dunne omtrek om het venster tekenen"
+
+msgid "Show window title on mouse over"
+msgstr "Venstertitel tonen bij aanwijzen met muis"
+
+#: src/kcm/ExceptionListWidget.cc:66
+msgid "Add..."
+msgstr "Toevoegen..."
+
+#: src/kcm/DetectDialog.cc:79
+msgid ""
+"Captured Window Class: %1\n"
+"Captured Window Title: %2"
+msgstr ""
+"Opgevangen vensterklasse: %1\n"
+"Opgevangen venstertitel: %2"
+
+#: src/kcm/ExceptionModel.cc:52
+msgid "Class"
+msgstr "Klasse"
+
+#: src/kcm/DetectDialog.cc:41
+msgid "Click 'Detect' and then click on the target window to capture its properties."
+msgstr "Klik op 'Detecteren' en klik vervolgens op het doelvenster om de eigenschappen ervan op te vangen."
+
+#: src/kcm/DetectDialog.cc:45
+msgid "Detect"
+msgstr "Detecteren"
+
+#: src/kcm/DetectDialog.cc:37
+msgid "Detect Window Properties"
+msgstr "Venstereigenschappen detecteren"
+
+#: src/kcm/ExceptionDialog.cc:50
+msgid "Detect Window Properties..."
+msgstr "Venstereigenschappen detecteren..."
+
+#: src/kcm/ExceptionDialog.cc:76
+msgid "Don't draw window shadow"
+msgstr "Geen vensterschaduw tekenen"
+
+#: src/kcm/ExceptionDialog.cc:77
+msgid "Don't round window corners"
+msgstr "Vensterhoeken niet afronden"
+
+#: src/kcm/ExceptionListWidget.cc:67
+msgid "Edit..."
+msgstr "Bewerken..."
+
+#: src/kcm/ExceptionModel.cc:50
+msgid "Empty pattern"
+msgstr "Leeg patroon"
+
+#: src/kcm/config.ui:238
+msgid "Enable fuzzy search"
+msgstr "Tolerant zoeken inschakelen"
+
+#: src/kcm/ExceptionDialog.cc:64
+msgid "Exact Match"
+msgstr "Exacte overeenkomst"
+
+#: src/kcm/DetectDialog.cc:82
+msgid "Failed to detect window info: %1"
+msgstr "Venster-informatie detecteren mislukt: %1"
+
+#: src/kcm/ExceptionDialog.cc:73
+msgid "Hide window title bar"
+msgstr "Venstertitelbalk verbergen"
+
+#: src/kcm/ExceptionDialog.cc:61
+msgid "Match against:"
+msgstr "Vergelijken met:"
+
+#: src/kcm/ExceptionDialog.cc:65
+msgid "Matching mode:"
+msgstr "Vergelijkingsmodus:"
+
+#: src/kcm/ExceptionListWidget.cc:70
+msgid "Move Down"
+msgstr "Omlaag verplaatsen"
+
+#: src/kcm/ExceptionListWidget.cc:69
+msgid "Move Up"
+msgstr "Omhoog verplaatsen"
+
+#: src/kcm/ExceptionDialog.cc:78
+msgid "Paint a thin line around the window"
+msgstr "Een dunne lijn om het venster tekenen"
+
+#: src/kcm/ExceptionDialog.cc:101
+msgid "Pattern cannot be empty."
+msgstr "Patroon mag niet leeg zijn."
+
+#: src/kcm/DetectDialog.cc:59
+msgid "Querying KWin for window information..."
+msgstr "Venster-informatie opvragen bij KWin..."
+
+#: src/kcm/ExceptionDialog.cc:64
+msgid "Substring Match"
+msgstr "Overeenkomst met deeltekenreeks"
+
+#: src/kcm/ExceptionListWidget.cc:68
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: src/kcm/ExceptionListWidget.cc:82
+msgid "Rules are evaluated from top to bottom; the first matching rule will be applied."
+msgstr "Regels worden van boven naar beneden geëvalueerd; de eerste overeenkomende regel wordt toegepast."
+
+#: src/kcm/ExceptionDialog.cc:75
+msgid "Show menu as hamburger"
+msgstr "Menu als hamburgermenu tonen"
+
+#: src/kcm/ExceptionDialog.cc:74
+msgid "Show the window title and hide the menu"
+msgstr "Venstertitel tonen en menu verbergen"
+
+#: src/kcm/ExceptionModel.cc:52
+msgid "Title"
+msgstr "Titel"
+
+#: src/kcm/ExceptionDialog.cc:101 src/kcm/ExceptionDialog.cc:108
+msgid "Warning"
+msgstr "Waarschuwing"
+
+#: src/kcm/ExceptionDialog.cc:59
+msgid "Window Class"
+msgstr "Vensterklasse"
+
+#: src/kcm/ExceptionDialog.cc:41
+msgid "Window Exception Settings"
+msgstr "Instellingen voor venster-uitzonderingen"
+
+#: src/kcm/ExceptionDialog.cc:46
+msgid "Window Identification"
+msgstr "Vensteridentificatie"
+
+#: src/kcm/ExceptionDialog.cc:70
+msgid "Window Options"
+msgstr "Vensteropties"
+
+#: src/kcm/ExceptionDialog.cc:56
+msgid "Window Property / Pattern:"
+msgstr "Venstereigenschap / patroon:"
+
+#: src/kcm/ExceptionDialog.cc:59
+msgid "Window Title"
+msgstr "Venstertitel"
+
+#: src/kcm/config.ui:440
+msgid "Window-Specific Overrides"
+msgstr "Vensterspecifieke uitzonderingen"
+
+#: src/kcm/config.ui:35
+msgid "Don't round corners for tiled windows"
+msgstr "Hoeken van tegelvensters niet afronden"
+
+#: src/TilingPopup.cc
+msgid "Left half"
+msgstr "Linkerhelft"
+
+#: src/TilingPopup.cc
+msgid "Right half"
+msgstr "Rechterhelft"
+
+#: src/TilingPopup.cc
+msgid "Top half"
+msgstr "Bovenste helft"
+
+#: src/TilingPopup.cc
+msgid "Bottom half"
+msgstr "Onderste helft"
+
+#: src/TilingPopup.cc
+msgid "Top left quarter"
+msgstr "Kwart linksboven"
+
+#: src/TilingPopup.cc
+msgid "Top right quarter"
+msgstr "Kwart rechtsboven"
+
+#: src/TilingPopup.cc
+msgid "Bottom left quarter"
+msgstr "Kwart linksonder"
+
+#: src/TilingPopup.cc
+msgid "Bottom right quarter"
+msgstr "Kwart rechtsonder"
+
+#: src/TilingPopup.cc
+msgid "Window tiling layouts"
+msgstr "Indelingen voor venstertegels"
+
+#: src/Decoration.cc
+msgid "Enable the Unity Ambiance Tiling Popup script in System Settings > Window Management > KWin Scripts."
+msgstr "Schakel het script Unity Ambiance Tiling Popup in via Systeeminstellingen > Vensterbeheer > KWin-scripts."
+
+#: src/Button.cc
+msgid "Install kwin-minimize2tray and enable Minimize to Tray in System Settings > Window Management > KWin Scripts."
+msgstr "Installeer kwin-minimize2tray en schakel Minimize to Tray in via Systeeminstellingen > Vensterbeheer > KWin-scripts."
+
+#: src/Button.cc
+msgid "The action to minimize all other windows is unavailable. It requires Plasma 6.6 or later."
+msgstr "De actie om alle andere vensters te minimaliseren is niet beschikbaar. Hiervoor is Plasma 6.6 of nieuwer vereist."
+
+#: src/kcm/config.ui
+msgid "Open tiling popup when hovering over maximize"
+msgstr "Pop-up voor venstertegels openen bij aanwijzen van de maximaliseerknop"
+
+#: src/kcm/config.ui
+msgid "Tiling popup hover delay"
+msgstr "Vertraging bij openen van pop-up voor venstertegels"
+
+#: src/TilingPopup.cc
+msgid "Custom tiling layout (Meta+T)"
+msgstr "Aangepaste tegelindeling (Meta+T)"
+
+#: src/TilingPopup.cc
+msgid "Custom layout unavailable"
+msgstr "Aangepaste indeling niet beschikbaar"
+
+#: src/TilingPopup.cc
+msgid "Custom tile %1"
+msgstr "Aangepaste tegel %1"
+
+#: src/Decoration.cc
+msgid "The custom tile is unavailable. Open the popup again."
+msgstr "De aangepaste tegel is niet beschikbaar. Open de pop-up opnieuw."
+
+#: src/Button.cc
+msgid "Press and hold to minimize other windows"
+msgstr "Ingedrukt houden om de andere vensters te minimaliseren"
+
+#: src/Button.cc
+msgid "Press and hold to show snapping zones"
+msgstr "Ingedrukt houden om de uitlijningsgebieden te tonen"
+
+#: src/Button.cc
+msgid "Press and hold to minimize to the notification area"
+msgstr "Ingedrukt houden om naar het systeemvak te minimaliseren"
+
+#: src/TilingPopup.cc
+msgid "Meta+T to edit snapping zones"
+msgstr "Meta+T om de uitlijningsgebieden te bewerken"
+
+#: src/kcm/ExceptionDialog.cc
+msgid "Menus follow decoration colors"
+msgstr "Menu’s volgen de kleuren van de vensterdecoratie"
+
+#: src/kcm/ExceptionDialog.cc
+msgid "Use global setting"
+msgstr "Algemene instelling gebruiken"
+
+#: src/kcm/ExceptionDialog.cc
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+#: src/kcm/ExceptionDialog.cc
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: src/kcm/config.ui
+msgid "Use accent color for the active window border"
+msgstr "Accentkleur gebruiken voor de rand van het actieve venster"
+
+#: src/kcm/config.ui
+msgid "Remember window position (Wayland)"
+msgstr "Vensterpositie onthouden (Wayland)"
+
+#: src/kcm/config.ui
+msgid ""
+"Save window position when a window closes\n"
+"and restore it when it opens again.\n"
+"The application controls its size.\n"
+"Requires the Unity Ambiance Tiling Popup KWin script.\n"
+"Windows of the same application without a distinct identity\n"
+"share the state of the last closed window."
+msgstr ""
+"De vensterpositie opslaan bij het sluiten en herstellen bij het opnieuw openen.\n"
+"De toepassing bepaalt de grootte.\n"
+"Vereist het KWin-script Unity Ambiance Tiling Popup.\n"
+"Vensters van dezelfde toepassing zonder afzonderlijke identiteit delen\n"
+"de status van het laatst gesloten venster."
+
+#: src/kcm/ExceptionDialog.cc
+msgid "Do not remember window position"
+msgstr "Vensterpositie niet onthouden"
+
+#: src/kcm/config.ui
+msgid "Window Management"
+msgstr "Vensterbeheer"
+
+#: src/kcm/config.ui
+msgid "Remember the screen where the window was last closed"
+msgstr "Het scherm onthouden waarop het venster voor het laatst is gesloten"
+
+#: src/kcm/config.ui
+msgid ""
+"Restore the saved screen.\n"
+"When disabled, use the screen chosen by KWin when the window opens."
+msgstr ""
+"Het opgeslagen scherm herstellen.\n"
+"Indien uitgeschakeld, wordt het scherm gebruikt dat KWin\n"
+"kiest bij het openen van het venster."
+
+#: src/kcm/config.ui
+msgid "Remember the virtual desktop where the window was last closed"
+msgstr "Het virtuele bureaublad onthouden waarop het venster voor het laatst is gesloten"
+
+#: src/kcm/config.ui
+msgid ""
+"Restore the saved virtual desktop, switch to it and activate the window.\n"
+"When disabled, keep the desktop chosen when the window opens."
+msgstr ""
+"Het opgeslagen virtuele bureaublad herstellen, ernaartoe schakelen en het venster activeren.\n"
+"Indien uitgeschakeld, blijft het bij het openen gekozen bureaublad behouden."
+
+#: src/kcm/config.ui
+msgid "Resize other snapped windows when restoring saved proportions"
+msgstr "Andere vastgezette vensters schalen bij het herstellen van opgeslagen verhoudingen"
+
+#: src/kcm/config.ui
+msgid ""
+"Allow restoring a snapped window's saved proportions to\n"
+"resize other windows in the same quick-tile layout.\n"
+"When disabled, restore the saved proportions only to the reopened window."
+msgstr ""
+"Sta toe dat het herstellen van de opgeslagen verhoudingen van een\n"
+"vastgezet venster ook andere vensters in dezelfde snelle tegelindeling schaalt.\n"
+"Indien uitgeschakeld, worden de opgeslagen verhoudingen alleen\n"
+"voor het opnieuw geopende venster hersteld."
+
+#: src/kcm/config.ui
+msgid "Let KWin place additional windows of the same application"
+msgstr "KWin extra vensters van dezelfde toepassing laten plaatsen"
+
+#: src/kcm/config.ui
+msgid ""
+"When another normal window of the same application is already\n"
+"open, leave position, screen, virtual desktop and tiling to KWin.\n"
+"The first window still uses saved restoration.\n"
+"When disabled, apply the restoration settings to\n"
+"additional windows too, cascading overlapping windows."
+msgstr ""
+"Als een ander normaal venster van dezelfde toepassing open is, bepaalt\n"
+"KWin de positie, het scherm, het virtuele bureaublad en de tegelindeling.\n"
+"Het eerste venster herstelt nog steeds de opgeslagen toestand.\n"
+"Anders gelden de herstelinstellingen ook voor extra\n"
+"vensters en worden overlappende vensters trapsgewijs geplaatst."
+
+#: src/kcm/config.ui
+msgid ""
+"Show the window title on mouse over when it is\n"
+"hidden due to limited space or shortened to fit.\n"
+"Requires the application menu to be always visible."
+msgstr ""
+"Toont de venstertitel bij muisaanwijzing wanneer deze\n"
+"wegens ruimtegebrek verborgen of ingekort is.\n"
+"Het toepassingsmenu moet altijd zichtbaar zijn."
+
+#: src/kcm/config.ui
+msgid ""
+"Center aligns the title within the available space.\n"
+"Center (Full Width) centers it on the window,\n"
+"shifting it to avoid menus and buttons."
+msgstr ""
+"Centreren plaatst de titel binnen de beschikbare ruimte.\n"
+"Centreren (volledige breedte) centreert hem op het\n"
+"venster en vermijdt menu’s en knoppen."
+
+#: src/kcm/config.ui
+msgid ""
+"Adjusts the opacity of the active window title bar and borders.\n"
+"Does not change the opacity of the window contents."
+msgstr ""
+"Past de dekking van de titelbalk en\n"
+"randen van het actieve venster aan.\n"
+"Wijzigt de dekking van de vensterinhoud niet."
+
+#: src/kcm/config.ui
+msgid ""
+"Adjusts the opacity of inactive window title bars and borders.\n"
+"Does not change the opacity of the window contents."
+msgstr ""
+"Past de dekking van titelbalken en randen van inactieve vensters aan.\n"
+"Wijzigt de dekking van de vensterinhoud niet."
+
+#: src/kcm/config.ui
+msgid ""
+"Uses square corners when a window is snapped to a tiling zone.\n"
+"Floating windows keep the configured corner rounding."
+msgstr ""
+"Gebruikt rechte hoeken wanneer een venster aan een tegelzone is vastgemaakt.\n"
+"Zwevende vensters behouden de ingestelde afronding."
+
+#: src/kcm/config.ui
+msgid ""
+"Uses the selected colors for borders and the outline, if enabled.\n"
+"When disabled, uses the frame color from the window color scheme."
+msgstr ""
+"Gebruikt de gekozen kleuren voor randen en de omtrek, indien ingeschakeld.\n"
+"Anders wordt de kaderkleur uit het vensterkleurenschema gebruikt."
+
+#: src/kcm/config.ui
+msgid ""
+"Uses the window color scheme accent color instead\n"
+"of the manually selected active border color.\n"
+"Also applies to the outline."
+msgstr ""
+"Gebruikt de accentkleur van het vensterkleurenschema in\n"
+"plaats van de handmatig gekozen actieve randkleur.\n"
+"Geldt ook voor de omtrek."
+
+#: src/kcm/config.ui src/kcm/ExceptionDialog.cc
+msgid ""
+"Draws a thin line around the window\n"
+"using the active or inactive border color.\n"
+"The outline stays opaque even when the decoration is transparent."
+msgstr ""
+"Tekent een dunne lijn rond het venster\n"
+"met de actieve of inactieve randkleur.\n"
+"De omtrek blijft ondoorzichtig wanneer de decoratie transparant is."
+
+#: src/kcm/config.ui
+msgid ""
+"Hides the title when the application menu\n"
+"leaves less space than the configured minimum.\n"
+"When disabled, keeps the title visible and shortens it as needed."
+msgstr ""
+"Verbergt de titel als het toepassingsmenu minder\n"
+"ruimte overlaat dan het ingestelde minimum.\n"
+"Anders blijft de titel zichtbaar en wordt hij zo nodig ingekort."
+
+#: src/kcm/config.ui
+msgid ""
+"Minimum width in pixels available beside the\n"
+"application menu before the title is hidden.\n"
+"Only applies when hiding the title for limited space is enabled."
+msgstr ""
+"Minimale beschikbare breedte in pixels naast het\n"
+"toepassingsmenu voordat de titel wordt verborgen.\n"
+"Geldt alleen als verbergen bij beperkte ruimte is ingeschakeld."
+
+#: src/kcm/config.ui
+msgid ""
+"Keeps the application menu visible in the title bar.\n"
+"When disabled, the menu appears on mouse over."
+msgstr ""
+"Houdt het toepassingsmenu zichtbaar in de titelbalk.\n"
+"Anders verschijnt het wanneer de muis erover beweegt."
+
+#: src/kcm/config.ui
+msgid ""
+"Adds a button to find and run application menu commands.\n"
+"Requires the application to export its menu to the decoration."
+msgstr ""
+"Voegt een knop toe om opdrachten in het\n"
+"toepassingsmenu te zoeken en uit te voeren.\n"
+"De toepassing moet haar menu aan de decoratie beschikbaar stellen."
+
+#: src/kcm/config.ui
+msgid ""
+"Includes unavailable commands in search results.\n"
+"They remain disabled and cannot be run."
+msgstr ""
+"Neemt niet-beschikbare opdrachten op in de zoekresultaten.\n"
+"Ze blijven uitgeschakeld en kunnen niet worden uitgevoerd."
+
+#: src/kcm/config.ui
+msgid ""
+"Excludes top-level menu names, such as File or Edit, from matching.\n"
+"Commands inside those menus are still searched."
+msgstr ""
+"Sluit namen van hoofdmenu’s, zoals Bestand of Bewerken, uit van de zoekopdracht.\n"
+"Opdrachten in die menu’s worden nog steeds doorzocht."
+
+#: src/kcm/config.ui
+msgid ""
+"Searches command names only, excluding the names of their parent menus.\n"
+"Also enables ignoring top-level menu labels."
+msgstr ""
+"Doorzoekt alleen opdrachtnamen en negeert de namen van bovenliggende menu’s.\n"
+"Schakelt ook het negeren van hoofdmenunamen in."
+
+#: src/kcm/config.ui
+msgid ""
+"Finds approximate matches, including minor typing errors, and ranks results by relevance.\n"
+"When disabled, searches for the typed text as a substring."
+msgstr ""
+"Zoekt bij benadering, inclusief kleine typefouten, en sorteert op relevantie.\n"
+"Anders wordt naar de ingevoerde tekst als deel van een label gezocht."
+
+#: src/kcm/config.ui src/kcm/ExceptionDialog.cc
+msgid ""
+"Collects the application menu in one button instead of\n"
+"showing separate top-level menu buttons in the title bar."
+msgstr ""
+"Bundelt het toepassingsmenu in één knop in\n"
+"plaats van aparte hoofdmenuknoppen in de titelbalk."
+
+#: src/kcm/config.ui
+msgid ""
+"Adds horizontal space on both sides of\n"
+"menu labels in the title bar.\n"
+"Higher values make the buttons wider."
+msgstr ""
+"Voegt aan beide zijden van menulabels in de titelbalk ruimte toe.\n"
+"Hogere waarden maken de knoppen breder."
+
+#: src/kcm/config.ui
+msgid ""
+"Uses the system menu font.\n"
+"When disabled, uses the title bar font."
+msgstr ""
+"Gebruikt het systeemlettertype voor menu’s.\n"
+"Anders wordt het titelbalklettertype gebruikt."
+
+#: src/kcm/config.ui
+msgid ""
+"Uses system selection colors to highlight application menu buttons.\n"
+"When disabled, uses the decoration button highlighting."
+msgstr ""
+"Gebruikt systeemselectiekleuren om toepassingsmenuknoppen te markeren.\n"
+"Anders wordt de markering van decoratieknoppen gebruikt."
+
+#: src/kcm/config.ui
+msgid ""
+"Uses the window color scheme for popup menus and the tiling popup.\n"
+"When disabled, uses the default system palette."
+msgstr ""
+"Gebruikt het vensterkleurenschema voor pop-upmenu’s en het tegelvenster.\n"
+"Anders wordt het standaardsysteempalet gebruikt."
+
+#: src/kcm/config.ui
+msgid ""
+"Adjusts shadow opacity without changing its size.\n"
+"Higher values make the shadow stronger."
+msgstr ""
+"Past de dekking van de schaduw aan zonder de grootte te wijzigen.\n"
+"Hogere waarden maken de schaduw sterker."
+
+#: src/kcm/config.ui
+msgid ""
+"Hold Maximize to show snapping zones, Minimize to minimize other windows\n"
+"on the screen, or Close to minimize to the system tray.\n"
+"Requires the corresponding support or scripts.\n"
+"See the information button for requirements."
+msgstr ""
+"Houd Maximaliseren ingedrukt voor tegelzones, Minimaliseren om andere vensters op\n"
+"het scherm te minimaliseren of Sluiten voor het systeemvak.\n"
+"Vereist de bijbehorende ondersteuning of scripts.\n"
+"Zie de informatieknop voor vereisten."
+
+#: src/kcm/config.ui
+msgid "Time to hold a window button before its additional action is triggered."
+msgstr ""
+"Tijd dat een vensterknop ingedrukt moet blijven\n"
+"voordat de extra actie wordt uitgevoerd."
+
+#: src/kcm/config.ui
+msgid ""
+"Shows snapping zones when the pointer stays over Maximize, without clicking.\n"
+"Requires the Unity Ambiance Tiling Popup KWin script."
+msgstr ""
+"Toont tegelzones wanneer de aanwijzer op Maximaliseren blijft staan, zonder te klikken.\n"
+"Vereist het KWin-script Unity Ambiance Tiling Popup."
+
+#: src/kcm/config.ui
+msgid ""
+"Time to wait before opening the tiling\n"
+"popup while the pointer stays over Maximize."
+msgstr "Wachttijd voordat het tegelvenster opent als de aanwijzer op Maximaliseren blijft staan."
+
+#: src/kcm/config.ui
+msgid ""
+"Allows window dragging to start from decoration\n"
+"buttons such as Minimize and Maximize.\n"
+"Application menu buttons still allow dragging when this is disabled."
+msgstr ""
+"Maakt slepen mogelijk vanaf decoratieknoppen zoals Minimaliseren en Maximaliseren.\n"
+"Slepen vanaf toepassingsmenuknoppen blijft ook mogelijk wanneer dit is uitgeschakeld."
+
+#: src/kcm/ExceptionDialog.cc
+msgid ""
+"Enter the text to match against the window title or class.\n"
+"Use Detect Window Properties to capture it from an open window."
+msgstr ""
+"Voer de tekst in die met de venstertitel of klasse wordt vergeleken.\n"
+"Gebruik Venstereigenschappen detecteren om deze van een geopend venster over te nemen."
+
+#: src/kcm/ExceptionDialog.cc
+msgid ""
+"The title is the text shown in\n"
+"the title bar and may change.\n"
+"The class identifies the application."
+msgstr ""
+"De titel is de tekst in de titelbalk en kan veranderen.\n"
+"De klasse identificeert de toepassing."
+
+#: src/kcm/ExceptionDialog.cc
+msgid ""
+"Exact Match requires the whole value.\n"
+"Substring Match finds the text anywhere within it.\n"
+"Matching is case-insensitive and does not use regular expressions."
+msgstr ""
+"Exacte overeenkomst vereist de volledige waarde.\n"
+"Deelovereenkomst zoekt de tekst overal binnen de waarde.\n"
+"Hoofdletters worden genegeerd en reguliere expressies worden niet gebruikt."
+
+#: src/kcm/ExceptionDialog.cc
+msgid ""
+"Excludes matching windows from saving and restoring their\n"
+"position, even when enabled in the global settings."
+msgstr ""
+"Sluit overeenkomende vensters uit van het opslaan en herstellen\n"
+"van hun positie, ook als dit globaal is ingeschakeld."
+
+#: src/kcm/ExceptionDialog.cc
+msgid ""
+"Overrides whether menus follow decoration colors for matching windows.\n"
+"Use global setting keeps the general preference."
+msgstr ""
+"Bepaalt of menu’s de decoratiekleuren volgen voor overeenkomende vensters.\n"
+"Algemene instelling gebruiken behoudt de algemene voorkeur."
+
+#: src/kcm/DetectDialog.cc:80 src/kcm/DetectDialog.cc:81
+#, kde-format
+msgid "(unavailable)"
+msgstr "(niet beschikbaar)"
+
+#: src/kcm/config.ui:14
+#, kde-format
+msgid "Form"
+msgstr "Formulier"
+
+#: src/kcm/config.ui:72 src/kcm/config.ui:92
+#, kde-format
+msgid "%"
+msgstr "%"
+
+#: src/kcm/config.ui:112
+#, kde-format
+msgid "px"
+msgstr "px"
+
+#: src/kcm/config.ui:208
+#, kde-format
+msgid " px"
+msgstr " px"
+
+#: src/kcm/config.ui:235
+#, kde-format
+msgid "ms"
+msgstr "ms"
+
+#: src/kcm/config.ui:444 src/kcm/config.ui:466
+#, kde-format
+msgid " ms"
+msgstr " ms"
+
+#: src/kcm/config.ui src/kcm/ExceptionDialog.cc
+msgid "Restore snapped window state"
+msgstr "Vastgezette vensterstatus herstellen"
+
+#: src/kcm/config.ui src/kcm/ExceptionDialog.cc
+msgid "Restore saved edge snapping or custom tiling when a window reopens.\nWhen disabled, reopen it floating with its known normal size."
+msgstr "Herstel de opgeslagen plaatsing aan schermranden of in aangepaste tegels bij het opnieuw openen.\nIndien uitgeschakeld wordt het venster zwevend geopend met de bekende normale grootte."
+
+#: src/kcm/config.ui
+msgid "Window management is disabled while Remember Window Positions is enabled in KWin Scripts."
+msgstr "Vensterbeheer is uitgeschakeld zolang Remember Window Positions is ingeschakeld bij de KWin-scripts."

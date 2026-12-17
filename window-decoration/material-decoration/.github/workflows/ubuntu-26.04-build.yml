@@ -1,0 +1,103 @@
+name: ubuntu-26.04-build
+
+permissions:
+  contents: write
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  ubuntu-26-04-build:
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update package databases
+        run: |
+          apt-get update
+
+      - name: Install build dependencies
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            extra-cmake-modules \
+            gettext \
+            dpkg-dev \
+            file \
+            git \
+            libdrm-dev \
+            libwayland-dev \
+            plasma-wayland-protocols \
+            qt6-base-dev \
+            qt6-base-private-dev \
+            qt6-tools-dev \
+            libkf6config-dev \
+            libkf6configwidgets-dev \
+            libkf6coreaddons-dev \
+            libkf6guiaddons-dev \
+            libkf6i18n-dev \
+            libkf6iconthemes-dev \
+            libkf6kcmutils-dev \
+            libkf6service-dev \
+            libkf6windowsystem-dev \
+            libkdecorations3-dev \
+            kwin-dev \
+            kwin-x11-dev \
+            libx11-dev \
+            libxcb1-dev
+
+      - name: Configure with CMake
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          git config --global --add safe.directory '*' || true
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
+            if [ -z "$LAST_TAG" ]; then
+              LAST_TAG="0.1.0"
+            fi
+            SHORT_SHA=$(echo "$GITHUB_SHA" | cut -c1-7)
+            if [ -n "$SHORT_SHA" ]; then
+              VERSION="${LAST_TAG}+git.${SHORT_SHA}"
+            else
+              VERSION="${LAST_TAG}"
+            fi
+          fi
+          echo "Package version: $VERSION"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCPACK_PACKAGE_VERSION="$VERSION" \
+            -DCPACK_PACKAGE_FILE_NAME="material-decoration-${VERSION}-ubuntu26.04"
+
+      - name: Build targets
+        run: |
+          cmake --build build -j"$(nproc)"
+
+      - name: Create Debian package
+        run: |
+          cpack --config build/CPackConfig.cmake -B build
+
+      - name: Upload DEB package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: material-decoration-ubuntu-26.04-deb
+          path: build/*.deb
+
+      - name: Upload DEB package to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*.deb

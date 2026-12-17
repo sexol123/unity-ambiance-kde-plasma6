@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 contributors"
+      }
+    ],
+    "Category": "Global Themes",
+    "Description": "Unity Ambiance for KDE Plasma 6 \u2014 Light. Graphite panel, Ubuntu orange accents and original aubergine artwork. Uses the installed Material Decoration and does not switch window decorations by itself.",
+    "Id": "org.ambiance.unity.desktop",
+    "License": "MIT",
+    "Name": "Unity Ambiance",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

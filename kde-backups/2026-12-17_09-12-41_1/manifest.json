@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "project": "unity-ambiance-plasma6",
+  "projectVersion": "1.0.0",
+  "action": "apply-light",
+  "createdAt": "2026-12-17T08:12:41.268708+00:00",
+  "home": "/home/serhii",
+  "entries": [
+    {
+      "path": "/home/serhii/.config/kdeglobals",
+      "existed": true,
+      "backup_path": "files/0001",
+      "sha256": "6eba12b1249fbb0b68ec9d8218217691b81e78b0cad104f22d4f59a24764f1ac",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/plasmarc",
+      "existed": true,
+      "backup_path": "files/0002",
+      "sha256": "21d707623a415d7dddb35fac5f3da249f5a7b5ea7fa2c4d73b1fcfda584e5789",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kcminputrc",
+      "existed": true,
+      "backup_path": "files/0003",
+      "sha256": "748eda75b2be9418d24d5e2ddde570381c87e07dcaa04f0d56da981cb0a6e913",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/ksplashrc",
+      "existed": true,
+      "backup_path": "files/0004",
+      "sha256": "af5995c55bbac90bbdda2a8961fd6da4e5ade35c1fc958e3f21eb3f27e408d27",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kwinrc",
+      "existed": true,
+      "backup_path": "files/0005",
+      "sha256": "36038c256fd6f52117bc364f81d19db00dcd97013ec304c39851bd4894006e62",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/kvantum.kvconfig",
+      "existed": true,
+      "backup_path": "files/0006",
+      "sha256": "0a4c181e9792168c1bf9c851825415f87f1b3aba8ccbffc39f28656a322c61ca",
+      "kind": "file"
+    }
+  ]
+}

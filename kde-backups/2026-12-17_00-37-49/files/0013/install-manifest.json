@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "project": "unity-ambiance-plasma6",
+  "version": "1.0.0",
+  "installedAt": "2026-12-16T23:36:20.630741+00:00",
+  "home": "/home/serhii",
+  "preInstallBackup": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+  "targets": [
+    {
+      "path": "/home/serhii/.local/share/color-schemes/UnityAmbiance.colors",
+      "kind": "file",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/colors/UnityAmbiance.colors",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0001"
+    },
+    {
+      "path": "/home/serhii/.local/share/color-schemes/UnityAmbiance-Dark.colors",
+      "kind": "file",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/colors/UnityAmbiance-Dark.colors",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0002"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/plasma/UnityAmbiance6",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0003"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6-Dark",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/plasma/UnityAmbiance6-Dark",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0004"
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/UnityAmbiance",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/kvantum/UnityAmbiance",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0009"
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/UnityAmbiance-Dark",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/kvantum/UnityAmbiance-Dark",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0010"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/look-and-feel/org.ambiance.unity.desktop",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0005"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unitydark.desktop",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/look-and-feel/org.ambiance.unitydark.desktop",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0006"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/layout-templates/org.ambiance.unity.classic",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/layouts/unity-classic",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0007"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/layout-templates/org.ambiance.modern",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/layouts/ambiance-modern",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0008"
+    },
+    {
+      "path": "/home/serhii/.local/share/wallpapers/UnityAmbiance",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/wallpapers/UnityAmbiance",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0011"
+    },
+    {
+      "path": "/home/serhii/.local/share/wallpapers/UnityAmbiance-Dark",
+      "kind": "dir",
+      "source": "/home/serhii/Projects/unity-ambiance-plasma6/wallpapers/UnityAmbiance-Dark",
+      "preexisting": true,
+      "backupDir": "/home/serhii/Projects/unity-ambiance-plasma6/kde-backups/2026-12-17_00-36-20",
+      "backupPath": "files/0012"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420">
+  <rect width="720" height="420" fill="#41403b"/>
+  <text x="24" y="34" font-family="Noto Sans, sans-serif" font-size="16" font-weight="600" fill="#ebebeb">Unity Ambiance — controls, states and typography (Dark)</text>
+  <g font-family="Noto Sans, sans-serif" font-size="12">
+    <rect x="24" y="56" width="110" height="28" rx="3" fill="#1d2227" stroke="#5a5852"/>
+    <text x="79" y="74" text-anchor="middle" fill="#ebebeb">Normal</text>
+    <rect x="146" y="56" width="110" height="28" rx="3" fill="#484742" stroke="#f07746"/>
+    <text x="201" y="74" text-anchor="middle" fill="#ebebeb">Hover</text>
+    <rect x="268" y="56" width="110" height="28" rx="3" fill="#2c2b29" stroke="#c23c0e" stroke-width="1.5"/>
+    <text x="323" y="74" text-anchor="middle" fill="#ebebeb">Pressed</text>
+    <rect x="390" y="56" width="110" height="28" rx="3" fill="#1d2227" stroke="#f07746" stroke-width="2"/>
+    <text x="445" y="74" text-anchor="middle" fill="#ebebeb">Focus</text>
+    <rect x="512" y="56" width="110" height="28" rx="3" fill="#1d2227" stroke="#5a5852" opacity="0.55"/>
+    <text x="567" y="74" text-anchor="middle" fill="#8d8a84">Disabled</text>
+  </g>
+  <rect x="24" y="106" width="270" height="30" rx="3" fill="#2e2d2a" stroke="#5a5852"/>
+  <text x="34" y="126" font-family="Noto Sans, sans-serif" font-size="12" fill="#c9c5bc">Search expenses…</text>
+  <rect x="308" y="106" width="270" height="30" rx="3" fill="#2e2d2a" stroke="#f07746" stroke-width="2"/>
+  <text x="318" y="126" font-family="Noto Sans, sans-serif" font-size="12" fill="#ebebeb">Focused input</text>
+  <rect x="24" y="160" width="16" height="16" rx="2.5" fill="#2e2d2a" stroke="#f07746"/>
+  <path d="M 27.5 168 L 31 171.5 L 37 164.5" fill="none" stroke="#ff9d7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="173" font-family="Noto Sans, sans-serif" font-size="12" fill="#ebebeb">Checked</text>
+  <circle cx="152" cy="168" r="8" fill="#2e2d2a" stroke="#5a5852"/>
+  <circle cx="196" cy="168" r="8" fill="#c23c0e" stroke="#c23c0e"/>
+  <circle cx="196" cy="168" r="3" fill="#ffffff"/>
+  <text x="212" y="173" font-family="Noto Sans, sans-serif" font-size="12" fill="#ebebeb">Selected</text>
+  <rect x="320" y="158" width="38" height="20" rx="10" fill="#c23c0e"/>
+  <circle cx="348" cy="168" r="8" fill="#ffffff"/>
+  <text x="372" y="173" font-family="Noto Sans, sans-serif" font-size="12" fill="#ebebeb">Switch on</text>
+  <rect x="24" y="204" width="300" height="30" rx="3" fill="#c23c0e"/>
+  <text x="36" y="223" font-family="Noto Sans, sans-serif" font-size="12" fill="#ffffff">Selected row — #FFFFFF on #C23C0E</text>
+  <rect x="24" y="242" width="300" height="30" rx="3" fill="#484742" stroke="#5a5852"/>
+  <text x="36" y="261" font-family="Noto Sans, sans-serif" font-size="12" fill="#ebebeb">Alternate row</text>
+  <rect x="350" y="204" width="260" height="62" rx="4" fill="#1d2227" stroke="#77736c"/>
+  <text x="362" y="226" font-family="Noto Sans, sans-serif" font-size="12" fill="#ebebeb">Tooltip #EBEBEB on #1D2227</text>
+  <text x="362" y="248" font-family="Noto Sans, sans-serif" font-size="11" fill="#c9c5bc">Secondary tooltip text</text>
+  <text x="24" y="304" font-family="Noto Sans, sans-serif" font-size="12" fill="#7ee2a8">● Positive status #7EE2A8</text>
+  <text x="190" y="304" font-family="Noto Sans, sans-serif" font-size="12" fill="#ffd166">● Neutral status #FFD166</text>
+  <text x="370" y="304" font-family="Noto Sans, sans-serif" font-size="12" fill="#ff9e94">● Negative status #FF9E94</text>
+  <text x="24" y="342" font-family="Noto Sans, sans-serif" font-size="22" font-weight="600" fill="#ebebeb">Heading 12pt Semibold</text>
+  <text x="24" y="366" font-family="Noto Sans, sans-serif" font-size="13" fill="#ebebeb">Body 10pt — primary text #EBEBEB on window #41403B (8.71:1)</text>
+  <text x="24" y="386" font-family="Noto Sans, sans-serif" font-size="11" fill="#c9c5bc">Caption / secondary #C9C5BC on window #41403B (6.03:1)</text>
+  <text x="24" y="406" font-family="Noto Sans, sans-serif" font-size="12" fill="#ff9d7a" text-decoration="underline">Link / active text #FF9D7A (5.12:1)</text>
+</svg>

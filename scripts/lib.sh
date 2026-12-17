@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+# Shared helpers for Unity Ambiance for KDE Plasma 6 installer scripts.
+# SPDX-License-Identifier: MIT
+# shellcheck shell=bash
+
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+
+: "${HOME:?HOME must be set}"
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+BACKUP_ROOT="${UNITY_AMBIANCE_BACKUP_ROOT:-$PROJECT_ROOT/kde-backups}"
+STATE_DIR="$XDG_DATA_HOME/unity-ambiance"
+INSTALL_MANIFEST="$STATE_DIR/install-manifest.json"
+
+VERSION="1.0.0"
+
+log() { printf '==> %s\n' "$*" >&2; }
+info() { printf '    %s\n' "$*" >&2; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+need_cmd() {
+  command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
+}
+
+python_cmd() {
+  "$PYTHON_BIN" "$@"
+}
+
+is_sandbox() {
+  [[ -n "${UNITY_AMBIANCE_SANDBOX:-}" ]] && return 0
+  return 1
+}
+
+# Paths that are managed (installed) by this project. Never includes the legacy
+# ~/.local/share/plasma/desktoptheme/UnityAmbiance directory.
+managed_target_paths() {
+  cat <<EOF
+$XDG_DATA_HOME/color-schemes/UnityAmbiance.colors
+$XDG_DATA_HOME/color-schemes/UnityAmbiance-Dark.colors
+$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6
+$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Dark
+$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unity.desktop
+$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unitydark.desktop
+$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic
+$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.modern
+$XDG_CONFIG_HOME/Kvantum/UnityAmbiance
+$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark
+$XDG_DATA_HOME/wallpapers/UnityAmbiance
+$XDG_DATA_HOME/wallpapers/UnityAmbiance-Dark
+$XDG_DATA_HOME/icons/UnityAmbiance
+$XDG_DATA_HOME/icons/UnityAmbiance-Dark
+EOF
+}
+
+# Config files touched only when --apply/--layout are requested.
+config_paths_for_apply() {
+  cat <<EOF
+$XDG_CONFIG_HOME/kdeglobals
+$XDG_CONFIG_HOME/plasmarc
+$XDG_CONFIG_HOME/kcminputrc
+$XDG_CONFIG_HOME/ksplashrc
+$XDG_CONFIG_HOME/kwinrc
+$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig
+$XDG_CONFIG_HOME/kdedefaults/kdeglobals
+$XDG_CONFIG_HOME/kdedefaults/plasmarc
+$XDG_CONFIG_HOME/kdedefaults/kcminputrc
+$XDG_CONFIG_HOME/kdedefaults/ksplashrc
+$XDG_CONFIG_HOME/kdedefaults/kwinrc
+$XDG_CONFIG_HOME/kdedefaults/package
+EOF
+}
+
+config_paths_for_layout() {
+  cat <<EOF
+$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc
+$XDG_CONFIG_HOME/plasmarc
+$XDG_CONFIG_HOME/kwinrc
+EOF
+}
+
+# Paths installed only by the explicit --lim Phase 3 activation path.
+lim_target_paths() {
+  local stage="$1"
+  cat <<EOF
+$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so
+$STATE_DIR/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so
+$STATE_DIR/gtk/UnityAmbiance
+$STATE_DIR/gtk/UnityAmbiance-Dark
+$XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling
+$XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop
+$XDG_DATA_HOME/metainfo/unityambiancedecoration_kcm.json
+$XDG_CONFIG_HOME/plasma-workspace/env/unity-ambiance.sh
+$XDG_CONFIG_HOME/environment.d/90-unity-ambiance.conf
+$XDG_CONFIG_HOME/kdecoration_unityambiancerc
+EOF
+  if [[ -d "$stage/share/locale" ]]; then
+    local f rel
+    while IFS= read -r -d '' f; do
+      rel="${f#"$stage/share/locale/"}"
+      printf '%s\n' "$XDG_DATA_HOME/locale/$rel"
+    done < <(find "$stage/share/locale" -type f -name 'unityambiancedecoration.mo' -print0 2>/dev/null)
+  fi
+}
+
+# Config files touched only by the explicit --lim path.
+config_paths_for_lim() {
+  cat <<EOF
+$XDG_CONFIG_HOME/kwinrc
+$XDG_CONFIG_HOME/kdedefaults/kwinrc
+$XDG_CONFIG_HOME/kdecoration_unityambiancerc
+$XDG_CONFIG_HOME/plasma-workspace/env/unity-ambiance.sh
+$XDG_CONFIG_HOME/environment.d/90-unity-ambiance.conf
+$XDG_CONFIG_HOME/gtk-3.0/settings.ini
+$XDG_CONFIG_HOME/gtk-3.0/gtk.css
+$XDG_CONFIG_HOME/gtk-4.0/settings.ini
+$XDG_CONFIG_HOME/gtk-4.0/gtk.css
+EOF
+}
+
+# create_backup <action> <path> [path...]
+# Prints the backup directory path on stdout; logs on stderr.
+create_backup() {
+  local action="$1"
+  shift
+  mkdir -p "$BACKUP_ROOT"
+  local stamp base dir suffix=1
+  stamp="$(date +%Y-%m-%d_%H-%M-%S)"
+  base="$BACKUP_ROOT/$stamp"
+  dir="$base"
+  while [[ -e "$dir" ]]; do
+    dir="${base}_${suffix}"
+    suffix=$((suffix + 1))
+  done
+  mkdir -p "$dir/files"
+  local idx=0
+  local record_file="$dir/.entries.tsv"
+  : >"$record_file"
+  for path in "$@"; do
+    [[ -z "$path" ]] && continue
+    idx=$((idx + 1))
+    local rel="files/$(printf '%04d' "$idx")"
+    if [[ -e "$path" || -L "$path" ]]; then
+      cp -a -- "$path" "$dir/$rel"
+      printf '1\t%s\t%s\n' "$path" "$rel" >>"$record_file"
+    else
+      printf '0\t%s\t\n' "$path" >>"$record_file"
+    fi
+  done
+  "$PYTHON_BIN" - "$dir" "$action" "$PROJECT_ROOT" "$VERSION" <<'PY'
+import datetime, hashlib, json, os, sys
+from pathlib import Path
+backup_dir, action, project_root, version = Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
+entries = []
+for line in (backup_dir / ".entries.tsv").read_text(encoding="utf-8").splitlines():
+    existed, path, rel = line.split("\t", 2)
+    item = {"path": path, "existed": existed == "1", "backup_path": None, "sha256": None, "kind": None}
+    if existed == "1":
+        src = backup_dir / rel
+        item["backup_path"] = rel
+        if src.is_file() and not src.is_symlink():
+            item["kind"] = "file"
+            h = hashlib.sha256()
+            with src.open("rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            item["sha256"] = h.hexdigest()
+        elif src.is_dir():
+            item["kind"] = "directory"
+        elif src.is_symlink():
+            item["kind"] = "symlink"
+            item["link_target"] = os.readlink(src)
+        else:
+            item["kind"] = "other"
+    entries.append(item)
+manifest = {
+    "schemaVersion": 1,
+    "project": "unity-ambiance-plasma6",
+    "projectVersion": version,
+    "action": action,
+    "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    "home": os.environ.get("HOME"),
+    "entries": entries,
+}
+(backup_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+(backup_dir / ".entries.tsv").unlink()
+PY
+  printf '%s\n' "$dir"
+}
+
+# restore_backup_dir <backup_dir> [--dry-run]
+restore_backup_dir() {
+  local backup_dir="$1"
+  local dry_run="${2:-}"
+  [[ -f "$backup_dir/manifest.json" ]] || die "Not a backup directory (manifest.json missing): $backup_dir"
+  local plan
+  plan="$("$PYTHON_BIN" - "$backup_dir/manifest.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+for e in m.get("entries", []):
+    print("\t".join(["1" if e.get("existed") else "0", e["path"], e.get("backup_path") or ""]))
+PY
+)"
+  while IFS=$'\t' read -r existed path rel; do
+    [[ -z "$path" ]] && continue
+    if [[ "$existed" == "1" ]]; then
+      if [[ "$dry_run" == "--dry-run" ]]; then
+        printf 'restore %s from %s\n' "$path" "$backup_dir/$rel"
+        continue
+      fi
+      mkdir -p "$(dirname -- "$path")"
+      rm -rf -- "$path"
+      cp -a -- "$backup_dir/$rel" "$path"
+      info "restored $path"
+    else
+      if [[ "$dry_run" == "--dry-run" ]]; then
+        printf 'remove  %s (did not exist before)\n' "$path"
+        continue
+      fi
+      if [[ -e "$path" || -L "$path" ]]; then
+        rm -rf -- "$path"
+        info "removed $path (created after backup)"
+      fi
+    fi
+  done <<<"$plan"
+}
+
+latest_backup_dir() {
+  [[ -d "$BACKUP_ROOT" ]] || return 1
+  find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??_??-??-??*' -printf '%T@\t%p\n' 2>/dev/null \
+    | sort -nr | head -n 1 | cut -f2-
+}
+
+# set_ini <file> <section> <key> <value>
+set_ini() {
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" set "$1" "$2" "$3" "$4"
+}
+
+get_ini() {
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$1" "$2" "$3"
+}
+
+detect_sys_qt_plugin_dir() {
+  local dir=""
+  if command -v qtpaths6 >/dev/null 2>&1; then
+    dir="$(qtpaths6 --plugin-dir 2>/dev/null || true)"
+  fi
+  if [[ -z "$dir" ]]; then
+    local d
+    for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do
+      if [[ -d "$d" ]]; then
+        dir="$d"
+        break
+      fi
+    done
+  fi
+  printf '%s\n' "$dir"
+}

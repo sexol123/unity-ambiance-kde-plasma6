@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "project": "unity-ambiance-plasma6",
+  "projectVersion": "1.0.0",
+  "action": "layout-unity-classic",
+  "createdAt": "2026-12-17T09:09:01.187999+00:00",
+  "home": "/home/serhii",
+  "entries": [
+    {
+      "path": "/home/serhii/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "existed": true,
+      "backup_path": "files/0001",
+      "sha256": "bebd9d4563e5907e6c09c8c812c02ae5eae05f448f22acfbf91e80b7e76b1e6a",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/plasmarc",
+      "existed": true,
+      "backup_path": "files/0002",
+      "sha256": "d7f94ef2e673a504f6deee0897710011ff2ee445e39397d31a81afdf06d27a81",
+      "kind": "file"
+    }
+  ]
+}

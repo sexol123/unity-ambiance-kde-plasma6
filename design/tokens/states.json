@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Interactive state model shared by Plasma Style SVGs, Kvantum, GTK presets and the Phase 3 decoration design.",
+  "states": {
+    "normal": {
+      "description": "Resting state",
+      "opacity": 1.0,
+      "background": "button",
+      "foreground": "textPrimary",
+      "border": "border"
+    },
+    "hover": {
+      "description": "Pointer over an interactive control; neutral alternate surface, orange reserved for focus/selection/active indicators",
+      "opacity": 1.0,
+      "background": "baseAlternate",
+      "buttonBackground": "windowAlternate",
+      "foreground": "textPrimary",
+      "border": "borderStrong"
+    },
+    "pressed": {
+      "description": "Mouse/touch pressed or keyboard activated",
+      "opacity": 1.0,
+      "background": "buttonAlternate",
+      "foreground": "textPrimary",
+      "border": "accentActive",
+      "overlay": "accent"
+    },
+    "focus": {
+      "description": "Keyboard focus; ring is always visible against adjacent surfaces",
+      "opacity": 1.0,
+      "ringWidth": 2,
+      "ring": "focusRing",
+      "ringOffset": 1
+    },
+    "disabled": {
+      "description": "Non-interactive and visually muted",
+      "opacity": 0.5,
+      "foreground": "textDisabled",
+      "border": "border"
+    },
+    "checked": {
+      "description": "Selected checkbox/radio/switch",
+      "background": "selection",
+      "foreground": "selectionText",
+      "border": "accentActive"
+    },
+    "selected": {
+      "description": "Selected list/menu/tab item",
+      "background": "selection",
+      "foreground": "selectionText"
+    },
+    "highlighted": {
+      "description": "Keyboard/mouse highlighted list/menu item",
+      "background": "selectionHover",
+      "foreground": "selectionText"
+    },
+    "activeWindow": {
+      "description": "Focused window/titlebar: Unity Ambiance dark titlebar gradient with white centered caption and orange circular close button",
+      "background": "header",
+      "foreground": "textOnHeader",
+      "border": "accent"
+    },
+    "inactiveWindow": {
+      "description": "Unfocused window/titlebar: muted dark gradient with secondary caption",
+      "background": "headerInactive",
+      "foreground": "textOnHeaderSecondary",
+      "border": "border"
+    },
+    "positive": {
+      "foreground": "positive",
+      "description": "Success, enabled, completed"
+    },
+    "negative": {
+      "foreground": "negative",
+      "description": "Error, destructive, failed"
+    },
+    "neutral": {
+      "foreground": "neutral",
+      "description": "Warning, pending, caution"
+    },
+    "invalid": {
+      "background": "base",
+      "foreground": "textPrimary",
+      "border": "negative",
+      "ring": "negative"
+    }
+  },
+  "motion": {
+    "fastMs": 100,
+    "normalMs": 180,
+    "slowMs": 300,
+    "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+  },
+  "accessibility": {
+    "minimumTextContrast": 4.5,
+    "minimumNonTextContrast": 3.0,
+    "focusAlwaysVisible": true,
+    "minimumTargetSize": 24,
+    "doNotRelyOnColorOnly": true
+  }
+}

@@ -1,0 +1,397 @@
+#!/usr/bin/env bash
+# Isolated sandbox test for install.sh / apply-theme.sh / apply-layout.sh /
+# backup.sh / restore.sh / uninstall.sh.
+#
+# Uses a temporary HOME/XDG tree and stub Plasma CLI tools. It never touches the
+# live desktop session, system files, or the real legacy UnityAmbiance theme.
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/unity-ambiance-sandbox.XXXXXX")"
+KEEP_SANDBOX="${KEEP_SANDBOX:-0}"
+cleanup() {
+  if [[ "$KEEP_SANDBOX" != "1" ]]; then
+    rm -rf -- "$SANDBOX"
+  else
+    printf 'Sandbox kept at %s\n' "$SANDBOX" >&2
+  fi
+}
+trap cleanup EXIT
+
+PASS_COUNT=0
+pass() { PASS_COUNT=$((PASS_COUNT + 1)); printf '  [ok]   %s\n' "$*"; }
+fail() { printf '  [FAIL] %s\n' "$*" >&2; exit 1; }
+
+assert_file() { [[ -f "$1" ]] || fail "missing file: $1"; pass "file exists: ${1#"$SANDBOX"/}"; }
+assert_dir() { [[ -d "$1" ]] || fail "missing directory: $1"; pass "directory exists: ${1#"$SANDBOX"/}"; }
+assert_absent() { [[ ! -e "$1" ]] || fail "path should not exist: $1"; pass "path absent: ${1#"$SANDBOX"/}"; }
+assert_eq() { [[ "$1" == "$2" ]] || fail "expected '$2', got '$1' ($3)"; pass "$3"; }
+assert_grep() { grep -qF -- "$2" "$1" || fail "expected '$2' in $1"; pass "$3"; }
+assert_not_grep() { ! grep -qF -- "$2" "$1" || fail "unexpected '$2' in $1"; pass "$3"; }
+
+ini_get() {
+  python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$1" "$2" "$3"
+}
+
+make_stubs() {
+  mkdir -p "$SANDBOX/bin" "$SANDBOX/log" "$SANDBOX/decoration-stage"
+  local stage="$SANDBOX/decoration-stage"
+  mkdir -p "$stage/lib/plugins/org.kde.kdecoration3" \
+    "$stage/lib/plugins/org.kde.kdecoration3.kcm" \
+    "$stage/share/kwin/scripts/unity-ambiance-tiling/contents/code" \
+    "$stage/share/applications" "$stage/share/metainfo" \
+    "$stage/share/locale/de/LC_MESSAGES"
+  printf 'fake decoration plugin\n' >"$stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+  printf 'fake decoration kcm\n' >"$stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+  printf '{"KPlugin":{"Name":"Unity Ambiance Tiling"}}\n' >"$stage/share/kwin/scripts/unity-ambiance-tiling/metadata.json"
+  printf '// tiling script\n' >"$stage/share/kwin/scripts/unity-ambiance-tiling/contents/code/main.js"
+  printf '[Desktop Entry]\nName=Unity Ambiance Decoration\n' >"$stage/share/applications/unityambiancedecoration_kcm.desktop"
+  printf '{"KPlugin":{"Name":"Unity Ambiance Decoration"}}\n' >"$stage/share/metainfo/unityambiancedecoration_kcm.json"
+  printf 'fake mo\n' >"$stage/share/locale/de/LC_MESSAGES/unityambiancedecoration.mo"
+  for tool in plasma-apply-colorscheme plasma-apply-desktoptheme plasma-apply-cursortheme plasma-apply-wallpaperimage; do
+    cat >"$SANDBOX/bin/$tool" <<'EOF'
+#!/usr/bin/env bash
+printf '%s %s\n' "$(basename "$0")" "$*" >>"$STUB_LOG"
+exit 1
+EOF
+    chmod +x "$SANDBOX/bin/$tool"
+  done
+  cat >"$SANDBOX/bin/qdbus6" <<'EOF'
+#!/usr/bin/env bash
+printf 'qdbus6 %s\n' "$*" >>"$STUB_LOG"
+exit 0
+EOF
+  chmod +x "$SANDBOX/bin/qdbus6"
+}
+
+prepare_home() {
+  local home="$1"
+  mkdir -p "$home/.config/Kvantum" "$home/.config/plasma-org.kde.plasma.desktop-appletsrc.d" \
+    "$home/.local/share/color-schemes" "$home/.local/share/plasma/desktoptheme/UnityAmbiance"
+  cat >"$home/.config/kdeglobals" <<'EOF'
+[General]
+ColorScheme=BreezeDark
+CustomUserKey=keep-me
+
+[KDE]
+widgetStyle=Breeze
+LookAndFeelPackage=org.kde.breezedark.desktop
+
+[Icons]
+Theme=breeze-dark
+EOF
+  cat >"$home/.config/plasmarc" <<'EOF'
+[Theme]
+name=default
+EOF
+  cat >"$home/.config/Kvantum/kvantum.kvconfig" <<'EOF'
+[General]
+theme=Xen
+EOF
+  cat >"$home/.config/ksplashrc" <<'EOF'
+[KSplash]
+Engine=none
+Theme=None
+EOF
+  cat >"$home/.config/kcminputrc" <<'EOF'
+[Mouse]
+cursorTheme=breeze_cursors
+EOF
+  cat >"$home/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+[Containments][1]
+plugin=org.kde.panel
+# sentinel: existing user panels
+EOF
+  printf 'legacy sentinel\n' >"$home/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt"
+  printf 'preexisting light colour scheme sentinel\n' >"$home/.local/share/color-schemes/UnityAmbiance.colors"
+  cat >"$home/.config/kwinrc" <<'EOF'
+[org.kde.kdecoration2]
+BorderSize=Normal
+ButtonsOnLeft=MNE
+ButtonsOnRight=HFIAX
+library=materialdecoration
+theme=Material
+EOF
+  mkdir -p "$home/.config/gtk-3.0" "$home/.config/gtk-4.0" "$home/.config/plasma-workspace/env"
+  cat >"$home/.config/gtk-3.0/settings.ini" <<'EOF'
+[Settings]
+gtk-theme-name=Yaru-dark
+gtk-icon-theme-name=kora
+gtk-font-name=Noto Sans,  10
+gtk-modules=colorreload-gtk-module:window-decorations-gtk-module:appmenu-gtk-module
+EOF
+  cat >"$home/.config/gtk-3.0/gtk.css" <<'EOF'
+@import 'colors.css';
+EOF
+  cat >"$home/.config/gtk-4.0/settings.ini" <<'EOF'
+[Settings]
+gtk-theme-name=Yaru-dark
+gtk-icon-theme-name=kora
+gtk-font-name=Noto Sans,  10
+EOF
+  cat >"$home/.config/gtk-4.0/gtk.css" <<'EOF'
+@import 'colors.css';
+EOF
+}
+
+run_install() {
+  local home="$1"; shift
+  HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+    UNITY_AMBIANCE_SANDBOX=1 UNITY_AMBIANCE_BACKUP_ROOT="$SANDBOX/backups" \
+    UNITY_AMBIANCE_DECORATION_STAGE="$SANDBOX/decoration-stage" \
+    STUB_LOG="$SANDBOX/log/apply.log" PATH="$SANDBOX/bin:$PATH" \
+    "$PROJECT_ROOT/scripts/install.sh" "$@"
+}
+
+run_script() {
+  local home="$1" script="$2"; shift 2
+  HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+    UNITY_AMBIANCE_SANDBOX=1 UNITY_AMBIANCE_BACKUP_ROOT="$SANDBOX/backups" \
+    STUB_LOG="$SANDBOX/log/apply.log" PATH="$SANDBOX/bin:$PATH" \
+    "$PROJECT_ROOT/scripts/$script" "$@"
+}
+
+make_stubs
+: >"$SANDBOX/log/apply.log"
+
+echo "== 1. Phase 3 --lim activation, config/env/GTK, rollback =="
+H1="$SANDBOX/home-lim"
+prepare_home "$H1"
+: >"$SANDBOX/log/apply.log"
+run_install "$H1" --apply dark --lim --layout unity-classic --skip-validation >"$SANDBOX/log/lim.out" 2>&1 || { cat "$SANDBOX/log/lim.out" >&2; fail "install --apply dark --lim --layout unity-classic failed"; }
+pass "install.sh --apply dark --lim --layout unity-classic exited 0"
+assert_file "$H1/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+assert_file "$H1/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+assert_dir "$H1/.local/share/kwin/scripts/unity-ambiance-tiling"
+assert_file "$H1/.local/share/applications/unityambiancedecoration_kcm.desktop"
+assert_file "$H1/.local/share/metainfo/unityambiancedecoration_kcm.json"
+assert_file "$H1/.local/share/locale/de/LC_MESSAGES/unityambiancedecoration.mo"
+assert_dir "$H1/.local/share/unity-ambiance/gtk/UnityAmbiance-Dark"
+assert_file "$H1/.config/kdecoration_unityambiancerc"
+assert_eq "$(ini_get "$H1/.config/kdecoration_unityambiancerc" Windeco UseSystemColors)" "true" "decoration config UseSystemColors=true"
+assert_eq "$(ini_get "$H1/.config/kdecoration_unityambiancerc" Windeco CornerRadius)" "0" "decoration config CornerRadius=0"
+assert_eq "$(ini_get "$H1/.config/kdecoration_unityambiancerc" Windeco TitleAlignment)" "AlignCenterFullWidth" "decoration config title alignment"
+assert_file "$H1/.config/plasma-workspace/env/unity-ambiance.sh"
+if [[ -x "$H1/.config/plasma-workspace/env/unity-ambiance.sh" ]]; then
+  pass "Plasma env script is executable"
+else
+  fail "Plasma env script is not executable"
+fi
+assert_file "$H1/.config/environment.d/90-unity-ambiance.conf"
+assert_grep "$H1/.config/environment.d/90-unity-ambiance.conf" "qt6/plugins" "environment.d conf exports user-local Qt plugin path"
+assert_grep "$H1/.config/plasma-workspace/env/unity-ambiance.sh" "qt6/plugins" "Plasma env script exports user-local Qt plugin path"
+assert_eq "$(bash -c 'export HOME="$1" XDG_CONFIG_HOME="$1/.config" XDG_DATA_HOME="$1/.local/share" GTK_MODULES="appmenu-gtk-module:foo"; source "$1/.config/plasma-workspace/env/unity-ambiance.sh"; printf "%s|%s|%s" "$QT_PLUGIN_PATH" "$GTK_MODULES" "$UBUNTU_MENUPROXY"' _ "$H1")" \
+  "$H1/.local/share/unity-ambiance/qt6/plugins|foo:appmenu-gtk-module-wayland|1" \
+  "Plasma env script prepends plugin path and normalises GTK_MODULES"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 library)" "org.ambiance.unity.decoration" "kwinrc decoration library set"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 theme)" "Unity Ambiance" "kwinrc decoration theme set"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 ButtonsOnLeft)" "XIAN" "kwinrc left buttons close/minimize/maximize/appmenu"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 BorderSize)" "Normal" "unrelated kwinrc key preserved"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)" "" "kwinrc right buttons cleared"
+assert_grep "$SANDBOX/log/apply.log" "dock.height = 64" "Unity Classic layout sets dock.height = 64"
+assert_not_grep "$SANDBOX/log/apply.log" "org.kde.plasma.appmenu" "LIM active: top-panel global menu omitted to avoid duplication"
+assert_eq "$(ini_get "$H1/.config/gtk-3.0/settings.ini" Settings gtk-modules)" "colorreload-gtk-module:window-decorations-gtk-module" "GTK3 conflicting appmenu module removed"
+assert_eq "$(ini_get "$H1/.config/gtk-3.0/settings.ini" Settings gtk-decoration-layout)" "close,minimize,maximize:" "GTK3 decoration layout set"
+assert_eq "$(ini_get "$H1/.config/gtk-4.0/settings.ini" Settings gtk-decoration-layout)" "close,minimize,maximize:" "GTK4 decoration layout set"
+assert_grep "$H1/.config/gtk-3.0/gtk.css" "unity-ambiance --lim GTK preset" "GTK3 CSS preset imported"
+assert_grep "$H1/.config/gtk-3.0/gtk.css" "@import 'colors.css';" "GTK3 existing colors import preserved"
+assert_grep "$H1/.config/gtk-3.0/gtk.css" "$H1/.local/share/unity-ambiance/gtk/UnityAmbiance-Dark/gtk-3.0.css" "GTK3 imports dark preset"
+assert_grep "$H1/.config/gtk-4.0/gtk.css" "unity-ambiance --lim GTK preset" "GTK4 CSS preset imported"
+assert_grep "$H1/.config/gtk-4.0/gtk.css" "@import 'colors.css';" "GTK4 existing colors import preserved"
+assert_eq "$(ini_get "$H1/.config/kdeglobals" General ColorScheme)" "UnityAmbiance-Dark" "--lim combined with --apply dark selects dark scheme"
+assert_grep "$H1/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "legacy UnityAmbiance untouched by --lim"
+
+lim_backup="$(python3 - "$H1/.local/share/unity-ambiance/install-manifest.json" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1], encoding="utf-8"))["preInstallBackup"])
+PY
+)"
+run_script "$H1" restore.sh "$lim_backup" >"$SANDBOX/log/lim-restore.out" 2>&1 || { cat "$SANDBOX/log/lim-restore.out" >&2; fail "restore after --lim failed"; }
+assert_absent "$H1/.local/share/unity-ambiance"
+assert_absent "$H1/.config/plasma-workspace/env/unity-ambiance.sh"
+assert_absent "$H1/.config/environment.d/90-unity-ambiance.conf"
+assert_absent "$H1/.config/kdecoration_unityambiancerc"
+assert_absent "$H1/.local/share/kwin/scripts/unity-ambiance-tiling"
+assert_absent "$H1/.local/share/locale/de/LC_MESSAGES/unityambiancedecoration.mo"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 library)" "materialdecoration" "restore returns kwinrc library to materialdecoration"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 theme)" "Material" "restore returns kwinrc theme to Material"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 ButtonsOnLeft)" "MNE" "restore returns left buttons"
+assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)" "HFIAX" "restore returns right buttons"
+assert_eq "$(ini_get "$H1/.config/gtk-3.0/settings.ini" Settings gtk-modules)" "colorreload-gtk-module:window-decorations-gtk-module:appmenu-gtk-module" "restore returns original GTK3 modules"
+assert_not_grep "$H1/.config/gtk-3.0/gtk.css" "unity-ambiance --lim GTK preset" "restore removes GTK3 preset import"
+assert_grep "$H1/.config/gtk-3.0/gtk.css" "@import 'colors.css';" "restore keeps original GTK3 colors import"
+
+echo "== 1b. --lim fails cleanly without staged decoration =="
+HL="$SANDBOX/home-lim-missing"
+prepare_home "$HL"
+if HOME="$HL" XDG_CONFIG_HOME="$HL/.config" XDG_DATA_HOME="$HL/.local/share" \
+    UNITY_AMBIANCE_SANDBOX=1 UNITY_AMBIANCE_BACKUP_ROOT="$SANDBOX/backups-lim-missing" \
+    UNITY_AMBIANCE_DECORATION_STAGE="$SANDBOX/no-such-stage" \
+    STUB_LOG="$SANDBOX/log/apply.log" PATH="$SANDBOX/bin:$PATH" \
+    "$PROJECT_ROOT/scripts/install.sh" --lim --skip-validation >"$SANDBOX/log/lim-missing.out" 2>&1; then
+  fail "--lim should fail when decoration staging is missing"
+fi
+assert_grep "$SANDBOX/log/lim-missing.out" "Decoration staging file missing" "--lim reports missing staged plugin"
+assert_absent "$SANDBOX/backups-lim-missing"
+assert_absent "$HL/.config/plasma-workspace/env/unity-ambiance.sh"
+
+echo "== 2. install --apply light (config fallback, no layout) =="
+H2="$SANDBOX/home-light"
+prepare_home "$H2"
+: >"$SANDBOX/log/apply.log"
+run_install "$H2" --apply light >"$SANDBOX/log/install-light.out" 2>&1 || { cat "$SANDBOX/log/install-light.out" >&2; fail "install --apply light failed"; }
+pass "install.sh --apply light exited 0"
+assert_file "$H2/.local/share/color-schemes/UnityAmbiance.colors"
+cmp -s "$PROJECT_ROOT/colors/UnityAmbiance.colors" "$H2/.local/share/color-schemes/UnityAmbiance.colors" || fail "light colour scheme copy differs"
+pass "light colour scheme installed from project"
+assert_file "$H2/.local/share/color-schemes/UnityAmbiance-Dark.colors"
+assert_dir "$H2/.local/share/plasma/desktoptheme/UnityAmbiance6"
+assert_dir "$H2/.local/share/plasma/desktoptheme/UnityAmbiance6-Dark"
+assert_eq "$(find "$H2/.local/share/plasma/desktoptheme/UnityAmbiance6" -name '*.svgz' | wc -l)" "56" "light Plasma style has 56 SVGZ files"
+assert_dir "$H2/.config/Kvantum/UnityAmbiance"
+assert_dir "$H2/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop"
+assert_dir "$H2/.local/share/plasma/look-and-feel/org.ambiance.unitydark.desktop"
+assert_dir "$H2/.local/share/plasma/layout-templates/org.ambiance.unity.classic"
+assert_dir "$H2/.local/share/plasma/layout-templates/org.ambiance.modern"
+assert_dir "$H2/.local/share/wallpapers/UnityAmbiance"
+assert_file "$H2/.local/share/unity-ambiance/install-manifest.json"
+
+assert_eq "$(ini_get "$H2/.config/kdeglobals" General ColorScheme)" "UnityAmbiance" "kdeglobals ColorScheme=UnityAmbiance"
+assert_eq "$(ini_get "$H2/.config/kdeglobals" KDE widgetStyle)" "kvantum" "kdeglobals widgetStyle=kvantum"
+assert_eq "$(ini_get "$H2/.config/kdeglobals" Icons Theme)" "UnityAmbiance" "kdeglobals Icons Theme=UnityAmbiance"
+assert_file "$H2/.local/share/icons/UnityAmbiance/index.theme"
+assert_grep "$H2/.local/share/icons/UnityAmbiance/index.theme" "FollowsColorScheme=true" "UnityAmbiance icon theme enables FollowsColorScheme"
+assert_eq "$(ini_get "$H2/.config/kdedefaults/kdeglobals" KDE widgetStyle)" "kvantum" "kdedefaults synced widgetStyle=kvantum"
+assert_eq "$(ini_get "$H2/.config/kdedefaults/plasmarc" Theme name)" "UnityAmbiance6" "kdedefaults synced Plasma style"
+assert_eq "$(ini_get "$H2/.config/kdeglobals" KDE LookAndFeelPackage)" "org.ambiance.unity.desktop" "LookAndFeelPackage marker applied"
+assert_grep "$H2/.config/kdeglobals" "CustomUserKey=keep-me" "unrelated kdeglobals key preserved"
+assert_eq "$(ini_get "$H2/.config/plasmarc" Theme name)" "UnityAmbiance6" "plasmarc Theme=UnityAmbiance6"
+assert_eq "$(ini_get "$H2/.config/plasmarc" Wallpaper Image)" "UnityAmbiance" "plasmarc Wallpaper Image=UnityAmbiance"
+assert_eq "$(ini_get "$H2/.config/Kvantum/kvantum.kvconfig" General theme)" "UnityAmbiance" "Kvantum theme=UnityAmbiance"
+assert_absent "$H2/.config/kvantum"
+pass "lowercase kvantum config path is not created"
+assert_eq "$(ini_get "$H2/.config/ksplashrc" KSplash Theme)" "org.ambiance.unity.desktop" "ksplashrc splash theme set"
+assert_eq "$(ini_get "$H2/.config/kcminputrc" Mouse cursorTheme)" "Yaru" "kcminputrc cursorTheme=Yaru"
+
+assert_grep "$H2/.config/plasma-org.kde.plasma.desktop-appletsrc" "# sentinel: existing user panels" "panel layout unchanged without --layout"
+assert_not_grep "$SANDBOX/log/apply.log" "unity-ambiance-layout-check" "qdbus6 layout API not invoked without --layout"
+assert_grep "$SANDBOX/log/apply.log" "plasma-apply-colorscheme UnityAmbiance" "colourscheme helper attempted before fallback"
+assert_grep "$SANDBOX/log/apply.log" "plasma-apply-wallpaperimage" "wallpaper helper attempted"
+
+pre_backup="$(python3 - "$H2/.local/share/unity-ambiance/install-manifest.json" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1], encoding="utf-8"))["preInstallBackup"])
+PY
+)"
+pass "install manifest references pre-install backup"
+[[ -f "$pre_backup/manifest.json" ]] || fail "pre-install backup manifest missing: $pre_backup"
+assert_eq "$(python3 - "$pre_backup/manifest.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+paths = {e["path"] for e in m["entries"]}
+print("yes" if "/home/serhii/.config/plasma-org.kde.plasma.desktop-appletsrc" in paths or any(p.endswith("plasma-org.kde.plasma.desktop-appletsrc") for p in paths) else "no")
+PY
+)" "yes" "pre-install backup includes plasma appletsrc"
+assert_grep "$H2/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "legacy UnityAmbiance untouched by install"
+[[ -f "$H2/.local/share/color-schemes/UnityAmbiance.colors" ]] || fail "installed colour scheme missing"
+
+echo "== 3. restore pre-install backup (rollback) =="
+run_script "$H2" restore.sh "$pre_backup" --dry-run >"$SANDBOX/log/restore-dry.out" 2>&1 || fail "restore --dry-run failed"
+assert_grep "$SANDBOX/log/restore-dry.out" "restore " "restore --dry-run reports plan"
+[[ -f "$H2/.local/share/plasma/desktoptheme/UnityAmbiance6/metadata.json" ]] || fail "dry-run should not remove installed files"
+run_script "$H2" restore.sh "$pre_backup" >"$SANDBOX/log/restore.out" 2>&1 || { cat "$SANDBOX/log/restore.out" >&2; fail "restore failed"; }
+assert_absent "$H2/.local/share/plasma/desktoptheme/UnityAmbiance6"
+assert_absent "$H2/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop"
+assert_absent "$H2/.config/Kvantum/UnityAmbiance"
+assert_absent "$H2/.local/share/unity-ambiance"
+assert_grep "$H2/.local/share/color-schemes/UnityAmbiance.colors" "preexisting light colour scheme sentinel" "pre-existing colour scheme restored"
+assert_eq "$(ini_get "$H2/.config/kdeglobals" General ColorScheme)" "BreezeDark" "kdeglobals restored"
+assert_eq "$(ini_get "$H2/.config/kdeglobals" KDE widgetStyle)" "Breeze" "widgetStyle restored"
+assert_eq "$(ini_get "$H2/.config/Kvantum/kvantum.kvconfig" General theme)" "Xen" "Kvantum theme restored to Xen"
+assert_eq "$(ini_get "$H2/.config/ksplashrc" KSplash Theme)" "None" "splash theme restored to None"
+assert_grep "$H2/.config/plasma-org.kde.plasma.desktop-appletsrc" "# sentinel: existing user panels" "panels untouched after restore"
+assert_grep "$H2/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "legacy UnityAmbiance still untouched after restore"
+
+echo "== 4. install dark + explicit layout, then uninstall =="
+H3="$SANDBOX/home-dark"
+prepare_home "$H3"
+: >"$SANDBOX/log/apply.log"
+run_install "$H3" --apply dark --layout unity-classic --skip-validation >"$SANDBOX/log/install-dark.out" 2>&1 || { cat "$SANDBOX/log/install-dark.out" >&2; fail "install --apply dark --layout unity-classic failed"; }
+pass "install.sh --apply dark --layout unity-classic exited 0"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" General ColorScheme)" "UnityAmbiance-Dark" "dark ColorScheme applied"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" KDE widgetStyle)" "kvantum-dark" "dark widgetStyle=kvantum-dark selected"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" Icons Theme)" "UnityAmbiance-Dark" "dark FollowsColorScheme icon theme selected"
+assert_eq "$(ini_get "$H3/.config/kdedefaults/kdeglobals" KDE widgetStyle)" "kvantum-dark" "kdedefaults synced widgetStyle=kvantum-dark"
+assert_eq "$(ini_get "$H3/.config/plasmarc" Theme name)" "UnityAmbiance6-Dark" "dark Plasma style selected"
+assert_eq "$(ini_get "$H3/.config/Kvantum/kvantum.kvconfig" General theme)" "UnityAmbiance" "paired UnityAmbiance Kvantum base selected"
+assert_eq "$(ini_get "$H3/.config/ksplashrc" KSplash Theme)" "org.ambiance.unitydark.desktop" "dark splash selected"
+assert_eq "$(ini_get "$H3/.config/plasmarc" Wallpaper Image)" "UnityAmbiance-Dark" "dark wallpaper selected"
+assert_grep "$SANDBOX/log/apply.log" "unity-ambiance-layout-check" "layout API called only with explicit --layout"
+assert_grep "$SANDBOX/log/apply.log" 'topPanel.location = "top"' "Unity Classic layout script submitted"
+assert_grep "$SANDBOX/log/apply.log" 'org.kde.plasma.appmenu' "Non-LIM layout retains top-panel global menu"
+assert_grep "$SANDBOX/log/apply.log" 'dock.height = 64' "Non-LIM layout sets dock.height = 64"
+layout_backup="$(find "$SANDBOX/backups" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??_??-??-??*' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
+[[ -f "$layout_backup/manifest.json" ]] || fail "latest backup manifest missing"
+assert_eq "$(python3 - "$layout_backup/manifest.json" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1], encoding="utf-8"))["action"])
+PY
+)" "layout-unity-classic" "layout step created its own backup with action label"
+
+run_script "$H3" uninstall.sh --dry-run >"$SANDBOX/log/uninstall-dry.out" 2>&1 || fail "uninstall --dry-run failed"
+[[ -f "$H3/.local/share/unity-ambiance/install-manifest.json" ]] || fail "uninstall --dry-run must not remove state"
+run_script "$H3" uninstall.sh >"$SANDBOX/log/uninstall.out" 2>&1 || { cat "$SANDBOX/log/uninstall.out" >&2; fail "uninstall failed"; }
+assert_absent "$H3/.local/share/plasma/desktoptheme/UnityAmbiance6-Dark"
+assert_absent "$H3/.local/share/plasma/look-and-feel/org.ambiance.unitydark.desktop"
+assert_absent "$H3/.config/Kvantum/UnityAmbiance-Dark"
+assert_absent "$H3/.local/share/wallpapers/UnityAmbiance-Dark"
+assert_absent "$H3/.local/share/unity-ambiance"
+assert_grep "$H3/.local/share/color-schemes/UnityAmbiance.colors" "preexisting light colour scheme sentinel" "pre-existing colour scheme restored by uninstall"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" General ColorScheme)" "BreezeDark" "uninstall restores ColorScheme key"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" KDE widgetStyle)" "Breeze" "uninstall restores widgetStyle key"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" KDE LookAndFeelPackage)" "org.kde.breezedark.desktop" "uninstall restores LookAndFeelPackage key"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" Icons Theme)" "breeze-dark" "uninstall restores Icons Theme key"
+assert_eq "$(ini_get "$H3/.config/plasmarc" Theme name)" "default" "uninstall restores plasmarc Theme key"
+assert_eq "$(ini_get "$H3/.config/plasmarc" Wallpaper Image)" "" "uninstall removes absent-before Wallpaper key"
+assert_eq "$(ini_get "$H3/.config/Kvantum/kvantum.kvconfig" General theme)" "Xen" "uninstall restores Kvantum theme"
+assert_eq "$(ini_get "$H3/.config/ksplashrc" KSplash Theme)" "None" "uninstall restores splash theme"
+assert_eq "$(ini_get "$H3/.config/kcminputrc" Mouse cursorTheme)" "breeze_cursors" "uninstall restores cursor theme"
+assert_grep "$H3/.config/kdeglobals" "CustomUserKey=keep-me" "uninstall preserves unrelated user config keys"
+assert_grep "$H3/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "uninstall leaves legacy UnityAmbiance untouched"
+[[ -d "$SANDBOX/backups" ]] || fail "backups directory was removed by uninstall"
+pass "uninstall preserved kde-backups/"
+
+echo "== 4b. --lim install then uninstall.sh restore =="
+H3L="$SANDBOX/home-lim-uninstall"
+prepare_home "$H3L"
+: >"$SANDBOX/log/apply.log"
+run_install "$H3L" --apply dark --lim --skip-validation >"$SANDBOX/log/lim-uninst-in.out" 2>&1 || { cat "$SANDBOX/log/lim-uninst-in.out" >&2; fail "install --apply dark --lim for uninstall test failed"; }
+run_script "$H3L" uninstall.sh >"$SANDBOX/log/lim-uninst.out" 2>&1 || { cat "$SANDBOX/log/lim-uninst.out" >&2; fail "uninstall after --lim failed"; }
+assert_absent "$H3L/.local/share/unity-ambiance"
+assert_absent "$H3L/.config/plasma-workspace/env/unity-ambiance.sh"
+assert_absent "$H3L/.config/kdecoration_unityambiancerc"
+assert_eq "$(ini_get "$H3L/.config/kwinrc" org.kde.kdecoration2 library)" "materialdecoration" "uninstall restores kwinrc library"
+assert_eq "$(ini_get "$H3L/.config/kwinrc" org.kde.kdecoration2 theme)" "Material" "uninstall restores kwinrc theme"
+assert_eq "$(ini_get "$H3L/.config/kwinrc" org.kde.kdecoration2 ButtonsOnLeft)" "MNE" "uninstall restores left buttons"
+assert_eq "$(ini_get "$H3L/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)" "HFIAX" "uninstall restores right buttons"
+assert_not_grep "$H3L/.config/gtk-3.0/gtk.css" "unity-ambiance --lim GTK preset" "uninstall removes GTK3 preset import"
+assert_grep "$H3L/.config/gtk-3.0/gtk.css" "@import 'colors.css';" "uninstall keeps original GTK3 colors import"
+
+echo "== 5. backup.sh custom paths =="
+H4="$SANDBOX/home-backup"
+prepare_home "$H4"
+printf 'custom data\n' >"$H4/custom.txt"
+run_script "$H4" backup.sh --action custom-test "$H4/custom.txt" >"$SANDBOX/log/backup.out" 2>&1 || fail "backup.sh failed"
+bdir="$(tail -n1 "$SANDBOX/log/backup.out")"
+assert_file "$bdir/manifest.json"
+assert_dir "$bdir/files"
+assert_eq "$(python3 - "$bdir/manifest.json" <<'PY'
+import json, sys
+m=json.load(open(sys.argv[1], encoding="utf-8"))
+print(m["action"], len(m["entries"]), m["entries"][0]["kind"])
+PY
+)" "custom-test 1 file" "backup.sh manifest records custom action and file entry"
+
+echo
+printf 'Sandbox integration tests: PASS (%d assertions)\n' "$PASS_COUNT"

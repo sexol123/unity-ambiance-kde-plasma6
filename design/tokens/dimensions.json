@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Shared geometry tokens in logical pixels at 100% scale. Unity Ambiance Dark parity targets: 24 px top panel, 64 px left dock, 48 px dock icons and a 30 px Ambiance titlebar.",
+  "unit": "px",
+  "spacing": {
+    "xxs": 2,
+    "xs": 4,
+    "sm": 6,
+    "md": 8,
+    "lg": 12,
+    "xl": 16,
+    "xxl": 24,
+    "xxxl": 32
+  },
+  "radius": {
+    "none": 0,
+    "small": 2,
+    "control": 3,
+    "menu": 4,
+    "window": 6,
+    "round": 999
+  },
+  "borderWidth": {
+    "hairline": 1,
+    "normal": 1,
+    "focus": 2,
+    "panel": 1
+  },
+  "titlebar": {
+    "height": 30,
+    "compactHeight": 26,
+    "horizontalPadding": 8,
+    "buttonSize": 22,
+    "buttonGlyphSize": 12,
+    "buttonSpacing": 0,
+    "buttonOrder": [
+      "close",
+      "minimize",
+      "maximize"
+    ],
+    "closeButtonDiameter": 22,
+    "titleAlign": "center",
+    "titleFontSize": "11pt",
+    "titleFontWeight": 400,
+    "activeGradient": [
+      "#4A4944",
+      "#3C3B37"
+    ],
+    "inactiveGradient": [
+      "#5A5852",
+      "#4A4944"
+    ],
+    "buttonPlacement": "left",
+    "closeButtonStyle": "circle",
+    "minimizeButtonStyle": "line",
+    "maximizeButtonStyle": "square",
+    "darkActiveGradient": [
+      "#484742",
+      "#2C2B29"
+    ],
+    "darkInactiveGradient": [
+      "#3C3B37",
+      "#2C2B29"
+    ]
+  },
+  "panel": {
+    "topHeight": 24,
+    "bottomHeight": 40,
+    "dockWidth": 64,
+    "minThickness": 24,
+    "maxThickness": 64,
+    "panelPadding": 2,
+    "appletSpacing": 4,
+    "iconSize": 16,
+    "launcherIconSize": 24,
+    "taskIconSize": 48,
+    "dockIconSize": 48,
+    "dockIconPadding": 8
+  },
+  "controls": {
+    "buttonMinHeight": 26,
+    "buttonPaddingHorizontal": 10,
+    "buttonPaddingVertical": 4,
+    "inputMinHeight": 28,
+    "inputPaddingHorizontal": 6,
+    "inputPaddingVertical": 3,
+    "checkboxSize": 16,
+    "radioSize": 16,
+    "switchWidth": 38,
+    "switchHeight": 20,
+    "switchHandleSize": 16,
+    "comboBoxWidth": 220,
+    "menuItemHeight": 24,
+    "menuPadding": 4,
+    "menuMinWidth": 160,
+    "tabHeight": 28,
+    "tabMinWidth": 90,
+    "scrollbarWidth": 12,
+    "scrollbarHandleMinLength": 24,
+    "sliderGrooveWidth": 4,
+    "sliderHandleDiameter": 14,
+    "progressBarHeight": 4,
+    "tooltipPaddingHorizontal": 8,
+    "tooltipPaddingVertical": 5,
+    "tooltipRadius": 3
+  },
+  "dialogs": {
+    "minWidth": 360,
+    "padding": 12,
+    "buttonSpacing": 8,
+    "titleHeight": 30
+  },
+  "popups": {
+    "padding": 6,
+    "radius": 4,
+    "borderWidth": 1,
+    "shadowBlur": 12,
+    "shadowOffsetY": 3
+  },
+  "splash": {
+    "logicalWidth": 1920,
+    "logicalHeight": 1080,
+    "logoSize": 96,
+    "busyIndicatorSize": 36,
+    "footerMargin": 32
+  },
+  "wallpaper": {
+    "sizes": [
+      [
+        1920,
+        1080
+      ],
+      [
+        2560,
+        1440
+      ],
+      [
+        3840,
+        2160
+      ]
+    ],
+    "overlayOpacity": 0.18
+  },
+  "previews": {
+    "thumbnail": [
+      600,
+      337
+    ],
+    "fullscreen": [
+      1920,
+      1080
+    ],
+    "splash": [
+      300,
+      169
+    ]
+  },
+  "tilingHints": {
+    "background": {
+      "stretchBorders": 5,
+      "margin": 14,
+      "inset": 8
+    },
+    "panelBackground": {
+      "stretchBorders": 5,
+      "margin": 16,
+      "inset": 0
+    },
+    "tooltip": {
+      "stretchBorders": 5,
+      "margin": 10,
+      "inset": 6
+    },
+    "button": {
+      "margin": 4
+    },
+    "lineEdit": {
+      "margin": 4
+    },
+    "toolbar": {
+      "margin": 4
+    }
+  }
+}

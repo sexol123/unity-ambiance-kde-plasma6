@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "project": "unity-ambiance-plasma6",
+  "projectVersion": "1.0.0",
+  "action": "install",
+  "createdAt": "2026-12-16T23:35:50.112835+00:00",
+  "home": "/home/serhii",
+  "entries": [
+    {
+      "path": "/home/serhii/.local/share/color-schemes/UnityAmbiance.colors",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/color-schemes/UnityAmbiance-Dark.colors",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6-Dark",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unitydark.desktop",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/layout-templates/org.ambiance.unity.classic",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/layout-templates/org.ambiance.modern",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/UnityAmbiance",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/UnityAmbiance-Dark",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/wallpapers/UnityAmbiance",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/wallpapers/UnityAmbiance-Dark",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.local/share/unity-ambiance",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.config/kdeglobals",
+      "existed": true,
+      "backup_path": "files/0014",
+      "sha256": "5910392ef657e4530a93352b76a519c3a4e7bd528457ad6bb316a57f49237f7d",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/plasmarc",
+      "existed": true,
+      "backup_path": "files/0015",
+      "sha256": "c5eecaec876e2a2ce16a1bf03d00a03ca98f8bda865295f74e09485f392cd8ee",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kcminputrc",
+      "existed": true,
+      "backup_path": "files/0016",
+      "sha256": "748eda75b2be9418d24d5e2ddde570381c87e07dcaa04f0d56da981cb0a6e913",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/ksplashrc",
+      "existed": true,
+      "backup_path": "files/0017",
+      "sha256": "78de282cc1aeb379d80ad363ed9f596eb13d9ba9188ab00606c05d4e63616cdd",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kwinrc",
+      "existed": true,
+      "backup_path": "files/0018",
+      "sha256": "dc8e3b17666a61621000a0d5a6c79889af40b36492c26afc71ca6488c0827ead",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kvantum/kvantum.kvconfig",
+      "existed": false,
+      "backup_path": null,
+      "sha256": null,
+      "kind": null
+    },
+    {
+      "path": "/home/serhii/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "existed": true,
+      "backup_path": "files/0020",
+      "sha256": "eed59d3b204ae89b93683adc153ea49ced2ced7cb074f4582e7386f14a603b37",
+      "kind": "file"
+    }
+  ]
+}

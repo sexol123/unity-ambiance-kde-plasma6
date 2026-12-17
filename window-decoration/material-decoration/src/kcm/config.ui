@@ -1,0 +1,914 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Config</class>
+ <widget class="QWidget" name="Config">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>740</width>
+    <height>749</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QTabWidget" name="tabWidget">
+     <property name="usesScrollButtons">
+      <bool>false</bool>
+     </property>
+     <property name="elideMode">
+      <enum>Qt::TextElideMode::ElideNone</enum>
+     </property>
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <property name="documentMode">
+      <bool>true</bool>
+     </property>
+     <widget class="QWidget" name="appearanceTab">
+      <attribute name="title">
+       <string>Appearance</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayout">
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+       <property name="formAlignment">
+        <set>Qt::AlignHCenter|Qt::AlignTop</set>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="label">
+         <property name="text">
+          <string>Title alignment</string>
+         </property>
+         <property name="toolTip">
+          <string>Center aligns the title within the available space.
+Center (Full Width) centers it on the window,
+shifting it to avoid menus and buttons.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="kcfg_TitleAlignment">
+         <property name="toolTip">
+          <string>Center aligns the title within the available space.
+Center (Full Width) centers it on the window,
+shifting it to avoid menus and buttons.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="label_2">
+         <property name="text">
+          <string>Button size</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QComboBox" name="kcfg_ButtonSize"/>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="label_3">
+         <property name="text">
+          <string>Active window opacity</string>
+         </property>
+         <property name="toolTip">
+          <string>Adjusts the opacity of the active window title bar and borders.
+Does not change the opacity of the window contents.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QSpinBox" name="kcfg_ActiveOpacity">
+         <property name="suffix">
+          <string>%</string>
+         </property>
+         <property name="minimum">
+          <number>10</number>
+         </property>
+         <property name="maximum">
+          <number>100</number>
+         </property>
+         <property name="toolTip">
+          <string>Adjusts the opacity of the active window title bar and borders.
+Does not change the opacity of the window contents.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="label_4">
+         <property name="text">
+          <string>Inactive window opacity</string>
+         </property>
+         <property name="toolTip">
+          <string>Adjusts the opacity of inactive window title bars and borders.
+Does not change the opacity of the window contents.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QSpinBox" name="kcfg_InactiveOpacity">
+         <property name="suffix">
+          <string>%</string>
+         </property>
+         <property name="minimum">
+          <number>10</number>
+         </property>
+         <property name="maximum">
+          <number>100</number>
+         </property>
+         <property name="toolTip">
+          <string>Adjusts the opacity of inactive window title bars and borders.
+Does not change the opacity of the window contents.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="label_10">
+         <property name="text">
+          <string>Corner radius</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QSpinBox" name="kcfg_CornerRadius">
+         <property name="suffix">
+          <string>px</string>
+         </property>
+         <property name="minimum">
+          <number>0</number>
+         </property>
+         <property name="maximum">
+          <number>16</number>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="1">
+        <widget class="QCheckBox" name="kcfg_BottomCorners">
+         <property name="text">
+          <string>Round bottom corners</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="1">
+        <widget class="QCheckBox" name="kcfg_SquareCornersTiled">
+         <property name="text">
+          <string>Don't round corners for tiled windows</string>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+         <property name="toolTip">
+          <string>Uses square corners when a window is snapped to a tiling zone.
+Floating windows keep the configured corner rounding.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="1">
+        <widget class="QCheckBox" name="kcfg_UseCustomBorderColors">
+         <property name="text">
+          <string>Use custom border and outline colors</string>
+         </property>
+         <property name="toolTip">
+          <string>Uses the selected colors for borders and the outline, if enabled.
+When disabled, uses the frame color from the window color scheme.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="8" column="1">
+        <layout class="QHBoxLayout" name="kcfg_ActiveBorderColorIndentLayout">
+         <item>
+          <spacer name="kcfg_ActiveBorderColorIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <layout class="QFormLayout" name="kcfg_ActiveBorderColorFormLayout">
+           <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+           <item row="0" column="0" colspan="2">
+            <widget class="QCheckBox" name="kcfg_ActiveBorderUsesAccent">
+             <property name="text">
+              <string>Use accent color for the active window border</string>
+             </property>
+             <property name="toolTip">
+              <string>Uses the window color scheme accent color instead
+of the manually selected active border color.
+Also applies to the outline.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="label_11">
+             <property name="text">
+              <string>Active window border color</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="KColorButton" name="kcfg_ActiveBorderColor">
+             <property name="alphaChannelEnabled">
+              <bool>false</bool>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="label_12">
+             <property name="text">
+              <string>Inactive window border color</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="KColorButton" name="kcfg_InactiveBorderColor">
+             <property name="alphaChannelEnabled">
+              <bool>false</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item row="10" column="1">
+        <widget class="QCheckBox" name="kcfg_OutlineActive">
+         <property name="text">
+          <string>Paint a thin outline around the window</string>
+         </property>
+         <property name="toolTip">
+          <string>Draws a thin line around the window
+using the active or inactive border color.
+The outline stays opaque even when the decoration is transparent.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="12" column="1">
+        <widget class="QCheckBox" name="kcfg_HideCaptionWhenLimitedSpace">
+         <property name="text">
+          <string>Hide window title when space is limited</string>
+         </property>
+         <property name="toolTip">
+          <string>Hides the title when the application menu
+leaves less space than the configured minimum.
+When disabled, keeps the title visible and shortens it as needed.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="13" column="1">
+        <layout class="QHBoxLayout" name="kcfg_MinWidthForCaptionIndentLayout">
+         <item>
+          <spacer name="kcfg_MinWidthForCaptionIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <layout class="QFormLayout" name="kcfg_MinWidthForCaptionFormLayout">
+           <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_minWidthForCaption">
+             <property name="text">
+              <string>Minimum reserved space</string>
+             </property>
+             <property name="toolTip">
+              <string>Minimum width in pixels available beside the
+application menu before the title is hidden.
+Only applies when hiding the title for limited space is enabled.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QSpinBox" name="kcfg_MinWidthForCaption">
+             <property name="suffix">
+              <string> px</string>
+             </property>
+             <property name="minimum">
+              <number>0</number>
+             </property>
+             <property name="maximum">
+              <number>500</number>
+             </property>
+             <property name="toolTip">
+              <string>Minimum width in pixels available beside the
+application menu before the title is hidden.
+Only applies when hiding the title for limited space is enabled.</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item row="14" column="1">
+        <widget class="QCheckBox" name="kcfg_ShowCaptionOnHover">
+         <property name="text">
+          <string>Show window title on mouse over</string>
+         </property>
+         <property name="toolTip">
+          <string>Show the window title on mouse over when it is
+hidden due to limited space or shortened to fit.
+Requires the application menu to be always visible.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="15" column="1">
+        <widget class="QCheckBox" name="kcfg_AnimationsEnabled">
+         <property name="text">
+          <string>Enable animations</string>
+         </property>
+        </widget>
+       </item>
+       <item row="16" column="1">
+        <layout class="QHBoxLayout" name="kcfg_AnimationsDurationIndentLayout">
+         <item>
+          <spacer name="kcfg_AnimationsDurationIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <layout class="QFormLayout" name="kcfg_AnimationsDurationFormLayout">
+           <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_9">
+             <property name="text">
+              <string>Animation duration</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QSpinBox" name="kcfg_AnimationsDuration">
+             <property name="suffix">
+              <string>ms</string>
+             </property>
+             <property name="minimum">
+              <number>0</number>
+             </property>
+             <property name="maximum">
+              <number>1000</number>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="menuSearchTab">
+      <attribute name="title">
+       <string>Menu and Search</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayout_2">
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+       <property name="formAlignment">
+        <set>Qt::AlignHCenter|Qt::AlignTop</set>
+       </property>
+       <item row="0" column="1">
+        <widget class="QCheckBox" name="kcfg_MenuAlwaysShow">
+         <property name="text">
+          <string>Always show application menu</string>
+         </property>
+         <property name="toolTip">
+          <string>Keeps the application menu visible in the title bar.
+When disabled, the menu appears on mouse over.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QCheckBox" name="kcfg_SearchEnabled">
+         <property name="text">
+          <string>Enable search button</string>
+         </property>
+         <property name="toolTip">
+          <string>Adds a button to find and run application menu commands.
+Requires the application to export its menu to the decoration.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <layout class="QHBoxLayout" name="kcfg_ShowDisabledActionsIndentLayout">
+         <item>
+          <spacer name="kcfg_ShowDisabledActionsIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="kcfg_ShowDisabledActions">
+           <property name="text">
+            <string>Show disabled menu actions</string>
+           </property>
+           <property name="toolTip">
+            <string>Includes unavailable commands in search results.
+They remain disabled and cannot be run.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="3" column="1">
+        <layout class="QHBoxLayout" name="kcfg_SearchIgnoreTopLevelIndentLayout">
+         <item>
+          <spacer name="kcfg_SearchIgnoreTopLevelIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="kcfg_SearchIgnoreTopLevel">
+           <property name="text">
+            <string>Ignore top-level menu labels</string>
+           </property>
+           <property name="toolTip">
+            <string>Excludes top-level menu names, such as File or Edit, from matching.
+Commands inside those menus are still searched.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="4" column="1">
+        <layout class="QHBoxLayout" name="kcfg_SearchIgnoreSubMenusIndentLayout">
+         <item>
+          <spacer name="kcfg_SearchIgnoreSubMenusIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>40</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="kcfg_SearchIgnoreSubMenus">
+           <property name="text">
+            <string>Also ignore submenu labels</string>
+           </property>
+           <property name="toolTip">
+            <string>Searches command names only, excluding the names of their parent menus.
+Also enables ignoring top-level menu labels.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="5" column="1">
+        <layout class="QHBoxLayout" name="kcfg_SearchFuzzyMatchingIndentLayout">
+         <item>
+          <spacer name="kcfg_SearchFuzzyMatchingIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="kcfg_SearchFuzzyMatching">
+           <property name="text">
+            <string>Enable fuzzy search</string>
+           </property>
+           <property name="toolTip">
+            <string>Finds approximate matches, including minor typing errors, and ranks results by relevance.
+When disabled, searches for the typed text as a substring.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="6" column="1">
+        <widget class="QCheckBox" name="kcfg_HamburgerMenu">
+         <property name="text">
+          <string>Use hamburger menu</string>
+         </property>
+         <property name="toolTip">
+          <string>Collects the application menu in one button instead of
+showing separate top-level menu buttons in the title bar.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="0">
+        <widget class="QLabel" name="label_5">
+         <property name="text">
+          <string>Menu item spacing</string>
+         </property>
+         <property name="toolTip">
+          <string>Adds horizontal space on both sides of
+menu labels in the title bar.
+Higher values make the buttons wider.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="1">
+        <widget class="QSpinBox" name="kcfg_MenuButtonHorzPadding">
+         <property name="toolTip">
+          <string>Adds horizontal space on both sides of
+menu labels in the title bar.
+Higher values make the buttons wider.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="9" column="1">
+        <widget class="QCheckBox" name="kcfg_UseSystemMenuFont">
+         <property name="text">
+          <string>Use system menu font</string>
+         </property>
+         <property name="toolTip">
+          <string>Uses the system menu font.
+When disabled, uses the title bar font.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="10" column="1">
+        <widget class="QCheckBox" name="kcfg_UseSystemColors">
+         <property name="text">
+          <string>Use system colors</string>
+         </property>
+         <property name="toolTip">
+          <string>Uses system selection colors to highlight application menu buttons.
+When disabled, uses the decoration button highlighting.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="11" column="1">
+        <widget class="QCheckBox" name="kcfg_MenusFollowDecorationColors">
+         <property name="text">
+          <string>Menus follow decoration colors</string>
+         </property>
+         <property name="toolTip">
+          <string>Uses the window color scheme for popup menus and the tiling popup.
+When disabled, uses the default system palette.</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="shadowsTab">
+      <attribute name="title">
+       <string>Shadows</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayout_3">
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+       <property name="formAlignment">
+        <set>Qt::AlignHCenter|Qt::AlignTop</set>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_6">
+         <property name="text">
+          <string>Shadow size</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QComboBox" name="kcfg_ShadowSize"/>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="label_7">
+         <property name="text">
+          <string>Shadow color</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="KColorButton" name="kcfg_ShadowColor"/>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="label_8">
+         <property name="text">
+          <string>Shadow strength</string>
+         </property>
+         <property name="toolTip">
+          <string>Adjusts shadow opacity without changing its size.
+Higher values make the shadow stronger.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <layout class="QHBoxLayout" name="horizontalLayout">
+         <item>
+          <widget class="QSlider" name="kcfg_ShadowStrength">
+           <property name="maximum">
+            <number>255</number>
+           </property>
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="toolTip">
+            <string>Adjusts shadow opacity without changing its size.
+Higher values make the shadow stronger.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinShadowStrength">
+           <property name="maximum">
+            <number>255</number>
+           </property>
+           <property name="toolTip">
+            <string>Adjusts shadow opacity without changing its size.
+Higher values make the shadow stronger.</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="otherTab">
+      <attribute name="title">
+       <string>Button Options</string>
+      </attribute>
+      <layout class="QFormLayout" name="formLayout_5">
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+       <property name="formAlignment">
+        <set>Qt::AlignHCenter|Qt::AlignTop</set>
+       </property>
+       <item row="0" column="1">
+        <layout class="QHBoxLayout" name="horizontalLayout_2">
+         <item>
+          <widget class="QCheckBox" name="kcfg_LongPressEnabled">
+           <property name="text">
+            <string>Enable long-press actions on window buttons</string>
+           </property>
+           <property name="toolTip">
+            <string>Hold Maximize to show snapping zones, Minimize to minimize other windows
+on the screen, or Close to minimize to the system tray.
+Requires the corresponding support or scripts.
+See the information button for requirements.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="longPressInfoButton">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;body&gt;&lt;div style=&quot;width: 350px;&quot;&gt;
+&lt;p&gt;When enabled:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Long-pressing the close button minimizes the window to the system tray (requires the kwin-minimize2tray plugin)&lt;/li&gt;
+&lt;li&gt;Long-pressing the minimize button minimizes all windows except the current one (requires Plasma 6.6 or later)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_2">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item row="1" column="1">
+        <layout class="QHBoxLayout" name="kcfg_LongPressDurationIndentLayout">
+         <item>
+          <spacer name="kcfg_LongPressDurationIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <layout class="QFormLayout" name="kcfg_LongPressDurationFormLayout">
+           <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_13">
+             <property name="text">
+              <string>Long-press duration</string>
+             </property>
+             <property name="toolTip">
+              <string>Time to hold a window button before its additional action is triggered.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QSpinBox" name="kcfg_LongPressDuration">
+             <property name="suffix">
+              <string> ms</string>
+             </property>
+             <property name="minimum">
+              <number>500</number>
+             </property>
+             <property name="maximum">
+              <number>5000</number>
+             </property>
+             <property name="toolTip">
+              <string>Time to hold a window button before its additional action is triggered.</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item row="3" column="1">
+        <widget class="QCheckBox" name="kcfg_TilingPopupHoverEnabled">
+         <property name="text"><string>Open tiling popup when hovering over maximize</string></property>
+         <property name="toolTip">
+          <string>Shows snapping zones when the pointer stays over Maximize, without clicking.
+Requires the Unity Ambiance Tiling Popup KWin script.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <layout class="QHBoxLayout" name="kcfg_TilingPopupHoverDelayIndentLayout">
+         <item>
+          <spacer name="kcfg_TilingPopupHoverDelayIndentSpacer">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <layout class="QFormLayout" name="kcfg_TilingPopupHoverDelayFormLayout">
+           <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="tilingPopupHoverDelayLabel">
+             <property name="text"><string>Tiling popup hover delay</string></property>
+             <property name="toolTip">
+              <string>Time to wait before opening the tiling
+popup while the pointer stays over Maximize.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QSpinBox" name="kcfg_TilingPopupHoverDelay">
+             <property name="suffix"><string> ms</string></property>
+             <property name="minimum"><number>500</number></property>
+             <property name="maximum"><number>5000</number></property>
+             <property name="toolTip">
+              <string>Time to wait before opening the tiling
+popup while the pointer stays over Maximize.</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </item>
+       <item row="2" column="1">
+        <widget class="QCheckBox" name="kcfg_DragFromButtonsEnabled">
+         <property name="text">
+          <string>Allow window dragging from buttons</string>
+         </property>
+         <property name="toolTip">
+          <string>Allows window dragging to start from decoration
+buttons such as Minimize and Maximize.
+Application menu buttons still allow dragging when this is disabled.</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="windowManagementTab">
+      <attribute name="title"><string>Window Management</string></attribute>
+      <layout class="QFormLayout" name="windowManagementLayout">
+       <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+       <property name="formAlignment"><set>Qt::AlignHCenter|Qt::AlignTop</set></property>
+       <item row="0" column="1">
+        <widget class="QCheckBox" name="kcfg_RememberWindowState">
+         <property name="text"><string>Remember window position (Wayland)</string></property>
+         <property name="toolTip"><string>Save window position when a window closes
+and restore it when it opens again.
+The application controls its size.
+Requires the Unity Ambiance Tiling Popup KWin script.
+Windows of the same application without a distinct identity
+share the state of the last closed window.</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QWidget" name="windowRestorationOptions">
+         <layout class="QVBoxLayout" name="windowRestorationOptionsLayout">
+          <property name="leftMargin"><number>20</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>0</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+          <item>
+           <widget class="QCheckBox" name="kcfg_RememberWindowScreen">
+            <property name="text"><string>Remember the screen where the window was last closed</string></property>
+            <property name="toolTip"><string>Restore the saved screen.
+When disabled, use the screen chosen by KWin when the window opens.</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="kcfg_RememberWindowDesktop">
+            <property name="text"><string>Remember the virtual desktop where the window was last closed</string></property>
+            <property name="toolTip"><string>Restore the saved virtual desktop, switch to it and activate the window.
+When disabled, keep the desktop chosen when the window opens.</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="kcfg_UseKWinPlacementForAdditionalWindows">
+            <property name="text"><string>Let KWin place additional windows of the same application</string></property>
+            <property name="toolTip"><string>When another normal window of the same application is already
+open, leave position, screen, virtual desktop and tiling to KWin.
+The first window still uses saved restoration.
+When disabled, apply the restoration settings to
+additional windows too, cascading overlapping windows.</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="kcfg_RestoreWindowTiling">
+            <property name="text"><string>Restore snapped window state</string></property>
+            <property name="toolTip"><string>Restore saved edge snapping or custom tiling when a window reopens.
+When disabled, reopen it floating with its known normal size.</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="kcfg_ResizeOtherTiledWindows">
+            <property name="text"><string>Resize other snapped windows when restoring saved proportions</string></property>
+            <property name="toolTip"><string>Allow restoring a snapped window's saved proportions to
+resize other windows in the same quick-tile layout.
+When disabled, restore the saved proportions only to the reopened window.</string></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLabel" name="windowManagementConflictLabel">
+         <property name="text"><string>Window management is disabled while Remember Window Positions is enabled in KWin Scripts.</string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+         <property name="visible"><bool>false</bool></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="exceptionsTab">
+      <attribute name="title">
+       <string>Window-Specific Overrides</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_exceptions">
+       <item>
+        <widget class="Material::ExceptionListWidget" name="exceptionsWidget" native="true"/>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Orientation::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>KColorButton</class>
+   <extends>QPushButton</extends>
+   <header>kcolorbutton.h</header>
+  </customwidget>
+  <customwidget>
+   <class>Material::ExceptionListWidget</class>
+   <extends>QWidget</extends>
+   <header>ExceptionListWidget.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

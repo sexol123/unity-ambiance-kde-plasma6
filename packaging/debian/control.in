@@ -1,0 +1,15 @@
+Package: unity-ambiance-plasma6
+Version: @VERSION@
+Section: kde
+Priority: optional
+Architecture: all
+Maintainer: Unity Ambiance for KDE Plasma 6 contributors <noreply@example.invalid>
+Depends: python3
+Recommends: qt6-style-kvantum, qt-style-kvantum-themes, yaru-theme-icon, fonts-ubuntu
+Suggests: unity-ambiance-decoration
+Description: Unity Ambiance theme suite for KDE Plasma 6
+ Original Unity 7 Ambiance-inspired theme suite for KDE Plasma 6 (Wayland
+ and X11), providing Light and Dark colour schemes, Plasma 6 Styles
+ (UnityAmbiance6 / UnityAmbiance6-Dark), Kvantum themes (GPL-3.0+),
+ Global Themes, original wallpapers, splash screens, and optional panel
+ layout templates (Unity Classic and Ambiance Modern).

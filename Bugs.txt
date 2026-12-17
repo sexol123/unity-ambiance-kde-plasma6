@@ -1,0 +1,182 @@
+Ran inspect repository layout and git history · Exited with code 128
+Analyzed README.md:L1-196
+Analyzed Task.txt:L1-12
+Analyzed media_1797495049312_a71bbb0e.jpg
+Analyzed media_1797495106387_9c238743.jpg
+Analyzed media_1797495238956_c4b8f563.jpg
+Analyzed media_1797495332226_85c9e4d9.png
+Analyzed implementation-status.md:L1-156
+Analyzed CHANGELOG.md:L1-120
+Analyzed install.sh:L1-300
+Analyzed apply-theme.sh:L1-174
+Analyzed apply-layout.sh:L1-58
+Analyzed layout.js:L1-20
+Analyzed layout.js:L1-13
+Ran list all files in project tree
+Analyzed apply.js:L1-22
+Analyzed apply.js:L1-17
+Analyzed build-decoration.sh:L1-91
+Analyzed gtk-lim.py:L1-200
+Analyzed install.sh:L295-326
+Analyzed lib.sh:L1-230
+Analyzed compatibility-check.sh:L1-112
+Analyzed kdecoration_unityambiancerc:L1-18
+Analyzed colors.json:L1-166
+Analyzed dimensions.json:L1-184
+Ran check Phase 3 and test directories
+Ran run compatibility check script
+Ran inspect live KDE config keys
+Ran list recent backups in workspace
+Ran check material-decoration source and GTK themes
+Analyzed generate-color-schemes.py:L1-180
+Analyzed generate-kvantum-themes.py:L1-197
+Analyzed generate-gtk-themes.py:L1-145
+Ran inspect config state in recent backups
+Analyzed build.sh:L1-70
+Analyzed validate.sh:L1-150
+Analyzed CMakeLists.txt:L1-150
+Analyzed unityambiance.json:L1-19
+Analyzed generate-color-schemes.py:L180-345
+Analyzed generate-plasma-styles.py:L1-250
+Analyzed generate-plasma-styles.py:L251-500
+Analyzed UnityAmbiance.colors:L1-179
+Analyzed generate-plasma-styles.py:L501-900
+Analyzed generate-plasma-styles.py:L901-1162
+Analyzed colors:L1-175
+Analyzed plasmarc:L1-8
+Analyzed colors:L1-175
+Analyzed plugin.cc:L1-32
+Analyzed SettingsProvider.cc:L1-250
+Analyzed 0008-material-decoration-fork-phase3.md:L1-41
+Ran search scripts and docs for Phase 3 and decoration references · Exited with code 127
+Ran search decoration fork for Unity Ambiance edits
+Analyzed InternalSettingsSchema.kcfg:L1-226
+Analyzed test-install-sandbox.sh:L1-120
+Analyzed validate-project.py:L1-250
+Analyzed validate-project.py:L251-475
+Analyzed Decoration.cc:L1185-1240
+Analyzed Decoration.cc:L1460-1540
+Analyzed Button.cc:L90-210
+Ran check kickerdash QML source on system
+Ran run full validation and test suites · Exited with code 1
+Ran run sandbox and package tests
+Ran check system Plasma themes and plasmoids
+Analyzed generate-look-and-feel.py:L1-115
+Ran inspect system kickerdash and breeze-dark files
+Analyzed CMakeLists.txt:L1-62
+Analyzed 0009-gtk-appmenu-wayland-phase3.md:L1-35
+Ran read system breeze-dark Plasma theme colors
+Ran check build tools and KDecoration3/AppMenu files
+Ran inspect decoration fork subdirectories
+Ran search Decoration.cc for titlebar color logic
+Analyzed Decoration.cc:L1400-1465
+Analyzed kcm.cpp:L1-250
+Analyzed Decoration.cc:L1540-1660
+Analyzed AppMenuButton.cc:L1-130
+Analyzed unityambiancedecoration_kcm.json:L1-16
+Used tool: read_file
+Ran check installed appmenu applets and Yaru icon themes
+Analyzed README.md:L1-120
+Analyzed uninstall.sh:L1-120
+Analyzed compatibility.md:L1-110
+Analyzed validate.sh:L140-198
+Analyzed reference-hashes.json:L1-100
+Ran inspect unity-classic layout backup manifest
+Analyzed reference-hashes.json:L101-135
+Ran check live unity-classic appletsrc in backup
+Ran inspect saved panel configuration in appletsrc backup
+Ran inspect group-expander SVG paths in tasks.svgz
+Ran inspect key colors in generated Kvantum configs
+Ran check for unrenamed Material references in decoration fork · Exited with code 1
+Analyzed SettingsProvider.h:L1-76
+Analyzed 0010-gtk-visual-styling-scope.md:L1-27
+Ran check how LIM menu buttons are created in Decoration.cc
+Analyzed Decoration.cc:L600-690
+Analyzed Decoration.cc:L691-780
+Analyzed Decoration.cc:L1095-1130
+Analyzed Decoration.cc:L1320-1360
+Analyzed AppMenuButtonGroup.cc:L1-120
+Analyzed Decoration.cc:L815-920
+Analyzed ApplicationMenuButton.h:L1-83
+Analyzed Button.cc:L470-580
+Analyzed typography.json:L1-100
+Analyzed AppMenuModel.cc:L1-100
+Analyzed metadata.json:L1-26
+Ran check breeze-light Plasma theme colors
+
+Я изучил репозиторий [unity-ambiance-plasma6](file:///home/serhii/Projects/unity-ambiance-plasma6), результаты ваших запусков, бэкапы конфигураций и приложенные скриншоты. Ниже — актуальное состояние проекта и список выявленных проблем.
+
+---
+
+### 1. Текущее состояние проекта
+
+В проекте сейчас **рассинхронизированы документация и реальный код**:
+- **Документация** ([README.md](file:///home/serhii/Projects/unity-ambiance-plasma6/README.md), [CHANGELOG.md](file:///home/serhii/Projects/unity-ambiance-plasma6/CHANGELOG.md), [implementation-status.md](file:///home/serhii/Projects/unity-ambiance-plasma6/docs/implementation-status.md), [0008-material-decoration-fork-phase3.md](file:///home/serhii/Projects/unity-ambiance-plasma6/docs/adrs/0008-material-decoration-fork-phase3.md)) описывает **Phase 2 (Theme without LIM)** и утверждает, что `--lim` отклоняется, а `window-decoration/` и `gtk/themes/` пусты.
+- **Фактически в коде уже начата Phase 3**:
+  - Сделан форк `material-decoration` в [window-decoration/material-decoration](file:///home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration): переименован плагин (`org.ambiance.unity.decoration`), KCM (`unityambiancedecoration_kcm`), конфиг (`kdecoration_unityambiancerc`), в [Decoration.cc](file:///home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc#L1189-L1198) задана высота заголовка `30 px` и тёмно-графитовый градиент, в [Button.cc](file:///home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc#L97-L196) реализованы круглые `22 px` кнопки Unity Ambiance (`#DD4814` для Close, `#4A4944` для Minimize/Maximize).
+  - Добавлены [build-decoration.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/build-decoration.sh), [generate-gtk-themes.py](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/generate-gtk-themes.py), [gtk-lim.py](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/gtk-lim.py), [configs/kdecoration_unityambiancerc](file:///home/serhii/Projects/unity-ambiance-plasma6/configs/kdecoration_unityambiancerc), поддержка `--lim` в [install.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/install.sh#L192-L269), а в [layouts/unity-classic](file:///home/serhii/Projects/unity-ambiance-plasma6/layouts/unity-classic/apply.js) добавлен `org.kde.plasma.appmenu`.
+- **Что не доделано**:
+  - Декорация окон **ни разу не собиралась** (`window-decoration/build` и `window-decoration/stage` отсутствуют), поэтому вы тестировали систему со старой системной `materialdecoration`.
+  - [tests/test-install-sandbox.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/tests/test-install-sandbox.sh) (120 проверок PASS) и [tests/test-kpackages.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/tests/test-kpackages.sh) (20 проверок PASS) тестируют `--lim` только с **фейковыми заглушками `.so`**, без реальной компиляции C++/CMake.
+  - [packaging/debian](file:///home/serhii/Projects/unity-ambiance-plasma6/packaging/debian), `icons/`, `cursors/`, `tests/appmenu/`, `tests/decoration/`, `tests/integration/` пусты.
+
+---
+
+### 2. Выявленные проблемы
+
+#### A. Блокеры установки «в одну команду» на Debian KDE / Kubuntu / Fedora KDE / Arch KDE
+1. **Жёсткая привязка валидации к вашей текущей машине PikaOS ([validate.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/validate.sh#L126-L176), [reference-hashes.json](file:///home/serhii/Projects/unity-ambiance-plasma6/tests/fixtures/reference-hashes.json)):**
+   `install.sh` по умолчанию запускает `validate.sh --quick`. Шаг `6/7` требует наличия `{HOME}/.local/share/plasma/desktoptheme/UnityAmbiance` (117 файлов с точными SHA-256) и `/usr/share/Kvantum/KvAmbiance` (2 файла с точными SHA-256 от PikaOS). На любом другом ПК или дистрибутиве установка **сразу упадёт с ошибкой**. (Даже в песочнице без доступа к вашему `$HOME` `validate.sh` упал на этом шаге.)
+2. **Нет единой команды сборки и установки зависимостей:**
+   - Чтобы заработал `--lim`, пользователь должен вручную поставить dev-пакеты (`cmake`, C++20, `KDecoration3`, `KF6`, `Qt6`, `PlasmaWaylandProtocols`), затем вручную запустить `build-decoration.sh`, и только потом `install.sh --apply ... --lim`.
+   - Зависимости рантайма (`qt6-style-kvantum`, иконки `Yaru`/`Yaru-dark`, шрифт `Ubuntu`, `appmenu-gtk-module-wayland`) на Fedora KDE, Arch KDE и чистом Debian KDE не предустановлены. `install.sh` принципиально не вызывает пакетный менеджер, а `appmenu-gtk-module-wayland` вообще отсутствует в стандартных репозиториях большинства дистрибутивов.
+3. **Запуск `appmenu-gtk-module-wayland` на дистрибутивах без него ([install.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/install.sh#L246-L248)):**
+   Env-скрипт `~/.config/plasma-workspace/env/unity-ambiance.sh` безусловно добавляет `appmenu-gtk-module-wayland` в `GTK_MODULES`, даже если `.so` модуля нет в системе (GTK3 будет сыпать ошибками загрузки модуля и не отдаст меню).
+
+#### B. Проблемы в декорации окон и LIM (Phase 3)
+1. **В вашей текущей живой сессии (скриншоты 3 и 4, Light) заголовки окон светлые вместо графитовых `#3C3B37`:**
+   По бэкапу `2026-12-17_09-12-41_1` в `kwinrc` активна системная `library=materialdecoration`. Она красит заголовок в цвет окна приложения (`QPalette::Window` / `TitleBar`), поэтому в Light-режиме Dolphin, Konsole, System Monitor и KCalc получают светло-серые заголовки вместо тёмного графита Unity Ambiance.
+2. **Баг в уже написанном форке [Decoration.cc](file:///home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc#L1464-L1522):**
+   `paintTitleBarBackground()` принудительно рисует тёмно-графитовый градиент (`#4A4944 -> #3C3B37` в Light), **но** `updateColors()` оставлен от upstream и всё ещё берёт `m_titleBarOpaqueBackgroundColor` и `m_titleBarForegroundColor` из `decoratedClient->color(...)`. В Light-режиме, когда клиент отдаёт светлый фон и тёмный текст (`#333333`), **заголовок окна и текст LIM-меню станут тёмными на тёмном графитовом заголовке**, а фон выпадающих меню (`MenusFollowDecorationColors`) и кнопок потянет несовпадающий цвет.
+3. **Конфликт архитектуры: Global Menu в верхней панели И LIM в заголовке одновременно:**
+   В [layouts/unity-classic/apply.js](file:///home/serhii/Projects/unity-ambiance-plasma6/layouts/unity-classic/apply.js#L12) в верхнюю панель добавлен `org.kde.plasma.appmenu`, и одновременно форк декорации реализует LIM в заголовке окна. В Plasma 6/KDE сервис `appmenu` (`kded`) и виджет `org.kde.plasma.appmenu` конфликтуют/дублируют хост DBusMenu. Нужно определиться с одним поведением (для чистого LIM `org.kde.plasma.appmenu` в верхней панели не нужен, либо нужно явно разделять режимы; также в [compatibility-check.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/compatibility-check.sh#L88) не проверяется наличие `org.kde.plasma.appmenu`).
+4. **Несогласованность кнопки `ApplicationMenu` (`N`) и флагов KWin:**
+   [install.sh](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/install.sh#L262-L263) прописывает `ButtonsOnLeft="XIA"` и `ButtonsOnRight=""` (без `N`), при этом в [configs/kdecoration_unityambiancerc](file:///home/serhii/Projects/unity-ambiance-plasma6/configs/kdecoration_unityambiancerc#L9) `MenuAlwaysShow=false` (меню видно только при наведении на заголовок, без наведения — только заголовок окна). При этом заголовок центрирован (`AlignCenterFullWidth`), а `isMenuOnRight()` проверяет наличие `ApplicationMenu` справа. Нужно проверить вживую поведение LIM при `ButtonsOnLeft=XIA`.
+
+#### C. Визуальные проблемы (по вашим скриншотам и генераторам)
+1. **Нечитаемый текст категорий в KickerDash (скриншот 2):**
+   В полноэкранном меню `org.kde.plasma.kickerdash` список категорий справа (`Recent Applications`, `All Applications`, `Development`...) рисуется тёмно-серым (`#333333`) на чёрном фоне и почти не виден, хотя `Favorites` слева и строка поиска белые. Причина: `kickerdash` всегда рисует тёмный полноэкранный фон, а часть элементов списка берёт `Colors:Window` / `Colors:View` (`ForegroundNormal=51,51,51` в светлой схеме [UnityAmbiance6/colors](file:///home/serhii/Projects/unity-ambiance-plasma6/plasma/UnityAmbiance6/colors#L77-L93) или до обновления палитры Plasma).
+2. **Тёмная панель при светлом `[Colors:Window]` в Light Plasma Style ([compatibility.md](file:///home/serhii/Projects/unity-ambiance-plasma6/docs/compatibility.md#L74-L78), [generate-plasma-styles.py](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/generate-plasma-styles.py#L569-L575)):**
+   `UnityAmbiance6` жёстко красит `panel-background.svgz` и `tasks.svgz` в тёмный `#3C3B37`, но `[Colors:Window]` в `plasma/UnityAmbiance6/colors` имеет `ForegroundNormal=51,51,51` (тёмный текст). На скриншотах 3–4 текст часов и `ru`/`de` остался белым только потому, что `plasmashell` ещё не перезагрузил цвета/SVGs после переключения с Dark на Light (и окно Networks на скриншоте 3 тоже осталось тёмным от прошлой сессии `plasmashell`). После перезапуска `plasmashell` элементы панели, читающие `Window` вместо `Complementary`, станут чёрными на тёмной панели.
+3. **Огромная стрелка `>` на сгруппированных иконках в панели задач (скриншоты 1 и 3):**
+   На нижней панели у сгруппированных окон (два Dolphin на скриншоте 1, два Konsole на скриншоте 3) поверх иконки наложен крупный серый шеврон `>`. В [generate-plasma-styles.py](file:///home/serhii/Projects/unity-ambiance-plasma6/scripts/generate-plasma-styles.py#L713-L714) все 4 элемента `group-expander-{bottom,left,top,right}` в `tasks.svgz` рисуют одинаковый крупный путь `"M 28 22 L 36 30 L 28 38"` с `cls="Text"`, который Plasma растягивает в индикаторе группы.
+4. **Ошибки макета `unity-classic` для Plasma 6 ([layouts/unity-classic/apply.js](file:///home/serhii/Projects/unity-ambiance-plasma6/layouts/unity-classic/apply.js)):**
+   - `dock.width = 64;` — в Plasma Scripting API толщина **любой** панели (включая левую/правую) задаётся свойством **`height`**, а `width` игнорируется (`dock.height = 64`). Из-за этого левый док не получает ширину `64 px`.
+   - `kickerdash` помещён в верхнюю 24px-панель, а не в верх левого 64px-дока (в Unity 7 кнопка Dash `48 px` находится вверху левого дока, а верхняя панель 24 px идёт над ним во всю ширину экрана).
+   - Не задаётся размер иконок в `icontasks` (`48 px` по [dimensions.json](file:///home/serhii/Projects/unity-ambiance-plasma6/design/tokens/dimensions.json#L76-L77)) и `floating = false` на панелях (в Plasma 6 по умолчанию панель может стать floating с отступом от края).
+   - В сохранённом бэкапе `unity-classic` (`2026-12-17_09-08-57`) видно, что Plasma ставила `digitalclock` перед `systemtray` и хранила старый порядок, а также при смене темы/макета `plasmashell` не перезагружает кэш SVG-тем без `plasmashell --replace` / перелогина.
+5. **Наблюдения по Kvantum (скриншоты 1 и 4):**
+   - В Dark (скриншот 1, правое окно Dolphin) у активной области просмотра очень яркая толстая оранжевая рамка фокуса.
+   - В Light (скриншот 4, KCalc) границы кнопок на светлом фоне слишком блёклые и почти сливаются с фоном (`button.color=#e8e6e3` и мягкий контур `#beb9b3`).
+   - В бэкапах видно, что `kdeglobals [KDE] widgetStyle` ранее перезаписывался в `Breeze` (сейчас `apply-theme.sh` в конце переутверждает `widgetStyle=kvantum` и удаляет `[General] widgetStyle`, что помогло в `09-12-41_1`, но уже открытые приложения до перезапуска сохраняют старую тему — видно по старому тёмному Konsole и Dolphin на скриншоте 3).
+
+---
+
+### 3. Что целесообразно сделать дальше (по приоритету)
+
+1. **Починить кросс-дистрибутивную валидацию и установку «в одну команду»:**
+   - Убрать обязательную проверку личных хэшей `{HOME}/.local/share/plasma/desktoptheme/UnityAmbiance` и системного `KvAmbiance` из `install.sh` / `validate.sh --quick` (перенести в отдельный dev-скрипт, а на целевой машине делать проверку опциональной, только если эти пути существуют и совпадает дистрибутив).
+   - Сделать единый bootstrap/install сценарий (с автоопределением `apt` / `dnf` / `pacman` и установкой runtime- и build-зависимостей по запросу или отдельный флаг/скрипт + автосборка `build-decoration.sh` перед `--lim`).
+2. **Довести и собрать Phase 3 (`--lim`):**
+   - Исправить `Decoration::updateColors()` в [Decoration.cc](file:///home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc#L1464-L1478), чтобы цвет текста/фона заголовка и меню соответствовал тёмно-графитовому градиенту в обоих вариантах (Light и Dark), а не брал светлый фон окна.
+   - Решить конфликт `org.kde.plasma.appmenu` в [layouts/unity-classic](file:///home/serhii/Projects/unity-ambiance-plasma6/layouts/unity-classic/apply.js) vs LIM в заголовке окна.
+   - Собрать декорацию через `scripts/build-decoration.sh` и протестировать `--lim` в живой Wayland-сессии.
+   - В `unity-ambiance.sh` добавлять `appmenu-gtk-module-wayland` в `GTK_MODULES` только если `libappmenu-gtk-module-wayland.so` реально найден в системе.
+3. **Исправить макет `unity-classic` и Plasma Style SVGs/цвета:**
+   - В `layouts/unity-classic` заменить `dock.width = 64` на `dock.height = 64`, задать `floating = false`, настроить размер иконок в `icontasks` (`48 px`) и уточнить положение кнопки Dash (верх левого дока vs топ-панель) и порядок `systemtray` -> `digitalclock`.
+   - Починить `group-expander-*` в `tasks.svgz` (уменьшить и задать корректную геометрию/направление стрелок).
+   - Решить проблему контраста текста в `kickerdash` и на тёмной панели в Light-варианте `UnityAmbiance6`.
+   - Подправить контраст кнопок Kvantum Light (KCalc) и рамки фокуса Kvantum Dark (Dolphin).
+4. **Синхронизировать документацию** (`README.md`, `CHANGELOG.md`, `docs/implementation-status.md`, `docs/adrs/0008-*`) с фактическим состоянием Phase 3.
+
+Если нужно, могу сразу перейти к исправлению конкретного блока (например, поправить `validate.sh` + `Decoration.cc` + `tasks.svgz` + `unity-classic` и собрать/проверить декорацию).
