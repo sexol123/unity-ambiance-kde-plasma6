@@ -12,16 +12,34 @@ Usage: install.sh [options]
 
 Installs (user-local only):
   - colour schemes UnityAmbiance and UnityAmbiance-Dark
-  - Plasma 6 Styles UnityAmbiance6 and UnityAmbiance6-Dark
+  - Plasma 6 Styles:
+      * Modern Flat     : UnityAmbiance6 and UnityAmbiance6-Dark
+      * Classic Backlit : UnityAmbiance6-Classic and UnityAmbiance6-Classic-Dark
   - Kvantum themes UnityAmbiance and UnityAmbiance-Dark
-  - Global Themes org.ambiance.unity.desktop and org.ambiance.unitydark.desktop
+  - Global Themes org.ambiance.unity*.desktop (Flat and Classic Backlit editions)
+  - Unity 2x2 Workspace Switcher applet (org.ambiance.unity.workspaceswitcher)
   - layout templates org.ambiance.unity.classic and org.ambiance.modern
   - wallpaper packages UnityAmbiance and UnityAmbiance-Dark
+  - FollowsColorScheme icon wrapper themes UnityAmbiance and UnityAmbiance-Dark
 
 Options:
   --apply light|dark       Apply colours, Plasma style, Kvantum, icons/cursor,
                            splash and wallpaper after installation.
                            Does NOT change panel layout or KWin decoration.
+  --style EDITION          Design edition when applying (--design alias):
+                           flat (default), classic (3D backlit tiles & smoky glass),
+                           or legacy (use pre-existing user UnityAmbiance Plasma Style
+                           paired with Classic design).
+  --button-style STYLE     Window control button style (--buttons alias):
+                           auto (default: modern flat Ubuntu for --style flat,
+                           Unity 7 matte for --style classic), modern (flat Ubuntu
+                           Yaru circles), or unity7 (classic Unity 7 matte circles).
+  --accent COLOR           Optional accent colour preset or #RRGGBB across KDE,
+                           Kvantum, GTK and KWin Close button:
+                           default|orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB
+  --unity-workspaces       Configure KWin 2x2 virtual desktop grid (4 desktops, 2 rows)
+                           with Grid View (Expo) + Slide effects (and place the Unity
+                           Workspace Switcher tile when combined with --layout).
   --layout NAME            Explicitly apply a panel layout via Plasma Shell:
                            unity-classic or ambiance-modern (alias classic/modern).
                            This replaces current panels and applets after a backup.
@@ -49,12 +67,16 @@ EOF
 }
 
 apply_variant=""
+style_edition="flat"
+button_style="auto"
+accent_spec=""
 layout_name=""
 skip_validation=0
 lim=0
 rebuild_decoration=0
 no_build_decoration=0
 unity_maximized=0
+unity_workspaces=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --apply)
@@ -62,6 +84,21 @@ while [[ $# -gt 0 ]]; do
       apply_variant="$2"; shift 2 ;;
     --apply=*)
       apply_variant="${1#*=}"; shift ;;
+    --style|--design)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires flat, classic, or legacy"
+      style_edition="$2"; shift 2 ;;
+    --style=*|--design=*)
+      style_edition="${1#*=}"; shift ;;
+    --button-style|--buttons)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, or unity7"
+      button_style="$2"; shift 2 ;;
+    --button-style=*|--buttons=*)
+      button_style="${1#*=}"; shift ;;
+    --accent)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--accent requires a preset name or #RRGGBB"
+      accent_spec="$2"; shift 2 ;;
+    --accent=*)
+      accent_spec="${1#*=}"; shift ;;
     --layout)
       [[ $# -ge 2 && "$2" != -* ]] || die "--layout requires unity-classic or ambiance-modern"
       layout_name="$2"; shift 2 ;;
@@ -72,6 +109,7 @@ while [[ $# -gt 0 ]]; do
     --rebuild-decoration) rebuild_decoration=1; shift ;;
     --no-build-decoration) no_build_decoration=1; shift ;;
     --unity-maximized) unity_maximized=1; shift ;;
+    --unity-workspaces) unity_workspaces=1; shift ;;
     -h|--help) usage; exit 0 ;;
     --version) printf '%s\n' "$VERSION"; exit 0 ;;
     *) die "Unknown argument: $1 (use --help)" ;;
@@ -81,6 +119,16 @@ done
 if [[ -n "$apply_variant" && "$apply_variant" != "light" && "$apply_variant" != "dark" ]]; then
   die "--apply must be 'light' or 'dark'"
 fi
+case "$style_edition" in
+  flat|modern) style_edition="flat" ;;
+  classic|backlit) style_edition="classic" ;;
+  legacy) style_edition="legacy" ;;
+  *) die "--style must be 'flat', 'classic', or 'legacy'" ;;
+esac
+case "$button_style" in
+  auto|modern|flat|yaru|classic|unity7|unity) ;;
+  *) die "--button-style must be 'auto', 'modern' (or flat), or 'unity7' (or classic)" ;;
+esac
 case "$layout_name" in
   "") ;;
   classic|unity-classic) layout_name="unity-classic" ;;
@@ -93,21 +141,33 @@ need_cmd cp
 need_cmd rm
 need_cmd date
 
+if [[ -n "$accent_spec" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" --check --accent "$accent_spec" >/dev/null \
+    || die "Invalid --accent value: $accent_spec"
+fi
+
 required_paths=(
   "$PROJECT_ROOT/colors/UnityAmbiance.colors"
   "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors"
   "$PROJECT_ROOT/plasma/UnityAmbiance6/metadata.json"
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark/metadata.json"
+  "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic/metadata.json"
+  "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark/metadata.json"
   "$PROJECT_ROOT/kvantum/UnityAmbiance/UnityAmbiance.kvconfig"
   "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig"
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop/metadata.json"
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop/metadata.json"
+  "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json"
+  "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json"
+  "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json"
   "$PROJECT_ROOT/layouts/unity-classic/contents/layout.js"
   "$PROJECT_ROOT/layouts/ambiance-modern/contents/layout.js"
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json"
   "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark/metadata.json"
   "$PROJECT_ROOT/icons/UnityAmbiance/index.theme"
   "$PROJECT_ROOT/icons/UnityAmbiance-Dark/index.theme"
+  "$PROJECT_ROOT/aurorae/UnityAmbiance/close.svg"
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern/close.svg"
 )
 for p in "${required_paths[@]}"; do
   [[ -e "$p" ]] || die "Project file missing: $p (run scripts/build.sh)"
@@ -196,6 +256,8 @@ install_one "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors" "$XDG_DATA_HOME/col
 log "Installing Plasma 6 Styles"
 install_one "$PROJECT_ROOT/plasma/UnityAmbiance6" "$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6" dir
 install_one "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark" "$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Dark" dir
+install_one "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic" "$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Classic" dir
+install_one "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark" "$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Classic-Dark" dir
 
 log "Installing Kvantum themes"
 install_one "$PROJECT_ROOT/kvantum/UnityAmbiance" "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance" dir
@@ -204,6 +266,11 @@ install_one "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark" "$XDG_CONFIG_HOME/Kvantum
 log "Installing Global Themes"
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unity.desktop" dir
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unitydark.desktop" dir
+install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop" dir
+install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop" dir
+
+log "Installing Unity Workspace Switcher applet"
+install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.workspaceswitcher" dir
 
 log "Installing layout templates"
 install_one "$PROJECT_ROOT/layouts/unity-classic" "$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic" dir
@@ -217,6 +284,10 @@ log "Installing FollowsColorScheme icon wrapper themes"
 install_one "$PROJECT_ROOT/icons/UnityAmbiance" "$XDG_DATA_HOME/icons/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$XDG_DATA_HOME/icons/UnityAmbiance-Dark" dir
 
+log "Installing Aurorae top-panel window button themes"
+install_one "$PROJECT_ROOT/aurorae/UnityAmbiance" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance" dir
+install_one "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern" dir
+
 # If --lim is not active and org.ambiance.unity.decoration.so is not installed
 # on this host yet, preserve the user's current KWin decoration inside the
 # installed Global Theme defaults so System Settings never selects a missing .so.
@@ -228,7 +299,9 @@ if [[ "$lim" -eq 0 && ! -f "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambi
   [[ -n "$_cur_deco_theme" ]] || _cur_deco_theme="Breeze"
   for _lnf_def in \
     "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unity.desktop/contents/defaults" \
-    "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unitydark.desktop/contents/defaults"; do
+    "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unitydark.desktop/contents/defaults" \
+    "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop/contents/defaults" \
+    "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop/contents/defaults"; do
     if [[ -f "$_lnf_def" ]]; then
       set_ini "$_lnf_def" "kwinrc][org.kde.kdecoration2" library "$_cur_deco_lib"
       set_ini "$_lnf_def" "kwinrc][org.kde.kdecoration2" theme "$_cur_deco_theme"
@@ -239,6 +312,11 @@ fi
 if [[ "$lim" -eq 1 ]]; then
   log "Installing Phase 3 LIM decoration assets (user-local)"
   install_one "$decoration_plugin_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" file
+  # Optional alternative decoration with always-flat (Yaru-style) window buttons.
+  decoration_flat_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+  if [[ -f "$decoration_flat_src" ]]; then
+    install_one "$decoration_flat_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" file
+  fi
   install_one "$decoration_kcm_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so" file
   install_one "$decoration_tiling_src" "$XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling" dir
   install_one "$decoration_desktop_src" "$XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop" file
@@ -256,6 +334,14 @@ if [[ "$lim" -eq 1 ]]; then
 
   # Project-owned decoration settings: install defaults only when absent so
   # user customisation is preserved on reinstall.
+  resolved_kdec_btn="ButtonModernFlat"
+  case "$button_style" in
+    classic|unity7|unity) resolved_kdec_btn="ButtonUnityClassic" ;;
+    modern|flat|yaru) resolved_kdec_btn="ButtonModernFlat" ;;
+    auto)
+      [[ "$style_edition" == "flat" ]] && resolved_kdec_btn="ButtonModernFlat" || resolved_kdec_btn="ButtonUnityClassic"
+      ;;
+  esac
   if [[ ! -e "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
     install_one "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" file
   elif [[ "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize 2>/dev/null || true)" == "ShadowSmall" ]]; then
@@ -264,6 +350,7 @@ if [[ "$lim" -eq 1 ]]; then
     set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowStrength "255"
     set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
   fi
+  set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$resolved_kdec_btn"
 
   log "Writing user-local Plasma environment and decoration selection"
   env_tmp="$(mktemp)"
@@ -381,8 +468,30 @@ PY
 log "Installed packages to user directories (no system-wide files were modified)."
 
 if [[ -n "$apply_variant" ]]; then
-  log "Applying Unity Ambiance ($apply_variant)"
-  "$PROJECT_ROOT/scripts/apply-theme.sh" "$apply_variant"
+  log "Applying Unity Ambiance ($apply_variant, style=$style_edition)"
+  apply_args=("$apply_variant" "--style" "$style_edition")
+  if [[ "$button_style" != "auto" ]]; then
+    apply_args+=("--button-style" "$button_style")
+  elif [[ "$lim" -eq 1 ]]; then
+    apply_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
+  fi
+  if [[ -n "$accent_spec" ]]; then
+    apply_args+=("--accent" "$accent_spec")
+  fi
+  "$PROJECT_ROOT/scripts/apply-theme.sh" "${apply_args[@]}"
+elif [[ -n "$accent_spec" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" \
+    --accent "$accent_spec" \
+    --project-root "$PROJECT_ROOT" \
+    --config-dir "$XDG_CONFIG_HOME" \
+    --state-dir "$STATE_DIR" >/dev/null
+  info "Pre-tinted installed Kvantum/GTK assets with accent '$accent_spec'"
+fi
+
+if [[ "$unity_workspaces" -eq 1 && -z "$layout_name" ]]; then
+  log "Configuring Unity 2x2 workspace grid"
+  "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
+  info "Tip: 'Unity Workspace Switcher' is installed in Add Widgets if you want to place the Unity 2x2 tile on your existing dock without resetting panels."
 fi
 
 if [[ -n "$layout_name" ]]; then
@@ -390,6 +499,9 @@ if [[ -n "$layout_name" ]]; then
   layout_args=("$layout_name")
   if [[ "$unity_maximized" -eq 1 ]]; then
     layout_args+=("--unity-maximized")
+  fi
+  if [[ "$unity_workspaces" -eq 1 ]]; then
+    layout_args+=("--unity-workspaces")
   fi
   "$PROJECT_ROOT/scripts/apply-layout.sh" "${layout_args[@]}"
 fi

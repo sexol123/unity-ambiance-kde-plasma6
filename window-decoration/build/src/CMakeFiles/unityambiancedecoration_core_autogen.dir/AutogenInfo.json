@@ -464,6 +464,8 @@
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.h",
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiance_keystate_autogen/mocs_compilation.cpp",
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_autogen/mocs_compilation.cpp",
+		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_common_autogen/mocs_compilation.cpp",
+		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_flat_autogen/mocs_compilation.cpp",
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/wayland-unity-ambiance-keystate-client-protocol.h",
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/wayland-unity-ambiance-keystate-protocol.c"
 	],

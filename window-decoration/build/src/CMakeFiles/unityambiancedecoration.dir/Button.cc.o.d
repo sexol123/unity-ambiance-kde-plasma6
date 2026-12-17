@@ -655,4 +655,6 @@ src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o: \
  /usr/include/x86_64-linux-gnu/qt6/QtCore/QScopedValueRollback \
  /usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedvaluerollback.h \
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication \
- /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h
+ /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h \
+ /usr/include/x86_64-linux-gnu/qt6/QtGui/QLinearGradient \
+ /usr/include/x86_64-linux-gnu/qt6/QtGui/qbrush.h

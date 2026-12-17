@@ -69,18 +69,9 @@ include src/CMakeFiles/unityambiancedecoration.dir/progress.make
 # Include the compile flags for this target's objects.
 include src/CMakeFiles/unityambiancedecoration.dir/flags.make
 
-src/InternalSettings.h: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettings.kcfgc
-src/InternalSettings.h: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettingsSchema.kcfg
-src/InternalSettings.h: /usr/lib/libexec/kf6/kconfig_compiler_kf6
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating InternalSettings.h, InternalSettings.cpp"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/lib/libexec/kf6/kconfig_compiler_kf6 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettingsSchema.kcfg /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettings.kcfgc -d /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/
-
-src/InternalSettings.cpp: src/InternalSettings.h
-	@$(CMAKE_COMMAND) -E touch_nocreate src/InternalSettings.cpp
-
 src/unityambiancedecoration_autogen/timestamp: /usr/lib/qt6/libexec/moc
 src/unityambiancedecoration_autogen/timestamp: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Automatic MOC for target unityambiancedecoration"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Automatic MOC for target unityambiancedecoration"
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/cmake -E cmake_autogen /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_autogen.dir/AutogenInfo.json Release
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/cmake -E touch /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_autogen/timestamp
 
@@ -90,7 +81,7 @@ src/CMakeFiles/unityambiancedecoration.dir/codegen:
 src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
 src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o: src/unityambiancedecoration_autogen/mocs_compilation.cpp
 src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o"
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o -MF CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o.d -o CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_autogen/mocs_compilation.cpp
 
 src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.i: cmake_force
@@ -101,332 +92,10 @@ src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.s"
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_autogen/mocs_compilation.cpp -o CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.s
 
-src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc
-src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o -MF CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc > CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc -o CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o -MF CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc > CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc -o CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc
-src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o -MF CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc > CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc -o CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o -MF CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc > CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc -o CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o -MF CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc > CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc -o CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc
-src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o -MF CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc > CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc -o CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o -MF CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc > CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc -o CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o -MF CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc > CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc -o CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc
-src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o -MF CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc > CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc -o CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc
-src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o -MF CMakeFiles/unityambiancedecoration.dir/Button.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/Button.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/Button.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/Button.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc > CMakeFiles/unityambiancedecoration.dir/Button.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/Button.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/Button.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc -o CMakeFiles/unityambiancedecoration.dir/Button.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc
-src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o -MF CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc > CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc -o CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc
-src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o -MF CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/Decoration.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc > CMakeFiles/unityambiancedecoration.dir/Decoration.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/Decoration.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc -o CMakeFiles/unityambiancedecoration.dir/Decoration.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc
-src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o -MF CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc > CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc -o CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc
-src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o -MF CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc > CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc -o CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc
-src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o -MF CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc > CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc -o CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc
-src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o -MF CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/TextButton.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc > CMakeFiles/unityambiancedecoration.dir/TextButton.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/TextButton.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc -o CMakeFiles/unityambiancedecoration.dir/TextButton.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc
-src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o -MF CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc > CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc -o CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc
-src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o -MF CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc > CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc -o CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc
-src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o -MF CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc > CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc -o CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc
-src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o -MF CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc > CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc -o CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc
-src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o -MF CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/TilingController.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc > CMakeFiles/unityambiancedecoration.dir/TilingController.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/TilingController.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc -o CMakeFiles/unityambiancedecoration.dir/TilingController.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc
-src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o -MF CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/WindowState.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc > CMakeFiles/unityambiancedecoration.dir/WindowState.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/WindowState.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc -o CMakeFiles/unityambiancedecoration.dir/WindowState.cc.s
-
-src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc
-src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o -MF CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc
-
-src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc > CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.i
-
-src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc -o CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.s
-
 src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
 src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o: /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc
 src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o"
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o -MF CMakeFiles/unityambiancedecoration.dir/plugin.cc.o.d -o CMakeFiles/unityambiancedecoration.dir/plugin.cc.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc
 
 src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.i: cmake_force
@@ -437,92 +106,80 @@ src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/plugin.cc.s"
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc -o CMakeFiles/unityambiancedecoration.dir/plugin.cc.s
 
-src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o: src/CMakeFiles/unityambiancedecoration.dir/flags.make
-src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o: src/InternalSettings.cpp
-src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o: src/CMakeFiles/unityambiancedecoration.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_28) "Building CXX object src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o -MF CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o.d -o CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o -c /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.cpp
-
-src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.i"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.cpp > CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.i
-
-src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.s"
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.cpp -o CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.s
-
 # Object files for target unityambiancedecoration
 unityambiancedecoration_OBJECTS = \
 "CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o" \
-"CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/Button.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/plugin.cc.o" \
-"CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o"
+"CMakeFiles/unityambiancedecoration.dir/plugin.cc.o"
 
 # External object files for target unityambiancedecoration
 unityambiancedecoration_EXTERNAL_OBJECTS = \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/unityambiancedecoration_common_autogen/mocs_compilation.cpp.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/AltKeyMonitor.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuModel.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/MenuMnemonics.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearch.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearchMatching.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/NavigableMenu.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButton.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButtonGroup.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/BoxShadowHelper.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/Button.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/ButtonBackground.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/Decoration.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/MenuOverflowButton.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/PixelSnapper.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/SearchButton.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/TextButton.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/DrawHelper.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/TilingPopup.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/TilingZoneButton.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/LongPressAction.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/TilingController.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/WindowState.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/WindowStateScope.cc.o" \
+"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_common.dir/InternalSettings.cpp.o" \
 "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiance_keystate.dir/unityambiance_keystate_autogen/mocs_compilation.cpp.o" \
 "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiance_keystate.dir/wayland-unity-ambiance-keystate-protocol.c.o"
 
 src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o
 src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o
-src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/unityambiancedecoration_common_autogen/mocs_compilation.cpp.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/AltKeyMonitor.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuModel.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/MenuMnemonics.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearch.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearchMatching.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/NavigableMenu.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButton.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButtonGroup.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/BoxShadowHelper.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/Button.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/ButtonBackground.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/Decoration.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/MenuOverflowButton.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/PixelSnapper.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/SearchButton.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/TextButton.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/DrawHelper.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/TilingPopup.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/TilingZoneButton.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/LongPressAction.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/TilingController.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/WindowState.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/WindowStateScope.cc.o
+src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration_common.dir/InternalSettings.cpp.o
 src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiance_keystate.dir/unityambiance_keystate_autogen/mocs_compilation.cpp.o
 src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiance_keystate.dir/wayland-unity-ambiance-keystate-protocol.c.o
 src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/build.make
+src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libwayland-client.so
 src/org.ambiance.unity.decoration.so: src/libdbusmenuqt/libdbusmenuqt.a
 src/org.ambiance.unity.decoration.so: src/libunityambiancedecoration_core.a
+src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libX11.so
 src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libxcb.so
-src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libwayland-client.so
 src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libGLX.so
 src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libOpenGL.so
-src/org.ambiance.unity.decoration.so: /usr/lib/x86_64-linux-gnu/libX11.so
 src/org.ambiance.unity.decoration.so: src/CMakeFiles/unityambiancedecoration.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_29) "Linking CXX shared module org.ambiance.unity.decoration.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX shared module org.ambiance.unity.decoration.so"
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/unityambiancedecoration.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -533,8 +190,6 @@ src/CMakeFiles/unityambiancedecoration.dir/clean:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src && $(CMAKE_COMMAND) -P CMakeFiles/unityambiancedecoration.dir/cmake_clean.cmake
 .PHONY : src/CMakeFiles/unityambiancedecoration.dir/clean
 
-src/CMakeFiles/unityambiancedecoration.dir/depend: src/InternalSettings.cpp
-src/CMakeFiles/unityambiancedecoration.dir/depend: src/InternalSettings.h
 src/CMakeFiles/unityambiancedecoration.dir/depend: src/unityambiancedecoration_autogen/timestamp
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration.dir/DependInfo.cmake "--color=$(COLOR)" unityambiancedecoration
 .PHONY : src/CMakeFiles/unityambiancedecoration.dir/depend

@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 contributors"
+      }
+    ],
+    "Category": "Global Themes",
+    "Description": "Unity Ambiance for KDE Plasma 6 \u2014 Light. Ubuntu font, ColorScheme-aware UnityAmbiance icons, graphite panel, dynamic Accent Color and original aubergine artwork.",
+    "Id": "org.ambiance.unity.desktop",
+    "License": "MIT",
+    "Name": "Unity Ambiance",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

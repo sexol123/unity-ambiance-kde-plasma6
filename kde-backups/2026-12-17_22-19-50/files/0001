@@ -1,0 +1,193 @@
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=155,150,144
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+Enable=
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=false
+Color=103,99,94
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=true
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=93,156,221
+BackgroundNormal=242,241,240
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=103,99,94
+ForegroundLink=22,88,156
+ForegroundNegative=180,35,24
+ForegroundNeutral=122,82,0
+ForegroundNormal=51,51,51
+ForegroundPositive=26,107,50
+ForegroundVisited=107,63,160
+
+[Colors:Complementary]
+BackgroundAlternate=36,35,33
+BackgroundNormal=44,43,41
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=214,210,201
+ForegroundLink=178,202,253
+ForegroundNegative=255,158,148
+ForegroundNeutral=255,209,102
+ForegroundNormal=255,255,255
+ForegroundPositive=126,226,168
+ForegroundVisited=215,181,255
+
+[Colors:Header]
+BackgroundAlternate=242,241,240
+BackgroundNormal=232,230,227
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=103,99,94
+ForegroundLink=22,88,156
+ForegroundNegative=180,35,24
+ForegroundNeutral=122,82,0
+ForegroundNormal=51,51,51
+ForegroundPositive=26,107,50
+ForegroundVisited=107,63,160
+
+[Colors:Header][Inactive]
+BackgroundAlternate=232,230,227
+BackgroundNormal=242,241,240
+DecorationFocus=221,72,20
+DecorationHover=240,119,70
+ForegroundActive=165,50,11
+ForegroundInactive=103,99,94
+ForegroundLink=165,50,11
+ForegroundNegative=180,35,24
+ForegroundNeutral=122,82,0
+ForegroundNormal=51,51,51
+ForegroundPositive=26,107,50
+ForegroundVisited=107,63,160
+
+[Colors:Selection]
+BackgroundAlternate=97,160,226
+BackgroundNormal=97,160,226
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=0,0,0
+ForegroundLink=178,202,253
+ForegroundNegative=255,218,214
+ForegroundNeutral=255,232,184
+ForegroundNormal=0,0,0
+ForegroundPositive=216,255,229
+ForegroundVisited=255,227,214
+
+[Colors:Tooltip]
+BackgroundAlternate=60,59,55
+BackgroundNormal=44,43,41
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=214,210,201
+ForegroundLink=178,202,253
+ForegroundNegative=255,158,148
+ForegroundNeutral=255,209,102
+ForegroundNormal=255,255,255
+ForegroundPositive=126,226,168
+ForegroundVisited=215,181,255
+
+[Colors:View]
+BackgroundAlternate=245,244,242
+BackgroundNormal=255,255,255
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=103,99,94
+ForegroundLink=22,88,156
+ForegroundNegative=180,35,24
+ForegroundNeutral=122,82,0
+ForegroundNormal=51,51,51
+ForegroundPositive=26,107,50
+ForegroundVisited=107,63,160
+
+[Colors:Window]
+BackgroundAlternate=232,230,227
+BackgroundNormal=242,241,240
+DecorationFocus=30,120,214
+DecorationHover=30,120,214
+ForegroundActive=30,120,214
+ForegroundInactive=103,99,94
+ForegroundLink=22,88,156
+ForegroundNegative=180,35,24
+ForegroundNeutral=122,82,0
+ForegroundNormal=51,51,51
+ForegroundPositive=26,107,50
+ForegroundVisited=107,63,160
+
+[General]
+AccentColor=30,120,214
+BrowserApplication[$e]=chromium.desktop
+ColorScheme=UnityAmbiance
+ColorSchemeHash=b7b4f3454fd29d058bc13e95664c0e319c4b3a57
+LastUsedCustomAccentColor=232,203,45
+XftHintStyle=hintslight
+XftSubPixel=none
+activeFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+fixed=Ubuntu Mono,10,-1,5,50,0,0,0,0,0
+font=Ubuntu,10,-1,5,50,0,0,0,0,0
+menuFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Ubuntu,8,-1,5,50,0,0,0,0,0
+taskbarFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+toolBarFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=UnityAmbiance
+
+[KDE]
+AnimationDurationFactor=0.25
+DefaultDarkLookAndFeel=org.xen.dark.desktop
+DefaultLightLookAndFeel=org.xen.desktop
+LookAndFeelPackage=org.ambiance.unity.desktop
+ShowDeleteCommand=true
+SingleClick=false
+contrast=4
+frameContrast=0.2
+widgetStyle=kvantum
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=true
+Decoration position=2
+Preview Width=320
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort by=Date
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=140
+View Style=DetailTree
+
+[Paths]
+Desktop[$e]=$(xdg-user-dir DESKTOP)
+Documents[$e]=$(xdg-user-dir DOCUMENTS)
+
+[WM]
+activeBackground=60,59,55
+activeBlend=60,59,55
+activeForeground=255,255,255
+inactiveBackground=74,73,68
+inactiveBlend=74,73,68
+inactiveForeground=214,210,201

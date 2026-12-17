@@ -143,15 +143,21 @@ for variant in ("light", "dark"):
 
 # --- Plasma Styles ----------------------------------------------------------
 required_plasma_ids = {"dialogs/background.svg", "widgets/button.svg", "widgets/background.svg", "widgets/panel-background.svg", "weather/wind-arrows.svg"}
-for variant in ("light", "dark"):
+plasma_style_specs = (
+    ("light", "UnityAmbiance6"),
+    ("dark", "UnityAmbiance6-Dark"),
+    ("light", "UnityAmbiance6-Classic"),
+    ("dark", "UnityAmbiance6-Classic-Dark"),
+)
+for variant, style_id in plasma_style_specs:
     meta = TOKENS["variants"][variant]
-    style = ROOT / "plasma" / meta["plasmaThemeId"]
+    style = ROOT / "plasma" / style_id
     check(style.is_dir(), f"missing Plasma style dir {style.relative_to(ROOT)}")
     if not style.is_dir():
         continue
     md = json.loads((style / "metadata.json").read_text(encoding="utf-8"))
     check(md.get("KPackageStructure") == "Plasma/Theme", f"{style.name}: bad KPackageStructure")
-    check(md.get("KPlugin", {}).get("Id") == meta["plasmaThemeId"], f"{style.name}: bad KPlugin Id")
+    check(md.get("KPlugin", {}).get("Id") == style_id, f"{style.name}: bad KPlugin Id")
     check(md.get("X-Plasma-API") == "5.0", f"{style.name}: missing X-Plasma-API 5.0")
     check((style / "plasmarc").is_file(), f"{style.name}: missing plasmarc")
     colors_path = style / "colors"
@@ -159,8 +165,10 @@ for variant in ("light", "dark"):
     if colors_path.is_file():
         style_ini = parse_ini(colors_path.read_text(encoding="utf-8"))
         win_sec = dict(style_ini.get("Colors:Window", []))
+        sel_sec = dict(style_ini.get("Colors:Selection", []))
         check(win_sec.get("BackgroundNormal") == "65,64,59", f"{style.name}: plasma colors [Colors:Window] BackgroundNormal should be dark shell (65,64,59)")
         check(win_sec.get("ForegroundNormal") == "235,235,235", f"{style.name}: plasma colors [Colors:Window] ForegroundNormal should be light text (235,235,235)")
+        check("BackgroundNormal" not in sel_sec, f"{style.name}: plasma colors must omit [Colors:Selection] BackgroundNormal so live AccentColor works")
     svgz_files = sorted(style.rglob("*.svgz"))
     check(len(svgz_files) == len(CONTRACT), f"{style.name}: expected {len(CONTRACT)} svgz files, found {len(svgz_files)}")
     for rel, info in CONTRACT.items():
@@ -232,7 +240,11 @@ for variant in ("light", "dark"):
             panel_line = cols["panelActiveLine"].lower()
             indicator_rects = [
                 el for el in root.iter()
-                if el.tag.split("}")[-1] == "rect" and (el.get("fill") or "").lower() == panel_line
+                if el.tag.split("}")[-1] == "rect"
+                and (
+                    (el.get("fill") or "").lower() == panel_line
+                    or "ColorScheme-Highlight" in (el.get("class") or "")
+                )
             ]
             check(len(indicator_rects) >= 12, f"{p.relative_to(ROOT)}: expected accent indicator rects for focus/attention/progress tiles")
             for exp_id in ("group-expander-bottom", "group-expander-top", "group-expander-left", "group-expander-right"):
@@ -286,16 +298,43 @@ for icon_id in ("UnityAmbiance", "UnityAmbiance-Dark"):
         ith = dict(idx_ini.get("Icon Theme", []))
         check(ith.get("FollowsColorScheme") == "true", f"{icon_id}: index.theme must set FollowsColorScheme=true")
         check("Yaru" in ith.get("Inherits", "") and "breeze" in ith.get("Inherits", ""), f"{icon_id}: index.theme must inherit Yaru and breeze")
-    for icon_svg in ("places/48/start-here.svg", "places/scalable/start-here.svg", "actions/16/open-menu-symbolic.svg", "actions/22/application-menu.svg"):
+    for icon_svg in (
+        "places/48/start-here.svg",
+        "places/scalable/start-here.svg",
+        "places/64/folder-orange.svg",
+        "places/64/folder-blue.svg",
+        "places/64/folder-green.svg",
+        "places/64/folder-development.svg",
+        "actions/16/open-menu-symbolic.svg",
+        "actions/22/application-menu.svg",
+        "actions/22/go-previous-symbolic.svg",
+        "actions/scalable/go-previous-symbolic.svg",
+        "actions/22/window-close.svg",
+        "actions/22/window-restore.svg",
+    ):
         sp = idir / icon_svg
         check(sp.is_file(), f"missing icon SVG {sp.relative_to(ROOT)}")
         if sp.is_file():
             ET.parse(sp)
 
+for aurorae_id in ("UnityAmbiance", "UnityAmbiance-Modern"):
+    adir = ROOT / "aurorae" / aurorae_id
+    check((adir / "metadata.json").is_file(), f"missing Aurorae metadata {adir}/metadata.json")
+    for btn_svg in ("close.svg", "minimize.svg", "maximize.svg", "restore.svg"):
+        bp = adir / btn_svg
+        check(bp.is_file(), f"missing Aurorae button SVG {bp.relative_to(ROOT)}")
+        if bp.is_file():
+            ET.parse(bp)
+
 # --- Global Themes ----------------------------------------------------------
-for variant in ("light", "dark"):
+global_theme_specs = (
+    ("light", "org.ambiance.unity.desktop", "UnityAmbiance6"),
+    ("dark", "org.ambiance.unitydark.desktop", "UnityAmbiance6-Dark"),
+    ("light", "org.ambiance.unityclassic.desktop", "UnityAmbiance6-Classic"),
+    ("dark", "org.ambiance.unityclassicdark.desktop", "UnityAmbiance6-Classic-Dark"),
+)
+for variant, gid, expected_plasma_id in global_theme_specs:
     meta = TOKENS["variants"][variant]
-    gid = meta["globalThemeId"]
     out = ROOT / "look-and-feel" / gid
     check(out.is_dir(), f"missing Global Theme {gid}")
     if not out.is_dir():
@@ -315,7 +354,7 @@ for variant in ("light", "dark"):
     check(general.get("ColorScheme") == meta["schemeName"], f"{gid}: defaults ColorScheme mismatch")
     check(kdeglobals.get("widgetStyle") == expected_ws, f"{gid}: defaults widgetStyle should be {expected_ws}")
     check(icons_sec.get("Theme") == expected_icons, f"{gid}: defaults Icons Theme should be {expected_icons}")
-    check(dict(ini.get("plasmarc][Theme", [])).get("name") == meta["plasmaThemeId"], f"{gid}: defaults Plasma style mismatch")
+    check(dict(ini.get("plasmarc][Theme", [])).get("name") == expected_plasma_id, f"{gid}: defaults Plasma style mismatch")
     check(dict(ini.get("Wallpaper", [])).get("Image") == meta["kvantumThemeId"], f"{gid}: defaults Wallpaper mismatch")
     check(dict(ini.get("kwinrc][org.kde.kdecoration2", [])).get("library") == "org.ambiance.unity.decoration", f"{gid}: decoration default should select org.ambiance.unity.decoration")
     check(dict(ini.get("ksplashrc][KSplash", [])).get("Theme") == gid, f"{gid}: splash theme mismatch")
@@ -332,6 +371,11 @@ for variant in ("light", "dark"):
               "contents/previews/preview.png", "contents/previews/lockscreen.png", "contents/previews/fullscreenpreview.jpg", "contents/previews/splash.png",
               "contents/layouts/org.kde.plasma.desktop-layout.js"):
         check((out / p).is_file(), f"{gid}: missing {p}")
+    lnf_layout_path = out / "contents" / "layouts" / "org.kde.plasma.desktop-layout.js"
+    if lnf_layout_path.is_file():
+        lnf_js = lnf_layout_path.read_text(encoding="utf-8")
+        check('dock.location = "left"' in lnf_js and "dock.height = 64" in lnf_js and "topPanel.height = 24" in lnf_js,
+              f"{gid}: desktop-layout.js must apply two-panel Unity layout when Desktop and window layout is checked")
     wp = out / "contents" / "wallpapers" / meta["kvantumThemeId"]
     check((wp / "metadata.json").is_file(), f"{gid}: wallpapers package missing metadata")
     for w, h in ((1920, 1080), (2560, 1440), (3840, 2160)):
@@ -454,10 +498,21 @@ for variant, style_id in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Da
             check("Generated by scripts/generate-gtk-themes.py" in gtext, f"{gp.relative_to(ROOT)}: missing generated header")
             check(TOKENS["variants"][variant]["colors"]["accent"] in gtext, f"{gp.relative_to(ROOT)}: missing token accent colour")
             check("headerbar" in gtext and "selection" in gtext, f"{gp.relative_to(ROOT)}: missing GTK selectors")
+            check("linear-gradient" not in gtext, f"{gp.relative_to(ROOT)}: GTK headerbar must be flat without linear-gradient")
             check("unity-ambiance --lim" in gtext or "--lim" in gtext, f"{gp.relative_to(ROOT)}: preset must be marked as --lim optional")
 
-for name in ("build-decoration.sh", "gtk-lim.py", "generate-gtk-themes.py"):
+for name in ("build-decoration.sh", "gtk-lim.py", "generate-gtk-themes.py", "apply-accent.py", "configure-workspaces.sh", "configure-top-bar.py"):
     check((ROOT / "scripts" / name).is_file(), f"missing Phase 3 script scripts/{name}")
+
+ws_applet = ROOT / "plasmoids" / "org.ambiance.unity.workspaceswitcher"
+check((ws_applet / "metadata.json").is_file(), "missing Unity Workspace Switcher metadata.json")
+check((ws_applet / "contents" / "ui" / "main.qml").is_file(), "missing Unity Workspace Switcher main.qml")
+check((ws_applet / "contents" / "config" / "main.xml").is_file(), "missing Unity Workspace Switcher config/main.xml")
+if (ws_applet / "metadata.json").is_file():
+    ws_md = json.loads((ws_applet / "metadata.json").read_text(encoding="utf-8"))
+    check(ws_md.get("KPackageStructure") == "Plasma/Applet", "Workspace Switcher bad KPackageStructure")
+    check(ws_md.get("KPlugin", {}).get("Id") == "org.ambiance.unity.workspaceswitcher", "Workspace Switcher bad KPlugin Id")
+    check(ws_md.get("X-Plasma-API-Minimum-Version") == "6.0", "Workspace Switcher missing X-Plasma-API-Minimum-Version 6.0")
 install_text_lim = (ROOT / "scripts" / "install.sh").read_text(encoding="utf-8")
 check("--lim" in install_text_lim and "exit 2" not in install_text_lim, "install.sh should implement --lim (not reject it)")
 check("org.ambiance.unity.decoration" in install_text_lim, "install.sh --lim must select the user-local decoration")
@@ -502,7 +557,7 @@ if not QUICK:
             continue
         # Plasma Style packages legitimately contain a plasmarc file; root/user
         # runtime config files must never be stored in the project tree.
-        is_package_plasmarc = bool(re.fullmatch(r"plasma/UnityAmbiance6(?:-Dark)?/plasmarc", rel))
+        is_package_plasmarc = bool(re.fullmatch(r"plasma/UnityAmbiance6(?:-Classic)?(?:-Dark)?/plasmarc", rel))
         if not (p.name == "plasmarc" and is_package_plasmarc):
             check(p.name not in forbidden_names, f"forbidden runtime/config file in project tree: {rel}")
         if p.suffix in (".db", ".sqlite", ".sqlite3"):

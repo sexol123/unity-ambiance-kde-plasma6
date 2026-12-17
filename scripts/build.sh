@@ -11,7 +11,7 @@ Usage: build.sh [--clean]
 Regenerates:
   - docs/contrast-report.md and colour schemes (colors/)
   - FollowsColorScheme icon wrapper themes (icons/UnityAmbiance, icons/UnityAmbiance-Dark)
-  - Plasma 6 Styles (plasma/UnityAmbiance6, plasma/UnityAmbiance6-Dark)
+  - Plasma 6 Styles (UnityAmbiance6[-Dark] and UnityAmbiance6-Classic[-Dark])
   - Kvantum themes (kvantum/UnityAmbiance, kvantum/UnityAmbiance-Dark)
   - wallpapers, splash assets and previews (wallpapers/, splash/)
   - Global Themes (look-and-feel/org.ambiance.unity*.desktop)
@@ -38,7 +38,7 @@ if [[ "$clean" -eq 1 ]]; then
   log "Removing generated output directories"
   rm -rf -- "$PROJECT_ROOT/plasma" "$PROJECT_ROOT/look-and-feel" "$PROJECT_ROOT/kvantum/UnityAmbiance" "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark"
   rm -rf -- "$PROJECT_ROOT/wallpapers" "$PROJECT_ROOT/splash/UnityAmbiance" "$PROJECT_ROOT/splash/UnityAmbiance-Dark"
-  rm -rf -- "$PROJECT_ROOT/colors" "$PROJECT_ROOT/icons/UnityAmbiance" "$PROJECT_ROOT/icons/UnityAmbiance-Dark"
+  rm -rf -- "$PROJECT_ROOT/colors" "$PROJECT_ROOT/icons/UnityAmbiance" "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$PROJECT_ROOT/aurorae"
 fi
 
 mkdir -p "$PROJECT_ROOT/colors" "$PROJECT_ROOT/docs" "$PROJECT_ROOT/plasma" "$PROJECT_ROOT/look-and-feel" \

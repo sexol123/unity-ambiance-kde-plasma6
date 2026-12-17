@@ -1,2 +1,4 @@
-Default reset-layout script: Ambiance Modern. Unity Classic is installed as an explicit
-layout template (`org.ambiance.unity.classic`) and applied only with `install.sh --layout unity-classic`.
+Global Theme reset-layout script (applied only when 'Desktop and window layout'
+is checked in System Settings -> Global Theme): two-panel Unity Classic layout
+(64 px left Launcher dock + 24 px top panel). Ambiance Modern remains available
+via `install.sh --layout ambiance-modern` or Plasma's Add Panel -> Layout Templates.

@@ -9,39 +9,9 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "" "src/unityambiancedecoration_autogen/timestamp" "custom" "src/unityambiancedecoration_autogen/deps"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc" "src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc" "src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc" "src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc" "src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc" "src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc" "src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.cpp" "src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc" "src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc" "src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc" "src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc" "src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc" "src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc" "src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc" "src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc" "src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc" "src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc" "src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc" "src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o.d"
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc" "src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o.d"
   "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc" "src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.o.d"
   "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_autogen/mocs_compilation.cpp" "src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o" "gcc" "src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.o.d"
   )
-
-# Pairs of files generated by the same build rule.
-set(CMAKE_MULTIPLE_OUTPUT_PAIRS
-  "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.cpp" "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/InternalSettings.h"
-  )
-
 
 # Targets to which this target links which contain Fortran sources.
 set(CMAKE_Fortran_TARGET_LINKED_INFO_FILES

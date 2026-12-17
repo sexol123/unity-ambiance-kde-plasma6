@@ -73,7 +73,7 @@ inactive.text.color=#67635ed7
 window.text.color=#333333
 inactive.window.text.color=#67635ed7
 button.text.color=#333333
-disabled.text.color=#9b9690
+disabled.text.color=#7c7771
 tooltip.text.color=white
 highlight.text.color=#ffffff
 inactive.highlight.text.color=black
@@ -454,7 +454,7 @@ frame=false
 interior.element=titlebar
 indicator.size=12
 indicator.element=mdi
-text.normal.color=#9b9690
+text.normal.color=#7c7771
 text.focus.color=#333333
 text.bold=true
 text.italic=true
@@ -473,7 +473,7 @@ frame.left=1
 frame.right=1
 frame.element=menu
 interior.element=menu
-text.normal.color=black
+text.normal.color=#d6d2c9
 text.shadow=false
 
 [GroupBox]

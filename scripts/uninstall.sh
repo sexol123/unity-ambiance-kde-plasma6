@@ -137,14 +137,32 @@ PY
   b_def_kwin="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kwinrc")"
   b_def_pkg="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/package")"
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
   restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Wallpaper Image UnityAmbiance UnityAmbiance-Dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru
   restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop
+  restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
+  # Restore AccentColor if modified after pre-install backup.
+  for _acc_pair in "$XDG_CONFIG_HOME/kdeglobals:$b_kde" "$XDG_CONFIG_HOME/kdedefaults/kdeglobals:$b_def_kde"; do
+    _cur_f="${_acc_pair%%:*}"; _bak_f="${_acc_pair#*:}"
+    if [[ -f "$_cur_f" ]]; then
+      _cur_acc="$(get_ini "$_cur_f" General AccentColor 2>/dev/null || true)"
+      _old_acc=""
+      [[ -n "$_bak_f" && -f "$_bak_f" ]] && _old_acc="$(get_ini "$_bak_f" General AccentColor 2>/dev/null || true)"
+      if [[ "$_cur_acc" != "$_old_acc" ]]; then
+        if [[ "$dry_run" -eq 1 ]]; then
+          info "[dry-run] would restore General/AccentColor in $_cur_f"
+        elif [[ -n "$_old_acc" ]]; then
+          set_ini "$_cur_f" General AccentColor "$_old_acc"
+        else
+          "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$_cur_f" General AccentColor
+        fi
+      fi
+    fi
+  done
   # Phase 3 LIM keys (only restored when they still point at our plugin).
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
@@ -155,20 +173,22 @@ PY
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" "$b_def_kcminput" Mouse cursorTheme Yaru
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 library org.ambiance.unity.decoration
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 theme "Unity Ambiance"
   if [[ "$dry_run" -eq 0 && -f "$XDG_CONFIG_HOME/kdedefaults/package" ]]; then
     cur_pkg="$(tr -d '[:space:]' < "$XDG_CONFIG_HOME/kdedefaults/package" 2>/dev/null || true)"
-    if [[ "$cur_pkg" == "org.ambiance.unity.desktop" || "$cur_pkg" == "org.ambiance.unitydark.desktop" ]]; then
-      if [[ -n "$b_def_pkg" && -f "$b_def_pkg" ]]; then
-        cp -a -- "$b_def_pkg" "$XDG_CONFIG_HOME/kdedefaults/package"
-      else
-        rm -f -- "$XDG_CONFIG_HOME/kdedefaults/package"
-      fi
-    fi
+    case "$cur_pkg" in
+      org.ambiance.unity.desktop|org.ambiance.unitydark.desktop|org.ambiance.unityclassic.desktop|org.ambiance.unityclassicdark.desktop)
+        if [[ -n "$b_def_pkg" && -f "$b_def_pkg" ]]; then
+          cp -a -- "$b_def_pkg" "$XDG_CONFIG_HOME/kdedefaults/package"
+        else
+          rm -f -- "$XDG_CONFIG_HOME/kdedefaults/package"
+        fi
+        ;;
+    esac
   fi
   if [[ "$dry_run" -eq 1 ]]; then
     info "[dry-run] would remove managed GTK --lim CSS import/keys in $XDG_CONFIG_HOME/gtk-{3.0,4.0}"
@@ -176,6 +196,24 @@ PY
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" unconfigure \
       --config-dir "$XDG_CONFIG_HOME" \
       --backup-gtk3 "$b_gtk3" --backup-gtk4 "$b_gtk4" || warn "GTK --lim cleanup reported an error"
+  fi
+fi
+
+if [[ -f "$STATE_DIR/topbar-prev.json" ]]; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would restore top-panel Application Title Bar configuration from $STATE_DIR/topbar-prev.json"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" unconfigure \
+      --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" \
+      --state-file "$STATE_DIR/topbar-prev.json" || warn "Top-bar applet rollback reported an error"
+  fi
+fi
+
+if [[ -f "$STATE_DIR/workspaces-prev.json" ]]; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would restore KWin virtual desktop settings from $STATE_DIR/workspaces-prev.json"
+  else
+    "$PROJECT_ROOT/scripts/configure-workspaces.sh" --disable --no-backup || warn "Workspace rollback reported an error"
   fi
 fi
 

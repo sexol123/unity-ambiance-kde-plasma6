@@ -77,6 +77,28 @@ Tested, Verified.
   corner cleanly, formats the top-panel clock (`dateDisplayFormat=BesideTime`,
   `showSeconds=Never`), writes `environment.d/90-unity-ambiance.conf` +
   `0755` `unity-ambiance.sh`, and adds optional `--unity-maximized`.
+- **Classic Backlit Plasma Styles & Global Themes (`--style flat|classic|legacy`):**
+  Added `UnityAmbiance6-Classic`, `UnityAmbiance6-Classic-Dark`,
+  `org.ambiance.unityclassic.desktop`, and `org.ambiance.unityclassicdark.desktop`
+  featuring 3D backlit glossy Launcher tiles, inward right-edge active white
+  triangle arrows, and aubergine-tinted smoky glass panels, plus `--style legacy`
+  to select a pre-existing user `UnityAmbiance` Plasma Style unmodified.
+- **Multi-Accent Colour support (`--accent` & dynamic `ColorScheme-Highlight`):**
+  Plasma Styles, `start-here.svg`, Unity Workspace Switcher, and the KWin
+  `Close` button dynamically follow KDE System Settings Accent Colour;
+  `scripts/apply-accent.py` (`--accent <preset|#RRGGBB>`) additionally re-tints
+  installed Kvantum and GTK presets.
+- **Unity 2×2 Workspace Switcher (`--unity-workspaces`):** Added Plasma 6 QML
+  Applet `plasmoids/org.ambiance.unity.workspaceswitcher` (48×48 backlit
+  aubergine `2×2` Launcher tile triggering KWin Grid View / Expo) and
+  `scripts/configure-workspaces.sh` (`kwinrc [Desktops] Number=4, Rows=2`,
+  `gridviewEnabled=true`, `slideEnabled=true`).
+- **HiDPI-sharp circular window buttons & warm dark QML surfaces:** Reworked
+  `paintUnityAmbianceCircleButton()` in `Button.cc` with physical-pixel-snapped
+  18 px 3-stop bevelled circles, recessed dark socket rings, and pixel-aligned
+  `−` / `□` / `×` glyphs; replaced cold `#1D2227` dark QML button/tooltip tokens
+  with warm Ambiance charcoal (`#383733` / `#282724`) and added a full analog
+  `widgets/clock.svgz` dial for System Settings preview cards.
 - **Script-free KDE System Settings switching (`generate-look-and-feel.py`, `generate-kvantum-themes.py`, `apply-theme.sh`):**
   Bundled `contents/colors` inside both Global Themes (fixing `KLookAndFeelManager`
   hyphen stripping on `UnityAmbiance-Dark`), paired `UnityAmbianceDark.{kvconfig,svg}`

@@ -66,6 +66,11 @@ public:
     bool showTilingPopup(const QRectF &anchor, bool fromHover = false);
     bool isTilingPopupVisible() const;
     NavigableMenu *createNavigableMenu(QWidget *parent = nullptr);
+    bool isFlatVariant() const { return m_flatVariant; }
+    // True when window buttons must be drawn flat: always for the "Unity Ambiance Flat"
+    // plugin, otherwise when UnityButtonStyle=ButtonModernFlat is configured.
+    bool useFlatButtons() const;
+    qreal circleButtonDiameter() const;
 
 signals:
     void menuPaletteSettingsChanged();
@@ -88,6 +93,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
+    bool m_flatVariant = false;
 
 private:
     std::unique_ptr<TilingPopup> m_tilingPopup;

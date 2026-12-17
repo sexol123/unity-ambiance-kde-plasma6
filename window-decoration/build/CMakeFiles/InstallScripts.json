@@ -5,8 +5,7 @@
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/libdbusmenuqt/cmake_install.cmake",
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/cmake_install.cmake",
 		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/kcm/cmake_install.cmake",
-		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/po/cmake_install.cmake",
-		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/cmake_install.cmake"
+		"/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/po/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

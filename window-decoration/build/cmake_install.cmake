@@ -65,11 +65,6 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "unity-ambiance-decoration" OR NOT CMAKE_INS
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/kwin/scripts" TYPE DIRECTORY FILES "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/scripts/unity-ambiance-tiling")
 endif()
 
-if(NOT CMAKE_INSTALL_LOCAL_ONLY)
-  # Include the install script for the subdirectory.
-  include("/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/tests/cmake_install.cmake")
-endif()
-
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)

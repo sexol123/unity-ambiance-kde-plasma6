@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "project": "unity-ambiance-plasma6",
+  "projectVersion": "1.0.0",
+  "action": "install",
+  "createdAt": "2026-12-17T22:09:14.026088+00:00",
+  "home": "/home/serhii",
+  "entries": [
+    {
+      "path": "/home/serhii/.local/share/color-schemes/UnityAmbiance.colors",
+      "existed": true,
+      "backup_path": "files/0001",
+      "sha256": "ce525459ea31259ed3d8b2fe084c00c8c7226e931ada978baea98382cef48f61",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/color-schemes/UnityAmbiance-Dark.colors",
+      "existed": true,
+      "backup_path": "files/0002",
+      "sha256": "485eea64be0b763a3adbebec47efcf5a70755ed48718fcb308eae5ef94e336da",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6",
+      "existed": true,
+      "backup_path": "files/0003",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6-Dark",
+      "existed": true,
+      "backup_path": "files/0004",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic",
+      "existed": true,
+      "backup_path": "files/0005",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark",
+      "existed": true,
+      "backup_path": "files/0006",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop",
+      "existed": true,
+      "backup_path": "files/0007",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unitydark.desktop",
+      "existed": true,
+      "backup_path": "files/0008",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unityclassic.desktop",
+      "existed": true,
+      "backup_path": "files/0009",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop",
+      "existed": true,
+      "backup_path": "files/0010",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher",
+      "existed": true,
+      "backup_path": "files/0011",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/layout-templates/org.ambiance.unity.classic",
+      "existed": true,
+      "backup_path": "files/0012",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/plasma/layout-templates/org.ambiance.modern",
+      "existed": true,
+      "backup_path": "files/0013",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/UnityAmbiance",
+      "existed": true,
+      "backup_path": "files/0014",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/UnityAmbiance-Dark",
+      "existed": true,
+      "backup_path": "files/0015",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/wallpapers/UnityAmbiance",
+      "existed": true,
+      "backup_path": "files/0016",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/wallpapers/UnityAmbiance-Dark",
+      "existed": true,
+      "backup_path": "files/0017",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/icons/UnityAmbiance",
+      "existed": true,
+      "backup_path": "files/0018",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/icons/UnityAmbiance-Dark",
+      "existed": true,
+      "backup_path": "files/0019",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/aurorae/themes/UnityAmbiance",
+      "existed": true,
+      "backup_path": "files/0020",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/aurorae/themes/UnityAmbiance-Modern",
+      "existed": true,
+      "backup_path": "files/0021",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/unity-ambiance",
+      "existed": true,
+      "backup_path": "files/0022",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.config/kdeglobals",
+      "existed": true,
+      "backup_path": "files/0023",
+      "sha256": "b64e0b487dcc2ced921ff00fba2917f1f3807e949a9d719b55a7e8df1a8dc46e",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/plasmarc",
+      "existed": true,
+      "backup_path": "files/0024",
+      "sha256": "21d707623a415d7dddb35fac5f3da249f5a7b5ea7fa2c4d73b1fcfda584e5789",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kcminputrc",
+      "existed": true,
+      "backup_path": "files/0025",
+      "sha256": "748eda75b2be9418d24d5e2ddde570381c87e07dcaa04f0d56da981cb0a6e913",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/ksplashrc",
+      "existed": true,
+      "backup_path": "files/0026",
+      "sha256": "af5995c55bbac90bbdda2a8961fd6da4e5ade35c1fc958e3f21eb3f27e408d27",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kwinrc",
+      "existed": true,
+      "backup_path": "files/0027",
+      "sha256": "3232c5e8d98602dd7e5acf702bf3fffb0e17312ae6a13c3ac75423b557229a35",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/Kvantum/kvantum.kvconfig",
+      "existed": true,
+      "backup_path": "files/0028",
+      "sha256": "ebe20f7b08235056e8e46c58477ac4f07a730ddea924c970aa75f2bf406179a9",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdedefaults/kdeglobals",
+      "existed": true,
+      "backup_path": "files/0029",
+      "sha256": "00faf0fc293958d99b8ba65676746a96130b28f382b43ad5c8417c1a2080b349",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdedefaults/plasmarc",
+      "existed": true,
+      "backup_path": "files/0030",
+      "sha256": "f8ee46c36c0ecc26d9356d8ea7f47d20117e3928dda460683b5f95dc007bf3d2",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdedefaults/kcminputrc",
+      "existed": true,
+      "backup_path": "files/0031",
+      "sha256": "409c63d9e20ab6d105c04fe7de9f5c773af3dc2698a3917ced2cec57ee60ff08",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdedefaults/ksplashrc",
+      "existed": true,
+      "backup_path": "files/0032",
+      "sha256": "a5123d4bc805abf66033394f962a07440313721d30145bb9a3fc6618623285f5",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdedefaults/kwinrc",
+      "existed": true,
+      "backup_path": "files/0033",
+      "sha256": "402c14ba9d0a5dddbc694f5a75a2469c88eb18763474a45ac676d0764af9110b",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdedefaults/package",
+      "existed": true,
+      "backup_path": "files/0034",
+      "sha256": "3c9c8ad01770cf324f9d8f907273d22fd10284d2290512690b6e89fc806ee173",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "existed": true,
+      "backup_path": "files/0035",
+      "sha256": "d81189572541a7b750ed95c7f30bce28c347b108dd17349e3f32bb867291db3a",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so",
+      "existed": true,
+      "backup_path": "files/0036",
+      "sha256": "20404dddfb5b0fea9b174866c1fe8f0c1add79c6725a46d539e6105a527fe408",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so",
+      "existed": true,
+      "backup_path": "files/0037",
+      "sha256": "d8f9b589630016778c10cc90251b6ed6ec3c7f7c8faf55c903c73b1e8761e50a",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/unity-ambiance/gtk/UnityAmbiance",
+      "existed": true,
+      "backup_path": "files/0038",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/unity-ambiance/gtk/UnityAmbiance-Dark",
+      "existed": true,
+      "backup_path": "files/0039",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/kwin/scripts/unity-ambiance-tiling",
+      "existed": true,
+      "backup_path": "files/0040",
+      "sha256": null,
+      "kind": "directory"
+    },
+    {
+      "path": "/home/serhii/.local/share/applications/unityambiancedecoration_kcm.desktop",
+      "existed": true,
+      "backup_path": "files/0041",
+      "sha256": "49d5310ab4f38d0a5c4e4660842602e822ac9d49a7b08ca9189c1d31829c9bfb",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/metainfo/unityambiancedecoration_kcm.json",
+      "existed": true,
+      "backup_path": "files/0042",
+      "sha256": "a94ebc22caf707e76b1ec06f9b09a7b552fc1ce16ca02c71fb6151d12e87003c",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/plasma-workspace/env/unity-ambiance.sh",
+      "existed": true,
+      "backup_path": "files/0043",
+      "sha256": "7e30682e02a3572115292d87e1d0ce04bcfc91ea84b3753d1f7ba5f29db5f934",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/environment.d/90-unity-ambiance.conf",
+      "existed": true,
+      "backup_path": "files/0044",
+      "sha256": "5cf4c6eb5f20bb5ae54fa35085b9b84f0b6ea9e453c90647d65401ea6f5d19dd",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/kdecoration_unityambiancerc",
+      "existed": true,
+      "backup_path": "files/0045",
+      "sha256": "832ab1c8777ba68f5af1cf10cb905b286f2465859ddbfa85447eaf680f08e80e",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/ar/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0046",
+      "sha256": "48d936713456531c0e42f995482e5c6a568ff62e3dbf589a552d089e43893667",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/de/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0047",
+      "sha256": "9ee2c108a32920e88289b93d953b316b3865c31715c590a70e5167be3dcc805f",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/el/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0048",
+      "sha256": "0dd47d4597a0a7de5671d6444e4484a70e487b2809e1d75e268fd0e6a1763053",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/es/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0049",
+      "sha256": "f2b589ed120b386778fe5178b6ac4c5730d4b5114d0a77e1c10ab6a184f23c4b",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/fa/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0050",
+      "sha256": "cd3fa54478402247f4d445f3f18d669c8bced51f8d9d61cb1248f0acdb4fa9c0",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/fr/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0051",
+      "sha256": "3bd34461c3df4f480a0ae3d581457c6402f94cf41dabd88d8ae9d7c90ed4841e",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/it/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0052",
+      "sha256": "8253809cb3f4133b112454da246f5a574d12230732594c13dc4e35ea95f49b98",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/ja/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0053",
+      "sha256": "891fa49f9c7b052fcad78c02ac6cff9d69c9b31c46a33c9492dc2961df26cf5b",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/ko/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0054",
+      "sha256": "95aafcffe113eb2fdc955639c4fc240b9972f1dade45bd2eefa3fd22d87329ad",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/nl/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0055",
+      "sha256": "b9e76172adcaecaba52130619815a3a577e9d8520d6f880b1aa0a2c446c45591",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/pt/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0056",
+      "sha256": "c847b029bd6a673f1e4f3c5f5782bd4e4a6bf9c0db46df61e21c180f704fb778",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/ru/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0057",
+      "sha256": "29cab1a22653560adef23ccb8f1af3c3b12e418479e1eb63c35ac91eb58b4172",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/sw/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0058",
+      "sha256": "d78e2bd92e8c0a1081e7783bc5a64d66463c5ce13863852f08933da86e55a4d8",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/tr/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0059",
+      "sha256": "b2e46ff20e506f06dba8984c83c5d05c949312db3025d3687422626456faa646",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.local/share/locale/zh_CN/LC_MESSAGES/unityambiancedecoration.mo",
+      "existed": true,
+      "backup_path": "files/0060",
+      "sha256": "6838942b3bb9e5019d432f1c064b09d6b5f78493b4850fed2482477e77501034",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/gtk-3.0/settings.ini",
+      "existed": true,
+      "backup_path": "files/0061",
+      "sha256": "cffc71166cc5ba98cddd6d455d422cd68bfc24ad96cc970b9ec4cd248ffb8678",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/gtk-3.0/gtk.css",
+      "existed": true,
+      "backup_path": "files/0062",
+      "sha256": "3bd96d267edc820b2d30adfd4cb416cb27de757db35bb6f87ee88fd6db63909a",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/gtk-4.0/settings.ini",
+      "existed": true,
+      "backup_path": "files/0063",
+      "sha256": "96752f856a284d1a52928d4d5ef2ca4df512bad7c23a520b32ba83ae77a79365",
+      "kind": "file"
+    },
+    {
+      "path": "/home/serhii/.config/gtk-4.0/gtk.css",
+      "existed": true,
+      "backup_path": "files/0064",
+      "sha256": "a6714e291778fa73248d6161bcd09d4845f8307e0905aea738ad0b109da651ea",
+      "kind": "file"
+    }
+  ]
+}

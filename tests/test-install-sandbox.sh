@@ -181,7 +181,7 @@ fi
 assert_file "$H1/.config/environment.d/90-unity-ambiance.conf"
 assert_grep "$H1/.config/environment.d/90-unity-ambiance.conf" "qt6/plugins" "environment.d conf exports user-local Qt plugin path"
 assert_grep "$H1/.config/plasma-workspace/env/unity-ambiance.sh" "qt6/plugins" "Plasma env script exports user-local Qt plugin path"
-assert_eq "$(bash -c 'export HOME="$1" XDG_CONFIG_HOME="$1/.config" XDG_DATA_HOME="$1/.local/share" GTK_MODULES="appmenu-gtk-module:foo"; source "$1/.config/plasma-workspace/env/unity-ambiance.sh"; printf "%s|%s|%s" "$QT_PLUGIN_PATH" "$GTK_MODULES" "$UBUNTU_MENUPROXY"' _ "$H1")" \
+assert_eq "$(bash -c 'export HOME="$1" XDG_CONFIG_HOME="$1/.config" XDG_DATA_HOME="$1/.local/share" QT_PLUGIN_PATH="" GTK_MODULES="appmenu-gtk-module:foo"; source "$1/.config/plasma-workspace/env/unity-ambiance.sh"; printf "%s|%s|%s" "$QT_PLUGIN_PATH" "$GTK_MODULES" "$UBUNTU_MENUPROXY"' _ "$H1")" \
   "$H1/.local/share/unity-ambiance/qt6/plugins|foo:appmenu-gtk-module-wayland|1" \
   "Plasma env script prepends plugin path and normalises GTK_MODULES"
 assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 library)" "org.ambiance.unity.decoration" "kwinrc decoration library set"
@@ -378,7 +378,65 @@ assert_eq "$(ini_get "$H3L/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)"
 assert_not_grep "$H3L/.config/gtk-3.0/gtk.css" "unity-ambiance --lim GTK preset" "uninstall removes GTK3 preset import"
 assert_grep "$H3L/.config/gtk-3.0/gtk.css" "@import 'colors.css';" "uninstall keeps original GTK3 colors import"
 
-echo "== 5. backup.sh custom paths =="
+echo "== 5. Classic Backlit style, custom Accent colour, Unity 2x2 workspaces & Legacy style =="
+H5="$SANDBOX/home-options"
+prepare_home "$H5"
+cat >>"$H5/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+
+[Containments][508][Applets][509]
+immutability=1
+plugin=com.github.antroids.application-title-bar
+
+[Containments][508][Applets][509][Configuration][Appearance]
+overrideElementsMaximized=true
+widgetElements=windowTitle,spacer
+widgetElementsMaximized=windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle
+EOF
+: >"$SANDBOX/log/apply.log"
+run_install "$H5" --apply dark --style classic --button-style modern --accent blue --unity-workspaces --lim --skip-validation >"$SANDBOX/log/options.out" 2>&1 \
+  || { cat "$SANDBOX/log/options.out" >&2; fail "install --style classic --button-style modern --accent blue --unity-workspaces failed"; }
+pass "install.sh --apply dark --style classic --button-style modern --accent blue --unity-workspaces exited 0"
+assert_dir "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic"
+assert_dir "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark"
+assert_dir "$H5/.local/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop"
+assert_dir "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher"
+assert_dir "$H5/.local/share/aurorae/themes/UnityAmbiance"
+assert_dir "$H5/.local/share/aurorae/themes/UnityAmbiance-Modern"
+assert_eq "$(ini_get "$H5/.config/plasmarc" Theme name)" "UnityAmbiance6-Classic-Dark" "--style classic selects UnityAmbiance6-Classic-Dark"
+assert_eq "$(ini_get "$H5/.config/kdeglobals" KDE LookAndFeelPackage)" "org.ambiance.unityclassicdark.desktop" "--style classic selects Classic Dark Global Theme"
+assert_eq "$(ini_get "$H5/.config/kdecoration_unityambiancerc" Windeco UnityButtonStyle)" "ButtonModernFlat" "--button-style modern selects ButtonModernFlat"
+assert_grep "$H5/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetElementsMaximized=windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle" "top-panel Application Title Bar maximized button order fixed to Close,Minimize,Maximize"
+assert_grep "$H5/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetButtonsAuroraeTheme=UnityAmbiance-Modern" "top-panel Application Title Bar switched to unblurred UnityAmbiance-Modern SVG buttons"
+assert_eq "$(ini_get "$H5/.config/kdeglobals" General AccentColor)" "30,120,214" "--accent blue sets kdeglobals AccentColor=30,120,214"
+assert_eq "$(ini_get "$H5/.config/kdedefaults/kdeglobals" General AccentColor)" "30,120,214" "--accent blue syncs kdedefaults AccentColor"
+assert_grep "$H5/.config/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" "#1e78d6" "--accent blue re-tints Kvantum Dark config"
+assert_grep "$H5/.local/share/unity-ambiance/gtk/UnityAmbiance-Dark/gtk-3.0.css" "#1e78d6" "--accent blue re-tints GTK3 Dark CSS"
+assert_eq "$(ini_get "$H5/.config/kwinrc" Desktops Number)" "4" "--unity-workspaces configures 4 virtual desktops"
+assert_eq "$(ini_get "$H5/.config/kwinrc" Desktops Rows)" "2" "--unity-workspaces configures 2x2 grid rows=2"
+assert_eq "$(ini_get "$H5/.config/kwinrc" Plugins overviewEnabled)" "true" "--unity-workspaces enables KWin 6.7 Overview/Grid View plugin"
+assert_eq "$(ini_get "$H5/.config/kwinrc" Plugins gridviewEnabled)" "true" "--unity-workspaces enables KWin Grid View"
+
+# Switch to --style legacy (uses pre-existing ~/.local/share/plasma/desktoptheme/UnityAmbiance without modifying it)
+run_script "$H5" apply-theme.sh dark --style legacy --accent orange --no-backup >"$SANDBOX/log/legacy.out" 2>&1 \
+  || { cat "$SANDBOX/log/legacy.out" >&2; fail "apply-theme.sh dark --style legacy failed"; }
+assert_eq "$(ini_get "$H5/.config/plasmarc" Theme name)" "UnityAmbiance" "--style legacy selects pre-existing UnityAmbiance Plasma Style"
+assert_eq "$(ini_get "$H5/.config/kdeglobals" General AccentColor)" "" "--accent orange clears custom AccentColor override"
+assert_grep "$H5/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "--style legacy never modifies pre-existing UnityAmbiance directory"
+
+# Re-apply blue accent then verify uninstall rolls back AccentColor, top-panel button order and 2x2 workspace settings
+run_script "$H5" apply-theme.sh dark --style classic --accent blue --no-backup >/dev/null 2>&1
+run_script "$H5" uninstall.sh >"$SANDBOX/log/options-uninst.out" 2>&1 \
+  || { cat "$SANDBOX/log/options-uninst.out" >&2; fail "uninstall after --style classic/--accent/--unity-workspaces failed"; }
+assert_absent "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark"
+assert_absent "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher"
+assert_absent "$H5/.local/share/aurorae/themes/UnityAmbiance-Modern"
+assert_grep "$H5/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetElementsMaximized=windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle" "uninstall restores original Application Title Bar maximized order"
+assert_eq "$(ini_get "$H5/.config/kdeglobals" General AccentColor)" "" "uninstall removes AccentColor added during install"
+assert_eq "$(ini_get "$H5/.config/kwinrc" Desktops Rows)" "" "uninstall restores KWin Desktops/Rows"
+assert_eq "$(ini_get "$H5/.config/plasmarc" Theme name)" "default" "uninstall restores plasmarc Theme=default"
+assert_grep "$H5/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "uninstall preserves legacy UnityAmbiance after --style legacy"
+
+echo "== 6. backup.sh custom paths =="
 H4="$SANDBOX/home-backup"
 prepare_home "$H4"
 printf 'custom data\n' >"$H4/custom.txt"

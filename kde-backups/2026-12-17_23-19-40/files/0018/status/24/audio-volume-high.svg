@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 22 22">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text { color:#333333; }
+      .ColorScheme-Highlight { color:#dd4814; }
+      .ColorScheme-NegativeText { color:#c62828; }
+      .ColorScheme-NeutralText { color:#d68108; }
+      .ColorScheme-PositiveText { color:#288a37; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="22" height="22" fill="none"/>
+  <path d="M 3.5 8.6 H 6.6 L 10.8 4.8 V 17.2 L 6.6 13.4 H 3.5 C 2.95 13.4 2.5 12.95 2.5 12.4 V 9.6 C 2.5 9.05 2.95 8.6 3.5 8.6 Z" class="ColorScheme-Text" fill="currentColor"/><path d="M 13.3 8.6 A 3.4 3.4 0 0 1 13.3 13.4" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M 15.5 6.5 A 6.3 6.3 0 0 1 15.5 15.5" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><path d="M 17.7 4.5 A 9.1 9.1 0 0 1 17.7 17.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" class="ColorScheme-Text"/>
+</svg>

@@ -33,8 +33,13 @@ install_pkg() {
 echo "== kpackagetool6 isolated package installs =="
 install_pkg Plasma/Theme plasma/UnityAmbiance6
 install_pkg Plasma/Theme plasma/UnityAmbiance6-Dark
+install_pkg Plasma/Theme plasma/UnityAmbiance6-Classic
+install_pkg Plasma/Theme plasma/UnityAmbiance6-Classic-Dark
 install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unity.desktop
 install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unitydark.desktop
+install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unityclassic.desktop
+install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unityclassicdark.desktop
+install_pkg Plasma/Applet plasmoids/org.ambiance.unity.workspaceswitcher
 install_pkg Plasma/LayoutTemplate layouts/unity-classic
 install_pkg Plasma/LayoutTemplate layouts/ambiance-modern
 
@@ -53,12 +58,20 @@ pass "Unity Classic layout template installed"
 [[ -f "$TMP/data/plasma/layout-templates/org.ambiance.modern/contents/layout.js" ]] || fail "ambiance modern layout not installed"
 pass "Ambiance Modern layout template installed"
 
+[[ -f "$TMP/data/plasma/plasmoids/org.ambiance.unity.workspaceswitcher/contents/ui/main.qml" ]] || fail "Unity Workspace Switcher applet not installed"
+pass "Unity Workspace Switcher applet installed in user data dir"
+
 # Confirm kpackagetool6 accepts installed packages via --show with fresh HOME.
 for spec in \
   "Plasma/Theme:$TMP/data/plasma/desktoptheme/UnityAmbiance6" \
   "Plasma/Theme:$TMP/data/plasma/desktoptheme/UnityAmbiance6-Dark" \
+  "Plasma/Theme:$TMP/data/plasma/desktoptheme/UnityAmbiance6-Classic" \
+  "Plasma/Theme:$TMP/data/plasma/desktoptheme/UnityAmbiance6-Classic-Dark" \
   "Plasma/LookAndFeel:$TMP/data/plasma/look-and-feel/org.ambiance.unity.desktop" \
   "Plasma/LookAndFeel:$TMP/data/plasma/look-and-feel/org.ambiance.unitydark.desktop" \
+  "Plasma/LookAndFeel:$TMP/data/plasma/look-and-feel/org.ambiance.unityclassic.desktop" \
+  "Plasma/LookAndFeel:$TMP/data/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop" \
+  "Plasma/Applet:$TMP/data/plasma/plasmoids/org.ambiance.unity.workspaceswitcher" \
   "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.unity.classic" \
   "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.modern"; do
   type="${spec%%:*}"; path="${spec#*:}"

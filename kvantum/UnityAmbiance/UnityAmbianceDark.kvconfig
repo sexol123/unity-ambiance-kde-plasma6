@@ -33,7 +33,7 @@ vertical_spin_indicators=false
 inline_spin_indicators=false
 spin_button_width=26
 fill_rubberband=false
-merge_menubar_with_toolbar=true
+merge_menubar_with_toolbar=false
 small_icon_size=16
 large_icon_size=32
 button_icon_size=16
@@ -136,15 +136,15 @@ inherits=PanelButtonCommand
 frame.expandedElement=ebutton
 
 [ToolbarButton]
-frame.element=tbutton
-interior.element=tbutton
+frame.element=button
+interior.element=button
 text.normal.color=#ebebeb
 text.normal.inactive.color=#c9c5bcd2
 text.focus.color=#ffffff
 text.press.color=#ebebeb
 text.toggle.color=#ebebeb
 text.shadow=false
-indicator.element=tarrow
+indicator.element=arrow
 
 [Dock]
 inherits=PanelButtonCommand
@@ -300,8 +300,8 @@ inherits=PanelButtonCommand
 indicator.element=toolbar
 indicator.size=5
 text.margin=0
-interior=true
-frame=true
+interior=false
+frame=false
 interior.element=menubar
 frame.element=menubar
 text.normal.color=#ebebeb
@@ -473,7 +473,7 @@ frame.left=1
 frame.right=1
 frame.element=menu
 interior.element=menu
-text.normal.color=black
+text.normal.color=#ebebeb
 text.shadow=false
 
 [GroupBox]

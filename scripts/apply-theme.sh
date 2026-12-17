@@ -8,61 +8,136 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 usage() {
   cat <<'EOF'
-Usage: apply-theme.sh light|dark [--no-backup]
+Usage: apply-theme.sh light|dark [options]
 
 Installs nothing. Applies an already-installed variant:
   - KDE colour scheme (UnityAmbiance / UnityAmbiance-Dark)
-  - Plasma Style (UnityAmbiance6 / UnityAmbiance6-Dark)
+  - Plasma Style edition:
+      * flat (default): UnityAmbiance6 / UnityAmbiance6-Dark
+      * classic       : UnityAmbiance6-Classic / UnityAmbiance6-Classic-Dark (3D backlit Launcher tiles & smoky glass)
+      * legacy        : pre-existing user UnityAmbiance Plasma Style (when installed), paired with Classic design
+  - Optional Accent colour (--accent default|orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB)
   - Kvantum theme and widget style (if the Qt6 Kvantum plugin is available)
   - Ubuntu UI font keys (falling back to Noto Sans when Ubuntu is unavailable)
-  - Yaru icon theme (when installed) and Yaru cursor theme
+  - FollowsColorScheme icon wrapper theme (inheriting Yaru) and Yaru cursor theme
   - splash theme and Look-and-Feel package marker
   - original wallpaper, when a running Plasma session accepts it
 
-It never calls plasma-apply-lookandfeel, never edits panel applets and never
-changes KWin decoration settings.
+Options:
+  --style flat|classic|legacy       Select Plasma Style / Global Theme design edition (alias: --design)
+  --button-style auto|modern|unity7 Window button style: modern (flat Ubuntu Yaru), unity7/classic
+                                    (matte Unity 7), or auto (matches --style; default)
+  --accent NAME|#RRGGBB             Apply custom or preset accent colour across KDE, Kvantum and GTK
+  --no-backup                       Skip creating a config backup
+
+It never calls plasma-apply-lookandfeel, never removes panel applets and never
+changes KWin decoration library selection.
 EOF
 }
 
 variant=""
+style_edition="flat"
+button_style="auto"
+explicit_button_style=""
+accent_spec=""
 no_backup=0
-for arg in "$@"; do
-  case "$arg" in
-    light|dark) variant="$arg" ;;
-    --no-backup) no_backup=1 ;;
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    light|dark) variant="$1"; shift ;;
+    --style|--design)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires flat, classic, or legacy"
+      style_edition="$2"; shift 2 ;;
+    --style=*|--design=*)
+      style_edition="${1#*=}"; shift ;;
+    --button-style|--buttons)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, or unity7"
+      button_style="$2"; explicit_button_style="$2"; shift 2 ;;
+    --button-style=*|--buttons=*)
+      button_style="${1#*=}"; explicit_button_style="$button_style"; shift ;;
+    --accent)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--accent requires a preset name or #RRGGBB"
+      accent_spec="$2"; shift 2 ;;
+    --accent=*)
+      accent_spec="${1#*=}"; shift ;;
+    --no-backup) no_backup=1; shift ;;
     -h|--help) usage; exit 0 ;;
-    *) die "Unknown argument for apply-theme.sh: $arg" ;;
+    *) die "Unknown argument for apply-theme.sh: $1" ;;
   esac
 done
 [[ -n "$variant" ]] || { usage >&2; exit 2; }
 
+case "$style_edition" in
+  flat|modern) style_edition="flat" ;;
+  classic|backlit) style_edition="classic" ;;
+  legacy) style_edition="legacy" ;;
+  *) die "--style must be 'flat', 'classic', or 'legacy' (got: $style_edition)" ;;
+esac
+
+case "$button_style" in
+  auto)
+    if [[ "$style_edition" == "flat" ]]; then
+      resolved_button_style="modern"
+    else
+      resolved_button_style="classic"
+    fi
+    ;;
+  modern|flat|yaru) resolved_button_style="modern" ;;
+  classic|unity7|unity) resolved_button_style="classic" ;;
+  *) die "--button-style must be 'auto', 'modern' (or flat), or 'unity7' (or classic)" ;;
+esac
+
 case "$variant" in
   light)
     scheme="UnityAmbiance"
-    plasma_style="UnityAmbiance6"
     kvantum_theme="UnityAmbiance"
     widget_style="kvantum"
-    lfe_id="org.ambiance.unity.desktop"
     wallpaper_id="UnityAmbiance"
     icons="UnityAmbiance"
     fallback_icons="Yaru"
+    if [[ "$style_edition" == "flat" ]]; then
+      plasma_style="UnityAmbiance6"
+      lfe_id="org.ambiance.unity.desktop"
+    else
+      plasma_style="UnityAmbiance6-Classic"
+      lfe_id="org.ambiance.unityclassic.desktop"
+    fi
     ;;
   dark)
     scheme="UnityAmbiance-Dark"
-    plasma_style="UnityAmbiance6-Dark"
     kvantum_theme="UnityAmbiance"
     widget_style="kvantum-dark"
-    lfe_id="org.ambiance.unitydark.desktop"
     wallpaper_id="UnityAmbiance-Dark"
     icons="UnityAmbiance-Dark"
     fallback_icons="Yaru-dark"
+    if [[ "$style_edition" == "flat" ]]; then
+      plasma_style="UnityAmbiance6-Dark"
+      lfe_id="org.ambiance.unitydark.desktop"
+    else
+      plasma_style="UnityAmbiance6-Classic-Dark"
+      lfe_id="org.ambiance.unityclassicdark.desktop"
+    fi
     ;;
 esac
 
+if [[ "$style_edition" == "legacy" ]]; then
+  legacy_theme_id="UnityAmbiance"
+  if [[ -d "$XDG_DATA_HOME/plasma/desktoptheme/$legacy_theme_id" || -d "/usr/share/plasma/desktoptheme/$legacy_theme_id" ]]; then
+    plasma_style="$legacy_theme_id"
+  else
+    warn "Pre-existing legacy '$legacy_theme_id' Plasma Style not found; using $plasma_style instead"
+  fi
+fi
+
 scheme_file="$XDG_DATA_HOME/color-schemes/$scheme.colors"
 [[ -f "$scheme_file" ]] || die "Colour scheme not installed: $scheme_file (run install.sh first)"
-[[ -d "$XDG_DATA_HOME/plasma/desktoptheme/$plasma_style" ]] || die "Plasma style not installed: $plasma_style"
+[[ -d "$XDG_DATA_HOME/plasma/desktoptheme/$plasma_style" || -d "/usr/share/plasma/desktoptheme/$plasma_style" ]] || die "Plasma style not installed: $plasma_style"
 [[ -d "$XDG_CONFIG_HOME/Kvantum/$kvantum_theme" ]] || die "Kvantum theme not installed: $kvantum_theme"
+
+accent_rgb=""
+if [[ -n "$accent_spec" ]]; then
+  accent_rgb="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" --check --accent "$accent_spec")" \
+    || die "Invalid --accent value: $accent_spec"
+fi
 
 if [[ "$no_backup" -eq 0 ]]; then
   mapfile -t cfg_paths < <(config_paths_for_apply)
@@ -92,6 +167,39 @@ if [[ "$merged" -eq 1 ]]; then
   set_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme "$scheme"
 fi
 set_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme "$scheme"
+
+# 1b. Optional custom / preset Accent colour (KDE AccentColor + Kvantum + GTK).
+mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
+if [[ -n "$accent_spec" ]]; then
+  accent_rgb="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" \
+    --accent "$accent_spec" \
+    --project-root "$PROJECT_ROOT" \
+    --config-dir "$XDG_CONFIG_HOME" \
+    --state-dir "$STATE_DIR")"
+  accent_lc="$(printf '%s' "$accent_spec" | tr '[:upper:]' '[:lower:]')"
+  case "$accent_lc" in
+    default|orange|ubuntu)
+      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General AccentColor 2>/dev/null || true
+      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor 2>/dev/null || true
+      info "Accent colour: Ubuntu Orange (default)"
+      ;;
+    *)
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" General AccentColor "$accent_rgb"
+      set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor "$accent_rgb"
+      if [[ "$merged" -eq 1 ]]; then
+        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Selection" BackgroundNormal "$accent_rgb"
+        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Button" DecorationFocus "$accent_rgb"
+        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Button" DecorationHover "$accent_rgb"
+        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationFocus "$accent_rgb"
+        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationHover "$accent_rgb"
+      fi
+      if command -v plasma-apply-colorscheme >/dev/null 2>&1 && ! is_sandbox; then
+        timeout 10 plasma-apply-colorscheme --accent-color "rgb($accent_rgb)" >/dev/null 2>&1 || true
+      fi
+      info "Accent colour applied: $accent_spec ($accent_rgb)"
+      ;;
+  esac
+fi
 
 # 2. Plasma Style (clear stale SVG/color caches for our theme IDs before applying).
 XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
@@ -150,6 +258,12 @@ fi
 if [[ -n "$chosen_icons" ]]; then
   set_ini "$XDG_CONFIG_HOME/kdeglobals" Icons Theme "$chosen_icons"
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" Icons Theme "$chosen_icons"
+  rm -f -- "$XDG_CACHE_HOME/icon-cache.kcache" "$XDG_CACHE_HOME/ksvg-elements"* 2>/dev/null || true
+  if command -v dbus-send >/dev/null 2>&1 && ! is_sandbox; then
+    for icon_grp in 0 1 2 3 4 5; do
+      dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:"$icon_grp" >/dev/null 2>&1 || true
+    done
+  fi
   info "Icon theme: $chosen_icons"
 else
   warn "Icon theme '$icons' is not installed; keeping the current icon theme"
@@ -192,7 +306,25 @@ if [[ -f "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" && "$has_kvantum_plugin" -e
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" KDE widgetStyle "$widget_style"
 fi
 
-log "Applied Unity Ambiance ($variant). Panel layout and KWin decoration were NOT changed."
+# 6. Window button style (Modern Flat Ubuntu vs Unity 7 Matte) and existing
+#    top-panel Application Title Bar maximized button order/theme sync.
+kdec_unity_style="$([[ "$resolved_button_style" == "modern" ]] && printf 'ButtonModernFlat' || printf 'ButtonUnityClassic')"
+aurorae_btn_theme="$([[ "$resolved_button_style" == "modern" ]] && printf 'UnityAmbiance-Modern' || printf 'UnityAmbiance')"
+if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" || -n "$explicit_button_style" ]]; then
+  set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$kdec_unity_style"
+  info "Window button style: $resolved_button_style ($kdec_unity_style)"
+fi
+if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] && grep -qF 'plugin=com.github.antroids.application-title-bar' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+  mkdir -p "$STATE_DIR"
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" configure \
+    --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" \
+    --state-file "$STATE_DIR/topbar-prev.json" \
+    --aurorae-theme "$aurorae_btn_theme"
+  info "Synced top-panel Application Title Bar: maximized buttons order (Close, Minimize, Maximize) + $aurorae_btn_theme SVG buttons"
+fi
+
+info "Plasma Style selected: $plasma_style (edition=$style_edition)"
+log "Applied Unity Ambiance ($variant, style=$style_edition). Panel layout and KWin decoration were NOT changed."
 if [[ -n "$backup_dir" ]]; then
   info "Rollback: scripts/restore.sh $backup_dir"
 fi

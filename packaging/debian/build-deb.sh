@@ -33,8 +33,13 @@ for req in \
   "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors" \
   "$PROJECT_ROOT/plasma/UnityAmbiance6/metadata.json" \
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark/metadata.json" \
+  "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic/metadata.json" \
+  "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark/metadata.json" \
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop/metadata.json" \
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop/metadata.json" \
+  "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json" \
+  "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json" \
+  "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json" \
   "$PROJECT_ROOT/layouts/unity-classic/metadata.json" \
   "$PROJECT_ROOT/layouts/ambiance-modern/metadata.json" \
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json" \
@@ -42,7 +47,9 @@ for req in \
   "$PROJECT_ROOT/kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
   "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig" \
   "$PROJECT_ROOT/icons/UnityAmbiance/index.theme" \
-  "$PROJECT_ROOT/icons/UnityAmbiance-Dark/index.theme"; do
+  "$PROJECT_ROOT/icons/UnityAmbiance-Dark/index.theme" \
+  "$PROJECT_ROOT/aurorae/UnityAmbiance/close.svg" \
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern/close.svg"; do
   [[ -e "$req" ]] || die "Required build artifact missing: $req (run ./scripts/build.sh first)"
 done
 
@@ -56,8 +63,10 @@ mkdir -p \
   "$share/plasma/desktoptheme" \
   "$share/plasma/look-and-feel" \
   "$share/plasma/layout-templates" \
+  "$share/plasma/plasmoids" \
   "$share/wallpapers" \
   "$share/icons" \
+  "$share/aurorae/themes" \
   "$share/Kvantum" \
   "$share/doc/unity-ambiance-plasma6"
 
@@ -66,9 +75,15 @@ cp -a -- "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors" "$share/color-schemes/
 
 cp -a -- "$PROJECT_ROOT/plasma/UnityAmbiance6" "$share/plasma/desktoptheme/"
 cp -a -- "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark" "$share/plasma/desktoptheme/"
+cp -a -- "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic" "$share/plasma/desktoptheme/"
+cp -a -- "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark" "$share/plasma/desktoptheme/"
 
 cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop" "$share/plasma/look-and-feel/"
 cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop" "$share/plasma/look-and-feel/"
+cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" "$share/plasma/look-and-feel/"
+cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" "$share/plasma/look-and-feel/"
+
+cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" "$share/plasma/plasmoids/"
 
 cp -a -- "$PROJECT_ROOT/layouts/unity-classic" "$share/plasma/layout-templates/org.ambiance.unity.classic"
 cp -a -- "$PROJECT_ROOT/layouts/ambiance-modern" "$share/plasma/layout-templates/org.ambiance.modern"
@@ -81,6 +96,9 @@ cp -a -- "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark" "$share/Kvantum/"
 
 cp -a -- "$PROJECT_ROOT/icons/UnityAmbiance" "$share/icons/"
 cp -a -- "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$share/icons/"
+
+cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance" "$share/aurorae/themes/"
+cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern" "$share/aurorae/themes/"
 
 cp -a -- "$PROJECT_ROOT/README.md" "$share/doc/unity-ambiance-plasma6/README.md"
 cp -a -- "$PROJECT_ROOT/LICENSE" "$share/doc/unity-ambiance-plasma6/LICENSE"

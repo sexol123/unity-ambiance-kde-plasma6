@@ -33,11 +33,11 @@ at least 3.0:1. Starting-token adjustments are documented in
 | dark | text | `textLink` | `#FF9D7A` | `window` | `#41403B` | 5.12:1 | 4.5:1 | PASS | links on window |
 | dark | text | `textLink` | `#FF9D7A` | `windowAlternate` | `#484742` | 4.59:1 | 4.5:1 | PASS | links on alternate window |
 | dark | text | `textLink` | `#FF9D7A` | `base` | `#2E2D2A` | 6.79:1 | 4.5:1 | PASS | links on views |
-| dark | text | `textPrimary` | `#EBEBEB` | `button` | `#1D2227` | 13.44:1 | 4.5:1 | PASS | button labels |
+| dark | text | `textPrimary` | `#EBEBEB` | `button` | `#383733` | 9.99:1 | 4.5:1 | PASS | button labels |
 | dark | text | `textOnHeader` | `#FFFFFF` | `header` | `#2C2B29` | 14.14:1 | 4.5:1 | PASS | active titlebar text |
 | dark | text | `textOnHeaderSecondary` | `#C9C5BC` | `header` | `#2C2B29` | 8.21:1 | 4.5:1 | PASS | secondary active titlebar text |
 | dark | text | `panelText` | `#EBEBEB` | `panel` | `#2C2B29` | 11.86:1 | 4.5:1 | PASS | panel text |
-| dark | text | `textPrimary` | `#EBEBEB` | `tooltip` | `#1D2227` | 13.44:1 | 4.5:1 | PASS | tooltip text |
+| dark | text | `textPrimary` | `#EBEBEB` | `tooltip` | `#282724` | 12.53:1 | 4.5:1 | PASS | tooltip text |
 | dark | text | `positive` | `#7EE2A8` | `window` | `#41403B` | 6.60:1 | 4.5:1 | PASS | positive status on window |
 | dark | text | `negative` | `#FF9E94` | `window` | `#41403B` | 5.23:1 | 4.5:1 | PASS | negative status on window |
 | dark | text | `neutral` | `#FFD166` | `window` | `#41403B` | 7.21:1 | 4.5:1 | PASS | neutral status on window |

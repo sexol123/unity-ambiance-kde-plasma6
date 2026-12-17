@@ -14,6 +14,7 @@ class InternalSettings : public KConfigSkeleton
 {
   public:
     enum EnumButtonSize { ButtonVeryTiny, ButtonTiny, ButtonSmall, ButtonDefault, ButtonLarge, ButtonVeryLarge };
+    enum EnumUnityButtonStyle { ButtonUnityClassic, ButtonModernFlat };
     enum EnumTitleAlignment { AlignLeft, AlignCenter, AlignCenterFullWidth, AlignRight, TitleHidden };
     enum EnumShadowSize { ShadowNone, ShadowSmall, ShadowMedium, ShadowLarge, ShadowVeryLarge };
 
@@ -43,6 +44,31 @@ class InternalSettings : public KConfigSkeleton
     bool isButtonSizeImmutable() const
     {
       return isImmutable( QStringLiteral( "ButtonSize" ) );
+    }
+
+    /**
+      Set UnityButtonStyle
+    */
+    void setUnityButtonStyle( int v )
+    {
+      if (!isUnityButtonStyleImmutable())
+        mUnityButtonStyle = v;
+    }
+
+    /**
+      Get UnityButtonStyle
+    */
+    int unityButtonStyle() const
+    {
+      return mUnityButtonStyle;
+    }
+
+    /**
+      Is UnityButtonStyle Immutable
+    */
+    bool isUnityButtonStyleImmutable() const
+    {
+      return isImmutable( QStringLiteral( "UnityButtonStyle" ) );
     }
 
     /**
@@ -1384,6 +1410,7 @@ class InternalSettings : public KConfigSkeleton
 
     // Windeco
     int mButtonSize;
+    int mUnityButtonStyle;
     int mCornerRadius;
     bool mBottomCornerRadiusFlag;
     bool mSquareCornersTiled;

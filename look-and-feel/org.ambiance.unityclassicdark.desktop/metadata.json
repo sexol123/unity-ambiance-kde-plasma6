@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 contributors"
+      }
+    ],
+    "Category": "Global Themes",
+    "Description": "Unity Ambiance Classic (Backlit) for KDE Plasma 6 \u2014 Dark surfaces with classic 3D backlit Launcher tiles and aubergine smoky panels.",
+    "Id": "org.ambiance.unityclassicdark.desktop",
+    "License": "MIT",
+    "Name": "Unity Ambiance Classic Dark",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

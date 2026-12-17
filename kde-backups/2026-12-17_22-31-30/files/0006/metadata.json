@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/Theme",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 contributors"
+      }
+    ],
+    "Category": "Plasma Style",
+    "Description": "Classic Unity 7 Ambiance backlit glass Plasma 6 style with 3D glossy Launcher tiles, aubergine smoky panels, and dynamic Accent Color support.",
+    "Id": "UnityAmbiance6-Classic-Dark",
+    "License": "MIT",
+    "Name": "Unity Ambiance Classic Dark",
+    "Version": "1.0.0"
+  },
+  "X-Plasma-API": "5.0"
+}

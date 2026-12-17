@@ -30,7 +30,7 @@ CFG_LIGHT = {
     "#4C4C4C": "#333333",
     "#4C4C4CD7": "#67635ed7",
     "#141414": "#333333",
-    "#787878": "#9b9690",
+    "#787878": "#7c7771",
     "#0057AE": "#a5320b",
     "#452886": "#6b3fa0",
     "#fcfcfc": "#ffffff",
@@ -126,12 +126,20 @@ DARK_CFG_KEY_OVERRIDES = {
     ("[GeneralColors]", "progress.indicator.text.color"): "#ffffff",
     ("[GeneralColors]", "disabled.text.color"): "#8d8a84",
     ("[ToolTip]", "text.color"): "#ebebeb",
+    ("[%General]", "merge_menubar_with_toolbar"): "false",
+    ("[Menu]", "text.normal.color"): "#ebebeb",
+    ("[Toolbar]", "interior"): "false",
+    ("[Toolbar]", "frame"): "false",
+    ("[ToolbarButton]", "frame.element"): "button",
+    ("[ToolbarButton]", "interior.element"): "button",
+    ("[ToolbarButton]", "indicator.element"): "arrow",
 }
 
 # In Light mode, keep Qt toolbars (Dolphin, System Settings) on the warm light
 # window surface so dark symbolic icons/breadcrumbs stay legible.
 LIGHT_CFG_KEY_OVERRIDES = {
     ("[%General]", "merge_menubar_with_toolbar"): "false",
+    ("[Menu]", "text.normal.color"): "#d6d2c9",
     ("[Toolbar]", "interior"): "false",
     ("[Toolbar]", "frame"): "false",
     ("[Toolbar]", "text.normal.color"): "#333333",
@@ -150,8 +158,9 @@ LIGHT_CFG_KEY_OVERRIDES = {
 def adapt_svg(text: str, mapping: dict[str, str], dark: bool) -> str:
     svg = replace_colors(text, mapping)
     if dark:
-        # Remove glaring white inner border lines on dark views/frames/buttons while
-        # preserving white glyphs/checkmarks/radio dots.
+        # Remove glaring white inner border lines and inverted bright gradient
+        # stops on dark toolbars, toolbuttons (selected folder grid), headers,
+        # views, frames, and buttons while preserving white glyphs/checkmarks.
         for pid, replacement in (
             ("path5131", "#353430"),
             ("path5157", "#353430"),
@@ -160,19 +169,27 @@ def adapt_svg(text: str, mapping: dict[str, str], dark: bool) -> str:
             ("stop5026", "#484742"),
             ("stop5170", "#484742"),
             ("stop4639", "#484742"),
+            ("stop5310", "#3e3d39"),
             ("stop5312", "#484742"),
             ("stop5099", "#5a5852"),
+            ("stop5491", "#383733"),
+            ("stop5497", "#484742"),
+            ("stop5037", "#373632"),
+            ("stop5039", "#3f3e3a"),
+            ("stop2261", "#4a4944"),
+            ("stop2263", "#383733"),
+            ("stop3839", "#4a4944"),
             ("rect5273", "#c23c0e"),
             ("rect5281", "#c23c0e"),
         ):
             svg = re.sub(
-                rf'(<(?:path|rect|stop)\b[^>]*?\bid="{re.escape(pid)}"[^>]*?)(?:#fff(?:fff)?|#f07746)',
+                rf'(<(?:path|rect|stop)\b[^>]*?\bid="{re.escape(pid)}"[^>]*?)(?:#fff(?:fff)?|#f07746|#c9c5bc|#d6d2c9|#ebebeb|#2c2b29|#484742)',
                 rf'\g<1>{replacement}',
                 svg,
                 flags=re.IGNORECASE,
             )
             svg = re.sub(
-                rf'(<(?:path|rect|stop)\b[^>]*?)(?:#fff(?:fff)?|#f07746)([^>]*?\bid="{re.escape(pid)}")',
+                rf'(<(?:path|rect|stop)\b[^>]*?)(?:#fff(?:fff)?|#f07746|#c9c5bc|#d6d2c9|#ebebeb|#2c2b29|#484742)([^>]*?\bid="{re.escape(pid)}")',
                 rf'\g<1>{replacement}\g<2>',
                 svg,
                 flags=re.IGNORECASE,

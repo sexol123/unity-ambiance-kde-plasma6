@@ -41,8 +41,13 @@ $XDG_DATA_HOME/color-schemes/UnityAmbiance.colors
 $XDG_DATA_HOME/color-schemes/UnityAmbiance-Dark.colors
 $XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6
 $XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Dark
+$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Classic
+$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Classic-Dark
 $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unity.desktop
 $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unitydark.desktop
+$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop
+$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop
+$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.workspaceswitcher
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.modern
 $XDG_CONFIG_HOME/Kvantum/UnityAmbiance
@@ -51,6 +56,8 @@ $XDG_DATA_HOME/wallpapers/UnityAmbiance
 $XDG_DATA_HOME/wallpapers/UnityAmbiance-Dark
 $XDG_DATA_HOME/icons/UnityAmbiance
 $XDG_DATA_HOME/icons/UnityAmbiance-Dark
+$XDG_DATA_HOME/aurorae/themes/UnityAmbiance
+$XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern
 EOF
 }
 
@@ -69,6 +76,7 @@ $XDG_CONFIG_HOME/kdedefaults/kcminputrc
 $XDG_CONFIG_HOME/kdedefaults/ksplashrc
 $XDG_CONFIG_HOME/kdedefaults/kwinrc
 $XDG_CONFIG_HOME/kdedefaults/package
+$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc
 EOF
 }
 
@@ -85,6 +93,7 @@ lim_target_paths() {
   local stage="$1"
   cat <<EOF
 $STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so
+$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so
 $STATE_DIR/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark

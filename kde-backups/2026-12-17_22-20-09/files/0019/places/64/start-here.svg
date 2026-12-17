@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Highlight { color:#dd4814; }
+    </style>
+    <linearGradient id="bfb-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="9" ry="9" class="ColorScheme-Highlight" fill="currentColor"/>
+  <rect x="2" y="2" width="44" height="44" rx="9" ry="9" fill="url(#bfb-sheen)"/>
+  <rect x="2.5" y="2.5" width="43" height="43" rx="8.5" ry="8.5" fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1"/>
+  <circle cx="24" cy="24" r="10.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.96"/>
+  <circle cx="24" cy="13.5" r="2.7" class="ColorScheme-Highlight" fill="currentColor" stroke="#ffffff" stroke-width="2.1"/>
+  <circle cx="14.9" cy="29.25" r="2.7" class="ColorScheme-Highlight" fill="currentColor" stroke="#ffffff" stroke-width="2.1"/>
+  <circle cx="33.1" cy="29.25" r="2.7" class="ColorScheme-Highlight" fill="currentColor" stroke="#ffffff" stroke-width="2.1"/>
+</svg>

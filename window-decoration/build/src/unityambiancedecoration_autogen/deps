@@ -1,65 +1,20 @@
 unityambiancedecoration_autogen/timestamp: \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/BuildConfig.h \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/unityambiancedecoration_autogen/moc_predefs.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.h \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BuildConfig.h.cmake \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.h \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CMakeLists.txt \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CustomTilingLayout.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ExceptionList.h \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettings.kcfgc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SettingsProvider.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.h \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc \
-	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.h \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc \
 	/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/unityambiance.json \
-	/usr/include/KDecoration3/KDecoration3/DecoratedWindow \
 	/usr/include/KDecoration3/KDecoration3/Decoration \
 	/usr/include/KDecoration3/KDecoration3/DecorationButton \
 	/usr/include/KDecoration3/KDecoration3/DecorationButtonGroup \
-	/usr/include/KDecoration3/kdecoration3/decoratedwindow.h \
 	/usr/include/KDecoration3/kdecoration3/decoration.h \
 	/usr/include/KDecoration3/kdecoration3/decorationbutton.h \
 	/usr/include/KDecoration3/kdecoration3/decorationbuttongroup.h \
@@ -67,8 +22,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/KDecoration3/kdecoration3/decorationshadow.h \
 	/usr/include/KDecoration3/kdecoration3/kdecoration3_export.h \
 	/usr/include/KF6/KConfig/kconfig_version.h \
-	/usr/include/KF6/KConfigCore/KConfigGroup \
-	/usr/include/KF6/KConfigCore/KSharedConfig \
 	/usr/include/KF6/KConfigCore/kconfig.h \
 	/usr/include/KF6/KConfigCore/kconfigbase.h \
 	/usr/include/KF6/KConfigCore/kconfigconversioncheck_p.h \
@@ -83,10 +36,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/KF6/KCoreAddons/kcoreaddons_version.h \
 	/usr/include/KF6/KCoreAddons/kpluginfactory.h \
 	/usr/include/KF6/KCoreAddons/kpluginmetadata.h \
-	/usr/include/KF6/KWindowSystem/KWindowSystem \
-	/usr/include/KF6/KWindowSystem/kwindowsystem.h \
-	/usr/include/KF6/KWindowSystem/kwindowsystem_export.h \
-	/usr/include/KF6/KWindowSystem/kwindowsystem_version.h \
 	/usr/include/alloca.h \
 	/usr/include/asm-generic/bitsperlong.h \
 	/usr/include/asm-generic/errno-base.h \
@@ -118,7 +67,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/c++/16/bits/charconv.h \
 	/usr/include/c++/16/bits/chrono.h \
 	/usr/include/c++/16/bits/chrono_io.h \
-	/usr/include/c++/16/bits/codecvt.h \
 	/usr/include/c++/16/bits/concept_check.h \
 	/usr/include/c++/16/bits/cpp_type_traits.h \
 	/usr/include/c++/16/bits/cxxabi_forced.h \
@@ -128,7 +76,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/c++/16/bits/exception.h \
 	/usr/include/c++/16/bits/exception_defines.h \
 	/usr/include/c++/16/bits/exception_ptr.h \
-	/usr/include/c++/16/bits/formatfwd.h \
 	/usr/include/c++/16/bits/functexcept.h \
 	/usr/include/c++/16/bits/functional_hash.h \
 	/usr/include/c++/16/bits/hash_bytes.h \
@@ -142,16 +89,12 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/c++/16/bits/list.tcc \
 	/usr/include/c++/16/bits/locale_classes.h \
 	/usr/include/c++/16/bits/locale_classes.tcc \
-	/usr/include/c++/16/bits/locale_conv.h \
 	/usr/include/c++/16/bits/locale_facets.h \
 	/usr/include/c++/16/bits/locale_facets.tcc \
-	/usr/include/c++/16/bits/locale_facets_nonio.h \
-	/usr/include/c++/16/bits/locale_facets_nonio.tcc \
 	/usr/include/c++/16/bits/localefwd.h \
 	/usr/include/c++/16/bits/max_size_type.h \
 	/usr/include/c++/16/bits/memory_resource.h \
 	/usr/include/c++/16/bits/memoryfwd.h \
-	/usr/include/c++/16/bits/monostate.h \
 	/usr/include/c++/16/bits/move.h \
 	/usr/include/c++/16/bits/nested_exception.h \
 	/usr/include/c++/16/bits/new_allocator.h \
@@ -212,8 +155,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/c++/16/bits/streambuf_iterator.h \
 	/usr/include/c++/16/bits/string_view.tcc \
 	/usr/include/c++/16/bits/stringfwd.h \
-	/usr/include/c++/16/bits/unicode-data.h \
-	/usr/include/c++/16/bits/unicode.h \
 	/usr/include/c++/16/bits/uniform_int_dist.h \
 	/usr/include/c++/16/bits/unique_ptr.h \
 	/usr/include/c++/16/bits/unordered_map.h \
@@ -260,23 +201,17 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/c++/16/iterator \
 	/usr/include/c++/16/limits \
 	/usr/include/c++/16/list \
-	/usr/include/c++/16/locale \
 	/usr/include/c++/16/map \
 	/usr/include/c++/16/memory \
 	/usr/include/c++/16/new \
-	/usr/include/c++/16/numbers \
 	/usr/include/c++/16/numeric \
 	/usr/include/c++/16/optional \
 	/usr/include/c++/16/ostream \
 	/usr/include/c++/16/pstl/execution_defs.h \
-	/usr/include/c++/16/pstl/glue_algorithm_defs.h \
-	/usr/include/c++/16/pstl/glue_memory_defs.h \
 	/usr/include/c++/16/pstl/glue_numeric_defs.h \
 	/usr/include/c++/16/pstl/pstl_config.h \
-	/usr/include/c++/16/ranges \
 	/usr/include/c++/16/ratio \
 	/usr/include/c++/16/set \
-	/usr/include/c++/16/span \
 	/usr/include/c++/16/sstream \
 	/usr/include/c++/16/stdexcept \
 	/usr/include/c++/16/streambuf \
@@ -309,7 +244,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/errno.h \
 	/usr/include/features-time64.h \
 	/usr/include/features.h \
-	/usr/include/libintl.h \
 	/usr/include/limits.h \
 	/usr/include/linux/errno.h \
 	/usr/include/linux/limits.h \
@@ -405,30 +339,20 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/c++/16/bits/error_constants.h \
 	/usr/include/x86_64-linux-gnu/c++/16/bits/gthr-default.h \
 	/usr/include/x86_64-linux-gnu/c++/16/bits/gthr.h \
-	/usr/include/x86_64-linux-gnu/c++/16/bits/messages_members.h \
 	/usr/include/x86_64-linux-gnu/c++/16/bits/os_defines.h \
-	/usr/include/x86_64-linux-gnu/c++/16/bits/time_members.h \
 	/usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
 	/usr/include/x86_64-linux-gnu/gnu/stubs.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QCoreApplication \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QCryptographicHash \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QDate \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QDebug \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QElapsedTimer \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QEvent \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QExplicitlySharedDataPointer \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QFileSystemWatcher \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QHash \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QIODevice \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonArray \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonDocument \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonObject \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QList \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QMap \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QMargins \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QMarginsF \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaMethod \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaProperty \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaType \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QObject \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QPoint \
@@ -436,7 +360,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QPointer \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QRect \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QRectF \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QScopedValueRollback \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QSet \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QSharedDataPointer \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QSharedPointer \
@@ -445,15 +368,12 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QStandardPaths \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QString \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QStringList \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QStringMatcher \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QTimer \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QUrl \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QUuid \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QVariant \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QVariantAnimation \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/QVariantMap \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QVector \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/Qt \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QtGlobal \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/q17memory.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/q20functional.h \
@@ -499,7 +419,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreapplication.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreapplication_platform.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreevent.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qcryptographichash.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qdarwinhelpers.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qdatastream.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qdatetime.h \
@@ -510,7 +429,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qendian.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qeventloop.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qexceptionhandling.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qfilesystemwatcher.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qflags.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qfloat16.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qforeach.h \
@@ -525,7 +443,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qiodevicebase.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qiterable.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qiterator.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonarray.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsondocument.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonobject.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonparseerror.h \
@@ -540,7 +457,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qmargins.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qmath.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetacontainer.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetaobject.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetatype.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qminmax.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qnamespace.h \
@@ -559,7 +475,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qrefcount.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qregularexpression.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedpointer.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedvaluerollback.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopeguard.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qset.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qshareddata.h \
@@ -596,7 +511,6 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtextstream.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtformat_impl.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtimer.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtimezone.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtmetamacros.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtnoop.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qtpreprocessorsupport.h \
@@ -612,33 +526,25 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/quuid.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariant.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantanimation.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantmap.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qvarlengtharray.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qvector.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qversiontagging.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qxptype_traits.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qyieldcpu.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusConnection \
 	/usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusServiceWatcher \
-	/usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusconnection.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusservicewatcher.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusexports.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusglobal.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QAction \
-	/usr/include/x86_64-linux-gnu/qt6/QtGui/QActionGroup \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QColor \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QFont \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QHoverEvent \
-	/usr/include/x86_64-linux-gnu/qt6/QtGui/QIcon \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QImage \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QMouseEvent \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QPainterPath \
-	/usr/include/x86_64-linux-gnu/qt6/QtGui/QPalette \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QTransform \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/QWheelEvent \
-	/usr/include/x86_64-linux-gnu/qt6/QtGui/QWidgetList \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qaction.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtGui/qactiongroup.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qbitmap.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qbrush.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qcolor.h \
@@ -680,32 +586,12 @@ unityambiancedecoration_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qvector2d.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qvectornd.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtGui/qwindowdefs.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetwork-config.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetworkexports.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetworkglobal.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/QJSEngine \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/QQmlProperty \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsengine.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsmanagedvalue.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsnumbercoercion.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsprimitivevalue.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsvalue.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qqmldebug.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qqmlproperty.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qqmlregistration.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qtqml-config.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qtqmlexports.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQml/qtqmlglobal.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtQmlIntegration/qqmlintegration.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/QLineEdit \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMenu \
-	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/QToolButton \
-	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qabstractbutton.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qframe.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qlineedit.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qmenu.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qsizepolicy.h \
-	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtoolbutton.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtwidgets-config.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtwidgetsexports.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtwidgetsglobal.h \

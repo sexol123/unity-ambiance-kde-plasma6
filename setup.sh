@@ -14,8 +14,10 @@ usage() {
 Usage: ./setup.sh [setup options] [install.sh options...]
 
 Examples:
-  ./setup.sh --install-deps --apply dark --layout unity-classic --lim
-  ./setup.sh --apply dark --layout unity-classic --lim
+  ./setup.sh --install-deps --apply dark --lim
+  ./setup.sh --apply dark --style classic --unity-workspaces --lim
+  ./setup.sh --apply dark --accent blue --lim
+  ./setup.sh --apply dark --layout unity-classic --unity-workspaces --lim
   ./setup.sh --apply light --layout ambiance-modern
   ./setup.sh --print-deps --lim
   ./setup.sh --uninstall-system-lim
@@ -181,6 +183,7 @@ if [[ "$uninstall_system_lim" -eq 1 ]]; then
   printf '==> Removing project-owned Unity Ambiance decoration plugins from %s\n' "$sys_qt_plugins" >&2
   sudo rm -f -- \
     "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" \
+    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" \
     "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   printf '==> Done. System Material decoration was left untouched.\n' >&2
   exit 0
@@ -282,6 +285,10 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
   if [[ -n "$sys_qt_plugins" ]]; then
     printf '==> Installing project-owned Unity Ambiance decoration into %s (required for Wayland kwin_wayland cap_sys_nice)\n' "$sys_qt_plugins" >&2
     sudo install -Dm644 "$plugin_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+    flat_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+    if [[ -f "$flat_so" ]]; then
+      sudo install -Dm644 "$flat_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+    fi
     sudo install -Dm644 "$kcm_so" "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   else
     printf 'WARNING: Could not detect system Qt6 plugin directory; falling back to user-local plugin path only.\n' >&2

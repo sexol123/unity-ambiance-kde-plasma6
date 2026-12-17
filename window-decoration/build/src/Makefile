@@ -85,16 +85,6 @@ package_source:
 package_source/fast: package_source
 .PHONY : package_source/fast
 
-# Special rule for the target test
-test:
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running tests..."
-	/usr/bin/ctest $(ARGS)
-.PHONY : test
-
-# Special rule for the target test
-test/fast: test
-.PHONY : test/fast
-
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
@@ -206,6 +196,20 @@ unityambiance_keystate/fast:
 .PHONY : unityambiance_keystate/fast
 
 # Convenience name for target.
+src/CMakeFiles/unityambiancedecoration_common.dir/rule:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_common.dir/rule
+.PHONY : src/CMakeFiles/unityambiancedecoration_common.dir/rule
+
+# Convenience name for target.
+unityambiancedecoration_common: src/CMakeFiles/unityambiancedecoration_common.dir/rule
+.PHONY : unityambiancedecoration_common
+
+# fast build rule for target.
+unityambiancedecoration_common/fast:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/build
+.PHONY : unityambiancedecoration_common/fast
+
+# Convenience name for target.
 src/CMakeFiles/unityambiancedecoration.dir/rule:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration.dir/rule
 .PHONY : src/CMakeFiles/unityambiancedecoration.dir/rule
@@ -218,6 +222,20 @@ unityambiancedecoration: src/CMakeFiles/unityambiancedecoration.dir/rule
 unityambiancedecoration/fast:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/build
 .PHONY : unityambiancedecoration/fast
+
+# Convenience name for target.
+src/CMakeFiles/unityambiancedecoration_flat.dir/rule:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_flat.dir/rule
+.PHONY : src/CMakeFiles/unityambiancedecoration_flat.dir/rule
+
+# Convenience name for target.
+unityambiancedecoration_flat: src/CMakeFiles/unityambiancedecoration_flat.dir/rule
+.PHONY : unityambiancedecoration_flat
+
+# fast build rule for target.
+unityambiancedecoration_flat/fast:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/build
+.PHONY : unityambiancedecoration_flat/fast
 
 # Convenience name for target.
 src/CMakeFiles/unityambiancedecoration_core.dir/rule:
@@ -262,6 +280,34 @@ unityambiance_keystate_autogen/fast:
 .PHONY : unityambiance_keystate_autogen/fast
 
 # Convenience name for target.
+src/CMakeFiles/unityambiancedecoration_common_autogen_timestamp_deps.dir/rule:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_common_autogen_timestamp_deps.dir/rule
+.PHONY : src/CMakeFiles/unityambiancedecoration_common_autogen_timestamp_deps.dir/rule
+
+# Convenience name for target.
+unityambiancedecoration_common_autogen_timestamp_deps: src/CMakeFiles/unityambiancedecoration_common_autogen_timestamp_deps.dir/rule
+.PHONY : unityambiancedecoration_common_autogen_timestamp_deps
+
+# fast build rule for target.
+unityambiancedecoration_common_autogen_timestamp_deps/fast:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common_autogen_timestamp_deps.dir/build.make src/CMakeFiles/unityambiancedecoration_common_autogen_timestamp_deps.dir/build
+.PHONY : unityambiancedecoration_common_autogen_timestamp_deps/fast
+
+# Convenience name for target.
+src/CMakeFiles/unityambiancedecoration_common_autogen.dir/rule:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_common_autogen.dir/rule
+.PHONY : src/CMakeFiles/unityambiancedecoration_common_autogen.dir/rule
+
+# Convenience name for target.
+unityambiancedecoration_common_autogen: src/CMakeFiles/unityambiancedecoration_common_autogen.dir/rule
+.PHONY : unityambiancedecoration_common_autogen
+
+# fast build rule for target.
+unityambiancedecoration_common_autogen/fast:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common_autogen.dir/build.make src/CMakeFiles/unityambiancedecoration_common_autogen.dir/build
+.PHONY : unityambiancedecoration_common_autogen/fast
+
+# Convenience name for target.
 src/CMakeFiles/unityambiancedecoration_autogen_timestamp_deps.dir/rule:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_autogen_timestamp_deps.dir/rule
 .PHONY : src/CMakeFiles/unityambiancedecoration_autogen_timestamp_deps.dir/rule
@@ -288,6 +334,34 @@ unityambiancedecoration_autogen: src/CMakeFiles/unityambiancedecoration_autogen.
 unityambiancedecoration_autogen/fast:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_autogen.dir/build.make src/CMakeFiles/unityambiancedecoration_autogen.dir/build
 .PHONY : unityambiancedecoration_autogen/fast
+
+# Convenience name for target.
+src/CMakeFiles/unityambiancedecoration_flat_autogen_timestamp_deps.dir/rule:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_flat_autogen_timestamp_deps.dir/rule
+.PHONY : src/CMakeFiles/unityambiancedecoration_flat_autogen_timestamp_deps.dir/rule
+
+# Convenience name for target.
+unityambiancedecoration_flat_autogen_timestamp_deps: src/CMakeFiles/unityambiancedecoration_flat_autogen_timestamp_deps.dir/rule
+.PHONY : unityambiancedecoration_flat_autogen_timestamp_deps
+
+# fast build rule for target.
+unityambiancedecoration_flat_autogen_timestamp_deps/fast:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat_autogen_timestamp_deps.dir/build.make src/CMakeFiles/unityambiancedecoration_flat_autogen_timestamp_deps.dir/build
+.PHONY : unityambiancedecoration_flat_autogen_timestamp_deps/fast
+
+# Convenience name for target.
+src/CMakeFiles/unityambiancedecoration_flat_autogen.dir/rule:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/CMakeFiles/unityambiancedecoration_flat_autogen.dir/rule
+.PHONY : src/CMakeFiles/unityambiancedecoration_flat_autogen.dir/rule
+
+# Convenience name for target.
+unityambiancedecoration_flat_autogen: src/CMakeFiles/unityambiancedecoration_flat_autogen.dir/rule
+.PHONY : unityambiancedecoration_flat_autogen
+
+# fast build rule for target.
+unityambiancedecoration_flat_autogen/fast:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat_autogen.dir/build.make src/CMakeFiles/unityambiancedecoration_flat_autogen.dir/build
+.PHONY : unityambiancedecoration_flat_autogen/fast
 
 # Convenience name for target.
 src/CMakeFiles/unityambiancedecoration_core_autogen_timestamp_deps.dir/rule:
@@ -322,7 +396,7 @@ AltKeyMonitor.o: AltKeyMonitor.cc.o
 
 # target to build an object file
 AltKeyMonitor.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AltKeyMonitor.cc.o
 .PHONY : AltKeyMonitor.cc.o
 
 AltKeyMonitor.i: AltKeyMonitor.cc.i
@@ -330,7 +404,7 @@ AltKeyMonitor.i: AltKeyMonitor.cc.i
 
 # target to preprocess a source file
 AltKeyMonitor.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AltKeyMonitor.cc.i
 .PHONY : AltKeyMonitor.cc.i
 
 AltKeyMonitor.s: AltKeyMonitor.cc.s
@@ -338,7 +412,7 @@ AltKeyMonitor.s: AltKeyMonitor.cc.s
 
 # target to generate assembly for a file
 AltKeyMonitor.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AltKeyMonitor.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AltKeyMonitor.cc.s
 .PHONY : AltKeyMonitor.cc.s
 
 AppMenuButton.o: AppMenuButton.cc.o
@@ -346,7 +420,7 @@ AppMenuButton.o: AppMenuButton.cc.o
 
 # target to build an object file
 AppMenuButton.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButton.cc.o
 .PHONY : AppMenuButton.cc.o
 
 AppMenuButton.i: AppMenuButton.cc.i
@@ -354,7 +428,7 @@ AppMenuButton.i: AppMenuButton.cc.i
 
 # target to preprocess a source file
 AppMenuButton.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButton.cc.i
 .PHONY : AppMenuButton.cc.i
 
 AppMenuButton.s: AppMenuButton.cc.s
@@ -362,7 +436,7 @@ AppMenuButton.s: AppMenuButton.cc.s
 
 # target to generate assembly for a file
 AppMenuButton.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuButton.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButton.cc.s
 .PHONY : AppMenuButton.cc.s
 
 AppMenuButtonGroup.o: AppMenuButtonGroup.cc.o
@@ -370,7 +444,7 @@ AppMenuButtonGroup.o: AppMenuButtonGroup.cc.o
 
 # target to build an object file
 AppMenuButtonGroup.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButtonGroup.cc.o
 .PHONY : AppMenuButtonGroup.cc.o
 
 AppMenuButtonGroup.i: AppMenuButtonGroup.cc.i
@@ -378,7 +452,7 @@ AppMenuButtonGroup.i: AppMenuButtonGroup.cc.i
 
 # target to preprocess a source file
 AppMenuButtonGroup.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButtonGroup.cc.i
 .PHONY : AppMenuButtonGroup.cc.i
 
 AppMenuButtonGroup.s: AppMenuButtonGroup.cc.s
@@ -386,7 +460,7 @@ AppMenuButtonGroup.s: AppMenuButtonGroup.cc.s
 
 # target to generate assembly for a file
 AppMenuButtonGroup.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuButtonGroup.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuButtonGroup.cc.s
 .PHONY : AppMenuButtonGroup.cc.s
 
 AppMenuModel.o: AppMenuModel.cc.o
@@ -394,7 +468,7 @@ AppMenuModel.o: AppMenuModel.cc.o
 
 # target to build an object file
 AppMenuModel.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuModel.cc.o
 .PHONY : AppMenuModel.cc.o
 
 AppMenuModel.i: AppMenuModel.cc.i
@@ -402,7 +476,7 @@ AppMenuModel.i: AppMenuModel.cc.i
 
 # target to preprocess a source file
 AppMenuModel.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuModel.cc.i
 .PHONY : AppMenuModel.cc.i
 
 AppMenuModel.s: AppMenuModel.cc.s
@@ -410,7 +484,7 @@ AppMenuModel.s: AppMenuModel.cc.s
 
 # target to generate assembly for a file
 AppMenuModel.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuModel.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuModel.cc.s
 .PHONY : AppMenuModel.cc.s
 
 AppMenuSearch.o: AppMenuSearch.cc.o
@@ -418,7 +492,7 @@ AppMenuSearch.o: AppMenuSearch.cc.o
 
 # target to build an object file
 AppMenuSearch.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearch.cc.o
 .PHONY : AppMenuSearch.cc.o
 
 AppMenuSearch.i: AppMenuSearch.cc.i
@@ -426,7 +500,7 @@ AppMenuSearch.i: AppMenuSearch.cc.i
 
 # target to preprocess a source file
 AppMenuSearch.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearch.cc.i
 .PHONY : AppMenuSearch.cc.i
 
 AppMenuSearch.s: AppMenuSearch.cc.s
@@ -434,7 +508,7 @@ AppMenuSearch.s: AppMenuSearch.cc.s
 
 # target to generate assembly for a file
 AppMenuSearch.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearch.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearch.cc.s
 .PHONY : AppMenuSearch.cc.s
 
 AppMenuSearchMatching.o: AppMenuSearchMatching.cc.o
@@ -442,7 +516,7 @@ AppMenuSearchMatching.o: AppMenuSearchMatching.cc.o
 
 # target to build an object file
 AppMenuSearchMatching.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearchMatching.cc.o
 .PHONY : AppMenuSearchMatching.cc.o
 
 AppMenuSearchMatching.i: AppMenuSearchMatching.cc.i
@@ -450,7 +524,7 @@ AppMenuSearchMatching.i: AppMenuSearchMatching.cc.i
 
 # target to preprocess a source file
 AppMenuSearchMatching.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearchMatching.cc.i
 .PHONY : AppMenuSearchMatching.cc.i
 
 AppMenuSearchMatching.s: AppMenuSearchMatching.cc.s
@@ -458,7 +532,7 @@ AppMenuSearchMatching.s: AppMenuSearchMatching.cc.s
 
 # target to generate assembly for a file
 AppMenuSearchMatching.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/AppMenuSearchMatching.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/AppMenuSearchMatching.cc.s
 .PHONY : AppMenuSearchMatching.cc.s
 
 BoxShadowHelper.o: BoxShadowHelper.cc.o
@@ -466,7 +540,7 @@ BoxShadowHelper.o: BoxShadowHelper.cc.o
 
 # target to build an object file
 BoxShadowHelper.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/BoxShadowHelper.cc.o
 .PHONY : BoxShadowHelper.cc.o
 
 BoxShadowHelper.i: BoxShadowHelper.cc.i
@@ -474,7 +548,7 @@ BoxShadowHelper.i: BoxShadowHelper.cc.i
 
 # target to preprocess a source file
 BoxShadowHelper.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/BoxShadowHelper.cc.i
 .PHONY : BoxShadowHelper.cc.i
 
 BoxShadowHelper.s: BoxShadowHelper.cc.s
@@ -482,7 +556,7 @@ BoxShadowHelper.s: BoxShadowHelper.cc.s
 
 # target to generate assembly for a file
 BoxShadowHelper.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/BoxShadowHelper.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/BoxShadowHelper.cc.s
 .PHONY : BoxShadowHelper.cc.s
 
 Button.o: Button.cc.o
@@ -490,7 +564,7 @@ Button.o: Button.cc.o
 
 # target to build an object file
 Button.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/Button.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/Button.cc.o
 .PHONY : Button.cc.o
 
 Button.i: Button.cc.i
@@ -498,7 +572,7 @@ Button.i: Button.cc.i
 
 # target to preprocess a source file
 Button.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/Button.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/Button.cc.i
 .PHONY : Button.cc.i
 
 Button.s: Button.cc.s
@@ -506,7 +580,7 @@ Button.s: Button.cc.s
 
 # target to generate assembly for a file
 Button.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/Button.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/Button.cc.s
 .PHONY : Button.cc.s
 
 ButtonBackground.o: ButtonBackground.cc.o
@@ -514,7 +588,7 @@ ButtonBackground.o: ButtonBackground.cc.o
 
 # target to build an object file
 ButtonBackground.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/ButtonBackground.cc.o
 .PHONY : ButtonBackground.cc.o
 
 ButtonBackground.i: ButtonBackground.cc.i
@@ -522,7 +596,7 @@ ButtonBackground.i: ButtonBackground.cc.i
 
 # target to preprocess a source file
 ButtonBackground.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/ButtonBackground.cc.i
 .PHONY : ButtonBackground.cc.i
 
 ButtonBackground.s: ButtonBackground.cc.s
@@ -530,7 +604,7 @@ ButtonBackground.s: ButtonBackground.cc.s
 
 # target to generate assembly for a file
 ButtonBackground.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/ButtonBackground.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/ButtonBackground.cc.s
 .PHONY : ButtonBackground.cc.s
 
 Decoration.o: Decoration.cc.o
@@ -538,7 +612,7 @@ Decoration.o: Decoration.cc.o
 
 # target to build an object file
 Decoration.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/Decoration.cc.o
 .PHONY : Decoration.cc.o
 
 Decoration.i: Decoration.cc.i
@@ -546,7 +620,7 @@ Decoration.i: Decoration.cc.i
 
 # target to preprocess a source file
 Decoration.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/Decoration.cc.i
 .PHONY : Decoration.cc.i
 
 Decoration.s: Decoration.cc.s
@@ -554,7 +628,7 @@ Decoration.s: Decoration.cc.s
 
 # target to generate assembly for a file
 Decoration.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/Decoration.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/Decoration.cc.s
 .PHONY : Decoration.cc.s
 
 DrawHelper.o: DrawHelper.cc.o
@@ -562,7 +636,7 @@ DrawHelper.o: DrawHelper.cc.o
 
 # target to build an object file
 DrawHelper.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/DrawHelper.cc.o
 .PHONY : DrawHelper.cc.o
 
 DrawHelper.i: DrawHelper.cc.i
@@ -570,7 +644,7 @@ DrawHelper.i: DrawHelper.cc.i
 
 # target to preprocess a source file
 DrawHelper.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/DrawHelper.cc.i
 .PHONY : DrawHelper.cc.i
 
 DrawHelper.s: DrawHelper.cc.s
@@ -578,7 +652,7 @@ DrawHelper.s: DrawHelper.cc.s
 
 # target to generate assembly for a file
 DrawHelper.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/DrawHelper.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/DrawHelper.cc.s
 .PHONY : DrawHelper.cc.s
 
 ExceptionList.o: ExceptionList.cc.o
@@ -610,7 +684,7 @@ InternalSettings.o: InternalSettings.cpp.o
 
 # target to build an object file
 InternalSettings.cpp.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/InternalSettings.cpp.o
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_core.dir/build.make src/CMakeFiles/unityambiancedecoration_core.dir/InternalSettings.cpp.o
 .PHONY : InternalSettings.cpp.o
 
@@ -619,7 +693,7 @@ InternalSettings.i: InternalSettings.cpp.i
 
 # target to preprocess a source file
 InternalSettings.cpp.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/InternalSettings.cpp.i
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_core.dir/build.make src/CMakeFiles/unityambiancedecoration_core.dir/InternalSettings.cpp.i
 .PHONY : InternalSettings.cpp.i
 
@@ -628,7 +702,7 @@ InternalSettings.s: InternalSettings.cpp.s
 
 # target to generate assembly for a file
 InternalSettings.cpp.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/InternalSettings.cpp.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/InternalSettings.cpp.s
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_core.dir/build.make src/CMakeFiles/unityambiancedecoration_core.dir/InternalSettings.cpp.s
 .PHONY : InternalSettings.cpp.s
 
@@ -637,7 +711,7 @@ LongPressAction.o: LongPressAction.cc.o
 
 # target to build an object file
 LongPressAction.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/LongPressAction.cc.o
 .PHONY : LongPressAction.cc.o
 
 LongPressAction.i: LongPressAction.cc.i
@@ -645,7 +719,7 @@ LongPressAction.i: LongPressAction.cc.i
 
 # target to preprocess a source file
 LongPressAction.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/LongPressAction.cc.i
 .PHONY : LongPressAction.cc.i
 
 LongPressAction.s: LongPressAction.cc.s
@@ -653,7 +727,7 @@ LongPressAction.s: LongPressAction.cc.s
 
 # target to generate assembly for a file
 LongPressAction.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/LongPressAction.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/LongPressAction.cc.s
 .PHONY : LongPressAction.cc.s
 
 MenuMnemonics.o: MenuMnemonics.cc.o
@@ -661,7 +735,7 @@ MenuMnemonics.o: MenuMnemonics.cc.o
 
 # target to build an object file
 MenuMnemonics.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/MenuMnemonics.cc.o
 .PHONY : MenuMnemonics.cc.o
 
 MenuMnemonics.i: MenuMnemonics.cc.i
@@ -669,7 +743,7 @@ MenuMnemonics.i: MenuMnemonics.cc.i
 
 # target to preprocess a source file
 MenuMnemonics.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/MenuMnemonics.cc.i
 .PHONY : MenuMnemonics.cc.i
 
 MenuMnemonics.s: MenuMnemonics.cc.s
@@ -677,7 +751,7 @@ MenuMnemonics.s: MenuMnemonics.cc.s
 
 # target to generate assembly for a file
 MenuMnemonics.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/MenuMnemonics.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/MenuMnemonics.cc.s
 .PHONY : MenuMnemonics.cc.s
 
 MenuOverflowButton.o: MenuOverflowButton.cc.o
@@ -685,7 +759,7 @@ MenuOverflowButton.o: MenuOverflowButton.cc.o
 
 # target to build an object file
 MenuOverflowButton.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/MenuOverflowButton.cc.o
 .PHONY : MenuOverflowButton.cc.o
 
 MenuOverflowButton.i: MenuOverflowButton.cc.i
@@ -693,7 +767,7 @@ MenuOverflowButton.i: MenuOverflowButton.cc.i
 
 # target to preprocess a source file
 MenuOverflowButton.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/MenuOverflowButton.cc.i
 .PHONY : MenuOverflowButton.cc.i
 
 MenuOverflowButton.s: MenuOverflowButton.cc.s
@@ -701,7 +775,7 @@ MenuOverflowButton.s: MenuOverflowButton.cc.s
 
 # target to generate assembly for a file
 MenuOverflowButton.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/MenuOverflowButton.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/MenuOverflowButton.cc.s
 .PHONY : MenuOverflowButton.cc.s
 
 NavigableMenu.o: NavigableMenu.cc.o
@@ -709,7 +783,7 @@ NavigableMenu.o: NavigableMenu.cc.o
 
 # target to build an object file
 NavigableMenu.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/NavigableMenu.cc.o
 .PHONY : NavigableMenu.cc.o
 
 NavigableMenu.i: NavigableMenu.cc.i
@@ -717,7 +791,7 @@ NavigableMenu.i: NavigableMenu.cc.i
 
 # target to preprocess a source file
 NavigableMenu.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/NavigableMenu.cc.i
 .PHONY : NavigableMenu.cc.i
 
 NavigableMenu.s: NavigableMenu.cc.s
@@ -725,7 +799,7 @@ NavigableMenu.s: NavigableMenu.cc.s
 
 # target to generate assembly for a file
 NavigableMenu.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/NavigableMenu.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/NavigableMenu.cc.s
 .PHONY : NavigableMenu.cc.s
 
 PixelSnapper.o: PixelSnapper.cc.o
@@ -733,7 +807,7 @@ PixelSnapper.o: PixelSnapper.cc.o
 
 # target to build an object file
 PixelSnapper.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/PixelSnapper.cc.o
 .PHONY : PixelSnapper.cc.o
 
 PixelSnapper.i: PixelSnapper.cc.i
@@ -741,7 +815,7 @@ PixelSnapper.i: PixelSnapper.cc.i
 
 # target to preprocess a source file
 PixelSnapper.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/PixelSnapper.cc.i
 .PHONY : PixelSnapper.cc.i
 
 PixelSnapper.s: PixelSnapper.cc.s
@@ -749,7 +823,7 @@ PixelSnapper.s: PixelSnapper.cc.s
 
 # target to generate assembly for a file
 PixelSnapper.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/PixelSnapper.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/PixelSnapper.cc.s
 .PHONY : PixelSnapper.cc.s
 
 SearchButton.o: SearchButton.cc.o
@@ -757,7 +831,7 @@ SearchButton.o: SearchButton.cc.o
 
 # target to build an object file
 SearchButton.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/SearchButton.cc.o
 .PHONY : SearchButton.cc.o
 
 SearchButton.i: SearchButton.cc.i
@@ -765,7 +839,7 @@ SearchButton.i: SearchButton.cc.i
 
 # target to preprocess a source file
 SearchButton.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/SearchButton.cc.i
 .PHONY : SearchButton.cc.i
 
 SearchButton.s: SearchButton.cc.s
@@ -773,7 +847,7 @@ SearchButton.s: SearchButton.cc.s
 
 # target to generate assembly for a file
 SearchButton.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/SearchButton.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/SearchButton.cc.s
 .PHONY : SearchButton.cc.s
 
 SettingsProvider.o: SettingsProvider.cc.o
@@ -805,7 +879,7 @@ TextButton.o: TextButton.cc.o
 
 # target to build an object file
 TextButton.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TextButton.cc.o
 .PHONY : TextButton.cc.o
 
 TextButton.i: TextButton.cc.i
@@ -813,7 +887,7 @@ TextButton.i: TextButton.cc.i
 
 # target to preprocess a source file
 TextButton.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TextButton.cc.i
 .PHONY : TextButton.cc.i
 
 TextButton.s: TextButton.cc.s
@@ -821,7 +895,7 @@ TextButton.s: TextButton.cc.s
 
 # target to generate assembly for a file
 TextButton.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TextButton.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TextButton.cc.s
 .PHONY : TextButton.cc.s
 
 TilingController.o: TilingController.cc.o
@@ -829,7 +903,7 @@ TilingController.o: TilingController.cc.o
 
 # target to build an object file
 TilingController.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingController.cc.o
 .PHONY : TilingController.cc.o
 
 TilingController.i: TilingController.cc.i
@@ -837,7 +911,7 @@ TilingController.i: TilingController.cc.i
 
 # target to preprocess a source file
 TilingController.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingController.cc.i
 .PHONY : TilingController.cc.i
 
 TilingController.s: TilingController.cc.s
@@ -845,7 +919,7 @@ TilingController.s: TilingController.cc.s
 
 # target to generate assembly for a file
 TilingController.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingController.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingController.cc.s
 .PHONY : TilingController.cc.s
 
 TilingPopup.o: TilingPopup.cc.o
@@ -853,7 +927,7 @@ TilingPopup.o: TilingPopup.cc.o
 
 # target to build an object file
 TilingPopup.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingPopup.cc.o
 .PHONY : TilingPopup.cc.o
 
 TilingPopup.i: TilingPopup.cc.i
@@ -861,7 +935,7 @@ TilingPopup.i: TilingPopup.cc.i
 
 # target to preprocess a source file
 TilingPopup.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingPopup.cc.i
 .PHONY : TilingPopup.cc.i
 
 TilingPopup.s: TilingPopup.cc.s
@@ -869,7 +943,7 @@ TilingPopup.s: TilingPopup.cc.s
 
 # target to generate assembly for a file
 TilingPopup.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingPopup.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingPopup.cc.s
 .PHONY : TilingPopup.cc.s
 
 TilingZoneButton.o: TilingZoneButton.cc.o
@@ -877,7 +951,7 @@ TilingZoneButton.o: TilingZoneButton.cc.o
 
 # target to build an object file
 TilingZoneButton.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingZoneButton.cc.o
 .PHONY : TilingZoneButton.cc.o
 
 TilingZoneButton.i: TilingZoneButton.cc.i
@@ -885,7 +959,7 @@ TilingZoneButton.i: TilingZoneButton.cc.i
 
 # target to preprocess a source file
 TilingZoneButton.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingZoneButton.cc.i
 .PHONY : TilingZoneButton.cc.i
 
 TilingZoneButton.s: TilingZoneButton.cc.s
@@ -893,7 +967,7 @@ TilingZoneButton.s: TilingZoneButton.cc.s
 
 # target to generate assembly for a file
 TilingZoneButton.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/TilingZoneButton.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/TilingZoneButton.cc.s
 .PHONY : TilingZoneButton.cc.s
 
 WindowState.o: WindowState.cc.o
@@ -901,7 +975,7 @@ WindowState.o: WindowState.cc.o
 
 # target to build an object file
 WindowState.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/WindowState.cc.o
 .PHONY : WindowState.cc.o
 
 WindowState.i: WindowState.cc.i
@@ -909,7 +983,7 @@ WindowState.i: WindowState.cc.i
 
 # target to preprocess a source file
 WindowState.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/WindowState.cc.i
 .PHONY : WindowState.cc.i
 
 WindowState.s: WindowState.cc.s
@@ -917,7 +991,7 @@ WindowState.s: WindowState.cc.s
 
 # target to generate assembly for a file
 WindowState.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/WindowState.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/WindowState.cc.s
 .PHONY : WindowState.cc.s
 
 WindowStateScope.o: WindowStateScope.cc.o
@@ -925,7 +999,7 @@ WindowStateScope.o: WindowStateScope.cc.o
 
 # target to build an object file
 WindowStateScope.cc.o:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.o
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/WindowStateScope.cc.o
 .PHONY : WindowStateScope.cc.o
 
 WindowStateScope.i: WindowStateScope.cc.i
@@ -933,7 +1007,7 @@ WindowStateScope.i: WindowStateScope.cc.i
 
 # target to preprocess a source file
 WindowStateScope.cc.i:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.i
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/WindowStateScope.cc.i
 .PHONY : WindowStateScope.cc.i
 
 WindowStateScope.s: WindowStateScope.cc.s
@@ -941,7 +1015,7 @@ WindowStateScope.s: WindowStateScope.cc.s
 
 # target to generate assembly for a file
 WindowStateScope.cc.s:
-	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/WindowStateScope.cc.s
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/WindowStateScope.cc.s
 .PHONY : WindowStateScope.cc.s
 
 plugin.o: plugin.cc.o
@@ -967,6 +1041,30 @@ plugin.s: plugin.cc.s
 plugin.cc.s:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/plugin.cc.s
 .PHONY : plugin.cc.s
+
+plugin_flat.o: plugin_flat.cc.o
+.PHONY : plugin_flat.o
+
+# target to build an object file
+plugin_flat.cc.o:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/plugin_flat.cc.o
+.PHONY : plugin_flat.cc.o
+
+plugin_flat.i: plugin_flat.cc.i
+.PHONY : plugin_flat.i
+
+# target to preprocess a source file
+plugin_flat.cc.i:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/plugin_flat.cc.i
+.PHONY : plugin_flat.cc.i
+
+plugin_flat.s: plugin_flat.cc.s
+.PHONY : plugin_flat.s
+
+# target to generate assembly for a file
+plugin_flat.cc.s:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/plugin_flat.cc.s
+.PHONY : plugin_flat.cc.s
 
 unityambiance_keystate_autogen/mocs_compilation.o: unityambiance_keystate_autogen/mocs_compilation.cpp.o
 .PHONY : unityambiance_keystate_autogen/mocs_compilation.o
@@ -1016,6 +1114,30 @@ unityambiancedecoration_autogen/mocs_compilation.cpp.s:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration.dir/build.make src/CMakeFiles/unityambiancedecoration.dir/unityambiancedecoration_autogen/mocs_compilation.cpp.s
 .PHONY : unityambiancedecoration_autogen/mocs_compilation.cpp.s
 
+unityambiancedecoration_common_autogen/mocs_compilation.o: unityambiancedecoration_common_autogen/mocs_compilation.cpp.o
+.PHONY : unityambiancedecoration_common_autogen/mocs_compilation.o
+
+# target to build an object file
+unityambiancedecoration_common_autogen/mocs_compilation.cpp.o:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/unityambiancedecoration_common_autogen/mocs_compilation.cpp.o
+.PHONY : unityambiancedecoration_common_autogen/mocs_compilation.cpp.o
+
+unityambiancedecoration_common_autogen/mocs_compilation.i: unityambiancedecoration_common_autogen/mocs_compilation.cpp.i
+.PHONY : unityambiancedecoration_common_autogen/mocs_compilation.i
+
+# target to preprocess a source file
+unityambiancedecoration_common_autogen/mocs_compilation.cpp.i:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/unityambiancedecoration_common_autogen/mocs_compilation.cpp.i
+.PHONY : unityambiancedecoration_common_autogen/mocs_compilation.cpp.i
+
+unityambiancedecoration_common_autogen/mocs_compilation.s: unityambiancedecoration_common_autogen/mocs_compilation.cpp.s
+.PHONY : unityambiancedecoration_common_autogen/mocs_compilation.s
+
+# target to generate assembly for a file
+unityambiancedecoration_common_autogen/mocs_compilation.cpp.s:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_common.dir/build.make src/CMakeFiles/unityambiancedecoration_common.dir/unityambiancedecoration_common_autogen/mocs_compilation.cpp.s
+.PHONY : unityambiancedecoration_common_autogen/mocs_compilation.cpp.s
+
 unityambiancedecoration_core_autogen/mocs_compilation.o: unityambiancedecoration_core_autogen/mocs_compilation.cpp.o
 .PHONY : unityambiancedecoration_core_autogen/mocs_compilation.o
 
@@ -1039,6 +1161,30 @@ unityambiancedecoration_core_autogen/mocs_compilation.s: unityambiancedecoration
 unityambiancedecoration_core_autogen/mocs_compilation.cpp.s:
 	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_core.dir/build.make src/CMakeFiles/unityambiancedecoration_core.dir/unityambiancedecoration_core_autogen/mocs_compilation.cpp.s
 .PHONY : unityambiancedecoration_core_autogen/mocs_compilation.cpp.s
+
+unityambiancedecoration_flat_autogen/mocs_compilation.o: unityambiancedecoration_flat_autogen/mocs_compilation.cpp.o
+.PHONY : unityambiancedecoration_flat_autogen/mocs_compilation.o
+
+# target to build an object file
+unityambiancedecoration_flat_autogen/mocs_compilation.cpp.o:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/unityambiancedecoration_flat_autogen/mocs_compilation.cpp.o
+.PHONY : unityambiancedecoration_flat_autogen/mocs_compilation.cpp.o
+
+unityambiancedecoration_flat_autogen/mocs_compilation.i: unityambiancedecoration_flat_autogen/mocs_compilation.cpp.i
+.PHONY : unityambiancedecoration_flat_autogen/mocs_compilation.i
+
+# target to preprocess a source file
+unityambiancedecoration_flat_autogen/mocs_compilation.cpp.i:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/unityambiancedecoration_flat_autogen/mocs_compilation.cpp.i
+.PHONY : unityambiancedecoration_flat_autogen/mocs_compilation.cpp.i
+
+unityambiancedecoration_flat_autogen/mocs_compilation.s: unityambiancedecoration_flat_autogen/mocs_compilation.cpp.s
+.PHONY : unityambiancedecoration_flat_autogen/mocs_compilation.s
+
+# target to generate assembly for a file
+unityambiancedecoration_flat_autogen/mocs_compilation.cpp.s:
+	cd /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build && $(MAKE) $(MAKESILENT) -f src/CMakeFiles/unityambiancedecoration_flat.dir/build.make src/CMakeFiles/unityambiancedecoration_flat.dir/unityambiancedecoration_flat_autogen/mocs_compilation.cpp.s
+.PHONY : unityambiancedecoration_flat_autogen/mocs_compilation.cpp.s
 
 wayland-unity-ambiance-keystate-protocol.o: wayland-unity-ambiance-keystate-protocol.c.o
 .PHONY : wayland-unity-ambiance-keystate-protocol.o
@@ -1078,16 +1224,21 @@ help:
 	@echo "... package"
 	@echo "... package_source"
 	@echo "... rebuild_cache"
-	@echo "... test"
 	@echo "... unityambiance_keystate_autogen"
 	@echo "... unityambiance_keystate_autogen_timestamp_deps"
 	@echo "... unityambiancedecoration_autogen"
 	@echo "... unityambiancedecoration_autogen_timestamp_deps"
+	@echo "... unityambiancedecoration_common_autogen"
+	@echo "... unityambiancedecoration_common_autogen_timestamp_deps"
 	@echo "... unityambiancedecoration_core_autogen"
 	@echo "... unityambiancedecoration_core_autogen_timestamp_deps"
+	@echo "... unityambiancedecoration_flat_autogen"
+	@echo "... unityambiancedecoration_flat_autogen_timestamp_deps"
 	@echo "... unityambiance_keystate"
 	@echo "... unityambiancedecoration"
+	@echo "... unityambiancedecoration_common"
 	@echo "... unityambiancedecoration_core"
+	@echo "... unityambiancedecoration_flat"
 	@echo "... AltKeyMonitor.o"
 	@echo "... AltKeyMonitor.i"
 	@echo "... AltKeyMonitor.s"
@@ -1169,15 +1320,24 @@ help:
 	@echo "... plugin.o"
 	@echo "... plugin.i"
 	@echo "... plugin.s"
+	@echo "... plugin_flat.o"
+	@echo "... plugin_flat.i"
+	@echo "... plugin_flat.s"
 	@echo "... unityambiance_keystate_autogen/mocs_compilation.o"
 	@echo "... unityambiance_keystate_autogen/mocs_compilation.i"
 	@echo "... unityambiance_keystate_autogen/mocs_compilation.s"
 	@echo "... unityambiancedecoration_autogen/mocs_compilation.o"
 	@echo "... unityambiancedecoration_autogen/mocs_compilation.i"
 	@echo "... unityambiancedecoration_autogen/mocs_compilation.s"
+	@echo "... unityambiancedecoration_common_autogen/mocs_compilation.o"
+	@echo "... unityambiancedecoration_common_autogen/mocs_compilation.i"
+	@echo "... unityambiancedecoration_common_autogen/mocs_compilation.s"
 	@echo "... unityambiancedecoration_core_autogen/mocs_compilation.o"
 	@echo "... unityambiancedecoration_core_autogen/mocs_compilation.i"
 	@echo "... unityambiancedecoration_core_autogen/mocs_compilation.s"
+	@echo "... unityambiancedecoration_flat_autogen/mocs_compilation.o"
+	@echo "... unityambiancedecoration_flat_autogen/mocs_compilation.i"
+	@echo "... unityambiancedecoration_flat_autogen/mocs_compilation.s"
 	@echo "... wayland-unity-ambiance-keystate-protocol.o"
 	@echo "... wayland-unity-ambiance-keystate-protocol.i"
 	@echo "... wayland-unity-ambiance-keystate-protocol.s"

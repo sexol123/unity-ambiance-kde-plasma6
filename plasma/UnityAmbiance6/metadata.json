@@ -7,7 +7,7 @@
       }
     ],
     "Category": "Plasma Style",
-    "Description": "Original Unity Ambiance inspired Plasma 6 style. Graphite panels with Ubuntu orange accents.",
+    "Description": "Original Unity Ambiance inspired Plasma 6 style with dynamic Accent Color support. Graphite panels with clean flat surfaces.",
     "Id": "UnityAmbiance6",
     "License": "MIT",
     "Name": "Unity Ambiance (Plasma Style)",

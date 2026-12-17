@@ -14,6 +14,7 @@
 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/share/locale/tr/LC_MESSAGES/unityambiancedecoration.mo
 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/share/locale/zh_CN/LC_MESSAGES/unityambiancedecoration.mo
 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so
 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so
 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/share/metainfo/unityambiancedecoration_kcm.json
 /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/stage/share/applications/unityambiancedecoration_kcm.desktop

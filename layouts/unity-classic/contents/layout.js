@@ -6,7 +6,7 @@ var dock = new Panel;
 dock.location = "left";
 dock.height = 64;
 dock.floating = false;
-dock.hiding = "normal";
+dock.hiding = "none";
 dock.alignment = "top";
 dock.lengthMode = "fill";
 
@@ -21,12 +21,28 @@ tasks.writeConfig("maxStripes", "1");
 tasks.writeConfig("groupingStrategy", "1");
 tasks.writeConfig("indicateAudioStreams", "true");
 
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.ambiance.unity.workspaceswitcher") !== -1) {
+    dock.addWidget("org.ambiance.unity.workspaceswitcher");
+}
+
 var topPanel = new Panel;
 topPanel.location = "top";
 topPanel.height = 24;
 topPanel.floating = false;
-topPanel.hiding = "normal";
+topPanel.hiding = "none";
 topPanel.lengthMode = "fill";
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("com.github.antroids.application-title-bar") !== -1) {
+    var titleBar = topPanel.addWidget("com.github.antroids.application-title-bar");
+    titleBar.currentConfigGroup = ["Appearance"];
+    titleBar.writeConfig("overrideElementsMaximized", "true");
+    titleBar.writeConfig("widgetElements", "windowTitle,spacer");
+    titleBar.writeConfig("widgetElementsMaximized", "windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle");
+    titleBar.writeConfig("widgetButtonsIconsTheme", "2");
+    titleBar.writeConfig("widgetButtonsAuroraeTheme", "UnityAmbiance-Modern");
+    titleBar.writeConfig("widgetButtonsMargins", "2");
+    titleBar.writeConfig("windowTitleHideEmpty", "true");
+    titleBar.writeConfig("windowTitleUndefined", "");
+}
 topPanel.addWidget("org.kde.plasma.appmenu");
 topPanel.addWidget("org.kde.plasma.panelspacer");
 topPanel.addWidget("org.kde.plasma.systemtray");

@@ -41,14 +41,21 @@ for expected in \
   "usr/share/color-schemes/UnityAmbiance-Dark.colors" \
   "usr/share/plasma/desktoptheme/UnityAmbiance6/metadata.json" \
   "usr/share/plasma/desktoptheme/UnityAmbiance6-Dark/metadata.json" \
+  "usr/share/plasma/desktoptheme/UnityAmbiance6-Classic/metadata.json" \
+  "usr/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark/metadata.json" \
   "usr/share/plasma/look-and-feel/org.ambiance.unity.desktop/metadata.json" \
   "usr/share/plasma/look-and-feel/org.ambiance.unitydark.desktop/metadata.json" \
+  "usr/share/plasma/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json" \
+  "usr/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json" \
+  "usr/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json" \
   "usr/share/plasma/layout-templates/org.ambiance.unity.classic/metadata.json" \
   "usr/share/plasma/layout-templates/org.ambiance.modern/metadata.json" \
   "usr/share/wallpapers/UnityAmbiance/metadata.json" \
   "usr/share/wallpapers/UnityAmbiance-Dark/metadata.json" \
   "usr/share/icons/UnityAmbiance/index.theme" \
   "usr/share/icons/UnityAmbiance-Dark/index.theme" \
+  "usr/share/aurorae/themes/UnityAmbiance/close.svg" \
+  "usr/share/aurorae/themes/UnityAmbiance-Modern/close.svg" \
   "usr/share/plasma/look-and-feel/org.ambiance.unitydark.desktop/contents/colors" \
   "usr/share/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
   "usr/share/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" \

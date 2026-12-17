@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 22 22">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text { color:#333333; }
+      .ColorScheme-Highlight { color:#dd4814; }
+      .ColorScheme-NegativeText { color:#c62828; }
+      .ColorScheme-NeutralText { color:#d68108; }
+      .ColorScheme-PositiveText { color:#288a37; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="22" height="22" fill="none"/>
+  <path d="M 2.8 8.2 A 11.6 11.6 0 0 1 19.2 8.2" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.65" stroke-linecap="round"/><path d="M 5.3 10.9 A 8.1 8.1 0 0 1 16.7 10.9" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.65" stroke-linecap="round"/><path d="M 7.9 13.6 A 4.5 4.5 0 0 1 14.1 13.6" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.65" stroke-linecap="round"/><circle cx="11.0" cy="16.6" r="1.45" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.26"/><rect x="15.4" y="14.6" width="4.6" height="3.6" rx="0.8" class="ColorScheme-Text" fill="currentColor"/><path d="M 16.3 14.6 V 13.3 A 1.4 1.4 0 0 1 19.1 13.3 V 14.6" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.2"/>
+</svg>

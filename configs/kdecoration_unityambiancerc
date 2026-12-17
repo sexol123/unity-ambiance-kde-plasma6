@@ -2,6 +2,7 @@
 ActiveBorderUsesAccent=false
 ActiveOpacity=1
 ButtonSize=ButtonSmall
+UnityButtonStyle=ButtonModernFlat
 CornerRadius=0
 HideCaptionWhenLimitedSpace=false
 InactiveOpacity=1

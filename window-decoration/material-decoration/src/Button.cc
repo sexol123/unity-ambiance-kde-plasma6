@@ -27,6 +27,7 @@
 #include "Decoration.h"
 
 #include "AppIconButton.h"
+#include "AppMenuButton.h"
 #include "ApplicationMenuButton.h"
 #include "OnAllDesktopsButton.h"
 #include "ContextHelpButton.h"
@@ -69,6 +70,10 @@
 #include <QToolTip>
 #include <QScopedValueRollback>
 #include <QApplication>
+#include <QLinearGradient>
+#include <QPainterPath>
+#include <QPalette>
+#include <algorithm>
 #include <cmath>
 
 #define UPDATE_GEOM() update(geometry().adjusted(-1, -1, 1, 1))
@@ -90,10 +95,11 @@ Decoration *decorationFromArgs(const QVariantList &args)
     return args.value(1).value<Decoration *>();
 }
 
-// Unity 7 Ambiance parity: left-side close/minimize/maximize are 22 px circles
-// with a 12 px glyph on a 30 px dark gradient titlebar (design/tokens/
-// dimensions.json). The close button is the Ubuntu orange accent; other
-// buttons stay neutral graphite and only gain contrast on hover.
+// Unity 7 Ambiance parity: left-side close/minimize/maximize are crisp 18 px
+// bevelled circles inside a dark recessed socket on a 30 px dark gradient
+// titlebar. Close uses the active KDE palette Highlight accent (mapping the
+// default Ubuntu orange selection shades to signature #DF4A16); Minimize and
+// Maximize use warm graphite gradients with physical-pixel-snapped glyphs.
 bool isUnityAmbianceCircleButton(KDecoration3::DecorationButtonType type)
 {
     return type == KDecoration3::DecorationButtonType::Close
@@ -101,8 +107,33 @@ bool isUnityAmbianceCircleButton(KDecoration3::DecorationButtonType type)
         || type == KDecoration3::DecorationButtonType::Maximize;
 }
 
+QColor resolveCloseAccent(const Decoration *deco, bool modernFlat)
+{
+    const QColor fallback(modernFlat ? QStringLiteral("#E95420") : QStringLiteral("#DF4A16"));
+    if (!deco || !deco->window()) {
+        return fallback;
+    }
+    const QColor palHighlight = deco->window()->palette().color(QPalette::Highlight);
+    if (!palHighlight.isValid() || palHighlight.alpha() == 0) {
+        return fallback;
+    }
+    const QString hex = palHighlight.name(QColor::HexRgb).toLower();
+    if (hex == QStringLiteral("#c23c0e")
+        || hex == QStringLiteral("#dd4814")
+        || hex == QStringLiteral("#e95420")) {
+        return fallback;
+    }
+    if (palHighlight.lightness() > 175) {
+        return palHighlight.darker(120);
+    }
+    return palHighlight;
+}
+
 void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
+                                    const Decoration *deco,
+                                    const PixelSnapper &snapper,
                                     KDecoration3::DecorationButtonType type,
+                                    bool modernFlat,
                                     bool active, bool hovered, bool pressed, bool checked,
                                     qreal opacity)
 {
@@ -110,82 +141,175 @@ void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
         return;
     }
 
-    QColor circle;
-    QColor border;
-    QColor glyph;
-    if (type == KDecoration3::DecorationButtonType::Close) {
-        if (active) {
-            circle = pressed ? QColor(QStringLiteral("#C23C0E"))
-                   : hovered ? QColor(QStringLiteral("#F07746"))
-                             : QColor(QStringLiteral("#DD4814"));
-            border = QColor(QStringLiteral("#A5320B"));
-            glyph = QColor(QStringLiteral("#FFFFFF"));
-        } else {
-            circle = pressed ? QColor(QStringLiteral("#5A5852"))
-                   : hovered ? QColor(QStringLiteral("#77736C"))
-                             : QColor(QStringLiteral("#67635E"));
-            border = QColor(QStringLiteral("#5A5852"));
-            glyph = QColor(QStringLiteral("#D6D2C9"));
-        }
-    } else {
-        if (active) {
-            circle = pressed ? QColor(QStringLiteral("#2C2B29"))
-                   : hovered ? QColor(QStringLiteral("#5A5852"))
-                             : QColor(QStringLiteral("#4A4944"));
-            border = QColor(QStringLiteral("#67635E"));
-            glyph = QColor(QStringLiteral("#FFFFFF"));
-        } else {
-            circle = pressed ? QColor(QStringLiteral("#2C2B29"))
-                   : hovered ? QColor(QStringLiteral("#5A5852"))
-                             : QColor(QStringLiteral("#484742"));
-            border = QColor(QStringLiteral("#5A5852"));
-            glyph = QColor(QStringLiteral("#C9C5BC"));
-        }
-    }
+    const qreal scale = snapper.localToPhysicalScale() > 0.0 ? snapper.localToPhysicalScale() : 1.0;
+    const qreal px = 1.0 / scale;
 
-    const qreal diameter = qBound(12.0, qMin(qreal(22.0), qMin(rect.width(), rect.height()) - 2.0), 22.0);
-    const QPointF center = rect.center();
-    const QRectF circleRect(center.x() - diameter / 2.0, center.y() - diameter / 2.0, diameter, diameter);
+    const qreal desiredDiam = deco ? deco->circleButtonDiameter() : 18.0;
+    const qreal targetDiam = qBound(12.0, qMin(desiredDiam, qMin(rect.width(), rect.height()) - 3.0), 32.0);
+    int physDiam = std::max(12, static_cast<int>(std::lround(targetDiam * scale)));
+    if (physDiam % 2 != 0) {
+        physDiam -= 1;
+    }
+    const qreal diameter = physDiam / scale;
+    const int physLeft = static_cast<int>(std::lround((rect.center().x() - diameter / 2.0) * scale));
+    const int physTop = static_cast<int>(std::lround((rect.center().y() - diameter / 2.0) * scale));
+    const QRectF circleRect(physLeft / scale, physTop / scale, diameter, diameter);
+    const QPointF center = circleRect.center();
+
+    const bool useAccentClose = (type == KDecoration3::DecorationButtonType::Close) && (active || hovered || pressed);
+    QColor glyph;
 
     painter->save();
     painter->setOpacity(painter->opacity() * opacity);
     painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(QPen(border, 1.0));
-    painter->setBrush(circle);
-    painter->drawEllipse(circleRect);
 
-    const qreal glyphHalf = qBound(3.5, diameter * 0.21, 4.7);
-    const qreal penWidth = qBound(1.2, diameter * 0.075, 1.7);
-    QPen glyphPen(glyph);
-    glyphPen.setWidthF(penWidth);
-    glyphPen.setCapStyle(Qt::RoundCap);
-    glyphPen.setJoinStyle(Qt::RoundJoin);
-    painter->setPen(glyphPen);
-    painter->setBrush(Qt::NoBrush);
+    if (modernFlat) {
+        // Modern Flat Ubuntu (Yaru) style: borderless flat circle pills with zero 3D bevel or ring.
+        QColor fill;
+        if (useAccentClose) {
+            QColor base = resolveCloseAccent(deco, true);
+            fill = pressed ? base.darker(115) : (hovered ? base.lighter(112) : base);
+            glyph = QColor(QStringLiteral("#FFFFFF"));
+        } else {
+            const int alpha = pressed ? 64 : (hovered ? 48 : (active ? 28 : 18));
+            fill = QColor(255, 255, 255, alpha);
+            glyph = (active || hovered) ? QColor(QStringLiteral("#F4F3F1")) : QColor(QStringLiteral("#BEB9B2"));
+        }
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fill);
+        painter->drawEllipse(circleRect);
+    } else {
+        // Authentic Unity 7.4 matte circle (no double inner white ring).
+        QColor gradTop;
+        QColor gradBot;
+        QColor outerRing;
+        if (useAccentClose) {
+            QColor base = resolveCloseAccent(deco, false);
+            if (pressed) {
+                base = base.darker(115);
+                gradTop = base.darker(106);
+                gradBot = base.lighter(104);
+            } else if (hovered) {
+                base = base.lighter(110);
+                gradTop = base.lighter(108);
+                gradBot = base.darker(108);
+            } else {
+                gradTop = base.lighter(107);
+                gradBot = base.darker(109);
+            }
+            outerRing = QColor(18, 16, 15, active ? 135 : 95);
+            glyph = QColor(QStringLiteral("#FFFFFF"));
+        } else if (active) {
+            if (pressed) {
+                gradTop = QColor(QStringLiteral("#302F2C"));
+                gradBot = QColor(QStringLiteral("#3A3935"));
+            } else if (hovered) {
+                gradTop = QColor(QStringLiteral("#5D5B54"));
+                gradBot = QColor(QStringLiteral("#4B4A45"));
+            } else {
+                gradTop = QColor(QStringLiteral("#4D4C47"));
+                gradBot = QColor(QStringLiteral("#3F3E3A"));
+            }
+            outerRing = QColor(18, 17, 16, 115);
+            glyph = QColor(QStringLiteral("#EBEAE7"));
+        } else {
+            if (pressed) {
+                gradTop = QColor(QStringLiteral("#33322F"));
+                gradBot = QColor(QStringLiteral("#3B3A36"));
+            } else if (hovered) {
+                gradTop = QColor(QStringLiteral("#58564F"));
+                gradBot = QColor(QStringLiteral("#484742"));
+            } else {
+                gradTop = QColor(QStringLiteral("#494843"));
+                gradBot = QColor(QStringLiteral("#403F3B"));
+            }
+            outerRing = QColor(18, 17, 16, 72);
+            glyph = hovered ? QColor(QStringLiteral("#EBEAE7")) : QColor(QStringLiteral("#BFBBAE"));
+        }
+
+        const QRectF discRect = circleRect.adjusted(0.5 * px, 0.5 * px, -0.5 * px, -0.5 * px);
+        QLinearGradient discGrad(discRect.topLeft(), discRect.bottomLeft());
+        discGrad.setColorAt(0.0, gradTop);
+        discGrad.setColorAt(1.0, gradBot);
+        painter->setPen(QPen(outerRing, px));
+        painter->setBrush(discGrad);
+        painter->drawEllipse(discRect);
+    }
+
+    auto evenPhys = [scale](qreal localVal, int minVal) -> int {
+        int v = std::max(minVal, static_cast<int>(std::lround(localVal * scale)));
+        if (v % 2 != 0) {
+            v += 1;
+        }
+        return v;
+    };
+
+    auto makeWindowFrame = [scale](int x, int y, int w, int h, int topT, int wallT) -> QPainterPath {
+        QPainterPath p;
+        p.setFillRule(Qt::OddEvenFill);
+        p.addRect(QRectF(x / scale, y / scale, w / scale, h / scale));
+        const int innerW = w - 2 * wallT;
+        const int innerH = h - topT - wallT;
+        if (innerW > 0 && innerH > 0) {
+            p.addRect(QRectF((x + wallT) / scale, (y + topT) / scale, innerW / scale, innerH / scale));
+        }
+        return p;
+    };
+
+    const qreal gScale = diameter / 18.0;
 
     switch (type) {
-    case KDecoration3::DecorationButtonType::Close:
+    case KDecoration3::DecorationButtonType::Close: {
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        const qreal glyphHalf = qBound(1.8, diameter * 0.158, 4.8);
+        const qreal penWidth = qBound(1.05, diameter * 0.072, 2.15);
+        painter->setBrush(Qt::NoBrush);
+        QPen glyphPen(glyph, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+        painter->setPen(glyphPen);
         painter->drawLine(QPointF(center.x() - glyphHalf, center.y() - glyphHalf),
                           QPointF(center.x() + glyphHalf, center.y() + glyphHalf));
         painter->drawLine(QPointF(center.x() + glyphHalf, center.y() - glyphHalf),
                           QPointF(center.x() - glyphHalf, center.y() + glyphHalf));
         break;
-    case KDecoration3::DecorationButtonType::Minimize:
-        painter->drawLine(QPointF(center.x() - glyphHalf, center.y()),
-                          QPointF(center.x() + glyphHalf, center.y()));
+    }
+    case KDecoration3::DecorationButtonType::Minimize: {
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->setPen(Qt::NoPen);
+        const int barW = evenPhys(diameter * 0.39, 5);
+        const int barH = std::max(1, static_cast<int>(std::lround(1.15 * gScale * scale)));
+        const int bx = physLeft + (physDiam - barW) / 2;
+        const int yShift = modernFlat ? 0 : std::max(1, static_cast<int>(std::lround(1.0 * gScale * scale)));
+        const int by = physTop + (physDiam - barH) / 2 + yShift;
+        painter->fillRect(QRectF(bx / scale, by / scale, barW / scale, barH / scale), glyph);
         break;
+    }
     case KDecoration3::DecorationButtonType::Maximize: {
-        const qreal box = glyphHalf * 1.7;
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->setPen(Qt::NoPen);
+        const int boxW = evenPhys(diameter * 0.39, 5);
+        const int boxH = evenPhys(diameter * 0.39, 5);
+        const int bx = physLeft + (physDiam - boxW) / 2;
+        const int by = physTop + (physDiam - boxH) / 2;
+        const int wallT = std::max(1, static_cast<int>(std::lround(1.1 * gScale * scale)));
+        const int topT = modernFlat ? wallT : std::max(wallT, static_cast<int>(std::lround(1.4 * gScale * scale)));
+
+        QPainterPath glyphPath;
         if (checked) {
-            // Restore glyph: two offset window outlines.
-            painter->drawRect(QRectF(center.x() - box / 2.0 - 1.2, center.y() - box / 2.0 + 0.8, box, box));
-            painter->drawLine(QPointF(center.x() - box / 2.0 + 0.2, center.y() - box / 2.0 - 0.4),
-                              QPointF(center.x() + box / 2.0 + 1.8, center.y() - box / 2.0 - 0.4));
-            painter->drawLine(QPointF(center.x() + box / 2.0 + 1.8, center.y() - box / 2.0 - 0.4),
-                              QPointF(center.x() + box / 2.0 + 1.8, center.y() + box / 2.0 + 0.6));
+            const int off = std::max(2, static_cast<int>(std::lround(2.0 * gScale * scale)));
+            const int rw = std::max(4, boxW - off);
+            const int rh = std::max(4, boxH - off);
+            const int gap = std::max(1, static_cast<int>(std::lround(0.85 * gScale * scale)));
+            QPainterPath backFrame = makeWindowFrame(bx + off, by, rw, rh, wallT, wallT);
+            QPainterPath frontCutout;
+            frontCutout.addRect(QRectF((bx - gap) / scale, (by + off - gap) / scale,
+                                       (rw + 2 * gap) / scale, (rh + 2 * gap) / scale));
+            glyphPath = backFrame.subtracted(frontCutout);
+            glyphPath.addPath(makeWindowFrame(bx, by + off, rw, rh, topT, wallT));
         } else {
-            painter->drawRect(QRectF(center.x() - box / 2.0, center.y() - box / 2.0, box, box));
+            glyphPath = makeWindowFrame(bx, by, boxW, boxH, topT, wallT);
         }
+        painter->setBrush(glyph);
+        painter->drawPath(glyphPath);
         break;
     }
     default:
@@ -521,7 +645,8 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
 
     if (!m_isGtkButton && isUnityAmbianceCircleButton(type())) {
         const bool active = deco->window() && deco->window()->isActive();
-        paintUnityAmbianceCircleButton(painter, geometry(), type(), active,
+        const bool modernFlat = deco->useFlatButtons();
+        paintUnityAmbianceCircleButton(painter, geometry(), deco, snapper, type(), modernFlat, active,
                                        isVisuallyHovered(), isPressed(), isChecked(), m_opacity);
         return;
     }
@@ -541,7 +666,11 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
     const bool roundTopRight = m_isRightmost && deco->rightBorderVisible();
     const bool roundedBackground = roundTopLeft || roundTopRight;
     if (bgColor.alpha() > 0 && m_opacity > 0) {
-        if (roundedBackground) {
+        if (qobject_cast<const AppMenuButton *>(this)) {
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            const QRectF pillRect = backgroundGeometry.adjusted(1.0, 3.0, -1.0, -3.0);
+            painter->drawRoundedRect(pillRect, 3.0, 3.0);
+        } else if (roundedBackground) {
             const bool hasFrameBackground = !deco->hasNoBorders() && !deco->window()->isShaded();
             paintRoundedButtonBackground(painter, backgroundGeometry,
                 hasFrameBackground ? deco->m_framePath : QPainterPath(),
@@ -679,12 +808,14 @@ void Button::updateSize(qreal contentWidth, qreal contentHeight)
 
 void Button::setHeight(qreal buttonHeight)
 {
-    // For simplicity, don't count the 1.x:1 scaling in the left/right padding.
-    // The left/right padding is mainly for the border offset alignment.
-    // Unity Ambiance circle controls use a tighter 0.9:1 hit box so 22 px
-    // circles sit with the familiar 4 px gap in a 30 px titlebar.
-    const qreal widthFactor = isUnityAmbianceCircleButton(type()) ? 0.9 : 1.1;
-    updateSize(buttonHeight * widthFactor, buttonHeight);
+    if (isUnityAmbianceCircleButton(type())) {
+        const auto *deco = qobject_cast<Decoration *>(this->decoration());
+        const qreal diam = deco ? deco->circleButtonDiameter() : 18.0;
+        const qreal slotWidth = std::round(diam + qMax(6.0, diam * 0.36));
+        updateSize(slotWidth, buttonHeight);
+        return;
+    }
+    updateSize(buttonHeight * 1.1, buttonHeight);
 }
 
 void Button::setPenWidth(QPainter *painter, qreal scale, const PixelSnapper &snapper, bool snapped)

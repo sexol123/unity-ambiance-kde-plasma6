@@ -23,9 +23,11 @@ tooling.
 | Component | Light | Dark | Location |
 |---|---|---|---|
 | KDE colour scheme | `UnityAmbiance` | `UnityAmbiance-Dark` | `colors/` |
-| Plasma 6 Style | `UnityAmbiance6` | `UnityAmbiance6-Dark` | `plasma/` |
+| Plasma 6 Style (Modern Flat) | `UnityAmbiance6` | `UnityAmbiance6-Dark` | `plasma/` |
+| Plasma 6 Style (Classic Backlit) | `UnityAmbiance6-Classic` | `UnityAmbiance6-Classic-Dark` | `plasma/` |
 | Kvantum theme (GPL-3.0+) | `UnityAmbiance` | `UnityAmbiance-Dark` | `kvantum/` |
-| Global Theme | `org.ambiance.unity.desktop` | `org.ambiance.unitydark.desktop` | `look-and-feel/` |
+| Global Theme (Flat / Classic) | `org.ambiance.unity[classic].desktop` | `org.ambiance.unity[classic]dark.desktop` | `look-and-feel/` |
+| Unity 2×2 Workspace Switcher | `org.ambiance.unity.workspaceswitcher` | `org.ambiance.unity.workspaceswitcher` | `plasmoids/` |
 | Wallpaper package | `UnityAmbiance` | `UnityAmbiance-Dark` | `wallpapers/` |
 | Splash theme assets | `UnityAmbiance` | `UnityAmbiance-Dark` | `splash/` |
 | LIM Window Decoration (GPL-2.0+) | `org.ambiance.unity.decoration` | `org.ambiance.unity.decoration` | `window-decoration/` |
@@ -97,8 +99,12 @@ User-local scripts (never use `sudo`):
 ./scripts/install.sh --apply light
 # or: ./scripts/install.sh --apply dark
 
-# 5. Apply with explicit panel layout and/or Phase 3 LIM window decoration
-./scripts/install.sh --apply dark --layout unity-classic --lim
+# 5. Apply with Classic Backlit Plasma Style, custom Accent colour, and/or Unity 2x2 Workspaces
+./scripts/install.sh --apply dark --style classic --unity-workspaces
+./scripts/install.sh --apply dark --accent blue
+
+# 6. Apply with explicit panel layout and/or Phase 3 LIM window decoration
+./scripts/install.sh --apply dark --layout unity-classic --unity-workspaces --lim
 ./scripts/install.sh --apply light --layout ambiance-modern
 ```
 

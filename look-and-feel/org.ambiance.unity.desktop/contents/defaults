@@ -3,7 +3,6 @@ widgetStyle=kvantum
 
 [kdeglobals][General]
 ColorScheme=UnityAmbiance
-AccentColor=221,72,20
 TitlebarIsAccentColored=false
 font=Ubuntu,10,-1,5,50,0,0,0,0,0
 fixed=Ubuntu Mono,10,-1,5,50,0,0,0,0,0
@@ -28,6 +27,9 @@ cursorTheme=Yaru
 [kwinrc][org.kde.kdecoration2]
 library=org.ambiance.unity.decoration
 theme=Unity Ambiance
+
+[kdecoration_unityambiancerc][Windeco]
+UnityButtonStyle=ButtonModernFlat
 
 [ksplashrc][KSplash]
 Theme=org.ambiance.unity.desktop

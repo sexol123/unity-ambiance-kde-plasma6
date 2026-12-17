@@ -136,6 +136,7 @@ def build_variant(variant: str) -> str:
                 alt=c["buttonAlternate"],
                 fg_normal=c["textPrimary"],
                 fg_inactive=c["textSecondary"],
+                focus=c["accent"],
             ),
         )
     )

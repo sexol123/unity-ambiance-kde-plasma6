@@ -1,0 +1,35 @@
+[kdeglobals][KDE]
+widgetStyle=kvantum-dark
+
+[kdeglobals][General]
+ColorScheme=UnityAmbiance-Dark
+TitlebarIsAccentColored=false
+font=Ubuntu,10,-1,5,50,0,0,0,0,0
+fixed=Ubuntu Mono,10,-1,5,50,0,0,0,0,0
+smallestReadableFont=Ubuntu,8,-1,5,50,0,0,0,0,0
+toolBarFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+menuFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+activeFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+taskbarFont=Ubuntu,10,-1,5,50,0,0,0,0,0
+
+[kdeglobals][Icons]
+Theme=UnityAmbiance-Dark
+
+[plasmarc][Theme]
+name=UnityAmbiance6-Classic-Dark
+
+[Wallpaper]
+Image=UnityAmbiance-Dark
+
+[kcminputrc][Mouse]
+cursorTheme=Yaru
+
+[kwinrc][org.kde.kdecoration2]
+library=org.ambiance.unity.decoration
+theme=Unity Ambiance
+
+[kdecoration_unityambiancerc][Windeco]
+UnityButtonStyle=ButtonUnityClassic
+
+[ksplashrc][KSplash]
+Theme=org.ambiance.unityclassicdark.desktop

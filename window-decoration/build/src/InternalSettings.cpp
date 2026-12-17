@@ -44,6 +44,20 @@ InternalSettings::InternalSettings( )
   KConfigSkeleton::ItemEnum  *itemButtonSize;
   itemButtonSize = new KConfigSkeleton::ItemEnum( currentGroup(), QStringLiteral( "ButtonSize" ), mButtonSize, valuesButtonSize, ButtonDefault );
   addItem( itemButtonSize, QStringLiteral( "ButtonSize" ) );
+  QList<KConfigSkeleton::ItemEnum::Choice> valuesUnityButtonStyle;
+  {
+    KConfigSkeleton::ItemEnum::Choice choice;
+    choice.name = QStringLiteral("ButtonUnityClassic");
+    valuesUnityButtonStyle.append( choice );
+  }
+  {
+    KConfigSkeleton::ItemEnum::Choice choice;
+    choice.name = QStringLiteral("ButtonModernFlat");
+    valuesUnityButtonStyle.append( choice );
+  }
+  KConfigSkeleton::ItemEnum  *itemUnityButtonStyle;
+  itemUnityButtonStyle = new KConfigSkeleton::ItemEnum( currentGroup(), QStringLiteral( "UnityButtonStyle" ), mUnityButtonStyle, valuesUnityButtonStyle, ButtonUnityClassic );
+  addItem( itemUnityButtonStyle, QStringLiteral( "UnityButtonStyle" ) );
   KConfigSkeleton::ItemInt  *itemCornerRadius;
   itemCornerRadius = new KConfigSkeleton::ItemInt( currentGroup(), QStringLiteral( "CornerRadius" ), mCornerRadius, 0 );
   itemCornerRadius->setMinValue(0);

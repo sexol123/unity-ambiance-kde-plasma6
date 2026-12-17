@@ -116,8 +116,13 @@ if [[ "$check_packages" -eq 1 ]] && command -v kpackagetool6 >/dev/null 2>&1; th
   for spec in \
     "Plasma/Theme:$PROJECT_ROOT/plasma/UnityAmbiance6" \
     "Plasma/Theme:$PROJECT_ROOT/plasma/UnityAmbiance6-Dark" \
+    "Plasma/Theme:$PROJECT_ROOT/plasma/UnityAmbiance6-Classic" \
+    "Plasma/Theme:$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark" \
     "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop" \
     "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop" \
+    "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" \
+    "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" \
+    "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/unity-classic" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ambiance-modern"; do
     ptype="${spec%%:*}"; ppath="${spec#*:}"

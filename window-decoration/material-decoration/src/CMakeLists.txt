@@ -70,7 +70,7 @@ endif()
 
 configure_file(BuildConfig.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/BuildConfig.h)
 
-set (decoration_SRCS
+set (decoration_common_SRCS
     AltKeyMonitor.cc
     AppMenuModel.cc
     MenuMnemonics.cc
@@ -94,7 +94,6 @@ set (decoration_SRCS
     TilingController.cc
     WindowState.cc
     WindowStateScope.cc
-    plugin.cc
 )
 
 if(HAVE_WAYLAND_KEYSTATE)
@@ -108,22 +107,22 @@ if(HAVE_WAYLAND_KEYSTATE)
     target_link_libraries(unityambiance_keystate PUBLIC Wayland::Client)
 endif()
 
-kconfig_add_kcfg_files(decoration_SRCS
+kconfig_add_kcfg_files(decoration_common_SRCS
     InternalSettings.kcfgc
 )
 
-add_library (unityambiancedecoration MODULE
-    ${decoration_SRCS}
+add_library(unityambiancedecoration_common OBJECT
+    ${decoration_common_SRCS}
 )
-
-set_target_properties(unityambiancedecoration PROPERTIES AUTOMOC ON OUTPUT_NAME "org.ambiance.unity.decoration")
+set_target_properties(unityambiancedecoration_common PROPERTIES
+    AUTOMOC ON
+    POSITION_INDEPENDENT_CODE ON
+)
+target_include_directories(unityambiancedecoration_common PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 if(HAVE_WAYLAND_KEYSTATE)
-    target_link_libraries(unityambiancedecoration PRIVATE unityambiance_keystate)
+    target_link_libraries(unityambiancedecoration_common PUBLIC unityambiance_keystate)
 endif()
-
-target_include_directories(unityambiancedecoration PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-
-target_link_libraries (unityambiancedecoration
+target_link_libraries(unityambiancedecoration_common
     PUBLIC
         dbusmenuqt
         unityambiancedecoration_core
@@ -131,8 +130,6 @@ target_link_libraries (unityambiancedecoration
         Qt6::Gui
         Qt6::DBus
         Qt6::Qml
-        # Qt6::GuiPrivate
-        # Qt${QT_VERSION_MAJOR}::X11Extras
         KF6::ConfigCore
         KF6::ConfigGui
         KF6::ConfigWidgets
@@ -142,13 +139,31 @@ target_link_libraries (unityambiancedecoration
         KF6::IconThemes
         KF6::WindowSystem
         KF6::WidgetsAddons
-        # KF6::KCMUtils
-        ${X11_LIBRARIES}     
-#        ${Wayland_LIBRARIES}
-
-    PRIVATE
+        ${X11_LIBRARIES}
         KDecoration3::KDecoration
 )
+
+add_library (unityambiancedecoration MODULE
+    plugin.cc
+    $<TARGET_OBJECTS:unityambiancedecoration_common>
+)
+set_target_properties(unityambiancedecoration PROPERTIES AUTOMOC ON OUTPUT_NAME "org.ambiance.unity.decoration")
+target_include_directories(unityambiancedecoration PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries (unityambiancedecoration PUBLIC unityambiancedecoration_common)
+if(HAVE_WAYLAND_KEYSTATE)
+    target_link_libraries(unityambiancedecoration PRIVATE unityambiance_keystate)
+endif()
+
+add_library (unityambiancedecoration_flat MODULE
+    plugin_flat.cc
+    $<TARGET_OBJECTS:unityambiancedecoration_common>
+)
+set_target_properties(unityambiancedecoration_flat PROPERTIES AUTOMOC ON OUTPUT_NAME "org.ambiance.unity.flat.decoration")
+target_include_directories(unityambiancedecoration_flat PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries (unityambiancedecoration_flat PUBLIC unityambiancedecoration_common)
+if(HAVE_WAYLAND_KEYSTATE)
+    target_link_libraries(unityambiancedecoration_flat PRIVATE unityambiance_keystate)
+endif()
 
 # Core library with shared code (e.g., settings)
 set(core_SRCS
@@ -170,7 +185,7 @@ target_link_libraries(unityambiancedecoration_core PUBLIC
 set_property(TARGET unityambiancedecoration_core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 include(KDEInstallDirs)
-install(TARGETS unityambiancedecoration
+install(TARGETS unityambiancedecoration unityambiancedecoration_flat
         DESTINATION ${KDE_INSTALL_PLUGINDIR}/org.kde.kdecoration3)
         
 add_subdirectory(kcm)

@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Description": "Configuration module for the Unity Ambiance Decoration",
+        "Name": "Unity Ambiance Decoration",
+        "Icon": "preferences-desktop-theme",
+        "Library": "unityambiancedecoration_kcm"
+    },
+    "X-KDE-PluginInfo-Catalog": "unityambiancedecoration",
+    "X-KDE-KCM-ConfigFile": "kdecoration_unityambiancerc",
+    "X-KDE-ParentApp": "systemsettings",
+    "X-KDE-ParentComponents": [
+        "kcm_kwin_decorations"
+    ],
+    "X-KDE-Keywords": "decoration,unity,ambiance,lim,global menu,theme,window",
+    "X-KDE-System-Settings-Parent-Category": "appearance"
+}

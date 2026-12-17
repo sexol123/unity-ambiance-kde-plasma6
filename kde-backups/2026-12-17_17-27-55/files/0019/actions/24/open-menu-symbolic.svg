@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text { color:#ebebeb; }
+    </style>
+  </defs>
+  <g class="ColorScheme-Text" fill="currentColor"><rect x="3" y="5.5" width="18" height="1.8" rx="0.9"/><rect x="3" y="11.1" width="18" height="1.8" rx="0.9"/><rect x="3" y="16.7" width="18" height="1.8" rx="0.9"/></g>
+</svg>

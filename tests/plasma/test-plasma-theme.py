@@ -37,15 +37,26 @@ def main() -> None:
     expected_panel = {
         "UnityAmbiance6": "#3c3b37",
         "UnityAmbiance6-Dark": "#2c2b29",
+        "UnityAmbiance6-Classic": "#281925",
+        "UnityAmbiance6-Classic-Dark": "#20131e",
+    }
+    expected_footer = {
+        "UnityAmbiance6": "#41403b",
+        "UnityAmbiance6-Dark": "#41403b",
+        "UnityAmbiance6-Classic": "#34312e",
+        "UnityAmbiance6-Classic-Dark": "#34312e",
     }
     checks = 0
 
-    for style in ("UnityAmbiance6", "UnityAmbiance6-Dark"):
+    for style in ("UnityAmbiance6", "UnityAmbiance6-Dark", "UnityAmbiance6-Classic", "UnityAmbiance6-Classic-Dark"):
+        is_classic = "Classic" in style
         colors_ini = parse_ini((ROOT / "plasma" / style / "colors").read_text(encoding="utf-8"))
         win = colors_ini.get("Colors:Window", {})
+        sel = colors_ini.get("Colors:Selection", {})
         assert win.get("BackgroundNormal") == "65,64,59", f"{style}: expected dark Window bg, got {win.get('BackgroundNormal')}"
         assert win.get("ForegroundNormal") == "235,235,235", f"{style}: expected light Window fg, got {win.get('ForegroundNormal')}"
-        checks += 2
+        assert "BackgroundNormal" not in sel, f"{style}: must omit [Colors:Selection] BackgroundNormal for live AccentColor inheritance"
+        checks += 3
 
         _, tasks_root = read_svg(style, "widgets/tasks.svgz")
         for suffix in ("bottom", "top", "left", "right"):
@@ -58,22 +69,38 @@ def main() -> None:
             )
             checks += 2
         norm_center = next((e for e in tasks_root.iter() if e.get("id") == "normal-center"), None)
-        assert norm_center is not None and any(
-            c.get("fill-opacity") == "0" for c in norm_center
-        ), f"{style}: normal-center task tile should be transparent (no opaque stripes)"
         west_focus_left = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-left"), None)
-        assert west_focus_left is not None and any(
-            c.tag.split("}")[-1] == "rect" and c.get("x") == "0" and c.get("width") == "3"
-            for c in west_focus_left
-        ), f"{style}: west-focus-left should carry outer-left 3px indicator"
+        west_focus_right = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-right"), None)
+        if is_classic:
+            assert norm_center is not None and any(
+                float(c.get("fill-opacity") or "0") > 0 for c in norm_center
+            ), f"{style}: classic normal-center task tile should render 3D backlit glass"
+            assert west_focus_left is not None and any(
+                "ColorScheme-Highlight" in (c.get("class") or "") for c in west_focus_left
+            ), f"{style}: classic west-focus-left should carry dynamic ColorScheme-Highlight edge indicator"
+            assert west_focus_right is not None and any(
+                c.tag.split("}")[-1] == "path" and c.get("fill-opacity") == "0.96"
+                for c in west_focus_right
+            ), f"{style}: classic west-focus-right should carry Unity 7 inward white triangle arrow"
+        else:
+            assert norm_center is not None and any(
+                c.get("fill-opacity") == "0" for c in norm_center
+            ), f"{style}: normal-center task tile should be transparent (no opaque stripes)"
+            assert west_focus_left is not None and any(
+                c.tag.split("}")[-1] == "rect"
+                and c.get("x") == "0"
+                and c.get("width") == "3"
+                and "ColorScheme-Highlight" in (c.get("class") or "")
+                for c in west_focus_left
+            ), f"{style}: west-focus-left should carry outer-left 3px ColorScheme-Highlight indicator"
         checks += 2
 
         _, heading_root = read_svg(style, "widgets/plasmoidheading.svgz")
         footer = next((e for e in heading_root.iter() if e.get("id") == "footer-center"), None)
         assert footer is not None, f"{style}: missing footer-center"
         footer_fills = [c.get("fill", "").lower() for c in footer.iter() if c.get("fill")]
-        assert "#41403b" in footer_fills and "#f2f1f0" not in footer_fills, (
-            f"{style}: footer-center should be dark #41403b, got {footer_fills}"
+        assert expected_footer[style] in footer_fills and "#f2f1f0" not in footer_fills, (
+            f"{style}: footer-center should be dark {expected_footer[style]}, got {footer_fills}"
         )
         for edge_id in ("footer-top", "header-bottom"):
             edge = next((e for e in heading_root.iter() if e.get("id") == edge_id), None)
@@ -102,7 +129,14 @@ def main() -> None:
         assert bottom_inset is not None and bottom_inset.get("height") == "6", (
             f"{style}: panel-background shadow-hint-bottom-inset should be height=6"
         )
-        checks += 5
+        # Arrows: square 22x22 invisible bounding box prevents vertical stretching in headers.
+        _, arrows_root = read_svg(style, "widgets/arrows.svgz")
+        left_arrow = next((e for e in arrows_root.iter() if e.get("id") == "left-arrow"), None)
+        assert left_arrow is not None and left_arrow.tag.split("}")[-1] == "g" and any(
+            c.tag.split("}")[-1] == "rect" and c.get("width") == "22" and c.get("height") == "22"
+            for c in left_arrow
+        ), f"{style}: left-arrow must include 22x22 bounding rect"
+        checks += 6
 
         timer_text, timer_root = read_svg(style, "widgets/timer.svgz")
         digit = next((e for e in timer_root.iter() if e.get("id") == "0"), None)
@@ -174,7 +208,25 @@ def main() -> None:
         assert rb_norm is not None and any(
             (c.get("stroke") or "").lower() == "#8c877e" for c in rb_norm.iter()
         ), f"{style}: radiobutton normal must have visible #8c877e ring"
-        checks += 3
+
+        # Analog Clock preview & dynamic Highlight accent checks.
+        clock_text, clock_root = read_svg(style, "widgets/clock.svgz")
+        clock_face = next((e for e in clock_root.iter() if e.get("id") == "ClockFace"), None)
+        second_hand = next((e for e in clock_root.iter() if e.get("id") == "SecondHand"), None)
+        assert clock_face is not None and "url(#clock-dial-grad)" in clock_text, (
+            f"{style}: clock.svgz must provide radial dial gradient for System Settings preview cards"
+        )
+        assert second_hand is not None and any(
+            "ColorScheme-Highlight" in (c.get("class") or "") for c in second_hand.iter()
+        ), f"{style}: clock SecondHand should track dynamic ColorScheme-Highlight"
+        # Arrows: square 22x22 invisible bounding box prevents vertical stretching in headers.
+        _, arrows_root = read_svg(style, "widgets/arrows.svgz")
+        left_arrow = next((e for e in arrows_root.iter() if e.get("id") == "left-arrow"), None)
+        assert left_arrow is not None and left_arrow.tag.split("}")[-1] == "g" and any(
+            c.tag.split("}")[-1] == "rect" and c.get("width") == "22" and c.get("height") == "22"
+            for c in left_arrow
+        ), f"{style}: left-arrow must include 22x22 bounding rect"
+        checks += 6
 
     print(f"Plasma theme tests: PASS ({checks} assertions)")
 

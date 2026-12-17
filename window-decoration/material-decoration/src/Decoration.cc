@@ -632,7 +632,7 @@ void Decoration::applySettings()
     updateButtonAnimation();
     updateBordersCornersBlurShadow();
     updateTitleBar();
-    updateButtonsGeometryDelayed();
+    updateButtonsGeometry();
     updateTitleBarHoverState();
     update();
     Q_EMIT menuPaletteSettingsChanged();
@@ -1186,15 +1186,79 @@ qreal Decoration::buttonPadding() const
     }
 }
 
+bool Decoration::useFlatButtons() const
+{
+    return m_flatVariant
+        || (m_internalSettings && m_internalSettings->unityButtonStyle() == InternalSettings::ButtonModernFlat);
+}
+
+qreal Decoration::circleButtonDiameter() const
+{
+    qreal base = 18.0;
+    if (m_internalSettings) {
+        switch (m_internalSettings->buttonSize()) {
+        case InternalSettings::ButtonVeryTiny:
+            base = 14.0;
+            break;
+        case InternalSettings::ButtonTiny:
+            base = 16.0;
+            break;
+        case InternalSettings::ButtonSmall:
+            base = 18.0;
+            break;
+        default:
+        case InternalSettings::ButtonDefault:
+            base = 20.0;
+            break;
+        case InternalSettings::ButtonLarge:
+            base = 23.0;
+            break;
+        case InternalSettings::ButtonVeryLarge:
+            base = 26.0;
+            break;
+        }
+    }
+    if (m_tabletMode) {
+        base *= 1.15;
+    }
+    return base;
+}
+
 qreal Decoration::titleBarHeight() const
 {
     if (hideTitleBar()) {
         return 0;
     }
-    // Unity 7 Ambiance parity: a 30 px titlebar (design/tokens/dimensions.json
-    // titlebar.height). Snap to the device pixel grid so fractional scales stay
-    // crisp and the preview (scale 1) remains integral.
-    return KDecoration3::snapToPixelGrid(30.0, window()->nextScale());
+    // Scale titlebar height smoothly with ButtonSize while keeping ButtonSmall
+    // (the shipped Unity 7 configuration) at an exact 30 px height.
+    qreal baseHeight = 30.0;
+    if (m_internalSettings) {
+        switch (m_internalSettings->buttonSize()) {
+        case InternalSettings::ButtonVeryTiny:
+            baseHeight = 26.0;
+            break;
+        case InternalSettings::ButtonTiny:
+            baseHeight = 28.0;
+            break;
+        case InternalSettings::ButtonSmall:
+            baseHeight = 30.0;
+            break;
+        default:
+        case InternalSettings::ButtonDefault:
+            baseHeight = 32.0;
+            break;
+        case InternalSettings::ButtonLarge:
+            baseHeight = 36.0;
+            break;
+        case InternalSettings::ButtonVeryLarge:
+            baseHeight = 40.0;
+            break;
+        }
+    }
+    if (m_tabletMode) {
+        baseHeight *= 1.15;
+    }
+    return KDecoration3::snapToPixelGrid(baseHeight, window()->nextScale());
 }
 
 qreal Decoration::appMenuCaptionSpacing() const
@@ -1476,11 +1540,11 @@ void Decoration::updateColors()
     QColor titleBg;
     QColor titleFg;
     if (darkScheme) {
-        titleBg = QColor(active ? QStringLiteral("#2C2B29") : QStringLiteral("#353430"));
-        titleFg = QColor(active ? QStringLiteral("#FFFFFF") : QStringLiteral("#C9C5BC"));
+        titleBg = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
+        titleFg = QColor(active ? QStringLiteral("#FFFFFF") : QStringLiteral("#AFA9A0"));
     } else {
-        titleBg = QColor(active ? QStringLiteral("#3C3B37") : QStringLiteral("#4A4944"));
-        titleFg = QColor(active ? QStringLiteral("#FFFFFF") : QStringLiteral("#D6D2C9"));
+        titleBg = QColor(active ? QStringLiteral("#3C3B37") : QStringLiteral("#42413C"));
+        titleFg = QColor(active ? QStringLiteral("#FFFFFF") : QStringLiteral("#B5B0A6"));
     }
 
     m_titleBarOpaqueBackgroundColor = titleBg;
@@ -1495,30 +1559,21 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
         return;
     }
 
-    // Unity 7 Ambiance parity: dark graphite vertical gradient. Colours mirror
-    // design/tokens/dimensions.json (activeGradient / inactiveGradient for the
-    // Light palette, darkActiveGradient / darkInactiveGradient for Dark).
+    // Flat matte dark graphite titlebar (no vertical gradient or bright top glow).
     const bool darkScheme = window()->palette().color(QPalette::Window).lightness() < 128;
     const bool active = window()->isActive();
-    QColor top;
-    QColor bottom;
+    QColor fill;
     if (darkScheme) {
-        top = QColor(active ? QStringLiteral("#484742") : QStringLiteral("#3C3B37"));
-        bottom = QColor(QStringLiteral("#2C2B29"));
+        fill = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
     } else {
-        top = QColor(active ? QStringLiteral("#4A4944") : QStringLiteral("#5A5852"));
-        bottom = QColor(active ? QStringLiteral("#3C3B37") : QStringLiteral("#4A4944"));
+        fill = QColor(active ? QStringLiteral("#3C3B37") : QStringLiteral("#42413C"));
     }
     const qreal opacity = active
         ? m_internalSettings->activeOpacity()
         : m_internalSettings->inactiveOpacity();
-    top.setAlphaF(qBound(0.0, opacity, 1.0));
-    bottom.setAlphaF(qBound(0.0, opacity, 1.0));
+    fill.setAlphaF(qBound(0.0, opacity, 1.0));
 
     const QRectF titleRect = m_titleBarPath.boundingRect();
-    QLinearGradient gradient(titleRect.topLeft(), titleRect.bottomLeft());
-    gradient.setColorAt(0.0, top);
-    gradient.setColorAt(1.0, bottom);
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
@@ -1526,9 +1581,20 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
     if (opacity < 1.0) {
         painter->setCompositionMode(QPainter::CompositionMode_Source);
     }
-    painter->setBrush(gradient);
+    painter->setBrush(fill);
 
     painter->drawPath(m_titleBarPath);
+
+    if (opacity >= 0.99 && titleRect.height() >= 4.0) {
+        const PixelSnapper snapper(painter);
+        const qreal scale = snapper.localToPhysicalScale() > 0.0 ? snapper.localToPhysicalScale() : 1.0;
+        const qreal px = 1.0 / scale;
+        painter->setClipPath(m_titleBarPath);
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->fillRect(QRectF(titleRect.left(), titleRect.bottom() - px,
+                                 titleRect.width(), px),
+                          QColor(22, 21, 19, active ? 90 : 55));
+    }
 
     painter->restore();
 }

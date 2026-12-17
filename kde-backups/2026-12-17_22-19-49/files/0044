@@ -1,0 +1,3 @@
+# Managed by Unity Ambiance for KDE Plasma 6 (--lim).
+QT_PLUGIN_PATH=/home/serhii/.local/share/unity-ambiance/qt6/plugins:${QT_PLUGIN_PATH}
+UBUNTU_MENUPROXY=1

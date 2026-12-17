@@ -1,0 +1,270 @@
+/****************************************************************************
+** Meta object code from reading C++ file 'plugin_flat.cc'
+**
+** Created by: The Qt Meta Object Compiler version 69 (Qt 6.10.2)
+**
+** WARNING! All changes made in this file will be lost!
+*****************************************************************************/
+
+#include <QtCore/qmetatype.h>
+#include <QtCore/qplugin.h>
+
+#include <QtCore/qtmochelpers.h>
+
+#include <memory>
+
+
+#include <QtCore/qxptype_traits.h>
+#if !defined(Q_MOC_OUTPUT_REVISION)
+#error "The header file 'plugin_flat.cc' doesn't include <QObject>."
+#elif Q_MOC_OUTPUT_REVISION != 69
+#error "This file was generated using the moc from 6.10.2. It"
+#error "cannot be used with the include files from this version of Qt."
+#error "(The moc has changed too much.)"
+#endif
+
+#ifndef Q_CONSTINIT
+#define Q_CONSTINIT
+#endif
+
+QT_WARNING_PUSH
+QT_WARNING_DISABLE_DEPRECATED
+QT_WARNING_DISABLE_GCC("-Wuseless-cast")
+namespace {
+struct qt_meta_tag_ZN8Material14FlatDecorationE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto Material::FlatDecoration::qt_create_metaobjectdata<qt_meta_tag_ZN8Material14FlatDecorationE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "Material::FlatDecoration"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<FlatDecoration, qt_meta_tag_ZN8Material14FlatDecorationE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject Material::FlatDecoration::staticMetaObject = { {
+    QMetaObject::SuperData::link<Decoration::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN8Material14FlatDecorationE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN8Material14FlatDecorationE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN8Material14FlatDecorationE_t>.metaTypes,
+    nullptr
+} };
+
+void Material::FlatDecoration::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<FlatDecoration *>(_o);
+    (void)_t;
+    (void)_c;
+    (void)_id;
+    (void)_a;
+}
+
+const QMetaObject *Material::FlatDecoration::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *Material::FlatDecoration::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN8Material14FlatDecorationE_t>.strings))
+        return static_cast<void*>(this);
+    return Decoration::qt_metacast(_clname);
+}
+
+int Material::FlatDecoration::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = Decoration::qt_metacall(_c, _id, _a);
+    return _id;
+}
+namespace {
+struct qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t {};
+} // unnamed namespace
+
+template <> constexpr inline auto UnityAmbianceFlatDecorationFactory::qt_create_metaobjectdata<qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "UnityAmbianceFlatDecorationFactory"
+    };
+
+    QtMocHelpers::UintData qt_methods {
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<UnityAmbianceFlatDecorationFactory, qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
+Q_CONSTINIT const QMetaObject UnityAmbianceFlatDecorationFactory::staticMetaObject = { {
+    QMetaObject::SuperData::link<KPluginFactory::staticMetaObject>(),
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t>.data,
+    qt_static_metacall,
+    nullptr,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t>.metaTypes,
+    nullptr
+} };
+
+void UnityAmbianceFlatDecorationFactory::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    auto *_t = static_cast<UnityAmbianceFlatDecorationFactory *>(_o);
+    (void)_t;
+    (void)_c;
+    (void)_id;
+    (void)_a;
+}
+
+const QMetaObject *UnityAmbianceFlatDecorationFactory::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *UnityAmbianceFlatDecorationFactory::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN34UnityAmbianceFlatDecorationFactoryE_t>.strings))
+        return static_cast<void*>(this);
+    if (!strcmp(_clname, "org.kde.KPluginFactory"))
+        return static_cast< KPluginFactory*>(this);
+    return KPluginFactory::qt_metacast(_clname);
+}
+
+int UnityAmbianceFlatDecorationFactory::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = KPluginFactory::qt_metacall(_c, _id, _a);
+    return _id;
+}
+
+#ifdef QT_MOC_EXPORT_PLUGIN_V2
+static constexpr unsigned char qt_pluginMetaDataV2_UnityAmbianceFlatDecorationFactory[] = {
+    0xbf, 
+    // "IID"
+    0x02,  0x76,  'o',  'r',  'g',  '.',  'k',  'd', 
+    'e',  '.',  'K',  'P',  'l',  'u',  'g',  'i', 
+    'n',  'F',  'a',  'c',  't',  'o',  'r',  'y', 
+    // "className"
+    0x03,  0x78,  0x22,  'U',  'n',  'i',  't',  'y', 
+    'A',  'm',  'b',  'i',  'a',  'n',  'c',  'e', 
+    'F',  'l',  'a',  't',  'D',  'e',  'c',  'o', 
+    'r',  'a',  't',  'i',  'o',  'n',  'F',  'a', 
+    'c',  't',  'o',  'r',  'y', 
+    // "MetaData"
+    0x04,  0xa3,  0x67,  'K',  'P',  'l',  'u',  'g', 
+    'i',  'n',  0xa4,  0x6b,  'D',  'e',  's',  'c', 
+    'r',  'i',  'p',  't',  'i',  'o',  'n',  0x78, 
+    0x5a,  'U',  'n',  'i',  't',  'y',  ' ',  'A', 
+    'm',  'b',  'i',  'a',  'n',  'c',  'e',  ' ', 
+    'F',  'l',  'a',  't',  ' ',  'w',  'i',  'n', 
+    'd',  'o',  'w',  ' ',  'd',  'e',  'c',  'o', 
+    'r',  'a',  't',  'i',  'o',  'n',  ' ',  'w', 
+    'i',  't',  'h',  ' ',  'm',  'o',  'd',  'e', 
+    'r',  'n',  ' ',  'f',  'l',  'a',  't',  ' ', 
+    'b',  'u',  't',  't',  'o',  'n',  's',  ' ', 
+    'a',  'n',  'd',  ' ',  'L',  'o',  'c',  'a', 
+    'l',  'l',  'y',  ' ',  'I',  'n',  't',  'e', 
+    'g',  'r',  'a',  't',  'e',  'd',  ' ',  'M', 
+    'e',  'n',  'u',  0x70,  'E',  'n',  'a',  'b', 
+    'l',  'e',  'd',  'B',  'y',  'D',  'e',  'f', 
+    'a',  'u',  'l',  't',  0xf5,  0x64,  'N',  'a', 
+    'm',  'e',  0x73,  'U',  'n',  'i',  't',  'y', 
+    ' ',  'A',  'm',  'b',  'i',  'a',  'n',  'c', 
+    'e',  ' ',  'F',  'l',  'a',  't',  0x6c,  'S', 
+    'e',  'r',  'v',  'i',  'c',  'e',  'T',  'y', 
+    'p',  'e',  's',  0x81,  0x74,  'o',  'r',  'g', 
+    '.',  'k',  'd',  'e',  '.',  'k',  'd',  'e', 
+    'c',  'o',  'r',  'a',  't',  'i',  'o',  'n', 
+    '3',  0x72,  'X',  '-',  'K',  'D',  'E',  '-', 
+    'C',  'o',  'n',  'f',  'i',  'g',  'M',  'o', 
+    'd',  'u',  'l',  'e',  0x78,  0x1b,  'u',  'n', 
+    'i',  't',  'y',  'a',  'm',  'b',  'i',  'a', 
+    'n',  'c',  'e',  'd',  'e',  'c',  'o',  'r', 
+    'a',  't',  'i',  'o',  'n',  '_',  'k',  'c', 
+    'm',  0x74,  'o',  'r',  'g',  '.',  'k',  'd', 
+    'e',  '.',  'k',  'd',  'e',  'c',  'o',  'r', 
+    'a',  't',  'i',  'o',  'n',  '3',  0xa3,  0x64, 
+    'b',  'l',  'u',  'r',  0xf5,  0x75,  'r',  'e', 
+    'c',  'o',  'm',  'm',  'e',  'n',  'd',  'e', 
+    'd',  'B',  'o',  'r',  'd',  'e',  'r',  'S', 
+    'i',  'z',  'e',  0x64,  'N',  'o',  'n',  'e', 
+    0x66,  's',  't',  'y',  'l',  'e',  's',  0x82, 
+    0x66,  's',  'h',  'a',  'd',  'o',  'w',  0x66, 
+    't',  'i',  't',  'l',  'e',  'd', 
+    0xff, 
+};
+QT_MOC_EXPORT_PLUGIN_V2(UnityAmbianceFlatDecorationFactory, UnityAmbianceFlatDecorationFactory, qt_pluginMetaDataV2_UnityAmbianceFlatDecorationFactory)
+#else
+QT_PLUGIN_METADATA_SECTION
+Q_CONSTINIT static constexpr unsigned char qt_pluginMetaData_UnityAmbianceFlatDecorationFactory[] = {
+    'Q', 'T', 'M', 'E', 'T', 'A', 'D', 'A', 'T', 'A', ' ', '!',
+    // metadata version, Qt version, architectural requirements
+    0, QT_VERSION_MAJOR, QT_VERSION_MINOR, qPluginArchRequirements(),
+    0xbf, 
+    // "IID"
+    0x02,  0x76,  'o',  'r',  'g',  '.',  'k',  'd', 
+    'e',  '.',  'K',  'P',  'l',  'u',  'g',  'i', 
+    'n',  'F',  'a',  'c',  't',  'o',  'r',  'y', 
+    // "className"
+    0x03,  0x78,  0x22,  'U',  'n',  'i',  't',  'y', 
+    'A',  'm',  'b',  'i',  'a',  'n',  'c',  'e', 
+    'F',  'l',  'a',  't',  'D',  'e',  'c',  'o', 
+    'r',  'a',  't',  'i',  'o',  'n',  'F',  'a', 
+    'c',  't',  'o',  'r',  'y', 
+    // "MetaData"
+    0x04,  0xa3,  0x67,  'K',  'P',  'l',  'u',  'g', 
+    'i',  'n',  0xa4,  0x6b,  'D',  'e',  's',  'c', 
+    'r',  'i',  'p',  't',  'i',  'o',  'n',  0x78, 
+    0x5a,  'U',  'n',  'i',  't',  'y',  ' ',  'A', 
+    'm',  'b',  'i',  'a',  'n',  'c',  'e',  ' ', 
+    'F',  'l',  'a',  't',  ' ',  'w',  'i',  'n', 
+    'd',  'o',  'w',  ' ',  'd',  'e',  'c',  'o', 
+    'r',  'a',  't',  'i',  'o',  'n',  ' ',  'w', 
+    'i',  't',  'h',  ' ',  'm',  'o',  'd',  'e', 
+    'r',  'n',  ' ',  'f',  'l',  'a',  't',  ' ', 
+    'b',  'u',  't',  't',  'o',  'n',  's',  ' ', 
+    'a',  'n',  'd',  ' ',  'L',  'o',  'c',  'a', 
+    'l',  'l',  'y',  ' ',  'I',  'n',  't',  'e', 
+    'g',  'r',  'a',  't',  'e',  'd',  ' ',  'M', 
+    'e',  'n',  'u',  0x70,  'E',  'n',  'a',  'b', 
+    'l',  'e',  'd',  'B',  'y',  'D',  'e',  'f', 
+    'a',  'u',  'l',  't',  0xf5,  0x64,  'N',  'a', 
+    'm',  'e',  0x73,  'U',  'n',  'i',  't',  'y', 
+    ' ',  'A',  'm',  'b',  'i',  'a',  'n',  'c', 
+    'e',  ' ',  'F',  'l',  'a',  't',  0x6c,  'S', 
+    'e',  'r',  'v',  'i',  'c',  'e',  'T',  'y', 
+    'p',  'e',  's',  0x81,  0x74,  'o',  'r',  'g', 
+    '.',  'k',  'd',  'e',  '.',  'k',  'd',  'e', 
+    'c',  'o',  'r',  'a',  't',  'i',  'o',  'n', 
+    '3',  0x72,  'X',  '-',  'K',  'D',  'E',  '-', 
+    'C',  'o',  'n',  'f',  'i',  'g',  'M',  'o', 
+    'd',  'u',  'l',  'e',  0x78,  0x1b,  'u',  'n', 
+    'i',  't',  'y',  'a',  'm',  'b',  'i',  'a', 
+    'n',  'c',  'e',  'd',  'e',  'c',  'o',  'r', 
+    'a',  't',  'i',  'o',  'n',  '_',  'k',  'c', 
+    'm',  0x74,  'o',  'r',  'g',  '.',  'k',  'd', 
+    'e',  '.',  'k',  'd',  'e',  'c',  'o',  'r', 
+    'a',  't',  'i',  'o',  'n',  '3',  0xa3,  0x64, 
+    'b',  'l',  'u',  'r',  0xf5,  0x75,  'r',  'e', 
+    'c',  'o',  'm',  'm',  'e',  'n',  'd',  'e', 
+    'd',  'B',  'o',  'r',  'd',  'e',  'r',  'S', 
+    'i',  'z',  'e',  0x64,  'N',  'o',  'n',  'e', 
+    0x66,  's',  't',  'y',  'l',  'e',  's',  0x82, 
+    0x66,  's',  'h',  'a',  'd',  'o',  'w',  0x66, 
+    't',  'i',  't',  'l',  'e',  'd', 
+    0xff, 
+};
+QT_MOC_EXPORT_PLUGIN(UnityAmbianceFlatDecorationFactory, UnityAmbianceFlatDecorationFactory)
+#endif  // QT_MOC_EXPORT_PLUGIN_V2
+
+QT_WARNING_POP

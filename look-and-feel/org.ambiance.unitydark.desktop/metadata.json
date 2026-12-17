@@ -7,7 +7,7 @@
       }
     ],
     "Category": "Global Themes",
-    "Description": "Unity Ambiance for KDE Plasma 6 \u2014 Dark. Unity Ambiance dark surfaces, Ubuntu font, ColorScheme-aware UnityAmbiance-Dark icons and Ubuntu orange accents.",
+    "Description": "Unity Ambiance for KDE Plasma 6 \u2014 Dark. Unity Ambiance dark surfaces, Ubuntu font, ColorScheme-aware UnityAmbiance-Dark icons and dynamic Accent Color.",
     "Id": "org.ambiance.unitydark.desktop",
     "License": "MIT",
     "Name": "Unity Ambiance Dark",

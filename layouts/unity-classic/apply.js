@@ -8,7 +8,7 @@ var dock = new Panel;
 dock.location = "left";
 dock.height = 64;
 dock.floating = false;
-dock.hiding = "normal";
+dock.hiding = "none";
 dock.alignment = "top";
 dock.lengthMode = "fill";
 
@@ -27,7 +27,7 @@ var topPanel = new Panel;
 topPanel.location = "top";
 topPanel.height = 24;
 topPanel.floating = false;
-topPanel.hiding = "normal";
+topPanel.hiding = "none";
 topPanel.lengthMode = "fill";
 topPanel.addWidget("org.kde.plasma.appmenu");
 topPanel.addWidget("org.kde.plasma.panelspacer");

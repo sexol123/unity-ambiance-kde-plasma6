@@ -36,6 +36,26 @@
 namespace Material
 {
 
+namespace
+{
+
+QColor resolveMenuHighlight(const KDecoration3::DecoratedWindow *client)
+{
+    QColor hl = client ? client->palette().color(QPalette::Highlight) : QColor();
+    if (!hl.isValid() || hl.alpha() == 0) {
+        hl = qApp->palette().color(QPalette::Highlight);
+    }
+    if (!hl.isValid() || hl.alpha() == 0) {
+        return QColor(QStringLiteral("#DD4814"));
+    }
+    if (hl.lightness() > 168) {
+        hl = hl.darker(122);
+    }
+    return hl;
+}
+
+} // namespace
+
 AppMenuButton::AppMenuButton(Decoration *decoration, const int buttonIndex, QObject *parent)
     : Button(KDecoration3::DecorationButtonType::Custom, decoration, parent)
     , m_buttonIndex(buttonIndex)
@@ -64,46 +84,37 @@ QColor AppMenuButton::backgroundColor() const
         && buttonGroup->currentIndex() != m_buttonIndex
     ) {
         return Qt::transparent;
-    } else {
-        auto *deco = qobject_cast<Decoration *>(decoration());
-        if (!deco) {
-            return {};
-        }
-        
-        if (deco->m_internalSettings->useSystemColors()) {
-            if (!this->isChecked() && this->isHovered()) {
-                QColor hoveredColor = KColorUtils::mix(
-                    qApp->palette().color(QPalette::Highlight), 
-                    deco->titleBarBackgroundColor(), 
-                    0.7);
-                QColor normalColor = QColor(hoveredColor);
-                normalColor.setAlphaF(0);
-                return KColorUtils::mix(normalColor, hoveredColor, transitionValue());
-            }   
-            
-            auto *decoratedClient = deco->window();
-            if (!decoratedClient) {
-                return {};
-            }
-            
-            if (decoratedClient->isActive() && this->isChecked()) {
-                return qApp->palette().color(QPalette::Highlight);
-            }
-        }
-        
-        return Button::backgroundColor();
     }
+
+    auto *deco = qobject_cast<Decoration *>(decoration());
+    if (!deco) {
+        return {};
+    }
+
+    if (deco->m_internalSettings->useSystemColors()) {
+        auto *decoratedClient = deco->window();
+        if (this->isChecked()) {
+            return resolveMenuHighlight(decoratedClient);
+        }
+        if (this->isHovered()) {
+            const QColor hoveredColor(255, 255, 255, 34);
+            QColor normalColor = hoveredColor;
+            normalColor.setAlphaF(0.0);
+            return KColorUtils::mix(normalColor, hoveredColor, transitionValue());
+        }
+    }
+
+    return Button::backgroundColor();
 }
 
 QColor AppMenuButton::foregroundColor() const
 {
     const auto *buttonGroup = qobject_cast<AppMenuButtonGroup *>(parent());
-    
     const auto *deco = qobject_cast<Decoration *>(decoration());
-        if (!deco) {
-            return {};
-        }
-    
+    if (!deco) {
+        return {};
+    }
+
     if (buttonGroup
         && buttonGroup->isMenuOpen()
         && buttonGroup->currentIndex() != m_buttonIndex
@@ -111,16 +122,14 @@ QColor AppMenuButton::foregroundColor() const
         return KColorUtils::mix(
             deco->titleBarBackgroundColor(),
             deco->titleBarForegroundColor(),
-            0.8);
-    } else {
-        if (deco->m_internalSettings->useSystemColors()) {
-            if (this->isChecked()) {
-                return qApp->palette().color(QPalette::HighlightedText);
-            }  
-        }
-        
-        return Button::foregroundColor();
+            0.82);
     }
+
+    if (deco->m_internalSettings->useSystemColors() && this->isChecked()) {
+        return QColor(QStringLiteral("#FFFFFF"));
+    }
+
+    return Button::foregroundColor();
 }
 
 void AppMenuButton::trigger()

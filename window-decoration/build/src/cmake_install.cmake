@@ -62,6 +62,26 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "unity-ambiance-decoration" OR NOT CMAKE_INS
   include("/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration.dir/install-cxx-module-bmi-Release.cmake" OPTIONAL)
 endif()
 
+if(CMAKE_INSTALL_COMPONENT STREQUAL "unity-ambiance-decoration" OR NOT CMAKE_INSTALL_COMPONENT)
+  if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" AND
+     NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so")
+    file(RPATH_CHECK
+         FILE "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+         RPATH "")
+  endif()
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3" TYPE MODULE FILES "/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/org.ambiance.unity.flat.decoration.so")
+  if(EXISTS "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" AND
+     NOT IS_SYMLINK "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so")
+    if(CMAKE_INSTALL_DO_STRIP)
+      execute_process(COMMAND "/usr/bin/strip" "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so")
+    endif()
+  endif()
+endif()
+
+if(CMAKE_INSTALL_COMPONENT STREQUAL "unity-ambiance-decoration" OR NOT CMAKE_INSTALL_COMPONENT)
+  include("/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/CMakeFiles/unityambiancedecoration_flat.dir/install-cxx-module-bmi-Release.cmake" OPTIONAL)
+endif()
+
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
   include("/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/build/src/kcm/cmake_install.cmake")

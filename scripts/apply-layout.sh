@@ -9,27 +9,31 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 usage() {
   cat <<'EOF'
-Usage: apply-layout.sh unity-classic|ambiance-modern [--no-backup] [--unity-maximized]
+Usage: apply-layout.sh unity-classic|ambiance-modern [--no-backup] [--unity-maximized] [--unity-workspaces]
 
 WARNING: this replaces the current Plasma panels and applets using the Plasma
 Shell scripting API. It is intentionally a separate, explicit operation.
 Backups are stored under kde-backups/YYYY-MM-DD_HH-MM-SS/.
 
-  --unity-maximized  For unity-classic: if Application Title Bar or Window Buttons
-                     applet is installed, add it to the top panel and set
-                     kwinrc [Windows] BorderlessMaximizedWindows=true.
+  --unity-maximized   For unity-classic: if Application Title Bar or Window Buttons
+                      applet is installed, add it to the top panel and set
+                      kwinrc [Windows] BorderlessMaximizedWindows=true.
+  --unity-workspaces  Configure KWin 2x2 workspace grid + Expo Grid View and place
+                      the Unity Workspace Switcher tile on the dock/panel.
 EOF
 }
 
 layout=""
 no_backup=0
 unity_maximized=0
+unity_workspaces=0
 for arg in "$@"; do
   case "$arg" in
     unity-classic|classic) layout="unity-classic" ;;
     ambiance-modern|modern) layout="ambiance-modern" ;;
     --no-backup) no_backup=1 ;;
     --unity-maximized) unity_maximized=1 ;;
+    --unity-workspaces) unity_workspaces=1 ;;
     -h|--help) usage; exit 0 ;;
     *) die "Unknown argument for apply-layout.sh: $arg" ;;
   esac
@@ -72,13 +76,27 @@ if [[ "$layout" == "unity-classic" ]]; then
       fi
     done
     if [[ -n "$max_applet" ]]; then
-      script_text="$(printf '%s\n' "$script_text" | sed "s|topPanel.addWidget(\"org.kde.plasma.panelspacer\");|topPanel.addWidget(\"$max_applet\");\\ntopPanel.addWidget(\"org.kde.plasma.panelspacer\");|")"
+      if [[ "$max_applet" == "com.github.antroids.application-title-bar" ]]; then
+        max_js="var maxBar = topPanel.addWidget(\"$max_applet\"); maxBar.currentConfigGroup = [\"Appearance\"]; maxBar.writeConfig(\"overrideElementsMaximized\", \"true\"); maxBar.writeConfig(\"widgetElements\", \"windowTitle,spacer\"); maxBar.writeConfig(\"widgetElementsMaximized\", \"windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle\"); maxBar.writeConfig(\"widgetButtonsIconsTheme\", \"2\"); maxBar.writeConfig(\"widgetButtonsAuroraeTheme\", \"UnityAmbiance-Modern\"); maxBar.writeConfig(\"widgetButtonsMargins\", \"2\");"
+        script_text="$(printf '%s\n' "$script_text" | sed "s|topPanel.addWidget(\"org.kde.plasma.panelspacer\");|${max_js}\\ntopPanel.addWidget(\"org.kde.plasma.panelspacer\");|")"
+      else
+        script_text="$(printf '%s\n' "$script_text" | sed "s|topPanel.addWidget(\"org.kde.plasma.panelspacer\");|topPanel.addWidget(\"$max_applet\");\\ntopPanel.addWidget(\"org.kde.plasma.panelspacer\");|")"
+      fi
       set_ini "$XDG_CONFIG_HOME/kwinrc" Windows BorderlessMaximizedWindows true
       info "Unity maximized mode enabled ($max_applet + BorderlessMaximizedWindows=true)"
     else
       warn "--unity-maximized requested, but neither Application Title Bar (https://store.kde.org/p/2135509) nor Window Buttons (https://store.kde.org/p/2151931) plasmoid is installed; keeping BorderlessMaximizedWindows unchanged."
     fi
   fi
+  if [[ "$unity_workspaces" -eq 1 ]]; then
+    "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
+    script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\ndock.addWidget("org.ambiance.unity.workspaceswitcher");|')"
+    info "Unity Workspace Switcher tile added to left dock (2x2 KWin grid)"
+  fi
+elif [[ "$unity_workspaces" -eq 1 ]]; then
+  "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
+  script_text="$(printf '%s\n' "$script_text" | sed 's|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  info "Unity Workspace Switcher tile enabled on bottom panel (2x2 KWin grid)"
 fi
 if ! timeout 20 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script_text" >/dev/null 2>&1; then
   die "Plasma Shell rejected or failed to evaluate the layout script. Backup: ${backup_dir:-none}"

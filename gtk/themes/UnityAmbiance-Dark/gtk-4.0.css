@@ -17,13 +17,13 @@
 @define-color accent_bg_color #C23C0E;
 @define-color accent_fg_color #FFFFFF;
 @define-color unity_accent #DD4814;
-@define-color unity_header_top #484742;
-@define-color unity_header_bottom #2C2B29;
+@define-color unity_header_bg #353430;
+@define-color unity_header_inactive_bg #302F2C;
 @define-color unity_header_fg #FFFFFF;
 @define-color unity_header_fg_inactive #C9C5BC;
 @define-color unity_panel #2C2B29;
-@define-color unity_dock #1D2227;
-@define-color unity_tooltip #1D2227;
+@define-color unity_dock #242321;
+@define-color unity_tooltip #282724;
 
 window, .background {
   background-color: @theme_bg_color;
@@ -31,18 +31,18 @@ window, .background {
 }
 
 headerbar, .titlebar {
-  background-image: linear-gradient(to bottom, @unity_header_top, @unity_header_bottom);
-  background-color: @unity_header_bottom;
+  background-image: none;
+  background-color: @unity_header_bg;
   color: @unity_header_fg;
-  border-color: @unity_header_bottom;
+  border-color: @unity_header_bg;
   box-shadow: none;
   text-shadow: none;
   -GtkWidget-window-dragging: true;
 }
 
 headerbar:backdrop, .titlebar:backdrop {
-  background-image: linear-gradient(to bottom, #3C3B37, #2C2B29);
-  background-color: #2C2B29;
+  background-image: none;
+  background-color: @unity_header_inactive_bg;
   color: @unity_header_fg_inactive;
 }
 
@@ -86,7 +86,7 @@ selection, *:selected, *:selected:focus {
 tooltip, tooltip.background {
   background-color: @unity_tooltip;
   color: #EBEBEB;
-  border-color: #2C2B29;
+  border-color: #353430;
 }
 
 entry:focus, spinbutton:focus, textview:focus {

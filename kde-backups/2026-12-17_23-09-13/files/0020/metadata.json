@@ -1,0 +1,9 @@
+{
+  "KPlugin": {
+    "Id": "UnityAmbiance",
+    "Name": "Unity Ambiance",
+    "Description": "Unity Ambiance circular window control buttons for top-panel applets and Aurorae",
+    "License": "MIT",
+    "Version": "1.0.0"
+  }
+}

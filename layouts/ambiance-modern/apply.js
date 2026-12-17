@@ -8,7 +8,7 @@ var panel = new Panel;
 panel.location = "bottom";
 panel.height = 40;
 panel.floating = false;
-panel.hiding = "normal";
+panel.hiding = "none";
 panel.lengthMode = "fill";
 panel.addWidget("org.kde.plasma.kickoff");
 panel.addWidget("org.kde.plasma.pager");

@@ -1,17 +1,57 @@
-// Ambiance Modern layout (Unity Ambiance for KDE Plasma 6)
-// Standard KDE bottom panel with a kicker, pager, icon tasks, tray and clock.
-var panel = new Panel;
-panel.location = "bottom";
-panel.height = 40;
-panel.floating = false;
-panel.hiding = "normal";
-panel.lengthMode = "fill";
-panel.addWidget("org.kde.plasma.kickoff");
-panel.addWidget("org.kde.plasma.pager");
-var tasks = panel.addWidget("org.kde.plasma.icontasks");
+// Unity Classic layout (Unity Ambiance for KDE Plasma 6)
+// 24 px dark top panel (global menu when LIM is not active, spacer, system tray,
+// digital clock) and a 64 px left icon dock (Dash launcher + 48 px icon tasks).
+// The layout template is never applied implicitly; use install.sh --layout unity-classic.
+var dock = new Panel;
+dock.location = "left";
+dock.height = 64;
+dock.floating = false;
+dock.hiding = "none";
+dock.alignment = "top";
+dock.lengthMode = "fill";
+
+var dash = dock.addWidget("org.kde.plasma.kickerdash");
+dash.currentConfigGroup = ["General"];
+dash.writeConfig("icon", "start-here");
+
+var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("iconSpacing", "0");
-panel.addWidget("org.kde.plasma.panelspacer");
-panel.addWidget("org.kde.plasma.systemtray");
-panel.addWidget("org.kde.plasma.digitalclock");
-panel.addWidget("org.kde.plasma.showdesktop");
+tasks.writeConfig("maxStripes", "1");
+tasks.writeConfig("groupingStrategy", "1");
+tasks.writeConfig("indicateAudioStreams", "true");
+
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.ambiance.unity.workspaceswitcher") !== -1) {
+    dock.addWidget("org.ambiance.unity.workspaceswitcher");
+}
+
+var topPanel = new Panel;
+topPanel.location = "top";
+topPanel.height = 24;
+topPanel.floating = false;
+topPanel.hiding = "none";
+topPanel.lengthMode = "fill";
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("com.github.antroids.application-title-bar") !== -1) {
+    var titleBar = topPanel.addWidget("com.github.antroids.application-title-bar");
+    titleBar.currentConfigGroup = ["Appearance"];
+    titleBar.writeConfig("overrideElementsMaximized", "true");
+    titleBar.writeConfig("widgetElements", "windowTitle,spacer");
+    titleBar.writeConfig("widgetElementsMaximized", "windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle");
+    titleBar.writeConfig("widgetButtonsIconsTheme", "2");
+    titleBar.writeConfig("widgetButtonsAuroraeTheme", "UnityAmbiance-Modern");
+    titleBar.writeConfig("widgetButtonsMargins", "2");
+    titleBar.writeConfig("windowTitleHideEmpty", "true");
+    titleBar.writeConfig("windowTitleUndefined", "");
+}
+topPanel.addWidget("org.kde.plasma.appmenu");
+topPanel.addWidget("org.kde.plasma.panelspacer");
+topPanel.addWidget("org.kde.plasma.systemtray");
+var clock = topPanel.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("dateDisplayFormat", "BesideTime");
+clock.writeConfig("showSeconds", "Never");
+
+var desktopsArray = desktopsForActivity(currentActivity());
+for (var j = 0; j < desktopsArray.length; j++) {
+    desktopsArray[j].wallpaperPlugin = "org.kde.image";
+}

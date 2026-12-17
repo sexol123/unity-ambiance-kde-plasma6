@@ -93,7 +93,7 @@ ForegroundPositive=26,107,50
 ForegroundVisited=107,63,160
 
 [Colors:Complementary]
-BackgroundAlternate=29,34,39
+BackgroundAlternate=36,35,33
 BackgroundNormal=44,43,41
 DecorationFocus=221,72,20
 DecorationHover=240,119,70

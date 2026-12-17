@@ -54,9 +54,10 @@ Build requires Python 3 with Pillow (PIL) and `gzip`.
 This validates quickly, creates a pre-install backup, and copies to:
 
 - `~/.local/share/color-schemes/UnityAmbiance.colors` and `UnityAmbiance-Dark.colors`
-- `~/.local/share/plasma/desktoptheme/UnityAmbiance6` and `UnityAmbiance6-Dark`
+- `~/.local/share/plasma/desktoptheme/UnityAmbiance6`, `UnityAmbiance6-Dark`, `UnityAmbiance6-Classic`, and `UnityAmbiance6-Classic-Dark`
 - `~/.config/Kvantum/UnityAmbiance` and `UnityAmbiance-Dark`
-- `~/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop` and `org.ambiance.unitydark.desktop`
+- `~/.local/share/plasma/look-and-feel/org.ambiance.unity.desktop`, `org.ambiance.unitydark.desktop`, `org.ambiance.unityclassic.desktop`, and `org.ambiance.unityclassicdark.desktop`
+- `~/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher` (Unity 7 `2×2` Workspace Switcher Launcher tile)
 - `~/.local/share/plasma/layout-templates/org.ambiance.unity.classic` and `org.ambiance.modern`
 - `~/.local/share/wallpapers/UnityAmbiance` and `UnityAmbiance-Dark`
 - `~/.local/share/icons/UnityAmbiance` and `UnityAmbiance-Dark` (`FollowsColorScheme=true` wrappers inheriting Yaru + Breeze symbolic recoloring + square 48×48 Unity BFB `start-here` icon)
@@ -112,7 +113,19 @@ Apply an already-installed variant without reinstalling:
 ```bash
 ./scripts/apply-theme.sh light
 ./scripts/apply-theme.sh dark
+./scripts/apply-theme.sh dark --style classic
+./scripts/apply-theme.sh dark --style legacy
+./scripts/apply-theme.sh dark --accent blue
 ```
+
+### Design editions (`--style`), Accent colours (`--accent`), and Unity Workspaces (`--unity-workspaces`)
+
+- `--style flat|classic|legacy` (alias `--design`):
+  - `flat` (default): clean modern flat Unity 7.4+ Plasma Style (`UnityAmbiance6[-Dark]`).
+  - `classic`: 3D glossy backlit glass Launcher tiles on the dock with inward right-edge white `◀` arrow, aubergine-tinted smoky glass panels, and matched Classic Global Themes (`UnityAmbiance6-Classic[-Dark]`).
+  - `legacy`: activates the user's pre-existing `~/.local/share/plasma/desktoptheme/UnityAmbiance` Plasma Style (without ever modifying its files), paired with the Classic Global Theme defaults.
+- `--accent <preset|#RRGGBB>`: sets KDE's `AccentColor` (dynamically recolouring all 4 Plasma Styles, the Unity BFB icon, the Workspace Switcher tile, and the KWin Close button) and re-tints installed Kvantum & GTK presets. Built-in presets: `default`/`orange`, `aubergine`, `purple`, `blue`, `teal`, `green`, `red`, `amber`, `pink`, or any `#RRGGBB`.
+- `--unity-workspaces` (or `./scripts/configure-workspaces.sh --enable`): configures KWin for a `2×2` virtual desktop grid (`4` desktops, `2` rows) with `Grid View` (Expo) and `Slide` effects enabled, and installs the `Unity Workspace Switcher` (`org.ambiance.unity.workspaceswitcher`) Launcher tile.
 
 ## 4. Optional layouts (explicit opt-in only)
 

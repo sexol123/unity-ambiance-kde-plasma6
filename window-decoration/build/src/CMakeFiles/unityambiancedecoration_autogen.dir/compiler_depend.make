@@ -3,66 +3,21 @@
 
 src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   src/unityambiancedecoration_autogen/moc_predefs.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.h \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BuildConfig.h.cmake \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.h \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CMakeLists.txt \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CustomTilingLayout.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ExceptionList.h \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettings.kcfgc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SettingsProvider.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.h \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc \
-  /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.h \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc \
   /home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/unityambiance.json \
   /usr/bin/cmake \
-  /usr/include/KDecoration3/KDecoration3/DecoratedWindow \
   /usr/include/KDecoration3/KDecoration3/Decoration \
   /usr/include/KDecoration3/KDecoration3/DecorationButton \
   /usr/include/KDecoration3/KDecoration3/DecorationButtonGroup \
-  /usr/include/KDecoration3/kdecoration3/decoratedwindow.h \
   /usr/include/KDecoration3/kdecoration3/decoration.h \
   /usr/include/KDecoration3/kdecoration3/decorationbutton.h \
   /usr/include/KDecoration3/kdecoration3/decorationbuttongroup.h \
@@ -70,8 +25,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/KDecoration3/kdecoration3/decorationshadow.h \
   /usr/include/KDecoration3/kdecoration3/kdecoration3_export.h \
   /usr/include/KF6/KConfig/kconfig_version.h \
-  /usr/include/KF6/KConfigCore/KConfigGroup \
-  /usr/include/KF6/KConfigCore/KSharedConfig \
   /usr/include/KF6/KConfigCore/kconfig.h \
   /usr/include/KF6/KConfigCore/kconfigbase.h \
   /usr/include/KF6/KConfigCore/kconfigconversioncheck_p.h \
@@ -86,10 +39,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/KF6/KCoreAddons/kcoreaddons_version.h \
   /usr/include/KF6/KCoreAddons/kpluginfactory.h \
   /usr/include/KF6/KCoreAddons/kpluginmetadata.h \
-  /usr/include/KF6/KWindowSystem/KWindowSystem \
-  /usr/include/KF6/KWindowSystem/kwindowsystem.h \
-  /usr/include/KF6/KWindowSystem/kwindowsystem_export.h \
-  /usr/include/KF6/KWindowSystem/kwindowsystem_version.h \
   /usr/include/alloca.h \
   /usr/include/asm-generic/bitsperlong.h \
   /usr/include/asm-generic/errno-base.h \
@@ -121,7 +70,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/c++/16/bits/charconv.h \
   /usr/include/c++/16/bits/chrono.h \
   /usr/include/c++/16/bits/chrono_io.h \
-  /usr/include/c++/16/bits/codecvt.h \
   /usr/include/c++/16/bits/concept_check.h \
   /usr/include/c++/16/bits/cpp_type_traits.h \
   /usr/include/c++/16/bits/cxxabi_forced.h \
@@ -131,7 +79,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/c++/16/bits/exception.h \
   /usr/include/c++/16/bits/exception_defines.h \
   /usr/include/c++/16/bits/exception_ptr.h \
-  /usr/include/c++/16/bits/formatfwd.h \
   /usr/include/c++/16/bits/functexcept.h \
   /usr/include/c++/16/bits/functional_hash.h \
   /usr/include/c++/16/bits/hash_bytes.h \
@@ -145,16 +92,12 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/c++/16/bits/list.tcc \
   /usr/include/c++/16/bits/locale_classes.h \
   /usr/include/c++/16/bits/locale_classes.tcc \
-  /usr/include/c++/16/bits/locale_conv.h \
   /usr/include/c++/16/bits/locale_facets.h \
   /usr/include/c++/16/bits/locale_facets.tcc \
-  /usr/include/c++/16/bits/locale_facets_nonio.h \
-  /usr/include/c++/16/bits/locale_facets_nonio.tcc \
   /usr/include/c++/16/bits/localefwd.h \
   /usr/include/c++/16/bits/max_size_type.h \
   /usr/include/c++/16/bits/memory_resource.h \
   /usr/include/c++/16/bits/memoryfwd.h \
-  /usr/include/c++/16/bits/monostate.h \
   /usr/include/c++/16/bits/move.h \
   /usr/include/c++/16/bits/nested_exception.h \
   /usr/include/c++/16/bits/new_allocator.h \
@@ -215,8 +158,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/c++/16/bits/streambuf_iterator.h \
   /usr/include/c++/16/bits/string_view.tcc \
   /usr/include/c++/16/bits/stringfwd.h \
-  /usr/include/c++/16/bits/unicode-data.h \
-  /usr/include/c++/16/bits/unicode.h \
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
@@ -263,23 +204,17 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/c++/16/iterator \
   /usr/include/c++/16/limits \
   /usr/include/c++/16/list \
-  /usr/include/c++/16/locale \
   /usr/include/c++/16/map \
   /usr/include/c++/16/memory \
   /usr/include/c++/16/new \
-  /usr/include/c++/16/numbers \
   /usr/include/c++/16/numeric \
   /usr/include/c++/16/optional \
   /usr/include/c++/16/ostream \
   /usr/include/c++/16/pstl/execution_defs.h \
-  /usr/include/c++/16/pstl/glue_algorithm_defs.h \
-  /usr/include/c++/16/pstl/glue_memory_defs.h \
   /usr/include/c++/16/pstl/glue_numeric_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
-  /usr/include/c++/16/ranges \
   /usr/include/c++/16/ratio \
   /usr/include/c++/16/set \
-  /usr/include/c++/16/span \
   /usr/include/c++/16/sstream \
   /usr/include/c++/16/stdexcept \
   /usr/include/c++/16/streambuf \
@@ -312,7 +247,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/errno.h \
   /usr/include/features-time64.h \
   /usr/include/features.h \
-  /usr/include/libintl.h \
   /usr/include/limits.h \
   /usr/include/linux/errno.h \
   /usr/include/linux/limits.h \
@@ -408,30 +342,20 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/c++/16/bits/error_constants.h \
   /usr/include/x86_64-linux-gnu/c++/16/bits/gthr-default.h \
   /usr/include/x86_64-linux-gnu/c++/16/bits/gthr.h \
-  /usr/include/x86_64-linux-gnu/c++/16/bits/messages_members.h \
   /usr/include/x86_64-linux-gnu/c++/16/bits/os_defines.h \
-  /usr/include/x86_64-linux-gnu/c++/16/bits/time_members.h \
   /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
   /usr/include/x86_64-linux-gnu/gnu/stubs.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QCoreApplication \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QCryptographicHash \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QDate \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QDebug \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QElapsedTimer \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QEvent \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QExplicitlySharedDataPointer \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QFileSystemWatcher \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QHash \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QIODevice \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonArray \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonDocument \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonObject \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QList \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QMap \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QMargins \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QMarginsF \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaMethod \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaProperty \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaType \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QObject \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QPoint \
@@ -439,7 +363,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QPointer \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QRect \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QRectF \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QScopedValueRollback \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QSet \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QSharedDataPointer \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QSharedPointer \
@@ -448,15 +371,12 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QStandardPaths \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QString \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QStringList \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QStringMatcher \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QTimer \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QUrl \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QUuid \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QVariant \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QVariantAnimation \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/QVariantMap \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QVector \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/Qt \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/QtGlobal \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/q17memory.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/q20functional.h \
@@ -502,7 +422,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreapplication.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreapplication_platform.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreevent.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qcryptographichash.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qdarwinhelpers.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qdatastream.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qdatetime.h \
@@ -513,7 +432,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qendian.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qeventloop.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qexceptionhandling.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qfilesystemwatcher.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qflags.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qfloat16.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qforeach.h \
@@ -528,7 +446,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qiodevicebase.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qiterable.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qiterator.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonarray.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qjsondocument.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonobject.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonparseerror.h \
@@ -543,7 +460,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qmargins.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qmath.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qmetacontainer.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qmetaobject.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qmetatype.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qminmax.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qnamespace.h \
@@ -562,7 +478,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qrefcount.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qregularexpression.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedpointer.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedvaluerollback.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qscopeguard.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qset.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qshareddata.h \
@@ -599,7 +514,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qtextstream.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qtformat_impl.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qtimer.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qtimezone.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qtmetamacros.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qtnoop.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qtpreprocessorsupport.h \
@@ -615,33 +529,25 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/quuid.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qvariant.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantanimation.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantmap.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qvarlengtharray.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qvector.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qversiontagging.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qxptype_traits.h \
   /usr/include/x86_64-linux-gnu/qt6/QtCore/qyieldcpu.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusConnection \
   /usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusServiceWatcher \
-  /usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusconnection.h \
   /usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusservicewatcher.h \
   /usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusexports.h \
   /usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusglobal.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QAction \
-  /usr/include/x86_64-linux-gnu/qt6/QtGui/QActionGroup \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QColor \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QFont \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QHoverEvent \
-  /usr/include/x86_64-linux-gnu/qt6/QtGui/QIcon \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QImage \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QMouseEvent \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QPainterPath \
-  /usr/include/x86_64-linux-gnu/qt6/QtGui/QPalette \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QTransform \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/QWheelEvent \
-  /usr/include/x86_64-linux-gnu/qt6/QtGui/QWidgetList \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qaction.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtGui/qactiongroup.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qbitmap.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qbrush.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qcolor.h \
@@ -683,32 +589,12 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qvector2d.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qvectornd.h \
   /usr/include/x86_64-linux-gnu/qt6/QtGui/qwindowdefs.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetwork-config.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetworkexports.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetworkglobal.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/QJSEngine \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/QQmlProperty \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qjsengine.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qjsmanagedvalue.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qjsnumbercoercion.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qjsprimitivevalue.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qjsvalue.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qqmldebug.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qqmlproperty.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qqmlregistration.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qtqml-config.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qtqmlexports.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQml/qtqmlglobal.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtQmlIntegration/qqmlintegration.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QLineEdit \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMenu \
-  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QToolButton \
-  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qabstractbutton.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qframe.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qlineedit.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qmenu.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qsizepolicy.h \
-  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtoolbutton.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtwidgets-config.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtwidgetsexports.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtwidgetsglobal.h \
@@ -912,6 +798,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/share/cmake-4.3/Modules/SelectLibraryConfigurations.cmake:
 
+/usr/share/cmake-4.3/Modules/FindPackageHandleStandardArgs.cmake:
+
 /usr/share/cmake-4.3/Modules/FeatureSummary.cmake:
 
 /usr/share/cmake-4.3/Modules/CheckLibraryExists.cmake:
@@ -923,6 +811,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 /usr/share/cmake-4.3/Modules/CheckCXXCompilerFlag.cmake:
 
 /usr/share/cmake-4.3/Modules/CMakeFindDependencyMacro.cmake:
+
+/usr/share/ECM/kde-modules/KDEInstallDirsCommon.cmake:
 
 /usr/share/ECM/kde-modules/KDEInstallDirs6.cmake:
 
@@ -950,6 +840,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6QmlTools/Qt6QmlToolsAdditionalTargetInfo.cmake:
 
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlVersionlessAliasTargets.cmake:
+
 /usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlTargets.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlPublicCMakeHelpers.cmake:
@@ -974,6 +866,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6GuiTools/Qt6GuiToolsAdditionalTargetInfo.cmake:
 
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiTargets.cmake:
+
 /usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiConfigVersionImpl.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsTargets.cmake:
@@ -981,6 +875,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 /usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsDependencies.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsConfigVersion.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsAdditionalTargetInfo.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicWindowsHelpers.cmake:
 
@@ -1003,6 +899,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomCpeHelpers.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomCommonGenerationHelpers.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicPluginHelpers_v2.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicGitHelpers.cmake:
 
@@ -1028,6 +926,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtFeature.cmake:
 
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6VersionlessAliasTargets.cmake:
+
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Targets.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Config.cmake:
@@ -1046,7 +946,17 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6WidgetsAddons/KF6WidgetsAddonsConfigVersion.cmake:
 
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomLicenseHelpers.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6WidgetsAddons/KF6WidgetsAddonsConfig.cmake:
+
+/usr/share/ECM/modules/ECMFindModuleHelpers.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6IconThemes/KF6IconThemesTargets.cmake:
+
 /usr/lib/x86_64-linux-gnu/cmake/KF6IconThemes/KF6IconThemesTargets-none.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6I18n/KF6I18nTargets.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsVersionlessTargets.cmake:
 
@@ -1065,6 +975,10 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 /usr/lib/x86_64-linux-gnu/cmake/KF6CoreAddons/KF6CoreAddonsConfig.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6ConfigWidgets/KF6ConfigWidgetsTargets.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6GuiAddons/KF6GuiAddonsTargets.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6ConfigWidgets/KF6ConfigWidgetsTargets-none.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6ConfigWidgets/KF6ConfigWidgetsConfig.cmake:
 
@@ -1124,41 +1038,13 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qframe.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qabstractbutton.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtWidgets/QToolButton:
-
 /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMenu:
 
 /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QLineEdit:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicPluginHelpers_v2.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qtqmlglobal.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qqmlproperty.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/KF6GuiAddons/KF6GuiAddonsTargets.cmake:
-
-/usr/lib/x86_64-linux-gnu/cmake/KF6ConfigWidgets/KF6ConfigWidgetsTargets-none.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsprimitivevalue.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsnumbercoercion.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsengine.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/QQmlProperty:
-
-/usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetworkglobal.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetwork-config.h:
-
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qwindowdefs.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6Config/KF6ConfigConfigVersion.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsmanagedvalue.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qvectornd.h:
 
@@ -1169,6 +1055,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomAttributionHelpers.cmake:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qtguiglobal.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qtguiexports.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qtgui-config.h:
 
@@ -1198,6 +1086,8 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qkeysequence.h:
 
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qinputmethod.h:
+
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qinputdevice.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qimage.h:
@@ -1212,8 +1102,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/lib/gcc/x86_64-linux-gnu/16/include/stddef.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtoolbutton.h:
-
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qfontinfo.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qcolor.h:
@@ -1221,8 +1109,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qbrush.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/qaction.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QWidgetList:
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/QWheelEvent:
 
@@ -1232,159 +1118,95 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/x86_64-linux-gnu/qt6/QtGui/QImage:
 
-/usr/share/ECM/find-modules/ECMFindModuleHelpersStub.cmake:
+/usr/include/c++/16/compare:
 
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QFont:
+/usr/include/linux/types.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QActionGroup:
+/usr/share/cmake-4.3/Modules/FindPackageMessage.cmake:
 
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qtextcursor.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QAction:
-
-/usr/share/ECM/modules/QtVersionOption.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusservicewatcher.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusconnection.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiTargets.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusConnection:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qyieldcpu.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qxptype_traits.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qfont.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qversiontagging.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qvector.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qvarlengtharray.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantanimation.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariant.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qeventpoint.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/quuid.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qutf8stringview.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiVersionlessAliasTargets.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtversion.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qttranslation.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtpreprocessorsupport.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qtguiexports.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtimezone.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtypes.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtimer.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtformat_impl.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/KF6Config/KF6ConfigTargets-none.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtextstream.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtdeprecationmarkers.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtcoreexports.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qtcore-config.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtconfigmacros.h:
+/usr/include/c++/16/cwchar:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtaggedpointer.h:
+/usr/include/limits.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qsystemdetection.h:
+/usr/include/features.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qsysinfo.h:
+/usr/include/errno.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringtokenizer.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qcontiguouscache.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringmatcher.h:
+/usr/include/c++/16/unordered_map:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringlist.h:
+/usr/include/pthread.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringfwd.h:
+/usr/include/c++/16/bits/localefwd.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringconverter_base.h:
+/usr/include/c++/16/typeinfo:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringbuilder.h:
+/usr/include/c++/16/tr1/poly_laguerre.tcc:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstring.h:
+/usr/include/c++/16/bits/stl_numeric.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstandardpaths.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qiterable.h:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6GuiTools/Qt6GuiToolsDependencies.cmake:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qobject.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qspan.h:
+/usr/include/c++/16/tr1/poly_hermite.tcc:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qsharedpointer.h:
+/usr/include/c++/16/tr1/legendre_function.tcc:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qshareddata.h:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlProperties.cmake:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qset.h:
+/usr/include/c++/16/tr1/gamma.tcc:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedvaluerollback.h:
+/usr/include/c++/16/bits/erase_if.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedpointer.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QUrl:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qregularexpression.h:
+/usr/include/c++/16/tr1/beta_function.tcc:
+
+/usr/lib/linux/uapi/x86/asm/posix_types.h:
+
+/usr/include/c++/16/stdexcept:
+
+/usr/include/stdio.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomFileHelpers.cmake:
+
+/usr/include/c++/16/bits/stl_set.h:
+
+/usr/include/c++/16/pstl/glue_numeric_defs.h:
+
+/usr/include/x86_64-linux-gnu/c++/16/bits/c++allocator.h:
+
+/usr/include/c++/16/ostream:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6QmlTools/Qt6QmlToolsTargets.cmake:
+
+/usr/include/c++/16/pstl/pstl_config.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qrefcount.h:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake:
+/usr/include/c++/16/optional:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qrect.h:
+/usr/include/c++/16/bits/stl_algo.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qprocessordetection.h:
+/usr/include/c++/16/numeric:
 
-/usr/share/cmake-4.3/Modules/FindFreetype.cmake:
+/usr/include/c++/16/map:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qpointer.h:
+/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
 
-/usr/lib/gcc/x86_64-linux-gnu/16/include/stdbool.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsondocument.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qpoint.h:
+/usr/include/c++/16/ext/type_traits.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qobject_impl.h:
+/usr/include/linux/errno.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qnumeric.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qnativeinterface.h:
-
-/usr/share/ECM/find-modules/FindKF6.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qnamespace.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicFindPackageHelpers.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QHoverEvent:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qminmax.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetatype.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetaobject.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsConfigVersionImpl.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetacontainer.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qsharedpointer_impl.h:
-
-/usr/include/c++/16/ext/numeric_traits.h:
+/usr/include/c++/16/bits/stl_iterator.h:
 
 /usr/include/c++/16/ext/aligned_buffer.h:
 
@@ -1396,10 +1218,6 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/asm-generic/bitsperlong.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtversionchecks.h:
-
-/usr/include/asm-generic/types.h:
-
 /usr/share/cmake-4.3/Modules/FindFontconfig.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlConfigVersion.cmake:
@@ -1410,9 +1228,13 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/c++/16/bits/unordered_map.h:
 
-/usr/include/KF6/KWindowSystem/KWindowSystem:
+/usr/include/asm-generic/int-ll64.h:
+
+/usr/include/c++/16/tr1/hypergeometric.tcc:
 
 /usr/include/c++/16/ctime:
+
+/usr/include/c++/16/list:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qtypeinfo.h:
 
@@ -1420,13 +1242,15 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/c++/16/concepts:
 
+/usr/include/c++/16/utility:
+
 /usr/include/c++/16/bits/ranges_util.h:
 
 /usr/include/c++/16/bits/locale_classes.h:
 
-/usr/include/c++/16/utility:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Widgets/Qt6WidgetsVersionlessAliasTargets.cmake:
 
-/usr/include/c++/16/compare:
+/usr/include/c++/16/tuple:
 
 /usr/include/c++/16/bits/vector.tcc:
 
@@ -1434,27 +1258,25 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/c++/16/bits/unique_ptr.h:
 
-/usr/include/c++/16/bits/unicode-data.h:
-
 /usr/include/c++/16/bits/streambuf_iterator.h:
+
+/usr/include/c++/16/bits/streambuf.tcc:
 
 /usr/include/c++/16/bits/stream_iterator.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qlocale.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qpair.h:
-
-/usr/include/c++/16/bits/stl_vector.h:
+/usr/include/locale.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/struct_sched_param.h:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomFileHelpers.cmake:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Widgets/Qt6WidgetsConfig.cmake:
 
-/usr/include/c++/16/bits/stl_set.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qrect.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstdlibdetection.h:
+/usr/include/c++/16/bits/stl_multimap.h:
 
-/usr/include/c++/16/bits/stl_pair.h:
+/usr/include/KF6/KConfigCore/kconfigcore_export.h:
 
 /usr/include/c++/16/bits/stl_map.h:
 
@@ -1464,57 +1286,123 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/asm-generic/posix_types.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusglobal.h:
+/usr/include/c++/16/bits/stl_algobase.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qsize.h:
+/usr/share/cmake-4.3/Modules/FindPython3.cmake:
 
-/usr/include/KDecoration3/KDecoration3/DecorationButtonGroup:
+/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+
+/usr/include/c++/16/sstream:
+
+/usr/include/c++/16/bits/stdexcept_throwfwd.h:
 
 /usr/include/c++/16/bits/invoke.h:
+
+/usr/include/linux/limits.h:
 
 /usr/include/c++/16/bits/stdexcept_throw.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QVariant:
 
-/usr/include/c++/16/bits/sstream.tcc:
+/usr/include/c++/16/bits/string_view.tcc:
 
-/usr/include/c++/16/bits/shared_ptr_base.h:
+/usr/include/c++/16/ext/atomicity.h:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6GuiTools/Qt6GuiToolsVersionlessTargets.cmake:
+/usr/include/c++/16/bits/new_throw.h:
 
-/usr/include/x86_64-linux-gnu/bits/cpu-set.h:
+/usr/include/x86_64-linux-gnu/bits/types/error_t.h:
 
-/usr/include/c++/16/bits/stringfwd.h:
+/usr/lib/linux/uapi/x86/asm/posix_types_64.h:
 
-/usr/include/c++/16/bits/ranges_cmp.h:
+/usr/include/c++/16/bits/align.h:
 
-/usr/include/KF6/KConfigCore/ksharedconfig.h:
+/usr/include/c++/16/cmath:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qatomic_cxx11.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:
 
-/usr/include/c++/16/bits/stl_numeric.h:
+/usr/include/c++/16/bits/unordered_set.h:
 
-/usr/include/c++/16/tr1/poly_laguerre.tcc:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Widgets/Qt6WidgetsAdditionalTargetInfo.cmake:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qiterable.h:
+/usr/lib/linux/uapi/x86/asm/types.h:
 
-/usr/include/c++/16/bits/ranges_algobase.h:
+/usr/include/ctype.h:
 
-/usr/include/c++/16/bits/range_access.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtformat_impl.h:
 
-/usr/include/c++/16/bits/ostream_print.h:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicCMakeVersionHelpers.cmake:
 
-/usr/include/c++/16/bits/hashtable_policy.h:
+/usr/include/KDecoration3/KDecoration3/Decoration:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlDependencies.cmake:
+/usr/include/c++/16/ratio:
 
-/usr/include/c++/16/bits/new_except.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QMarginsF:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtnoop.h:
+/usr/share/cmake-4.3/Modules/FindFreetype.cmake:
 
-/usr/include/x86_64-linux-gnu/gnu/stubs.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qpointer.h:
 
-/usr/include/c++/16/map:
+/usr/include/c++/16/bits/allocator.h:
+
+/usr/include/c++/16/debug/assertions.h:
+
+/usr/include/c++/16/pstl/execution_defs.h:
+
+/usr/include/c++/16/bits/ios_base.h:
+
+/usr/include/c++/16/bits/memory_resource.h:
+
+/usr/include/c++/16/bits/stl_pair.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstdlibdetection.h:
+
+/usr/include/c++/16/cstdint:
+
+/usr/share/cmake-4.3/Modules/FindPython/Support.cmake:
+
+/usr/include/c++/16/bits/basic_ios.tcc:
+
+/usr/include/asm-generic/types.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtversionchecks.h:
+
+/usr/include/KF6/KCoreAddons/kcoreaddons_version.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qurl.h:
+
+/usr/include/c++/16/bits/allocated_ptr.h:
+
+/usr/include/c++/16/tr1/exp_integral.tcc:
+
+/usr/include/c++/16/bits/enable_special_members.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QRect:
+
+/usr/include/KF6/KCoreAddons/KPluginFactory:
+
+/usr/include/KDecoration3/kdecoration3/decorationbuttongroup.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qglobal.h:
+
+/usr/include/KF6/KConfigGui/kconfigskeleton.h:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc:
+
+/usr/include/c++/16/backward/auto_ptr.h:
+
+/usr/include/c++/16/cctype:
+
+/usr/include/KF6/KConfigGui/kconfiggui_export.h:
+
+/usr/include/c++/16/bits/cpp_type_traits.h:
+
+/usr/include/c++/16/cstdlib:
+
+/usr/include/c++/16/bits/atomic_lockfree_defines.h:
+
+/usr/share/cmake/PlasmaWaylandProtocols/PlasmaWaylandProtocolsConfigVersion.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QPoint:
 
 /usr/include/c++/16/bits/stl_construct.h:
 
@@ -1526,59 +1414,309 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/KF6/KConfigCore/kcoreconfigskeleton.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopeguard.h:
+/usr/include/c++/16/initializer_list:
+
+/usr/include/c++/16/chrono:
+
+/usr/share/ECM/kde-modules/KDESetupPrefixScript.cmake:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BuildConfig.h.cmake:
 
 /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h:
 
-/usr/include/c++/16/bits/memory_resource.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopeguard.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qbindingstorage.h:
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/unityambiance.json:
 
-/usr/include/c++/16/bits/ostream.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtcoreexports.h:
 
-/usr/share/cmake-4.3/Modules/FindPackageHandleStandardArgs.cmake:
+/usr/include/c++/16/bits/stl_tempbuf.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SettingsProvider.h:
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qregion.h:
+/usr/include/c++/16/bits/range_access.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qpainterpath.h:
+/usr/include/KF6/KCoreAddons/kpluginfactory.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/q17memory.h:
+/usr/include/wctype.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qline.h:
+/usr/include/KDecoration3/kdecoration3/kdecoration3_export.h:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiConfig.cmake:
+/usr/include/c++/16/string:
 
-/usr/include/c++/16/bits/shared_ptr_atomic.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QDate:
 
-/usr/include/c++/16/bits/uniform_int_dist.h:
+/usr/include/c++/16/bits/alloc_traits.h:
 
-/usr/include/c++/16/bits/ostream.tcc:
+/usr/include/c++/16/backward/binders.h:
 
-/usr/include/x86_64-linux-gnu/c++/16/bits/cpu_defines.h:
+/usr/include/KF6/KConfigCore/kconfigbase.h:
 
-/usr/include/pthread.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonObject:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.h:
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.h:
 
-/usr/include/c++/16/bits/localefwd.h:
+/usr/include/c++/16/functional:
 
-/usr/include/c++/16/unordered_map:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:
+
+/usr/include/x86_64-linux-gnu/bits/sched.h:
+
+/usr/include/c++/16/climits:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.h:
+
+/usr/include/c++/16/tr1/special_function_util.h:
+
+/usr/include/c++/16/iosfwd:
+
+/usr/include/c++/16/tr1/ell_integral.tcc:
+
+/usr/include/c++/16/ext/string_conversions.h:
+
+/usr/include/c++/16/bits/charconv.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiVersionlessAliasTargets.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtversion.h:
+
+/usr/include/c++/16/new:
+
+/usr/share/cmake-4.3/Modules/FindPkgConfig.cmake:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.h:
+
+/usr/include/c++/16/bit:
+
+/usr/include/KF6/KCoreAddons/kcoreaddons_export.h:
+
+/usr/include/c++/16/bits/exception_ptr.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusServiceWatcher:
+
+/usr/include/c++/16/variant:
+
+/usr/include/c++/16/algorithm:
+
+src/unityambiancedecoration_autogen/moc_predefs.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfig.cmake:
+
+/usr/include/c++/16/bits/basic_string.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qeventpoint.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/quuid.h:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.h:
+
+/usr/include/c++/16/atomic:
+
+/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h:
 
 /usr/include/c++/16/bits/locale_facets.h:
 
-/usr/include/c++/16/bits/streambuf.tcc:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetatype.h:
 
-/usr/include/c++/16/bits/locale_classes.tcc:
+src/BuildConfig.h:
 
-/usr/include/c++/16/bits/new_throw.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qbytearraylist.h:
 
-/usr/include/c++/16/bits/iterator_concepts.h:
+/usr/include/c++/16/bits/node_handle.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qoverload.h:
+/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.h:
+/usr/include/c++/16/bits/stl_multiset.h:
+
+/usr/include/c++/16/clocale:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qttypetraits.h:
+
+/usr/include/KDecoration3/kdecoration3/decorationbutton.h:
+
+/usr/include/KDecoration3/kdecoration3/decorationdefines.h:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CMakeLists.txt:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qvector.h:
+
+/usr/include/c++/16/limits:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfigVersionImpl.cmake:
+
+/usr/include/c++/16/bits/ranges_uninitialized.h:
+
+/usr/include/x86_64-linux-gnu/c++/16/bits/gthr.h:
+
+/usr/include/c++/16/bits/stl_heap.h:
+
+/usr/include/assert.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qbitmap.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QPointer:
+
+/usr/include/c++/16/bits/stl_uninitialized.h:
+
+/usr/include/c++/16/cstring:
+
+/usr/include/features-time64.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/locale_t.h:
+
+/usr/include/c++/16/bits/specfun.h:
+
+/usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
+
+/usr/include/c++/16/bits/stl_vector.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qpair.h:
+
+/usr/include/c++/16/cassert:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication_platform.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QUuid:
+
+/usr/include/KF6/KConfigCore/kconfiggroup.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qlineedit.h:
+
+/usr/include/c++/16/bits/locale_facets.tcc:
+
+/usr/include/x86_64-linux-gnu/bits/xopen_lim.h:
+
+/usr/include/c++/16/bits/algorithmfwd.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qbasicatomic.h:
+
+/usr/include/stdc-predef.h:
+
+/usr/include/c++/16/bits/stl_bvector.h:
+
+/usr/include/c++/16/bits/functional_hash.h:
+
+/usr/include/x86_64-linux-gnu/c++/16/bits/c++locale.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qforeach.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Dependencies.cmake:
+
+/usr/include/c++/16/bits/stl_raw_storage_iter.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtconfiginclude.h:
+
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.h:
+
+/usr/include/KF6/KConfigCore/kconfigconversioncheck_p.h:
+
+/usr/include/c++/16/bits/atomic_base.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qxptype_traits.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QSize:
+
+/usr/include/c++/16/bits/atomic_wait.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qmalloc.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qvarlengtharray.h:
+
+/usr/include/c++/16/type_traits:
+
+/usr/include/c++/16/bits/shared_ptr.h:
+
+/usr/include/c++/16/bits/stringfwd.h:
+
+/usr/share/ECM/find-modules/FindKF6.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qnamespace.h:
+
+/usr/include/c++/16/bits/postypes.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsConfigVersionImpl.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qmetacontainer.h:
+
+/usr/include/c++/16/bits/basic_string.tcc:
+
+/usr/include/c++/16/string_view:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qassert.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiAdditionalTargetInfo.cmake:
+
+/usr/include/c++/16/bits/nested_exception.h:
+
+/usr/include/KF6/KConfig/kconfig_version.h:
+
+/usr/include/c++/16/bits/binders.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qttranslation.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6ConfigExtras.cmake:
+
+/usr/include/c++/16/bits/char_traits.h:
+
+/usr/include/x86_64-linux-gnu/c++/16/bits/gthr-default.h:
+
+/usr/include/c++/16/iterator:
+
+/usr/include/endian.h:
+
+/usr/include/c++/16/bits/chrono_io.h:
+
+/usr/include/c++/16/bits/exception.h:
+
+/usr/include/stdint.h:
+
+/usr/include/c++/16/cwctype:
+
+/usr/include/c++/16/bits/std_abs.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qtextcursor.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/QAction:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qhashfunctions.h:
+
+/usr/include/c++/16/bits/chrono.h:
+
+/usr/include/c++/16/istream:
+
+/usr/share/ECM/kde-modules/prefix.sh.cmake:
+
+/usr/include/c++/16/array:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/FindWrapVulkanHeaders.cmake:
+
+/usr/include/c++/16/bits/concept_check.h:
+
+/usr/include/c++/16/bits/exception_defines.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringtokenizer.h:
+
+/usr/include/KDecoration3/kdecoration3/decoration.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qabstractanimation.h:
+
+/usr/include/c++/16/system_error:
+
+/usr/share/cmake-4.3/Modules/FindGettext.cmake:
+
+/usr/include/strings.h:
+
+/usr/include/x86_64-linux-gnu/c++/16/bits/c++config.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qfloat16.h:
+
+/usr/include/c++/16/bits/functexcept.h:
+
+/usr/include/c++/16/bits/utility.h:
+
+/usr/include/c++/16/bits/hash_bytes.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsConfig.cmake:
 
@@ -1596,385 +1734,87 @@ src/unityambiancedecoration_autogen/timestamp: src/BuildConfig.h \
 
 /usr/include/c++/16/bits/istream.tcc:
 
-/usr/include/c++/16/bits/ios_base.h:
-
-/usr/include/c++/16/cctype:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qtextdocument.h:
-
-/usr/include/c++/16/bits/move.h:
-
-/usr/include/c++/16/bits/max_size_type.h:
-
-/usr/include/c++/16/bits/intcmp.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.cc:
-
-/usr/include/c++/16/bits/refwrap.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QScopedValueRollback:
-
-/usr/include/c++/16/bits/stl_bvector.h:
-
-/usr/include/c++/16/bits/functional_hash.h:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/c++locale.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qforeach.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtDBus/QDBusServiceWatcher:
-
-/usr/include/c++/16/bits/exception_ptr.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.h:
-
-/usr/include/c++/16/bits/exception_defines.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicCMakeVersionHelpers.cmake:
-
-/usr/include/KDecoration3/KDecoration3/Decoration:
-
-/usr/share/cmake-4.3/Modules/FindPackageMessage.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonArray:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.h:
-
-/usr/include/KDecoration3/KDecoration3/DecoratedWindow:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:
-
-/usr/include/c++/16/bits/unordered_set.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Widgets/Qt6WidgetsAdditionalTargetInfo.cmake:
-
-/usr/lib/linux/uapi/x86/asm/types.h:
-
-/usr/include/ctype.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringview.h:
-
-/usr/include/KDecoration3/kdecoration3/decorationshadow.h:
-
-/usr/include/c++/16/ext/type_traits.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.cc:
-
-/usr/include/c++/16/bits/utility.h:
-
-/usr/include/c++/16/bits/hash_bytes.h:
-
-/usr/include/c++/16/bits/erase_if.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlProperties.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qtqmlexports.h:
-
-/usr/include/c++/16/tr1/gamma.tcc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QColor:
-
-/usr/include/c++/16/bits/std_function.h:
-
-/usr/include/c++/16/bits/chrono_io.h:
-
-/usr/include/c++/16/bits/exception.h:
-
-/usr/include/stdint.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/FindWrapVulkanHeaders.cmake:
-
-/usr/include/c++/16/bits/concept_check.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtmetamacros.h:
-
-/usr/include/c++/16/bits/cxxabi_forced.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.cc:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.h:
-
-/usr/include/c++/16/clocale:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qurl.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfig.cmake:
-
-/usr/include/c++/16/bits/basic_string.h:
-
-/usr/include/c++/16/bits/specfun.h:
-
-/usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
-
-/usr/include/KF6/KCoreAddons/kpluginfactory.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qqmldebug.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.h:
-
-/usr/include/c++/16/functional:
-
-/usr/include/c++/16/climits:
-
-/usr/include/c++/16/bits/formatfwd.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.cc:
-
-/usr/include/c++/16/tr1/special_function_util.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomLicenseHelpers.cmake:
-
-/usr/lib/x86_64-linux-gnu/cmake/KF6WidgetsAddons/KF6WidgetsAddonsConfig.cmake:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BoxShadowHelper.cc:
-
-/usr/include/x86_64-linux-gnu/bits/errno.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.h:
-
-/usr/include/c++/16/bits/stl_multiset.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowStateScope.cc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonDocument:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/unityambiance.json:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.cc:
-
-/usr/include/c++/16/bits/stl_multimap.h:
-
-/usr/include/KF6/KConfigCore/kconfigcore_export.h:
-
-/usr/include/c++/16/bits/codecvt.h:
-
-/usr/include/c++/16/bits/stl_heap.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsondocument.h:
-
-/usr/include/c++/16/cwctype:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.cc:
-
-/usr/include/c++/16/bits/stl_algobase.h:
-
-/usr/share/cmake-4.3/Modules/FindPython3.cmake:
-
-/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
-
-/usr/include/KF6/KConfigCore/kconfigbase.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QJsonObject:
-
-/usr/include/c++/16/backward/binders.h:
-
-/usr/include/c++/16/bits/alloc_traits.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qfloat16.h:
-
-/usr/include/c++/16/bits/functexcept.h:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/c++config.h:
-
-/usr/share/ECM/kde-modules/KDEInstallDirsCommon.cmake:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.cc:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/DrawHelper.cc:
-
-/usr/include/c++/16/ext/atomicity.h:
-
-/usr/include/c++/16/bits/string_view.tcc:
-
-/usr/include/c++/16/cstring:
-
-/usr/include/c++/16/bits/stl_uninitialized.h:
-
-/usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Button.cc:
-
-/usr/include/c++/16/bits/allocated_ptr.h:
-
-/usr/include/c++/16/bits/stl_tempbuf.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6VersionlessAliasTargets.cmake:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/WindowState.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Dependencies.cmake:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtconfiginclude.h:
-
-/usr/include/c++/16/bits/stl_raw_storage_iter.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6WidgetsTools/Qt6WidgetsToolsConfigVersionImpl.cmake:
-
-/usr/include/c++/16/bits/ranges_uninitialized.h:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/gthr.h:
-
-/usr/include/KF6/KConfigCore/kconfigconversioncheck_p.h:
-
-/usr/include/c++/16/bits/predefined_ops.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettings.kcfgc:
-
-/usr/share/cmake-4.3/Modules/FindPkgConfig.cmake:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButton.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/error_t.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.cc:
-
-/usr/include/c++/16/format:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qbytearrayalgorithms.h:
-
-/usr/include/c++/16/bits/node_handle.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
-
-/usr/include/features-time64.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/locale_t.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/NavigableMenu.h:
-
-src/BuildConfig.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qwidget.h:
-
-/usr/include/c++/16/bits/requires_hosted.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QString:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qbytearraylist.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/plugin.cc:
-
-/usr/include/KF6/KConfigGui/kconfigskeleton.h:
-
-/usr/include/c++/16/ios:
-
-/usr/include/c++/16/bits/list.tcc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonparseerror.h:
-
-/usr/include/c++/16/cstddef:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QVariantMap:
-
 /usr/include/alloca.h:
 
 /usr/include/x86_64-linux-gnu/bits/wchar.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QHash:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AltKeyMonitor.cc:
+/usr/include/sched.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QCoreApplication:
+/usr/include/c++/16/bits/hashtable.h:
 
-/usr/include/c++/16/backward/auto_ptr.h:
+/usr/include/c++/16/bits/iterator_concepts.h:
 
-/usr/share/ECM/kde-modules/KDESetupPrefixScript.cmake:
+/usr/include/c++/16/ios:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/BuildConfig.h.cmake:
+/usr/include/c++/16/bits/list.tcc:
 
-/usr/include/c++/16/initializer_list:
+/usr/include/c++/16/tr1/bessel_function.tcc:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TextButton.cc:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtdeprecationdefinitions.h:
 
-/usr/include/c++/16/chrono:
+/usr/include/c++/16/bits/locale_classes.tcc:
 
-src/unityambiancedecoration_autogen/moc_predefs.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtdeprecationmarkers.h:
 
-/usr/include/c++/16/algorithm:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qtextdocument.h:
 
-/usr/include/c++/16/bits/locale_facets_nonio.tcc:
+/usr/include/c++/16/bits/move.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtQml/QJSEngine:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlDependencies.cmake:
 
-/usr/include/c++/16/bits/stdexcept_except.h:
+/usr/include/c++/16/bits/new_except.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QPointF:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qmath.h:
 
-/usr/lib/linux/uapi/x86/asm/posix_types_64.h:
+/usr/include/KF6/KConfigCore/kconfig.h:
 
-/usr/include/c++/16/bits/monostate.h:
+/usr/include/c++/16/charconv:
 
-/usr/include/c++/16/bits/align.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qbindingstorage.h:
 
-/usr/include/c++/16/cmath:
+/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/InternalSettings.kcfgc:
 
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlVersionlessAliasTargets.cmake:
+/usr/include/c++/16/bits/predefined_ops.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CustomTilingLayout.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariant.h:
 
-/usr/include/KF6/KWindowSystem/kwindowsystem_export.h:
+/usr/include/c++/16/bits/intcmp.h:
 
-/usr/include/c++/16/bits/basic_string.tcc:
+/usr/include/c++/16/bits/max_size_type.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/Decoration.h:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qregion.h:
 
-/usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qpainterpath.h:
 
-/usr/include/c++/16/ext/string_conversions.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/q17memory.h:
 
-/usr/include/c++/16/bits/charconv.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qline.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusexports.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtimer.h:
 
-/usr/include/c++/16/bits/version.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtypes.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtresource.h:
+/usr/include/c++/16/bits/ostream.h:
 
-/usr/include/KDecoration3/kdecoration3/decoratedwindow.h:
+/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiConfig.cmake:
 
-/usr/include/locale.h:
+/usr/include/c++/16/bits/shared_ptr_atomic.h:
 
-/usr/include/c++/16/cstdlib:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringconverter_base.h:
 
-/usr/include/c++/16/bits/atomic_lockfree_defines.h:
+/usr/include/c++/16/bits/uniform_int_dist.h:
 
-/usr/share/cmake/PlasmaWaylandProtocols/PlasmaWaylandProtocolsConfigVersion.cmake:
+/usr/include/c++/16/bits/ostream.tcc:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QPoint:
+/usr/include/x86_64-linux-gnu/c++/16/bits/cpu_defines.h:
 
-/usr/lib/x86_64-linux-gnu/cmake/KF6I18n/KF6I18nTargets.cmake:
+/usr/include/c++/16/bits/ostream_print.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ButtonBackground.h:
+/usr/include/c++/16/bits/hashtable_policy.h:
 
-/usr/include/KDecoration3/kdecoration3/decorationbuttongroup.h:
-
-/usr/include/KDecoration3/kdecoration3/decorationdefines.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qinputmethod.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearch.cc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaProperty:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qbasicatomic.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6CoreTools/Qt6CoreToolsAdditionalTargetInfo.cmake:
-
-/usr/include/KF6/KConfigCore/KSharedConfig:
+/usr/include/c++/16/set:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6GuiAddons/KF6GuiAddonsTargets-none.cmake:
 
@@ -1982,315 +1822,27 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcalendar.h:
 
-/usr/include/c++/16/cassert:
+/usr/include/c++/16/bits/ptr_traits.h:
 
-/usr/include/c++/16/bits/stl_algo.h:
-
-/usr/include/c++/16/optional:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaMethod:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/PixelSnapper.cc:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.cc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QElapsedTimer:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication_platform.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QUuid:
-
-/usr/include/KF6/KConfigCore/kconfiggroup.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qlineedit.h:
-
-/usr/include/c++/16/bits/locale_facets.tcc:
-
-/usr/include/x86_64-linux-gnu/bits/xopen_lim.h:
+/usr/include/c++/16/bits/ranges_algobase.h:
 
 /usr/include/c++/16/bits/uses_allocator_args.h:
 
-/usr/share/cmake-4.3/Modules/FindX11.cmake:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qfunctionaltools_impl.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QIcon:
+/usr/share/cmake-4.3/Modules/FindX11.cmake:
 
 /usr/include/c++/16/bits/ranges_base.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qfunctionaltools_impl.h:
+/usr/include/c++/16/bits/ranges_cmp.h:
 
-/usr/include/KF6/KWindowSystem/kwindowsystem.h:
+/usr/include/KF6/KConfigCore/ksharedconfig.h:
 
-/usr/include/KF6/KConfigGui/kconfiggui_export.h:
-
-/usr/include/c++/16/bits/cpp_type_traits.h:
-
-/usr/include/KF6/KCoreAddons/KPluginFactory:
-
-/usr/include/c++/16/bit:
-
-/usr/include/KF6/KCoreAddons/kcoreaddons_export.h:
-
-/usr/include/c++/16/cstdint:
-
-/usr/share/cmake-4.3/Modules/FindPython/Support.cmake:
-
-/usr/include/c++/16/pstl/glue_algorithm_defs.h:
-
-/usr/include/c++/16/bits/basic_ios.tcc:
-
-/usr/include/KF6/KCoreAddons/kcoreaddons_version.h:
-
-/usr/include/c++/16/bits/postypes.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingPopup.cc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qjsvalue.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qttypetraits.h:
-
-/usr/include/KDecoration3/kdecoration3/decorationbutton.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/CMakeLists.txt:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/LongPressAction.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/KF6Config/KF6ConfigCompilerTargets-none.cmake:
-
-/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qactiongroup.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringconverter.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qabstracteventdispatcher.h:
-
-/usr/include/c++/16/cwchar:
-
-/usr/include/c++/16/bits/std_abs.h:
-
-/usr/include/assert.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qbitmap.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QPointer:
-
-/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h:
-
-/usr/include/c++/16/atomic:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.cc:
-
-/usr/include/c++/16/bits/unicode.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:
-
-/usr/include/x86_64-linux-gnu/bits/sched.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuButtonGroup.cc:
-
-/usr/include/c++/16/bits/algorithmfwd.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtdeprecationdefinitions.h:
-
-/usr/include/c++/16/tr1/bessel_function.tcc:
-
-/usr/include/c++/16/bits/allocator.h:
-
-/usr/include/c++/16/debug/assertions.h:
-
-/usr/include/c++/16/pstl/execution_defs.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QSize:
-
-/usr/include/c++/16/bits/atomic_wait.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qmalloc.h:
-
-/usr/include/c++/16/bits/atomic_base.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/SearchButton.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiAdditionalTargetInfo.cmake:
-
-/usr/include/c++/16/bits/nested_exception.h:
-
-/usr/include/KF6/KConfig/kconfig_version.h:
-
-/usr/include/c++/16/bits/binders.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6ConfigExtras.cmake:
-
-/usr/include/c++/16/bits/char_traits.h:
-
-/usr/include/c++/16/ranges:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/gthr-default.h:
-
-/usr/share/ECM/kde-modules/prefix.sh.cmake:
-
-/usr/include/c++/16/array:
-
-/usr/include/c++/16/bits/ptr_traits.h:
-
-/usr/include/c++/16/bits/enable_special_members.h:
-
-/usr/include/c++/16/tr1/exp_integral.tcc:
-
-/usr/include/c++/16/tr1/ell_integral.tcc:
-
-/usr/include/c++/16/iosfwd:
-
-/usr/include/endian.h:
-
-/usr/include/c++/16/iterator:
-
-/usr/include/c++/16/limits:
-
-/usr/include/c++/16/list:
-
-/usr/include/c++/16/locale:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qhash.h:
-
-/usr/include/c++/16/memory:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qglobal.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.cc:
-
-/usr/include/c++/16/new:
-
-/usr/include/c++/16/numbers:
-
-/usr/include/c++/16/numeric:
-
-/usr/include/c++/16/ostream:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6QmlTools/Qt6QmlToolsTargets.cmake:
-
-/usr/include/c++/16/pstl/pstl_config.h:
-
-/usr/include/c++/16/pstl/glue_memory_defs.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qatomic.h:
-
-/usr/include/c++/16/pstl/glue_numeric_defs.h:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/c++allocator.h:
-
-/usr/include/c++/16/ratio:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QMarginsF:
-
-/usr/include/c++/16/set:
-
-/usr/include/c++/16/bits/stdexcept_throwfwd.h:
-
-/usr/include/c++/16/sstream:
-
-/usr/lib/linux/uapi/x86/asm/posix_types.h:
-
-/usr/include/c++/16/stdexcept:
-
-/usr/include/stdio.h:
-
-/usr/include/x86_64-linux-gnu/bits/byteswap.h:
-
-/usr/include/c++/16/streambuf:
-
-/usr/include/c++/16/string:
-
-/usr/include/c++/16/string_view:
-
-/usr/include/KF6/KWindowSystem/kwindowsystem_version.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qassert.h:
-
-/usr/include/KDecoration3/kdecoration3/decoration.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qabstractanimation.h:
-
-/usr/include/c++/16/system_error:
-
-/usr/share/cmake-4.3/Modules/FindGettext.cmake:
-
-/usr/include/strings.h:
-
-/usr/include/c++/16/tr1/beta_function.tcc:
-
-/usr/include/asm-generic/int-ll64.h:
-
-/usr/include/c++/16/tr1/hypergeometric.tcc:
-
-/usr/include/c++/16/bits/hashtable.h:
-
-/usr/include/sched.h:
-
-/usr/include/KDecoration3/kdecoration3/kdecoration3_export.h:
-
-/usr/include/wctype.h:
-
-/usr/include/c++/16/tr1/legendre_function.tcc:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qobject.h:
-
-/usr/include/c++/16/tr1/poly_hermite.tcc:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt6Widgets/Qt6WidgetsVersionlessAliasTargets.cmake:
-
-/usr/include/c++/16/tuple:
-
-/usr/include/c++/16/bits/shared_ptr.h:
-
-/usr/include/c++/16/type_traits:
-
-/usr/include/c++/16/bits/locale_conv.h:
-
-/usr/include/c++/16/typeinfo:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qhashfunctions.h:
-
-/usr/include/c++/16/variant:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qswap.h:
-
-/usr/include/x86_64-linux-gnu/bits/types.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QTimer:
-
-/usr/include/c++/16/tr1/modified_bessel_func.tcc:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/ctype_base.h:
-
-/usr/include/errno.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qcontiguouscache.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtNetwork/qtnetworkexports.h:
-
-/usr/include/features.h:
-
-/usr/include/limits.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtcoreglobal.h:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/error_constants.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qalgorithms.h:
-
-/usr/include/c++/16/bits/stl_iterator.h:
-
-/usr/include/linux/errno.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QUrl:
-
-/usr/include/linux/limits.h:
-
-/usr/include/KDecoration3/KDecoration3/DecorationButton:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qatomic_cxx11.h:
 
 /usr/include/c++/16/vector:
+
+/usr/include/KDecoration3/KDecoration3/DecorationButton:
 
 /usr/include/linux/stddef.h:
 
@@ -2304,15 +1856,21 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qdatastream.h:
 
-/usr/include/linux/types.h:
+/usr/include/c++/16/bits/refwrap.h:
 
-/usr/include/c++/16/charconv:
+/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qwidget.h:
 
-/usr/include/KF6/KConfigCore/kconfig.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QString:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qmath.h:
+/usr/include/c++/16/bits/requires_hosted.h:
 
-/usr/include/stdc-predef.h:
+/usr/include/c++/16/bits/shared_ptr_base.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6GuiTools/Qt6GuiToolsVersionlessTargets.cmake:
+
+/usr/include/x86_64-linux-gnu/bits/cpu-set.h:
+
+/usr/include/c++/16/bits/sstream.tcc:
 
 /usr/include/stdlib.h:
 
@@ -2324,9 +1882,17 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/setjmp.h:
 
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtpreprocessorsupport.h:
+
+/usr/include/c++/16/streambuf:
+
+/usr/include/x86_64-linux-gnu/bits/byteswap.h:
+
 /usr/share/ECM/find-modules/FindXCB.cmake:
 
 /usr/include/x86_64-linux-gnu/bits/endian.h:
+
+/usr/include/x86_64-linux-gnu/bits/errno.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6Qml/Qt6QmlConfig.cmake:
 
@@ -2341,8 +1907,6 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:
 
 /usr/lib/linux/uapi/x86/asm/bitsperlong.h:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingZoneButton.h:
 
 /usr/include/x86_64-linux-gnu/bits/local_lim.h:
 
@@ -2364,15 +1928,15 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/time.h:
 
-/usr/include/c++/16/bits/stl_iterator_base_types.h:
-
 /usr/include/c++/16/bits/stl_relops.h:
+
+/usr/include/c++/16/bits/stl_iterator_base_types.h:
 
 /usr/include/KF6/KCoreAddons/kpluginmetadata.h:
 
-/usr/include/c++/16/span:
-
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringlist.h:
 
 /usr/include/c++/16/bits/basic_ios.h:
 
@@ -2381,10 +1945,6 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 /usr/include/c++/16/bits/stl_list.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qconstructormacros.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtenvironmentvariables.h:
-
-/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6ColorScheme/KF6ColorSchemeConfig.cmake:
 
@@ -2398,7 +1958,7 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/struct_mutex.h:
 
-/usr/include/libintl.h:
+/usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
 
 /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h:
 
@@ -2408,11 +1968,13 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/time64.h:
 
+/usr/include/x86_64-linux-gnu/bits/types.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qswap.h:
+
 /usr/lib/x86_64-linux-gnu/cmake/KF6GuiAddons/KF6GuiAddonsConfig.cmake:
 
 /usr/include/x86_64-linux-gnu/bits/timesize.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qqmlregistration.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/__FILE.h:
 
@@ -2421,6 +1983,14 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 /usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/q23type_traits.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6Config/KF6ConfigCompilerTargets-none.cmake:
+
+/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringconverter.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qabstracteventdispatcher.h:
 
 /usr/include/c++/16/tr1/riemann_zeta.tcc:
 
@@ -2440,6 +2010,8 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h:
 
+/usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h:
+
 /usr/bin/cmake:
 
 /usr/include/x86_64-linux-gnu/bits/types/mbstate_t.h:
@@ -2458,15 +2030,7 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/timer_t.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtQml/qtqml-config.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QStringMatcher:
-
 /usr/include/x86_64-linux-gnu/bits/types/wint_t.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtGui/QPalette:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantmap.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QSharedPointer:
 
@@ -2477,6 +2041,10 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonobject.h:
 
 /usr/include/x86_64-linux-gnu/bits/uio_lim.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6GuiTools/Qt6GuiToolsDependencies.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qspan.h:
 
 /usr/include/x86_64-linux-gnu/bits/waitflags.h:
 
@@ -2506,57 +2074,47 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/c++/16/bits/atomic_word.h:
 
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstring.h:
+
 /usr/include/x86_64-linux-gnu/c++/16/bits/ctype_inline.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/q20functional.h:
 
-/usr/include/x86_64-linux-gnu/c++/16/bits/messages_members.h:
-
 /usr/include/x86_64-linux-gnu/c++/16/bits/os_defines.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QDate:
-
-/usr/include/x86_64-linux-gnu/c++/16/bits/time_members.h:
 
 /usr/include/x86_64-linux-gnu/gnu/stubs-64.h:
 
-/usr/share/ECM/modules/ECMFindModuleHelpers.cmake:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QCoreApplication:
 
-/usr/lib/x86_64-linux-gnu/cmake/KF6IconThemes/KF6IconThemesTargets.cmake:
+/usr/include/x86_64-linux-gnu/gnu/stubs.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QCryptographicHash:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtnoop.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QRect:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QEvent:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QElapsedTimer:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qlist.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QExplicitlySharedDataPointer:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QFileSystemWatcher:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qset.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QList:
-
-/usr/include/c++/16/bits/chrono.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/QMap:
-
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuMnemonics.cc:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QMargins:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6IconThemes/KF6IconThemesConfigVersion.cmake:
 
-/usr/include/c++/16/bits/ranges_algo.h:
-
 /usr/include/c++/16/bits/ostream_insert.h:
+
+/usr/include/c++/16/bits/ranges_algo.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QMetaType:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QObject:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/MenuOverflowButton.h:
+/usr/include/c++/16/bits/stdexcept_except.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QPointF:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QRectF:
 
@@ -2574,6 +2132,12 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QStringList:
 
+/usr/include/x86_64-linux-gnu/c++/16/bits/ctype_base.h:
+
+/usr/include/c++/16/tr1/modified_bessel_func.tcc:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/QTimer:
+
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QVariantAnimation:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QVector:
@@ -2584,11 +2148,17 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcborvalue.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/Qt:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qsysinfo.h:
+
+/usr/share/ECM/find-modules/ECMFindModuleHelpersStub.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/QFont:
 
 /usr/include/linux/posix_types.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/QtGlobal:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qsystemdetection.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/q20iterator.h:
 
@@ -2606,8 +2176,6 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/bits/endianness.h:
 
-/usr/include/c++/16/bits/locale_facets_nonio.h:
-
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qarraydataops.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/KF6Config/KF6ConfigMacros.cmake:
@@ -2618,13 +2186,21 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qconfig.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qbasictimer.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qatomic.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/ExceptionList.h:
+/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtenvironmentvariables.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qbasictimer.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qbytearray.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qiodevicebase.h:
+
+/usr/include/c++/16/format:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qbytearrayalgorithms.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcborcommon.h:
 
@@ -2640,11 +2216,13 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcompilerdetection.h:
 
+/usr/include/c++/16/ext/numeric_traits.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qsharedpointer_impl.h:
+
 /usr/lib/x86_64-linux-gnu/cmake/Qt6QmlTools/Qt6QmlToolsConfigVersionImpl.cmake:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcontainerfwd.h:
-
-/usr/include/x86_64-linux-gnu/qt6/QtQmlIntegration/qqmlintegration.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcontainerinfo.h:
 
@@ -2656,11 +2234,13 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreapplication.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qcryptographichash.h:
-
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreapplication_platform.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qcoreevent.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/16/include/stdbool.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qpoint.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qdatetime.h:
 
@@ -2678,8 +2258,6 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qelapsedtimer.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuSearchMatching.h:
-
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qendian.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6Gui/Qt6GuiConfigVersion.cmake:
@@ -2690,10 +2268,6 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qexceptionhandling.h:
 
-/usr/include/c++/16/istream:
-
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qfilesystemwatcher.h:
-
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qflags.h:
 
 /usr/include/c++/16/ext/concurrence.h:
@@ -2702,18 +2276,102 @@ src/unityambiancedecoration_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonvalue.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qtclasshelpermacros.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qnativeinterface.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qglobalstatic.h:
+/usr/include/c++/16/memory:
 
-/usr/include/KF6/KConfigCore/KConfigGroup:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qhash.h:
 
-/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonarray.h:
+/usr/include/c++/16/cstddef:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/TilingController.h:
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qjsonparseerror.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qfont.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qversiontagging.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qlogging.h:
 
-/home/serhii/Projects/unity-ambiance-plasma6/window-decoration/material-decoration/src/AppMenuModel.cc:
-
 /usr/include/x86_64-linux-gnu/qt6/QtCore/qmap.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicFindPackageHelpers.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/QHoverEvent:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qminmax.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qnumeric.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qobject_impl.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qoverload.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qprocessordetection.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qregularexpression.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qscopedpointer.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qshareddata.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qsharedpointer.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstandardpaths.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringbuilder.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringfwd.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtconfigmacros.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringmatcher.h:
+
+/usr/include/KDecoration3/kdecoration3/decorationshadow.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringview.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtaggedpointer.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qglobalstatic.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtclasshelpermacros.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qalgorithms.h:
+
+/usr/include/x86_64-linux-gnu/c++/16/bits/error_constants.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtcoreglobal.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/KF6Config/KF6ConfigTargets-none.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtextstream.h:
+
+/usr/include/c++/16/bits/cxxabi_forced.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtmetamacros.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qtresource.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qutf8stringview.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qvariantanimation.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qyieldcpu.h:
+
+/usr/share/ECM/modules/QtVersionOption.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtDBus/qdbusservicewatcher.h:
+
+/usr/include/c++/16/bits/version.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusexports.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtCore/qsize.h:
+
+/usr/include/KDecoration3/KDecoration3/DecorationButtonGroup:
+
+/usr/include/x86_64-linux-gnu/qt6/QtDBus/qtdbusglobal.h:
+
+/usr/include/c++/16/bits/std_function.h:
+
+/usr/include/x86_64-linux-gnu/qt6/QtGui/QColor:
