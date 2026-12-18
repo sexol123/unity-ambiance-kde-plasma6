@@ -67,7 +67,8 @@ Setup options:
 All theme/layout/menu/LIM/browser flags (--apply, --style, --button-style,
 --no-button-accent, --accent, --menu-mode, --global-menu-visibility, --lim-visibility,
 --hide-lim-maximized, --layout, --lim, --unity-maximized, --unity-workspaces,
---full-topbar-preset, --firefox-mode, --chromium-mode, --no-gtk,
+--full-topbar-preset, --menu-density, --font-mode, --keep-fonts,
+--firefox-mode, --chromium-mode, --no-gtk,
 --rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
 EOF

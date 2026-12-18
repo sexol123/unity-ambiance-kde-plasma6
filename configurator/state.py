@@ -561,6 +561,32 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         except Exception:
             pass
 
+    menu_density = "comfortable"
+    for kv_cand in (
+        cfg_home / "Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig",
+        cfg_home / "Kvantum/UnityAmbiance/UnityAmbiance.kvconfig",
+        cfg_home / "Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig",
+    ):
+        if kv_cand.is_file():
+            mt_raw = _read_ini_key(kv_cand, "MenuItem", "text.margin.top")
+            if mt_raw.isdigit():
+                mt_val = int(mt_raw)
+                if mt_val <= 2:
+                    menu_density = "compact"
+                elif mt_val >= 7:
+                    menu_density = "spacious"
+                else:
+                    menu_density = "comfortable"
+                break
+
+    cur_font = _read_ini_key(kdeglobals, "General", "font")
+    if cur_font.startswith("Ubuntu,"):
+        font_mode = "ubuntu"
+    elif cur_font.startswith("Noto Sans,"):
+        font_mode = "noto"
+    else:
+        font_mode = "keep" if installed else "ubuntu"
+
     lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
     supported_langs = ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl")
     default_lang = "en"
@@ -618,6 +644,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "rebuildDecoration": False,
             "noSystemLim": False,
             "harmonizeGtk": True if (not installed or gtk3_active or gtk4_active) else False,
+            "menuDensity": menu_density,
+            "fontMode": font_mode,
             "firefoxMode": firefox_mode,
             "chromiumMode": chromium_mode,
             "installDeps": not installed,
@@ -758,6 +786,13 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if not payload.get("harmonizeGtk", True):
         cmd.append("--no-gtk")
+
+    menu_density = _validate_choice(payload.get("menuDensity"), ("comfortable", "compact", "spacious"), "comfortable")
+    font_mode = _validate_choice(payload.get("fontMode"), ("ubuntu", "keep", "noto"), "ubuntu")
+    if menu_density != "comfortable" or action == "configure":
+        cmd.extend(["--menu-density", menu_density])
+    if font_mode != "ubuntu" or action == "configure":
+        cmd.extend(["--font-mode", font_mode])
 
     ff_mode = _validate_choice(payload.get("firefoxMode"), ("keep", "ssd", "csd-hide-max", "restore"), "keep")
     cr_mode = _validate_choice(payload.get("chromiumMode"), ("keep", "ssd", "restore"), "keep")

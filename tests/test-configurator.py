@@ -190,6 +190,8 @@ def test_http_api() -> None:
                 "globalMenuVisibility": "maximized",
                 "limVisibility": "always",
                 "lim": True,
+                "menuDensity": "compact",
+                "fontMode": "keep",
                 "firefoxMode": "ssd",
                 "chromiumMode": "ssd",
             },
@@ -202,6 +204,7 @@ def test_http_api() -> None:
         )
         prev = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
         check("--menu-mode unity-lim" in prev["command"], "POST /api/preview-command returns expected CLI")
+        check("--menu-density compact" in prev["command"] and "--font-mode keep" in prev["command"], "POST /api/preview-command includes menu density and font mode flags")
         check("--firefox-mode ssd" in prev["command"] and "--chromium-mode ssd" in prev["command"], "POST /api/preview-command includes browser flags")
 
         # 6. Execute safe read-only --doctor job and stream completion

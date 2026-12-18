@@ -248,6 +248,27 @@
                 <input type="text" id="optCustomAccent" placeholder="#e95420" maxlength="7" />
               </div>
             </div>
+
+            <div class="card">
+              <h3 data-i18n="menuDensityTitle">Context Menu Density &amp; UI Font</h3>
+              <div class="field-group">
+                <label for="optMenuDensity" data-i18n="menuDensityLabel">Context &amp; dropdown menu item height</label>
+                <select id="optMenuDensity">
+                  <option value="comfortable" data-i18n="densityComfortable">Comfortable (KDE Breeze-like, 5 px padding — default)</option>
+                  <option value="compact" data-i18n="densityCompact">Compact (Classic Ubuntu Unity 7 / KvAmbiance, 2 px padding)</option>
+                  <option value="spacious" data-i18n="densitySpacious">Spacious (Relaxed / HiDPI, 8 px padding)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="optFontMode" data-i18n="fontModeLabel">UI font policy</label>
+                <select id="optFontMode">
+                  <option value="ubuntu" data-i18n="fontUbuntu">Ubuntu 10 pt (Unity 7 default, Noto Sans fallback)</option>
+                  <option value="keep" data-i18n="fontKeep">Keep my existing KDE &amp; GTK fonts untouched</option>
+                  <option value="noto" data-i18n="fontNoto">Noto Sans 10 pt (KDE Plasma default)</option>
+                </select>
+              </div>
+              <p class="hint" data-i18n="densityHint">Restart open Qt/GTK apps (e.g. Dolphin) to apply new Kvantum menu spacing.</p>
+            </div>
           </div>
         </section>
 

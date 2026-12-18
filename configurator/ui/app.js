@@ -335,6 +335,8 @@
     $("optRebuildDeco").checked = Boolean(settings.rebuildDecoration);
     $("optNoSystemLim").checked = Boolean(settings.noSystemLim);
     $("optHarmonizeGtk").checked = Boolean(settings.harmonizeGtk);
+    $("optMenuDensity").value = settings.menuDensity || "comfortable";
+    $("optFontMode").value = settings.fontMode || "ubuntu";
     $("optFirefoxMode").value = settings.firefoxMode || "keep";
     $("optChromiumMode").value = settings.chromiumMode || "keep";
     $("optInstallDeps").checked = Boolean(settings.installDeps);
@@ -491,6 +493,8 @@
     $("optRebuildDeco").addEventListener("change", (e) => { settings.rebuildDecoration = e.target.checked; onChange(); });
     $("optNoSystemLim").addEventListener("change", (e) => { settings.noSystemLim = e.target.checked; onChange(); });
     $("optHarmonizeGtk").addEventListener("change", (e) => { settings.harmonizeGtk = e.target.checked; onChange(); });
+    $("optMenuDensity").addEventListener("change", (e) => { settings.menuDensity = e.target.value; onChange(); });
+    $("optFontMode").addEventListener("change", (e) => { settings.fontMode = e.target.value; onChange(); });
     $("optFirefoxMode").addEventListener("change", (e) => { settings.firefoxMode = e.target.value; onChange(); });
     $("optChromiumMode").addEventListener("change", (e) => { settings.chromiumMode = e.target.value; onChange(); });
     $("optInstallDeps").addEventListener("change", (e) => { settings.installDeps = e.target.checked; onChange(); });

@@ -16,6 +16,21 @@ CONFLICT_MODULES = {"appmenu-gtk-module", "appmenu-gtk3-module"}
 WAYLAND_MODULE = "appmenu-gtk-module-wayland"
 PRESET_MARKER = "/* unity-ambiance --lim GTK preset */"
 NEUTRAL_MARKER = "/* unity-ambiance neutral GTK buttons */"
+DENSITY_START = "/* unity-ambiance menu-density start */"
+DENSITY_END = "/* unity-ambiance menu-density end */"
+
+GTK_MENU_DENSITY_CSS = {
+    "gtk3": {
+        "compact": "menu menuitem, .menu menuitem { padding: 2px 10px; min-height: 18px; }",
+        "comfortable": "menu menuitem, .menu menuitem { padding: 5px 12px; min-height: 24px; }",
+        "spacious": "menu menuitem, .menu menuitem { padding: 8px 14px; min-height: 30px; }",
+    },
+    "gtk4": {
+        "compact": "popover.menu modelbutton { padding: 2px 10px; min-height: 18px; }",
+        "comfortable": "popover.menu modelbutton { padding: 5px 12px; min-height: 24px; }",
+        "spacious": "popover.menu modelbutton { padding: 8px 14px; min-height: 30px; }",
+    },
+}
 
 
 def split_sections(lines: list[str]):
@@ -131,12 +146,27 @@ def resolve_gtk3_conflict(path: Path) -> tuple[bool, str, str]:
     return False, before, after
 
 
-def set_css_import(css_path: Path, preset_css: Path, *, neutral_css: Path | None = None) -> None:
+def set_css_import(
+    css_path: Path,
+    preset_css: Path,
+    *,
+    neutral_css: Path | None = None,
+    density_rule: str = "",
+) -> None:
     lines = read_text(css_path).splitlines()
     cleaned: list[str] = []
     skip_next_import = False
+    in_density = False
     for raw in lines:
-        if raw.strip() in (PRESET_MARKER, NEUTRAL_MARKER):
+        st = raw.strip()
+        if st == DENSITY_START:
+            in_density = True
+            continue
+        if in_density:
+            if st == DENSITY_END:
+                in_density = False
+            continue
+        if st in (PRESET_MARKER, NEUTRAL_MARKER):
             skip_next_import = True
             continue
         if skip_next_import and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw):
@@ -153,6 +183,10 @@ def set_css_import(css_path: Path, preset_css: Path, *, neutral_css: Path | None
     if neutral_css is not None and neutral_css.is_file():
         cleaned.append(NEUTRAL_MARKER)
         cleaned.append(f'@import url("{neutral_css.resolve().as_uri()}");')
+    if density_rule:
+        cleaned.append(DENSITY_START)
+        cleaned.append(density_rule)
+        cleaned.append(DENSITY_END)
     write_text(css_path, "\n".join(cleaned) + "\n")
 
 
@@ -178,16 +212,19 @@ def detect_font() -> str:
 def cmd_configure(args: argparse.Namespace) -> None:
     config_dir = Path(args.config_dir).expanduser()
     preset_dir = Path(args.preset_dir).expanduser()
-    font = args.font or detect_font()
+    font = "" if args.keep_font else (args.font or detect_font())
     prefer_dark = "true" if args.variant == "dark" else "false"
     neutral_css = (preset_dir / "neutral-buttons.css") if args.neutral_buttons else None
+    density3 = GTK_MENU_DENSITY_CSS["gtk3"].get(args.menu_density, "") if args.menu_density else ""
+    density4 = GTK_MENU_DENSITY_CSS["gtk4"].get(args.menu_density, "") if args.menu_density else ""
     gtk3 = config_dir / "gtk-3.0"
     gtk4 = config_dir / "gtk-4.0"
 
     settings3 = gtk3 / "settings.ini"
     set_key_preserving(settings3, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
     set_key_preserving(settings3, "Settings", "gtk-decoration-layout", "close,minimize,maximize:")
-    set_key_preserving(settings3, "Settings", "gtk-font-name", font)
+    if font:
+        set_key_preserving(settings3, "Settings", "gtk-font-name", font)
     if args.icon_theme:
         set_key_preserving(settings3, "Settings", "gtk-icon-theme-name", args.icon_theme)
     if args.cursor_theme:
@@ -199,17 +236,18 @@ def cmd_configure(args: argparse.Namespace) -> None:
     if not args.keep_x11_appmenu:
         changed, before, after = resolve_gtk3_conflict(settings3)
         print(f"gtk-3.0 gtk-modules: {'changed ' + before + ' -> ' + after if changed else (before or 'unchanged')}")
-    set_css_import(gtk3 / "gtk.css", preset_dir / "gtk-3.0.css", neutral_css=neutral_css)
+    set_css_import(gtk3 / "gtk.css", preset_dir / "gtk-3.0.css", neutral_css=neutral_css, density_rule=density3)
 
     settings4 = gtk4 / "settings.ini"
     set_key_preserving(settings4, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
     set_key_preserving(settings4, "Settings", "gtk-decoration-layout", "close,minimize,maximize:")
-    set_key_preserving(settings4, "Settings", "gtk-font-name", font)
+    if font:
+        set_key_preserving(settings4, "Settings", "gtk-font-name", font)
     if args.icon_theme:
         set_key_preserving(settings4, "Settings", "gtk-icon-theme-name", args.icon_theme)
     if args.cursor_theme:
         set_key_preserving(settings4, "Settings", "gtk-cursor-theme-name", args.cursor_theme)
-    set_css_import(gtk4 / "gtk.css", preset_dir / "gtk-4.0.css", neutral_css=neutral_css)
+    set_css_import(gtk4 / "gtk.css", preset_dir / "gtk-4.0.css", neutral_css=neutral_css, density_rule=density4)
     print(f"GTK preset applied for {args.variant}: {preset_dir}")
 
 
@@ -221,8 +259,18 @@ def remove_css_import(css_path: Path) -> bool:
     kept: list[str] = []
     removed = False
     skip_next = False
+    in_density = False
     for raw in lines:
-        if raw.strip() in (PRESET_MARKER, NEUTRAL_MARKER):
+        st = raw.strip()
+        if st == DENSITY_START:
+            removed = True
+            in_density = True
+            continue
+        if in_density:
+            if st == DENSITY_END:
+                in_density = False
+            continue
+        if st in (PRESET_MARKER, NEUTRAL_MARKER):
             removed = True
             skip_next = True
             continue
@@ -348,6 +396,8 @@ def main() -> None:
     p_cfg.add_argument("--variant", choices=["light", "dark"], required=True)
     p_cfg.add_argument("--preset-dir", required=True)
     p_cfg.add_argument("--font", default="")
+    p_cfg.add_argument("--keep-font", action="store_true")
+    p_cfg.add_argument("--menu-density", default="", choices=["", "compact", "comfortable", "spacious"])
     p_cfg.add_argument("--icon-theme", default="")
     p_cfg.add_argument("--cursor-theme", default="")
     p_cfg.add_argument("--menu-mode", default="", choices=["", "both", "unity-lim", "global", "lim", "none"])

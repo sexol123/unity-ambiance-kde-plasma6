@@ -84,6 +84,11 @@ Options:
                            and enable BorderlessMaximizedWindows=true.
   --full-topbar-preset     Sync an existing Application Title Bar applet with the full
                            Unity preset from configs/application-title-bar.cfg.
+  --menu-density MODE      Context & dropdown menu item padding:
+                           comfortable (default, KDE Breeze-like), compact (Unity 7 /
+                           KvAmbiance), or spacious (relaxed).
+  --font-mode MODE         UI font handling: ubuntu (default), keep (preserve existing
+                           KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans).
   --firefox-mode MODE      Optional Firefox/Gecko titlebar/CSD integration:
                            keep (default), ssd (native Unity titlebar; clean maximized
                            under BorderlessMaximizedWindows), csd-hide-max (compact
@@ -120,6 +125,8 @@ no_build_decoration=0
 unity_maximized=0
 unity_workspaces=0
 full_topbar_preset=0
+menu_density="comfortable"
+font_mode="ubuntu"
 firefox_mode="keep"
 chromium_mode="keep"
 no_gtk=0
@@ -177,6 +184,17 @@ while [[ $# -gt 0 ]]; do
     --unity-maximized) unity_maximized=1; shift ;;
     --unity-workspaces) unity_workspaces=1; shift ;;
     --full-topbar-preset) full_topbar_preset=1; shift ;;
+    --menu-density)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-density requires compact, comfortable, or spacious"
+      menu_density="$2"; shift 2 ;;
+    --menu-density=*)
+      menu_density="${1#*=}"; shift ;;
+    --font-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--font-mode requires ubuntu, keep, or noto"
+      font_mode="$2"; shift 2 ;;
+    --font-mode=*)
+      font_mode="${1#*=}"; shift ;;
+    --keep-fonts) font_mode="keep"; shift ;;
     --firefox-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
       firefox_mode="$2"; shift 2 ;;
@@ -242,6 +260,14 @@ esac
 case "$chromium_mode" in
   keep|ssd|restore) ;;
   *) die "--chromium-mode must be keep, ssd, or restore" ;;
+esac
+case "$menu_density" in
+  compact|comfortable|spacious) ;;
+  *) die "--menu-density must be compact, comfortable, or spacious" ;;
+esac
+case "$font_mode" in
+  ubuntu|keep|noto) ;;
+  *) die "--font-mode must be ubuntu, keep, or noto" ;;
 esac
 
 need_cmd python3
@@ -728,6 +754,7 @@ if [[ -n "$apply_variant" ]]; then
   if [[ "$no_gtk" -eq 1 ]]; then
     apply_args+=("--no-gtk")
   fi
+  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode")
   if [[ "$firefox_mode" != "keep" ]]; then
     apply_args+=("--firefox-mode" "$firefox_mode")
   fi

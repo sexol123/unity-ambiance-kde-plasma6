@@ -40,6 +40,11 @@ Options:
   --hide-lim-maximized              Hide titlebar LIM on maximized windows (ideal with top-panel Global Menu)
   --show-lim-maximized              Allow titlebar LIM on maximized windows
   --full-topbar-preset              Sync existing Application Title Bar applet with full Unity preset
+  --menu-density MODE               Context & dropdown menu item padding:
+                                    comfortable (default, Breeze-like), compact (Unity 7 / KvAmbiance),
+                                    or spacious (touch/HiDPI relaxed)
+  --font-mode MODE                  UI font handling: ubuntu (default), keep (preserve existing
+                                    KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans)
   --firefox-mode MODE               Optional Firefox/Gecko titlebar/CSD mode: keep|ssd|csd-hide-max|restore
   --chromium-mode MODE              Optional Chromium/Chrome/Brave/Edge/Vivaldi mode: keep|ssd|restore
   --no-gtk                          Skip GTK3/GTK4 theme & CSS harmonisation
@@ -62,6 +67,8 @@ global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
 full_topbar_preset=0
+menu_density="comfortable"
+font_mode="ubuntu"
 firefox_mode="keep"
 chromium_mode="keep"
 no_gtk=0
@@ -107,6 +114,17 @@ while [[ $# -gt 0 ]]; do
     --hide-lim-maximized) hide_lim_maximized="true"; shift ;;
     --show-lim-maximized) hide_lim_maximized="false"; shift ;;
     --full-topbar-preset) full_topbar_preset=1; shift ;;
+    --menu-density)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-density requires compact, comfortable, or spacious"
+      menu_density="$2"; shift 2 ;;
+    --menu-density=*)
+      menu_density="${1#*=}"; shift ;;
+    --font-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--font-mode requires ubuntu, keep, or noto"
+      font_mode="$2"; shift 2 ;;
+    --font-mode=*)
+      font_mode="${1#*=}"; shift ;;
+    --keep-fonts) font_mode="keep"; shift ;;
     --firefox-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
       firefox_mode="$2"; shift 2 ;;
@@ -130,6 +148,14 @@ case "$style_edition" in
   classic|backlit) style_edition="classic" ;;
   legacy) style_edition="legacy" ;;
   *) die "--style must be 'flat', 'classic', or 'legacy' (got: $style_edition)" ;;
+esac
+case "$menu_density" in
+  compact|comfortable|spacious) ;;
+  *) die "--menu-density must be compact, comfortable, or spacious (got: $menu_density)" ;;
+esac
+case "$font_mode" in
+  ubuntu|keep|noto) ;;
+  *) die "--font-mode must be ubuntu, keep, or noto (got: $font_mode)" ;;
 esac
 
 case "$button_style" in
@@ -308,19 +334,45 @@ else
   warn "Qt6 Kvantum style plugin (libkvantum.so) not found; leaving widgetStyle unchanged"
 fi
 
-# 3b. Typography: Ubuntu first (Unity 7 Ambiance default), Noto Sans fallback.
-if command -v fc-match >/dev/null 2>&1 && fc-match -f '%{family}' Ubuntu 2>/dev/null | grep -q 'Ubuntu'; then
-  font_family="Ubuntu"
+# 3a. Context & dropdown menu item density in installed Kvantum themes.
+case "$menu_density" in
+  compact)     kv_mt=2; kv_ft=1 ;;
+  spacious)    kv_mt=8; kv_ft=2 ;;
+  *)           kv_mt=5; kv_ft=2 ;;
+esac
+for kv_file in \
+  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
+  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" \
+  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig"; do
+  if [[ -f "$kv_file" ]]; then
+    set_ini "$kv_file" MenuItem text.margin.top "$kv_mt"
+    set_ini "$kv_file" MenuItem text.margin.bottom "$kv_mt"
+    set_ini "$kv_file" MenuItem frame.top "$kv_ft"
+    set_ini "$kv_file" MenuItem frame.bottom "$kv_ft"
+  fi
+done
+info "Context menu density: $menu_density (Kvantum MenuItem margin=${kv_mt}px)"
+
+# 3b. Typography: optional Ubuntu (Unity 7 default), Noto Sans, or keep user's existing fonts.
+gtk_font_arg=""
+if [[ "$font_mode" == "keep" ]]; then
+  info "KDE/GTK fonts: kept existing user font settings (--font-mode keep)"
 else
-  font_family="Noto Sans"
-  warn "Ubuntu font not detected; using Noto Sans fallback for KDE font keys"
-fi
-mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
-while IFS=$'\t' read -r font_key font_value; do
-  [[ -z "$font_key" ]] && continue
-  set_ini "$XDG_CONFIG_HOME/kdeglobals" General "$font_key" "$font_value"
-  set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General "$font_key" "$font_value"
-done < <("$PYTHON_BIN" - "$PROJECT_ROOT/design/tokens/typography.json" "$font_family" <<'PY'
+  if [[ "$font_mode" == "noto" ]]; then
+    font_family="Noto Sans"
+  elif command -v fc-match >/dev/null 2>&1 && fc-match -f '%{family}' Ubuntu 2>/dev/null | grep -q 'Ubuntu'; then
+    font_family="Ubuntu"
+  else
+    font_family="Noto Sans"
+    warn "Ubuntu font not detected; using Noto Sans fallback for KDE font keys"
+  fi
+  gtk_font_arg="$font_family 10"
+  mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
+  while IFS=$'\t' read -r font_key font_value; do
+    [[ -z "$font_key" ]] && continue
+    set_ini "$XDG_CONFIG_HOME/kdeglobals" General "$font_key" "$font_value"
+    set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General "$font_key" "$font_value"
+  done < <("$PYTHON_BIN" - "$PROJECT_ROOT/design/tokens/typography.json" "$font_family" <<'PY'
 import json, sys
 tokens = json.load(open(sys.argv[1], encoding="utf-8"))
 family = sys.argv[2]
@@ -331,7 +383,8 @@ for key in ("font", "fixed", "smallestReadableFont", "toolBarFont", "menuFont", 
     print(f"{key}\t{value}")
 PY
 )
-info "KDE font family: $font_family"
+  info "KDE font family: $font_family"
+fi
 
 # 4. Icons and cursor: prefer our FollowsColorScheme wrapper theme, falling back to Yaru.
 chosen_icons=""
@@ -550,6 +603,12 @@ if [[ "$no_gtk" -eq 0 && -d "$gtk_preset_dir" ]]; then
   [[ -n "$chosen_icons" ]] && gtk_args+=(--icon-theme "$chosen_icons")
   [[ -n "$chosen_cursor" ]] && gtk_args+=(--cursor-theme "$chosen_cursor")
   [[ -n "$menu_mode" ]] && gtk_args+=(--menu-mode "$menu_mode")
+  [[ -n "$menu_density" ]] && gtk_args+=(--menu-density "$menu_density")
+  if [[ "$font_mode" == "keep" ]]; then
+    gtk_args+=(--keep-font)
+  elif [[ -n "$gtk_font_arg" ]]; then
+    gtk_args+=(--font "$gtk_font_arg")
+  fi
   [[ "$no_button_accent" -eq 1 ]] && gtk_args+=(--neutral-buttons)
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_args[@]}" >/dev/null
   info "GTK3 & GTK4/libadwaita harmonised ($variant$([[ "$no_button_accent" -eq 1 ]] && printf ', neutral buttons' || true))"
