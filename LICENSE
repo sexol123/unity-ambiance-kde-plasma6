@@ -22,19 +22,29 @@ SOFTWARE.
 
 ---------------------------------------------------------------------------
 
-Licence exception / third-party derived work:
+Licence exceptions / third-party derived works (see `THIRD_PARTY.md`):
 
-The Kvantum theme files under `kvantum/UnityAmbiance/` and
-`kvantum/UnityAmbiance-Dark/` are adapted from the KvAmbiance theme
-(Copyright 2014-2026 Pedram Pourang (Tsu Jan), upstream:
-https://github.com/tsujan/Kvantum), which is distributed under the GNU
-General Public License, version 3 or (at your option) any later version.
-Those files are therefore distributed under GPL-3.0-or-later, not MIT.
-See `kvantum/NOTICE.md` for details.
+1. Kvantum themes (`kvantum/UnityAmbiance/` and `kvantum/UnityAmbiance-Dark/`):
+   Adapted from the `KvAmbiance` theme (Copyright 2014-2026 Pedram Pourang
+   (Tsu Jan), upstream: https://github.com/tsujan/Kvantum), distributed under
+   the GNU General Public License, version 3 or later (`GPL-3.0-or-later`).
+   See `kvantum/NOTICE.md`.
 
-No files from the legacy ~/.local/share/plasma/desktoptheme/UnityAmbiance
-theme, the system Breeze Plasma Style artwork, or system Material Decoration
-and AppMenu binaries are copied into this project. Breeze 6.7.4 was used only
-as a structural contract reference (file names, element IDs and view boxes);
-all Plasma Style SVG artwork in this project is generated originally from the
-shared design tokens.
+2. Window decoration fork (`window-decoration/material-decoration/`):
+   Forked from `material-decoration` (https://github.com/guiodic/material-decoration;
+   original design by Vlad Zahorodnii / zzag, LIM by Chris Holland / Zren, Qt6
+   port by nicman23, Plasma 6 / Wayland / search / tiling / window restoration
+   by Guido Iodice / guiodic, and additional KDE contributors), distributed
+   under the GNU General Public License, version 2 or later (`GPL-2.0-or-later`).
+   See `window-decoration/material-decoration/LICENSE`.
+
+3. Bundled `libdbusmenu-qt` (`window-decoration/material-decoration/src/libdbusmenuqt/`):
+   Copyright 2009-2010 Canonical Ltd. (contributor: Aurélien Gâteau),
+   distributed under the GNU Lesser General Public License, version 2 or later
+   (`LGPL-2.0-or-later`).
+
+4. Plasma Style artwork (`plasma/`):
+   No files from any legacy user `UnityAmbiance` Plasma theme or Breeze SVG
+   artwork are copied into this project. KDE Breeze 6 was used strictly as a
+   structural contract reference (filenames, semantic element IDs, and view
+   boxes); all Plasma Style SVGs are generated originally from `design/tokens/`.

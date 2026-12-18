@@ -135,6 +135,7 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 - **Architecture & Design System**: [docs/architecture.md](docs/architecture.md), [docs/design-system.md](docs/design-system.md)
 - **Testing & Verification**: [docs/testing.md](docs/testing.md)
 - **Contrast Report (WCAG 2.x)**: [docs/contrast-report.md](docs/contrast-report.md)
+- **Third-Party Credits & Licenses**: [THIRD_PARTY.md](THIRD_PARTY.md)
 
 ## Development & Testing
 
@@ -155,6 +156,16 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 ./tests/run-all.sh
 ```
 
+## Credits & Third-Party Attribution
+
+This suite builds upon and integrates with several open-source projects (full author, copyright, and license details in [THIRD_PARTY.md](THIRD_PARTY.md)):
+
+- **Window Decoration & LIM (`window-decoration/material-decoration/`)**: forked from [material-decoration](https://github.com/guiodic/material-decoration) (**GPL-2.0-or-later**) — maintained and extended by **Guido Iodice (`guiodic`)**, originally created by **Vlad Zahorodnii (`zzag`)**, LIM by **Chris Holland (`Zren`)**, Qt6 port by **nicman23**, with contributions from **Zain Ahmad**, **Kai Uwe Broulik**, **Chinmoy Ranjan Pradhan**, **Hugo Pereira Da Costa**, **Martin Gräßlin**, and **KDE Developers**.
+- **`libdbusmenu-qt` (`window-decoration/material-decoration/src/libdbusmenuqt/`)**: Copyright **Canonical Ltd.** (contributor: **Aurélien Gâteau**, **LGPL-2.0-or-later**).
+- **Kvantum themes (`kvantum/`)**: adapted from `KvAmbiance` in [Kvantum](https://github.com/tsujan/Kvantum) by **Pedram Pourang (Tsu Jan)** (**GPL-3.0-or-later**, see [kvantum/NOTICE.md](kvantum/NOTICE.md)).
+- **Optional external integrations** (not bundled): [appmenu-gtk-module-wayland](https://github.com/guiodic/appmenu-gtk-module-wayland) by **Guido Iodice (`guiodic`)** (based on `vala-panel-appmenu` / `appmenu-gtk-module` by **Konstantin Pugin (`rilian-la-te`)** & **Canonical Ltd.**), [Application Title Bar](https://store.kde.org/p/2135509) by **antroids**, [Window Buttons Applet](https://store.kde.org/p/2151931) (**Michail Vourlakos / Plasma 6 forks**), **Yaru** & **Humanity** icons and **Ubuntu Font** (**Canonical Ltd. / Ubuntu Community / Dalton Maag**).
+- **Design inspiration & contract**: inspired by **Ubuntu Unity 7 & Ambiance** (**Canonical Ltd. / Ubuntu Design Team**); Plasma 6 SVGZ structure follows the **KDE Breeze 6** contract (**KDE Visual Design Group**, no Breeze artwork copied).
+
 ## Licensing
 
-Project-owned scripts, tokens, SVGs, Plasma Styles, Global Themes, wallpapers, splash artwork, and docs are **MIT** (`LICENSE`). Kvantum themes in `kvantum/` are **GPL-3.0-or-later** (`kvantum/NOTICE.md`). The forked window decoration in `window-decoration/material-decoration/` is **GPL-2.0-or-later**.
+Project-owned scripts, tokens, SVGs, Plasma Styles, Global Themes, plasmoids, Visual Configurator, wallpapers, splash artwork, and docs are **MIT** ([LICENSE](LICENSE)). Kvantum themes in `kvantum/` are **GPL-3.0-or-later** ([kvantum/NOTICE.md](kvantum/NOTICE.md)). The forked window decoration in `window-decoration/material-decoration/` is **GPL-2.0-or-later**, and its bundled `src/libdbusmenuqt/` is **LGPL-2.0-or-later**. See [THIRD_PARTY.md](THIRD_PARTY.md) for the complete attribution notice.
