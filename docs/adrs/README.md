@@ -9,6 +9,6 @@
 | [0005](0005-assets-icons-cursors-fonts.md) | Wallpapers, splash, icons, cursors and fonts policy | Accepted |
 | [0006](0006-installer-backup-restore-contract.md) | Installer, backup, restore and uninstall contract | Accepted |
 | [0007](0007-layouts-and-global-themes.md) | Global Themes and explicit layout application | Accepted |
-| [0008](0008-material-decoration-fork-phase3.md) | Material Decoration fork for Phase 3 LIM | Proposed (Phase 3) |
-| [0009](0009-gtk-appmenu-wayland-phase3.md) | GTK3 AppMenu Wayland integration for Phase 3 | Proposed (Phase 3) |
-| [0010](0010-gtk-visual-styling-scope.md) | GTK visual styling scope in Phase 2 | Accepted |
+| [0008](0008-material-decoration-fork-phase3.md) | Material Decoration fork for Phase 3 LIM | Accepted (Implemented) |
+| [0009](0009-gtk-appmenu-wayland-phase3.md) | GTK3 AppMenu Wayland integration for Phase 3 | Accepted (Implemented) |
+| [0010](0010-gtk-visual-styling-scope.md) | GTK visual styling scope (superseded in 1.0/1.1 by dedicated GTK3 & GTK4/libadwaita CSS overlays) | Superseded |

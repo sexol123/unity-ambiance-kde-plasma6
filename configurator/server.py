@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""Zero-dependency visual configurator server for Unity Ambiance for KDE Plasma 6."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import uuid
+import webbrowser
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+CONFIGURATOR_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CONFIGURATOR_DIR.parent
+UI_DIR = CONFIGURATOR_DIR / "ui"
+ASKPASS_SH = CONFIGURATOR_DIR / "askpass.sh"
+
+sys.path.insert(0, str(CONFIGURATOR_DIR))
+import state as state_mod  # noqa: E402
+
+
+class JobRunner:
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._jobs: dict[str, dict[str, Any]] = {}
+        self._active_job_id: str | None = None
+
+    def start(self, argv: list[str], cwd: Path) -> dict[str, Any]:
+        with self._lock:
+            if self._active_job_id:
+                cur = self._jobs.get(self._active_job_id)
+                if cur and cur["running"]:
+                    raise RuntimeError("Another task is already running")
+
+            job_id = uuid.uuid4().hex[:12]
+            env = os.environ.copy()
+            env["PYTHONUNBUFFERED"] = "1"
+            if ASKPASS_SH.is_file():
+                env["SUDO_ASKPASS"] = str(ASKPASS_SH)
+
+            proc = subprocess.Popen(
+                argv,
+                cwd=str(cwd),
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+                env=env,
+                start_new_session=True,
+            )
+            job = {
+                "id": job_id,
+                "argv": argv,
+                "proc": proc,
+                "lines": [f"$ {' '.join(argv)}\n"],
+                "running": True,
+                "exitCode": None,
+                "startedAt": time.time(),
+            }
+            self._jobs[job_id] = job
+            self._active_job_id = job_id
+
+        t = threading.Thread(target=self._reader_loop, args=(job_id,), daemon=True)
+        t.start()
+        return {"jobId": job_id, "command": " ".join(argv)}
+
+    def _reader_loop(self, job_id: str) -> None:
+        with self._lock:
+            job = self._jobs[job_id]
+            proc = job["proc"]
+        assert proc.stdout is not None
+        try:
+            for line in proc.stdout:
+                with self._lock:
+                    job["lines"].append(line)
+        finally:
+            rc = proc.wait()
+            with self._lock:
+                job["running"] = False
+                job["exitCode"] = rc
+                if self._active_job_id == job_id:
+                    self._active_job_id = None
+
+    def get(self, job_id: str, offset: int = 0) -> dict[str, Any] | None:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if not job:
+                return None
+            lines = job["lines"][offset:]
+            return {
+                "id": job["id"],
+                "running": job["running"],
+                "exitCode": job["exitCode"],
+                "offset": offset + len(lines),
+                "lines": lines,
+            }
+
+    def cancel(self, job_id: str) -> bool:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if not job or not job["running"]:
+                return False
+            proc = job["proc"]
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+        except OSError:
+            try:
+                proc.terminate()
+            except OSError:
+                pass
+        with self._lock:
+            job["lines"].append("\n[Cancelled by user]\n")
+        return True
+
+
+def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: Any) -> None:
+            # Keep terminal quiet unless verbose debugging is enabled.
+            if os.environ.get("UNITY_CONFIGURATOR_DEBUG"):
+                super().log_message(fmt, *args)
+
+        def _send_json(self, code: int, payload: Any) -> None:
+            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_bytes(self, code: int, body: bytes, content_type: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _check_token(self) -> bool:
+            hdr = self.headers.get("X-Unity-Token", "")
+            return secrets.compare_digest(hdr, token)
+
+        def _read_json_body(self) -> dict[str, Any]:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > 262_144:
+                return {}
+            raw = self.rfile.read(length)
+            try:
+                data = json.loads(raw.decode("utf-8"))
+                return data if isinstance(data, dict) else {}
+            except Exception:
+                return {}
+
+        def do_GET(self) -> None:
+            parsed = urlparse(self.path)
+            path = parsed.path
+
+            if path in ("/", "/index.html"):
+                html = (UI_DIR / "index.html").read_text(encoding="utf-8")
+                html = html.replace("__UNITY_API_TOKEN__", token)
+                self._send_bytes(HTTPStatus.OK, html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if path == "/assets/style.css":
+                data = (UI_DIR / "style.css").read_bytes()
+                self._send_bytes(HTTPStatus.OK, data, "text/css; charset=utf-8")
+                return
+
+            if path == "/assets/i18n.js":
+                data = (UI_DIR / "i18n.js").read_bytes()
+                self._send_bytes(HTTPStatus.OK, data, "application/javascript; charset=utf-8")
+                return
+
+            if path == "/assets/app.js":
+                data = (UI_DIR / "app.js").read_bytes()
+                self._send_bytes(HTTPStatus.OK, data, "application/javascript; charset=utf-8")
+                return
+
+            if path.startswith("/api/"):
+                if not self._check_token():
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "Invalid or missing session token"})
+                    return
+                if path == "/api/state":
+                    self._send_json(HTTPStatus.OK, state_mod.read_system_state(PROJECT_ROOT))
+                    return
+                if path.startswith("/api/job/"):
+                    job_id = path[len("/api/job/"):].strip("/")
+                    qs = parse_qs(parsed.query)
+                    try:
+                        offset = max(0, int((qs.get("offset") or ["0"])[0]))
+                    except ValueError:
+                        offset = 0
+                    data = runner.get(job_id, offset)
+                    if data is None:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Job not found"})
+                        return
+                    if not data["running"]:
+                        data["state"] = state_mod.read_system_state(PROJECT_ROOT)
+                    self._send_json(HTTPStatus.OK, data)
+                    return
+
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+        def do_POST(self) -> None:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            if not path.startswith("/api/"):
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+                return
+            if not self._check_token():
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Invalid or missing session token"})
+                return
+
+            body = self._read_json_body()
+
+            if path == "/api/preview-command":
+                action = str(body.get("action") or "install")
+                payload = body.get("settings") if isinstance(body.get("settings"), dict) else body
+                try:
+                    cmd = state_mod.format_cli_preview(action, payload, PROJECT_ROOT)
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
+                self._send_json(HTTPStatus.OK, {"command": cmd})
+                return
+
+            if path == "/api/run":
+                action = str(body.get("action") or "")
+                payload = body.get("settings") if isinstance(body.get("settings"), dict) else body
+                try:
+                    argv = state_mod.build_command(action, payload, PROJECT_ROOT)
+                    res = runner.start(argv, PROJECT_ROOT)
+                except (ValueError, RuntimeError, OSError) as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
+                self._send_json(HTTPStatus.OK, res)
+                return
+
+            if path.startswith("/api/job/") and path.endswith("/cancel"):
+                job_id = path[len("/api/job/"):-len("/cancel")].strip("/")
+                ok = runner.cancel(job_id)
+                self._send_json(HTTPStatus.OK, {"cancelled": ok})
+                return
+
+            if path == "/api/shutdown":
+                self._send_json(HTTPStatus.OK, {"shuttingDown": True})
+                srv = server_ref.get("server")
+                if srv is not None:
+                    threading.Thread(target=srv.shutdown, daemon=True).start()
+                return
+
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+    return Handler
+
+
+def open_app_window(url: str) -> bool:
+    """Prefer a standalone chromeless --app window in Chromium-family browsers, else default browser."""
+    for browser in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "brave-browser", "vivaldi", "microsoft-edge"):
+        exe = shutil.which(browser)
+        if exe:
+            try:
+                subprocess.Popen(
+                    [exe, f"--app={url}", "--window-size=1280,840"],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+                return True
+            except OSError:
+                continue
+    if shutil.which("xdg-open"):
+        try:
+            subprocess.Popen(
+                ["xdg-open", url],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True
+        except OSError:
+            pass
+    try:
+        return webbrowser.open(url)
+    except Exception:
+        return False
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Unity Ambiance for KDE Plasma 6 — Visual Configurator")
+    ap.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (0 = auto ephemeral port)")
+    ap.add_argument("--no-browser", action="store_true", help="Print URL without opening a browser window")
+    args = ap.parse_args()
+
+    token = secrets.token_urlsafe(24)
+    runner = JobRunner()
+    server_ref: dict[str, Any] = {}
+    handler_cls = make_handler(token, runner, server_ref)
+    httpd = ThreadingHTTPServer(("127.0.0.1", args.port), handler_cls)
+    server_ref["server"] = httpd
+    port = httpd.server_address[1]
+    url = f"http://127.0.0.1:{port}/"
+
+    startup_banners = {
+        "ru": (
+            f"Unity Ambiance Configurator запущен.\n"
+            f"Перейдите по ссылке или откройте её в браузере: {url}\n"
+            f"(Нажмите Ctrl+C или кнопку «Закрыть» в окне для остановки)"
+        ),
+        "uk": (
+            f"Unity Ambiance Configurator запущено.\n"
+            f"Перейдіть за посиланням або відкрийте його у браузері: {url}\n"
+            f"(Натисніть Ctrl+C або кнопку «Закрити» для зупинки)"
+        ),
+        "de": (
+            f"Unity Ambiance Konfigurator läuft.\n"
+            f"Öffnen Sie diesen Link in Ihrem Browser: {url}\n"
+            f"(Drücken Sie Strg+C oder klicken Sie im Fenster auf Schließen)"
+        ),
+        "fr": (
+            f"Configurateur Unity Ambiance démarré.\n"
+            f"Ouvrez ce lien dans votre navigateur : {url}\n"
+            f"(Appuyez sur Ctrl+C ou cliquez sur Fermer pour arrêter)"
+        ),
+        "es": (
+            f"Configurador Unity Ambiance en ejecución.\n"
+            f"Abre este enlace en tu navegador: {url}\n"
+            f"(Pulsa Ctrl+C o haz clic en Cerrar para detener)"
+        ),
+        "it": (
+            f"Configuratore Unity Ambiance avviato.\n"
+            f"Apri questo collegamento nel browser: {url}\n"
+            f"(Premi Ctrl+C o fai clic su Chiudi per arrestare)"
+        ),
+        "pl": (
+            f"Konfigurator Unity Ambiance uruchomiony.\n"
+            f"Otwórz ten link w przeglądarce: {url}\n"
+            f"(Naciśnij Ctrl+C lub kliknij Zamknij, aby zatrzymać)"
+        ),
+        "pt": (
+            f"Configurador Unity Ambiance em execução.\n"
+            f"Abra esta ligação no seu navegador: {url}\n"
+            f"(Prima Ctrl+C ou clique em Fechar para parar)"
+        ),
+        "nl": (
+            f"Unity Ambiance Configurator is gestart.\n"
+            f"Open deze link in uw browser: {url}\n"
+            f"(Druk op Ctrl+C of klik op Sluiten om te stoppen)"
+        ),
+        "en": (
+            f"Unity Ambiance Configurator is running.\n"
+            f"Open this link in your browser: {url}\n"
+            f"(Press Ctrl+C or click Close in the window to stop)"
+        ),
+    }
+    lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
+    banner_lang = "en"
+    for code in startup_banners:
+        if lang_env.startswith(code):
+            banner_lang = code
+            break
+    if lang_env.startswith("be"):
+        banner_lang = "ru"
+    print(startup_banners[banner_lang], flush=True)
+    if not args.no_browser:
+        open_app_window(url)
+
+    def _sig_handler(_sig: int, _frame: Any) -> None:
+        threading.Thread(target=httpd.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGINT, _sig_handler)
+    signal.signal(signal.SIGTERM, _sig_handler)
+
+    try:
+        httpd.serve_forever(poll_interval=0.25)
+    finally:
+        httpd.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

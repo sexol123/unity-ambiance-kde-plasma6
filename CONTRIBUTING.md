@@ -9,31 +9,36 @@ in `docs/adrs/` before making changes.
 - **Single source of truth:** edit `design/tokens/*.json` for design changes,
   then regenerate with `./scripts/build.sh`. Do not hand-edit generated files
   such as `colors/*.colors`, `plasma/**`, `kvantum/UnityAmbiance*`,
-  `wallpapers/**`, `splash/**` or `look-and-feel/**` without updating the
-  generator.
-- **Never touch the legacy theme or system files:** do not modify
-  `~/.local/share/plasma/desktoptheme/UnityAmbiance`, `/usr/share/Kvantum/`,
-  system Material Decoration files, `/etc`, or run `sudo`. The installer is
-  user-local only.
+  `gtk/themes/**`, `icons/**`, `wallpapers/**`, `splash/**`, or
+  `look-and-feel/**` without updating the generator.
+- **Never touch the legacy theme or system files in `scripts/*.sh`:** do not
+  modify `~/.local/share/plasma/desktoptheme/UnityAmbiance`,
+  `/usr/share/Kvantum/`, system Material Decoration files, or `/etc`, and never
+  invoke `sudo`/`doas` inside `scripts/*.sh` (only root `setup.sh` may invoke
+  `sudo` for explicit `--install-deps`, `--install-humanity-icons`, or system
+  Qt6 plugin placement on Wayland `cap_sys_nice`).
 - **No silent layout changes:** Plasma panel layouts may only be changed by an
   explicit `--layout` request after a backup. Do not add layout calls to
   `--apply` or to Global Theme application.
+- **Cross-version Plasma 6 portability:** use `detect_qdbus()` instead of
+  hard-coding `qdbus6`, never run `plasmashell --version` with
+  `QT_QPA_PLATFORM=offscreen` (use `detect_plasma_version` / `libPlasma.so.6.*`),
+  and keep `src/globalmenu` decoupled from `KDecoration3` (`--globalmenu-only`).
 - **No fake implementations:** do not add placeholder packages, assets or
-  claims. If a feature is deferred (LIM, AppMenu, GTK CSS, Debian packaging),
-  document it as such in `docs/implementation-status.md`.
+  claims. Document known limitations (such as GTK4 AppMenu) accurately in
+  `docs/implementation-status.md` and `docs/compatibility.md`.
 - **Licensing:** project-owned code/assets are MIT; Kvantum derivatives are
-  GPL-3.0-or-later with attribution in `kvantum/NOTICE.md`. Do not copy
+  GPL-3.0-or-later (`kvantum/NOTICE.md`); the window decoration fork in
+  `window-decoration/material-decoration/` is GPL-2.0-or-later. Do not copy
   unverified third-party artwork or icon sets into the project.
 - **Safe scripts:** shell scripts must pass `bash -n`, use `set -euo pipefail`,
-  avoid `sudo`, never delete unrelated user files, and create manifest backups
-  before modifying anything.
+  never delete unrelated user files, and create manifest backups before
+  modifying anything.
 - **Quality checks:** before submitting changes run:
 
   ```bash
   ./scripts/build.sh
-  ./scripts/validate.sh
-  ./tests/test-install-sandbox.sh
-  ./tests/test-kpackages.sh
+  ./tests/run-all.sh
   ```
 
 - **Status discipline:** update `docs/implementation-status.md` and

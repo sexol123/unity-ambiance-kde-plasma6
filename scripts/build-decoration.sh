@@ -18,6 +18,8 @@ Options:
   --build-dir DIR   CMake build directory (default: window-decoration/build)
   --stage DIR       Staging prefix (default: window-decoration/stage, or
                     $UNITY_AMBIANCE_DECORATION_STAGE)
+  --globalmenu-only Build only the Unity Global Menu Qt6 QML plugin (no KDecoration3;
+                    works on KDE Plasma 6.0–6.2 as well as 6.3+)
   --skip-tests      Skip the upstream Qt/KDecoration unit tests
   --clean           Remove the build directory before configuring
   -h, --help        Show this help.
@@ -32,6 +34,7 @@ build_dir="$PROJECT_ROOT/window-decoration/build"
 stage_dir="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
 run_tests=1
 clean=0
+globalmenu_only=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --build-dir)
@@ -40,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --stage)
       [[ $# -ge 2 ]] || die "--stage requires a directory"
       stage_dir="$2"; shift 2 ;;
+    --globalmenu-only) globalmenu_only=1; shift ;;
     --skip-tests) run_tests=0; shift ;;
     --clean) clean=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -63,13 +67,15 @@ cmake -S "$src_dir" -B "$build_dir" \
   -DCMAKE_INSTALL_LIBDIR=lib \
   -DCMAKE_SKIP_INSTALL_RPATH=ON \
   -DKDE_INSTALL_USE_QT_SYS_PATHS=OFF \
-  -DBUILD_TESTING="$([[ "$run_tests" -eq 1 ]] && printf ON || printf OFF)"
+  -DBUILD_DECORATION="$([[ "$globalmenu_only" -eq 1 ]] && printf OFF || printf ON)" \
+  -DBUILD_GLOBALMENU=ON \
+  -DBUILD_TESTING="$([[ "$run_tests" -eq 1 && "$globalmenu_only" -eq 0 ]] && printf ON || printf OFF)"
 
 jobs="$(nproc 2>/dev/null || printf 2)"
 log "Building Unity Ambiance Decoration"
 cmake --build "$build_dir" --parallel "$jobs"
 
-if [[ "$run_tests" -eq 1 ]]; then
+if [[ "$run_tests" -eq 1 && "$globalmenu_only" -eq 0 ]]; then
   log "Running decoration unit tests (offscreen)"
   test_home="$(mktemp -d "${TMPDIR:-/tmp}/unity-ambiance-deco-test.XXXXXX")"
   trap 'rm -rf -- "$test_home"' EXIT
@@ -84,15 +90,24 @@ log "Staging into $stage_dir"
 rm -rf -- "$stage_dir"
 cmake --install "$build_dir" --prefix "$stage_dir"
 
-for required in \
-  "$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" \
-  "$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" \
-  "$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so" \
-  "$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so" \
-  "$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir" \
-  "$stage_dir/share/kwin/scripts/unity-ambiance-tiling/metadata.json" \
-  "$stage_dir/share/applications/unityambiancedecoration_kcm.desktop" \
-  "$stage_dir/share/metainfo/unityambiancedecoration_kcm.json"; do
+if [[ "$globalmenu_only" -eq 1 ]]; then
+  required_artifacts=(
+    "$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+    "$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir"
+  )
+else
+  required_artifacts=(
+    "$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+    "$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
+    "$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+    "$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+    "$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir"
+    "$stage_dir/share/kwin/scripts/unity-ambiance-tiling/metadata.json"
+    "$stage_dir/share/applications/unityambiancedecoration_kcm.desktop"
+    "$stage_dir/share/metainfo/unityambiancedecoration_kcm.json"
+  )
+fi
+for required in "${required_artifacts[@]}"; do
   [[ -f "$required" ]] || die "Staged decoration artifact missing: $required"
 done
 

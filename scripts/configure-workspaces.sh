@@ -142,9 +142,8 @@ PY
 fi
 
 if ! is_sandbox; then
-  if command -v qdbus6 >/dev/null 2>&1; then
-    qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
-  elif command -v qdbus >/dev/null 2>&1; then
-    qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  qdbus_bin="$(detect_qdbus || true)"
+  if [[ -n "$qdbus_bin" ]]; then
+    "$qdbus_bin" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
   fi
 fi

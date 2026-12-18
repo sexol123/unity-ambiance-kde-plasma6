@@ -24,6 +24,7 @@ Installs (user-local only):
   - FollowsColorScheme icon wrapper themes UnityAmbiance and UnityAmbiance-Dark
   - Aurorae top-panel button themes (Classic, Modern, Neutral, Modern-Neutral)
   - GTK3 & GTK4/libadwaita CSS presets
+  - Unity Ambiance Configurator app launcher (desktop entry)
 
 Options:
   --apply light|dark       Apply colours, Plasma style, Kvantum, GTK3/GTK4,
@@ -381,6 +382,14 @@ log "Installing GTK3 & GTK4/libadwaita CSS presets"
 install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$STATE_DIR/gtk/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$STATE_DIR/gtk/UnityAmbiance-Dark" dir
 
+if [[ -f "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" && -x "$PROJECT_ROOT/unity-ambiance-configurator" ]]; then
+  cfg_desktop_tmp="$(mktemp)"
+  sed "s|@EXEC_PATH@|$PROJECT_ROOT/unity-ambiance-configurator|g" \
+    "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" >"$cfg_desktop_tmp"
+  install_one "$cfg_desktop_tmp" "$XDG_DATA_HOME/applications/unity-ambiance-configurator.desktop" file
+  rm -f -- "$cfg_desktop_tmp"
+fi
+
 # If --lim is not active and org.ambiance.unity.decoration.so is not installed
 # on this host yet, preserve the user's current KWin decoration inside the
 # installed Global Theme defaults so System Settings never selects a missing .so.
@@ -505,39 +514,75 @@ case ":\${QML2_IMPORT_PATH:-}:" in
 esac
 unset unity_ambiance_qt_qml
 
-# Prefer the Wayland GTK3 AppMenu module when installed; drop conflicting X11 module names.
-_unity_ambiance_has_wayland_mod=0
-for _unity_ambiance_so in \
-  /usr/lib/*/gtk-3.0/modules/libappmenu-gtk-module-wayland.so \
-  /usr/lib/gtk-3.0/modules/libappmenu-gtk-module-wayland.so \
-  /usr/lib64/gtk-3.0/modules/libappmenu-gtk-module-wayland.so \
-  /usr/local/lib*/gtk-3.0/modules/libappmenu-gtk-module-wayland.so; do
-  if [ -e "\$_unity_ambiance_so" ]; then
-    _unity_ambiance_has_wayland_mod=1
-    break
-  fi
-done
-_unity_ambiance_gtk_modules=""
-_unity_ambiance_gtk_has_wayland=0
-_unity_ambiance_old_ifs="\$IFS"
-IFS=':'
-for _unity_ambiance_mod in \${GTK_MODULES:-}; do
-  case "\$_unity_ambiance_mod" in
-    ""|appmenu-gtk-module|appmenu-gtk3-module) ;;
-    appmenu-gtk-module-wayland)
-      if [ "\$_unity_ambiance_has_wayland_mod" -eq 1 ]; then
-        _unity_ambiance_gtk_has_wayland=1
+# Session-aware GTK3 AppMenu module wiring:
+# - On X11 (XDG_SESSION_TYPE=x11): keep/enable appmenu-gtk-module and drop Wayland module.
+# - On Wayland (default): prefer appmenu-gtk-module-wayland and drop conflicting X11 modules.
+if [ "\${XDG_SESSION_TYPE:-}" = "x11" ]; then
+  _unity_ambiance_has_x11_mod=0
+  for _unity_ambiance_so in \
+    /usr/lib/*/gtk-3.0/modules/libappmenu-gtk-module.so \
+    /usr/lib/gtk-3.0/modules/libappmenu-gtk-module.so \
+    /usr/lib64/gtk-3.0/modules/libappmenu-gtk-module.so \
+    /usr/local/lib*/gtk-3.0/modules/libappmenu-gtk-module.so; do
+    if [ -e "\$_unity_ambiance_so" ]; then
+      _unity_ambiance_has_x11_mod=1
+      break
+    fi
+  done
+  _unity_ambiance_gtk_modules=""
+  _unity_ambiance_gtk_has_x11=0
+  _unity_ambiance_old_ifs="\$IFS"
+  IFS=':'
+  for _unity_ambiance_mod in \${GTK_MODULES:-}; do
+    case "\$_unity_ambiance_mod" in
+      ""|appmenu-gtk-module-wayland) ;;
+      appmenu-gtk-module|appmenu-gtk3-module)
+        _unity_ambiance_gtk_has_x11=1
         _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}\$_unity_ambiance_mod"
-      fi
-      ;;
-    *)
-      _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}\$_unity_ambiance_mod"
-      ;;
-  esac
-done
-IFS="\$_unity_ambiance_old_ifs"
-if [ "\$_unity_ambiance_has_wayland_mod" -eq 1 ] && [ "\$_unity_ambiance_gtk_has_wayland" -eq 0 ]; then
-  _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}appmenu-gtk-module-wayland"
+        ;;
+      *)
+        _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}\$_unity_ambiance_mod"
+        ;;
+    esac
+  done
+  IFS="\$_unity_ambiance_old_ifs"
+  if [ "\$_unity_ambiance_has_x11_mod" -eq 1 ] && [ "\$_unity_ambiance_gtk_has_x11" -eq 0 ]; then
+    _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}appmenu-gtk-module"
+  fi
+else
+  _unity_ambiance_has_wayland_mod=0
+  for _unity_ambiance_so in \
+    /usr/lib/*/gtk-3.0/modules/libappmenu-gtk-module-wayland.so \
+    /usr/lib/gtk-3.0/modules/libappmenu-gtk-module-wayland.so \
+    /usr/lib64/gtk-3.0/modules/libappmenu-gtk-module-wayland.so \
+    /usr/local/lib*/gtk-3.0/modules/libappmenu-gtk-module-wayland.so; do
+    if [ -e "\$_unity_ambiance_so" ]; then
+      _unity_ambiance_has_wayland_mod=1
+      break
+    fi
+  done
+  _unity_ambiance_gtk_modules=""
+  _unity_ambiance_gtk_has_wayland=0
+  _unity_ambiance_old_ifs="\$IFS"
+  IFS=':'
+  for _unity_ambiance_mod in \${GTK_MODULES:-}; do
+    case "\$_unity_ambiance_mod" in
+      ""|appmenu-gtk-module|appmenu-gtk3-module) ;;
+      appmenu-gtk-module-wayland)
+        if [ "\$_unity_ambiance_has_wayland_mod" -eq 1 ]; then
+          _unity_ambiance_gtk_has_wayland=1
+          _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}\$_unity_ambiance_mod"
+        fi
+        ;;
+      *)
+        _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}\$_unity_ambiance_mod"
+        ;;
+    esac
+  done
+  IFS="\$_unity_ambiance_old_ifs"
+  if [ "\$_unity_ambiance_has_wayland_mod" -eq 1 ] && [ "\$_unity_ambiance_gtk_has_wayland" -eq 0 ]; then
+    _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}appmenu-gtk-module-wayland"
+  fi
 fi
 if [ -n "\$_unity_ambiance_gtk_modules" ]; then
   export GTK_MODULES="\$_unity_ambiance_gtk_modules"
@@ -545,7 +590,7 @@ else
   unset GTK_MODULES
 fi
 $menuproxy_export
-unset _unity_ambiance_gtk_modules _unity_ambiance_gtk_has_wayland _unity_ambiance_has_wayland_mod _unity_ambiance_so _unity_ambiance_old_ifs _unity_ambiance_mod
+unset _unity_ambiance_gtk_modules _unity_ambiance_gtk_has_wayland _unity_ambiance_has_wayland_mod _unity_ambiance_gtk_has_x11 _unity_ambiance_has_x11_mod _unity_ambiance_so _unity_ambiance_old_ifs _unity_ambiance_mod
 EOF
   chmod 0755 "$env_tmp"
   install_one "$env_tmp" "$XDG_CONFIG_HOME/plasma-workspace/env/unity-ambiance.sh" file
@@ -720,8 +765,9 @@ if [[ "$lim" -eq 1 ]]; then
     warn "Skipped KWin reconfigure so kwinrc keeps $chosen_deco_lib."
     info "Run './setup.sh --lim' (or install the built .so files into ${sys_qt_plugins:-/usr/lib/x86_64-linux-gnu/qt6/plugins}/org.kde.kdecoration3{,.kcm}/) so KWin Wayland loads the Unity Ambiance decoration."
   else
-    if command -v qdbus6 >/dev/null 2>&1 && ! is_sandbox; then
-      timeout 5 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    qdbus_bin="$(detect_qdbus || true)"
+    if [[ -n "$qdbus_bin" ]] && ! is_sandbox; then
+      timeout 5 "$qdbus_bin" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
     fi
     info "LIM decoration/GTK activation applied. Re-login (or restart Plasma) if GTK/env settings need reloading."
   fi

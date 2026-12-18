@@ -44,7 +44,13 @@ done
 
 say "KDE Plasma 6 components"
 if command -v plasmashell >/dev/null 2>&1; then
-  if compgen -G "/usr/lib*/libPlasma.so.6*" >/dev/null 2>&1 || compgen -G "/usr/lib/*-linux-gnu/libPlasma.so.6*" >/dev/null 2>&1 || command -v kpackagetool6 >/dev/null 2>&1; then
+  plasma_ver="$(detect_plasma_version)"
+  if [[ -n "$plasma_ver" ]]; then
+    ok "plasmashell: found (KDE Plasma $plasma_ver)"
+    if ! plasma_supports_kdecoration3; then
+      say "  [info] Plasma $plasma_ver (< 6.3): full theme, Aurorae, GTK3/GTK4, workspaces & Unity Global Menu supported; --lim KDecoration3 requires Plasma 6.3+"
+    fi
+  elif compgen -G "/usr/lib*/libPlasma.so.6*" >/dev/null 2>&1 || compgen -G "/usr/lib/*-linux-gnu/libPlasma.so.6*" >/dev/null 2>&1 || command -v kpackagetool6 >/dev/null 2>&1; then
     ok "plasmashell: found (Plasma 6 runtime detected)"
   else
     ok "plasmashell: found"
@@ -56,7 +62,8 @@ if command -v kpackagetool6 >/dev/null 2>&1; then ok "kpackagetool6"; else missi
 for tool in plasma-apply-colorscheme plasma-apply-desktoptheme plasma-apply-cursortheme plasma-apply-wallpaperimage lookandfeeltool; do
   if command -v "$tool" >/dev/null 2>&1; then ok "$tool"; else missing "$tool not found (installer falls back to config updates where possible)"; fi
 done
-if command -v qdbus6 >/dev/null 2>&1; then ok "qdbus6 (layout application)"; else missing "qdbus6 not found (--layout cannot be applied without it)"; fi
+qdbus_bin="$(detect_qdbus || true)"
+if [[ -n "$qdbus_bin" ]]; then ok "$qdbus_bin (layout application)"; else missing "qdbus6 / qdbus-qt6 not found (--layout cannot be applied without it)"; fi
 
 say "Package validity (kpackagetool6 --show)"
 if command -v kpackagetool6 >/dev/null 2>&1; then

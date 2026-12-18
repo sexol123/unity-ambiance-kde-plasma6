@@ -4,6 +4,45 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.1.0] — 2026-12-18 — Visual Configurator, Unity Global Menu (`unity-lim`), Neutral Variant & Plasma 6.0–6.8+ Compatibility
+
+### Added
+
+- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`):**
+  Zero-dependency Python 3 stdlib local web studio (`configurator/`) with:
+  - **10 curated one-click presets** (Ubuntu Unity 7 Classic, Modern Dark Hybrid, Always-On LIM + Maximized Global Menu, Classic Light, Neutral Monochrome, Global Menu Only, LIM Only, Safe Minimal, etc.).
+  - **10 European locales** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with localized UI, preset cards, terminal startup banner, and `.desktop` launcher (`configurator/unity-ambiance-configurator.desktop.in`).
+  - Live interactive **Normal / Maximized** desktop preview, full settings tabs, real-time streaming task console, diagnostics viewer, timestamped backup restore, safe complete uninstall with dry-run preview, and graphical KDE `kdialog --password` askpass (`configurator/askpass.sh`).
+  - Automated test suite `tests/test-configurator.py` (83 assertions) wired into `tests/run-all.sh` (10/10 suites).
+- **Unity Global Menu (`org.ambiance.unity.globalmenu` + `libunityglobalmenuplugin.so`):**
+  - Custom Plasma 6 Global Menu plasmoid and Qt6 QML DBusMenu plugin (`window-decoration/material-decoration/src/globalmenu/`) supporting visibility modes `always`, `maximized`, `hover`, and `maximized-hover` (`--global-menu-visibility`).
+  - New `--menu-mode unity-lim` mode: always-visible titlebar LIM on normal windows + top-panel Global Menu shown exclusively when the active window is maximized or fullscreen (zero menu duplication).
+  - Live panel widget upgrade/insertion via `PlasmaShell.evaluateScript` in `scripts/apply-theme.sh` when switching menu modes without resetting the panel layout.
+- **`Unity Ambiance Neutral` decoration & full button-style control:**
+  - Second distinct KDecoration3 plugin (`org.ambiance.unity.neutral.decoration`, accent-free graphite Close button) alongside `org.ambiance.unity.decoration`, with **Classic Unity 7 (Matte)** vs **Modern Flat (Yaru)** and `CloseButtonUsesAccent` configurable directly in KCM or via `--no-button-accent`.
+  - Matching Aurorae top-panel button themes (`aurorae/UnityAmbiance{,-Modern,-Neutral,-Modern-Neutral}`) and `configs/application-title-bar.cfg` preset synced by `scripts/configure-top-bar.py`.
+- **Full GTK3 & GTK4/libadwaita visual harmonisation (`gtk/themes/`):**
+  - Dedicated parser-clean `gtk-3.0.css`, `gtk-4.0.css`, and `neutral-buttons.css` overlays applied by default during `--apply` (opt-out `--no-gtk`), plus opt-in Flatpak GTK override (`./setup.sh --flatpak-gtk` / `--unflatpak-gtk`).
+- **Rich Expo Workspace Switcher settings (`plasmoids/org.ambiance.unity.workspaceswitcher`):**
+  - Added full KCM-style `configGeneral.qml` settings page (tile style, size, opacity, gloss highlight, border, workspace numbers, window preview mode, scroll switching & wrap-around, middle-click action, hover tooltip & window count, press animation).
+- **Optional Humanity icon fallback (`--install-humanity-icons`):**
+  - Added `--install-humanity-icons` to `setup.sh` (and Visual Configurator) to install `humanity-icon-theme` on Debian/Ubuntu/PikaOS and silence Yaru's missing-parent fallback warnings.
+- **Cross-version KDE Plasma 6.0–6.8+ & cross-configuration support:**
+  - Two-tier compatibility: **Plasma 6.0+** (Qt 6.6+, KF 6.0+) for the complete visual theme suite + Aurorae + GTK3/GTK4 + Workspace Switcher + Visual Configurator + standalone `Unity Global Menu` (`--globalmenu-only`, requiring only `ECM` + `Qt6`); **Plasma 6.3+** (`KDecoration3`) for the C++ LIM window decorations with compile-time guards for Plasma 6.6 (`ExcludeFromCapture`) and 6.8 (`KDecoration3::Styles`).
+  - Automatic Plasma version detection (`libPlasma.so.6.*` / `libkdecorations3.so.6.*` with package-manager fallback — zero subprocess crashes) and automatic Plasma `< 6.3` fallback to `--globalmenu-only` + Aurorae in `setup.sh` and `configurator/state.py`.
+  - Universal `detect_qdbus()` (`qdbus6` → `qdbus-qt6` → `qdbus`) across all scripts, plasmoids, and the Visual Configurator (fixes Fedora/openSUSE).
+  - Session-aware `GTK_MODULES` in `unity-ambiance.sh` (Wayland `appmenu-gtk-module-wayland` vs X11 `appmenu-gtk-module`).
+  - Non-systemd-safe Plasma restart helper `scripts/restart-plasma.sh` (systemd user service with `kquitapp6` + `kstart`/`setsid` fallback).
+  - Interactive wizard, `--configure`, `--doctor`, `--uninstall`, openSUSE (`zypper`), and atomic/immutable OS detection (Kinoite/Bazzite/SteamOS) in `setup.sh`.
+
+### Fixed
+
+- **Top-panel drag clamp (`window-decoration/material-decoration`):** Prevented dragged windows from sliding permanently underneath the top panel where titlebars become unreachable.
+- **Left-dock task expander chevron (`widgets/tasks.svgz`):** Replaced the wide `<` arrow with a clean Ubuntu Unity-style micro-pip indicator on grouped tasks.
+- **Unity Global Menu live visibility on maximized windows (`plasmoids/org.ambiance.unity.globalmenu/contents/ui/main.qml`):** Fixed `root.screenGeometry` binding (replacing undefined `Plasmoid.containment.screenGeometry` in Plasma 6), added explicit `Layout.*` sizing on `barRoot`, kept `menuRow` measured before reveal, and added a Wayland focus-loss guard while dropdown menus are open.
+- **Global Menu QML plugin prefix & signal connection (`GlobalMenuModel.cc`, `src/globalmenu/CMakeLists.txt`):** Forced `PREFIX "lib"` for `libunityglobalmenuplugin.so` and replaced lambda `Qt::UniqueConnection` with a dedicated `onCurrentMenuAboutToHide()` slot.
+- **Obsolete `org.ambiance.unity.flat.decoration.so` cleanup:** Automatically removed during `--lim` install and `--uninstall-system-lim` to eliminate duplicate decoration entries.
+
 ## [1.0.0] — 2026-12-17 — Full Suite (Theme + LIM + Cross-Distro Setup + Packaging)
 
 ### Added

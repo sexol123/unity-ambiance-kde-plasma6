@@ -541,6 +541,19 @@ if (gm_applet / "metadata.json").is_file():
     check(gm_md.get("KPackageStructure") == "Plasma/Applet", "Unity Global Menu bad KPackageStructure")
     check(gm_md.get("KPlugin", {}).get("Id") == "org.ambiance.unity.globalmenu", "Unity Global Menu bad KPlugin Id")
     check(gm_md.get("X-Plasma-API-Minimum-Version") == "6.0", "Unity Global Menu missing X-Plasma-API-Minimum-Version 6.0")
+
+for cfg_req in (
+    ROOT / "unity-ambiance-configurator",
+    ROOT / "configurator" / "server.py",
+    ROOT / "configurator" / "state.py",
+    ROOT / "configurator" / "askpass.sh",
+    ROOT / "configurator" / "unity-ambiance-configurator.desktop.in",
+    ROOT / "configurator" / "ui" / "index.html",
+    ROOT / "configurator" / "ui" / "style.css",
+    ROOT / "configurator" / "ui" / "i18n.js",
+    ROOT / "configurator" / "ui" / "app.js",
+):
+    check(cfg_req.is_file(), f"missing visual configurator file {cfg_req.relative_to(ROOT)}")
 install_text_lim = (ROOT / "scripts" / "install.sh").read_text(encoding="utf-8")
 check("--lim" in install_text_lim and "exit 2" not in install_text_lim, "install.sh should implement --lim (not reject it)")
 check("org.ambiance.unity.decoration" in install_text_lim, "install.sh --lim must select the user-local decoration")

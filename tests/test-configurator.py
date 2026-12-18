@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Unit and live HTTP API tests for Unity Ambiance Visual Configurator."""
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "configurator"))
+
+import server as server_mod  # noqa: E402
+import state as state_mod  # noqa: E402
+
+assertions = 0
+
+
+def check(cond: bool, msg: str) -> None:
+    global assertions
+    assertions += 1
+    if not cond:
+        raise AssertionError(msg)
+    print(f"  [ok]   {msg}")
+
+
+def test_presets_and_commands() -> None:
+    check(len(state_mod.PRESETS) >= 8, f"at least 8 presets defined ({len(state_mod.PRESETS)})")
+    seen_ids: set[str] = set()
+    for p in state_mod.PRESETS:
+        pid = p["id"]
+        check(pid not in seen_ids, f"unique preset id: {pid}")
+        seen_ids.add(pid)
+        check(bool(p.get("name_en")) and bool(p.get("name_ru")), f"bilingual names on preset {pid}")
+        cmd_install = state_mod.build_command("install", p["settings"], ROOT)
+        cmd_cfg = state_mod.build_command("configure", p["settings"], ROOT)
+        check(cmd_install[0].endswith("/setup.sh"), f"preset {pid} install uses setup.sh")
+        check("--configure" in cmd_cfg, f"preset {pid} configure passes --configure")
+
+    # Verify unity-lim preset generates expected flags
+    ul = next(p for p in state_mod.PRESETS if p["id"] == "unity-lim-hybrid")
+    preview = state_mod.format_cli_preview("install", ul["settings"], ROOT)
+    check("--menu-mode unity-lim" in preview, "unity-lim preset preview includes --menu-mode unity-lim")
+    check("--global-menu-visibility maximized" in preview, "unity-lim preset preview includes --global-menu-visibility maximized")
+    check("--lim-visibility always" in preview, "unity-lim preset preview includes --lim-visibility always")
+    check("--hide-lim-maximized" in preview, "unity-lim preset preview includes --hide-lim-maximized")
+
+    # Verify security rejection of invalid actions and path traversal
+    for bad_name in ("../etc", "a/b", "..", "nonexistent-backup"):
+        failed = False
+        try:
+            state_mod.build_command("restore", {"backupName": bad_name}, ROOT)
+        except ValueError:
+            failed = True
+        check(failed, f"rejects invalid backupName={bad_name!r}")
+
+    bad_action = False
+    try:
+        state_mod.build_command("rm -rf /", {}, ROOT)
+    except ValueError:
+        bad_action = True
+    check(bad_action, "rejects unsupported action")
+
+
+def test_state_reader_isolated() -> None:
+    with tempfile.TemporaryDirectory(prefix="unity-cfg-state-") as td:
+        base = Path(td)
+        cfg = base / "config"
+        data = base / "data"
+        bdir = base / "backups"
+        cfg.mkdir()
+        (data / "unity-ambiance").mkdir(parents=True)
+        (data / "unity-ambiance" / "install-manifest.json").write_text('{"schemaVersion":1}\n', encoding="utf-8")
+        (cfg / "kdeglobals").write_text("[General]\nColorScheme=UnityAmbiance-Dark\nAccentColor=30,120,214\n", encoding="utf-8")
+        (cfg / "plasmarc").write_text("[Theme]\nname=UnityAmbiance6-Classic-Dark\n", encoding="utf-8")
+        (cfg / "kwinrc").write_text(
+            "[org.kde.kdecoration2]\nlibrary=org.ambiance.unity.neutral.decoration\n"
+            "[Windows]\nBorderlessMaximizedWindows=true\n"
+            "[Desktops]\nNumber=4\nRows=2\n",
+            encoding="utf-8",
+        )
+        (cfg / "kdecoration_unityambiancerc").write_text(
+            "[Windeco]\nUnityButtonStyle=ButtonUnityClassic\nCloseButtonUsesAccent=false\n"
+            "HideApplicationMenu=false\nMenuAlwaysShow=true\nHideMenuWhenMaximized=true\n",
+            encoding="utf-8",
+        )
+        (cfg / "plasma-org.kde.plasma.desktop-appletsrc").write_text(
+            "[Containments][1][Applets][2]\nplugin=org.ambiance.unity.globalmenu\n"
+            "[Containments][1][Applets][2][Configuration][Appearance]\nvisibilityMode=1\ncompactView=false\n",
+            encoding="utf-8",
+        )
+        (bdir / "2026-12-18_11-00-00").mkdir(parents=True)
+        (bdir / "2026-12-18_11-00-00" / "manifest.json").write_text(
+            json.dumps({"action": "install", "createdAt": "2026-12-18T11:00:00Z", "entries": [1, 2]}),
+            encoding="utf-8",
+        )
+
+        old_env = {k: os.environ.get(k) for k in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "UNITY_AMBIANCE_BACKUP_DIR")}
+        try:
+            os.environ["XDG_CONFIG_HOME"] = str(cfg)
+            os.environ["XDG_DATA_HOME"] = str(data)
+            os.environ["UNITY_AMBIANCE_BACKUP_DIR"] = str(bdir)
+            st = state_mod.read_system_state(ROOT)
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+        cs = st["currentSettings"]
+        check(st["installed"] is True, "detects installed manifest")
+        check(cs["variant"] == "dark", "detects dark variant")
+        check(cs["style"] == "classic", "detects classic style")
+        check(cs["buttonStyle"] == "unity7", "detects unity7 button style")
+        check(cs["noButtonAccent"] is True, "detects neutral decoration / close button")
+        check(cs["accent"] == "blue", "detects blue accent from RGB")
+        check(cs["menuMode"] == "unity-lim", "detects unity-lim menu mode")
+        check(cs["globalMenuVisibility"] == "maximized", "detects maximized global menu visibility")
+        check(cs["limVisibility"] == "always", "detects always LIM visibility")
+        check(cs["hideLimMaximized"] is True, "detects HideMenuWhenMaximized=true")
+        check(cs["unityWorkspaces"] is True, "detects 2x2 workspace grid")
+        check(len(st["backups"]) == 1 and st["backups"][0]["name"] == "2026-12-18_11-00-00", "lists timestamped backup")
+
+
+def test_http_api() -> None:
+    token = secrets.token_urlsafe(16)
+    runner = server_mod.JobRunner()
+    srv_ref: dict = {}
+    handler = server_mod.make_handler(token, runner, srv_ref)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    srv_ref["server"] = httpd
+    port = httpd.server_address[1]
+    base_url = f"http://127.0.0.1:{port}"
+    t = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+    t.start()
+
+    try:
+        # 1. Index HTML injects session token
+        html = urllib.request.urlopen(f"{base_url}/", timeout=5).read().decode("utf-8")
+        check(token in html and "__UNITY_API_TOKEN__" not in html, "GET / serves HTML with injected session token")
+
+        # 2. Static assets return 200
+        css = urllib.request.urlopen(f"{base_url}/assets/style.css", timeout=5).read().decode("utf-8")
+        i18n = urllib.request.urlopen(f"{base_url}/assets/i18n.js", timeout=5).read().decode("utf-8")
+        js = urllib.request.urlopen(f"{base_url}/assets/app.js", timeout=5).read().decode("utf-8")
+        check(":root" in css and "desktop-stage" in css, "GET /assets/style.css serves stylesheet")
+        for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
+            check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
+        check("loadInitialState" in js and "unity-lim" in js, "GET /assets/app.js serves frontend logic")
+
+        # 3. API rejects requests without token
+        rejected = False
+        try:
+            urllib.request.urlopen(f"{base_url}/api/state", timeout=5)
+        except urllib.error.HTTPError as exc:
+            rejected = exc.code == 403
+        check(rejected, "GET /api/state without X-Unity-Token returns 403")
+
+        # 4. API accepts valid token
+        req = urllib.request.Request(f"{base_url}/api/state", headers={"X-Unity-Token": token})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+        check("presets" in data and "currentSettings" in data, "GET /api/state returns presets and currentSettings")
+        check("plasma" in data and "version" in data["plasma"], "GET /api/state reports detected Plasma version")
+        restart_cmd = state_mod.build_command("restart-plasma", {}, ROOT)
+        check(restart_cmd[0].endswith("/scripts/restart-plasma.sh"), "restart-plasma uses cross-init restart-plasma.sh")
+        reload_cmd = state_mod.build_command("reload-kwin", {}, ROOT)
+        check(reload_cmd[1:] == ["org.kde.KWin", "/KWin", "reconfigure"], "reload-kwin targets KWin reconfigure")
+
+        # 5. Preview command endpoint
+        body = json.dumps({
+            "action": "install",
+            "settings": {"variant": "dark", "menuMode": "unity-lim", "globalMenuVisibility": "maximized", "limVisibility": "always", "lim": True},
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"{base_url}/api/preview-command",
+            data=body,
+            headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+            method="POST",
+        )
+        prev = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+        check("--menu-mode unity-lim" in prev["command"], "POST /api/preview-command returns expected CLI")
+
+        # 6. Execute safe read-only --doctor job and stream completion
+        run_body = json.dumps({"action": "doctor", "settings": {}}).encode("utf-8")
+        req = urllib.request.Request(
+            f"{base_url}/api/run",
+            data=run_body,
+            headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+            method="POST",
+        )
+        started = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+        job_id = started["jobId"]
+        deadline = time.time() + 15
+        collected: list[str] = []
+        offset = 0
+        final = None
+        while time.time() < deadline:
+            jreq = urllib.request.Request(
+                f"{base_url}/api/job/{job_id}?offset={offset}",
+                headers={"X-Unity-Token": token},
+            )
+            jdata = json.loads(urllib.request.urlopen(jreq, timeout=5).read().decode("utf-8"))
+            collected.extend(jdata.get("lines", []))
+            offset = jdata["offset"]
+            if not jdata["running"]:
+                final = jdata
+                break
+            time.sleep(0.15)
+        check(final is not None and final["exitCode"] == 0, "POST /api/run doctor completes with exitCode 0")
+        check("Unity Ambiance" in "".join(collected), "doctor job streamed output lines")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def main() -> int:
+    test_presets_and_commands()
+    test_state_reader_isolated()
+    test_http_api()
+    print(f"Configurator tests: PASS ({assertions} assertions)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

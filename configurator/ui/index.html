@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unity Ambiance Configurator — KDE Plasma 6</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script>window.__UNITY_TOKEN__ = "__UNITY_API_TOKEN__";</script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1 data-i18n="appTitle">Unity Ambiance Configurator</h1>
+          <div class="brand-sub">
+            <span id="distroBadge" class="pill pill-muted">Linux</span>
+            <span id="installBadge" class="pill pill-warn">Checking…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnReloadKwin" class="btn btn-ghost btn-sm" data-i18n="reloadKwin">Reload KWin</button>
+        <button id="btnRestartPlasma" class="btn btn-ghost btn-sm" data-i18n="restartPlasma">Restart Plasma</button>
+        <select id="langSelect" class="lang-select" aria-label="Language"></select>
+        <button id="btnShutdown" class="btn btn-ghost btn-sm" data-i18n="closeApp">Close</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <nav class="sidebar" aria-label="Sections">
+        <button class="nav-item active" data-tab="presets">
+          <span class="nav-icon">✦</span>
+          <span data-i18n="tabPresets">Presets</span>
+        </button>
+        <button class="nav-item" data-tab="appearance">
+          <span class="nav-icon">◐</span>
+          <span data-i18n="tabAppearance">Appearance</span>
+        </button>
+        <button class="nav-item" data-tab="menus">
+          <span class="nav-icon">☰</span>
+          <span data-i18n="tabMenus">Menus &amp; LIM</span>
+        </button>
+        <button class="nav-item" data-tab="system">
+          <span class="nav-icon">⊞</span>
+          <span data-i18n="tabSystem">Panels &amp; System</span>
+        </button>
+        <button class="nav-item" data-tab="maintenance">
+          <span class="nav-icon">⚙</span>
+          <span data-i18n="tabMaintenance">Backups &amp; Uninstall</span>
+        </button>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-tip">
+          <div class="sidebar-tip-title" data-i18n="beginnerTipTitle">Safe by design</div>
+          <p data-i18n="beginnerTipBody">Every install or change creates a timestamped backup in kde-backups/. You can restore or uninstall anytime.</p>
+        </div>
+      </nav>
+
+      <main class="main-content">
+        <!-- LIVE VISUAL PREVIEW -->
+        <section class="preview-card">
+          <div class="preview-header">
+            <div>
+              <strong data-i18n="previewTitle">Live Desktop Preview</strong>
+              <span id="previewCaption" class="preview-caption"></span>
+            </div>
+            <div class="preview-controls">
+              <div class="seg-group">
+                <button id="prevNormal" class="seg-btn active" data-i18n="previewNormal">Normal Window</button>
+                <button id="prevMaximized" class="seg-btn" data-i18n="previewMaximized">Maximized</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="desktopStage" class="desktop-stage">
+            <!-- Top Panel -->
+            <div id="pvTopBar" class="pv-topbar">
+              <div id="pvTopButtons" class="pv-win-buttons"></div>
+              <span id="pvTopTitle" class="pv-top-title">Dolphin — Home</span>
+              <div id="pvGlobalMenu" class="pv-menu-strip">
+                <span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Tools</span>
+              </div>
+              <div class="pv-spacer"></div>
+              <div class="pv-tray">
+                <span>◉</span><span>▲</span><span class="pv-clock">11:30</span>
+              </div>
+            </div>
+
+            <!-- Left Unity Dock -->
+            <div id="pvDock" class="pv-dock">
+              <div class="pv-dock-tile pv-dash">◉</div>
+              <div class="pv-dock-tile active">📁</div>
+              <div class="pv-dock-tile">🌐</div>
+              <div class="pv-dock-tile">▸_</div>
+              <div id="pvExpoTile" class="pv-dock-tile pv-expo">
+                <div class="pv-expo-grid">
+                  <span class="on"></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Application Window -->
+            <div id="pvWindow" class="pv-window">
+              <div id="pvWinHeader" class="pv-win-header">
+                <div id="pvWinButtons" class="pv-win-buttons"></div>
+                <div id="pvLimMenu" class="pv-menu-strip pv-lim">
+                  <span>File</span><span>Edit</span><span>View</span><span>Tools</span>
+                </div>
+                <span id="pvWinTitle" class="pv-win-title">Home — Dolphin</span>
+              </div>
+              <div id="pvInWindowMenu" class="pv-inwin-menu">
+                <span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Tools</span>
+              </div>
+              <div class="pv-win-body">
+                <div class="pv-win-sidebar">
+                  <div class="pv-side-item active">Home</div>
+                  <div class="pv-side-item">Documents</div>
+                  <div class="pv-side-item">Pictures</div>
+                </div>
+                <div class="pv-win-pane">
+                  <div class="pv-folder-row">
+                    <div class="pv-folder"><i></i><span>Projects</span></div>
+                    <div class="pv-folder selected"><i></i><span>Unity</span></div>
+                    <div class="pv-folder"><i></i><span>Themes</span></div>
+                  </div>
+                  <div class="pv-btn-row">
+                    <span class="pv-ui-btn primary" data-i18n="previewPrimaryBtn">Apply</span>
+                    <span class="pv-ui-btn" data-i18n="previewCancelBtn">Cancel</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Panel (Ambiance Modern) -->
+            <div id="pvBottomBar" class="pv-bottombar">
+              <span class="pv-bot-dash">◉</span>
+              <span class="pv-bot-task active">Dolphin</span>
+              <span class="pv-bot-task">Konsole</span>
+              <span class="pv-spacer"></span>
+              <span class="pv-clock">11:30</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: PRESETS -->
+        <section id="tab-presets" class="tab-panel active">
+          <div class="section-head">
+            <h2 data-i18n="presetsHeading">Choose a Ready-Made Preset</h2>
+            <p data-i18n="presetsSub">Click any card to preview it live above and populate all settings. You can fine-tune anything afterwards.</p>
+          </div>
+          <div id="presetsGrid" class="presets-grid"></div>
+        </section>
+
+        <!-- TAB 2: APPEARANCE -->
+        <section id="tab-appearance" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="appearanceHeading">Appearance &amp; Window Controls</h2>
+            <p data-i18n="appearanceSub">Customize light/dark mode, Plasma 6 Style edition, circular button style, and accent colour.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h3 data-i18n="variantTitle">Colour Variant</h3>
+              <div class="radio-cards">
+                <label class="rcard">
+                  <input type="radio" name="variant" value="dark" />
+                  <div>
+                    <strong data-i18n="variantDark">Dark (Ambiance Dark)</strong>
+                    <span data-i18n="variantDarkDesc">Warm graphite &amp; aubergine dark surfaces</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="variant" value="light" />
+                  <div>
+                    <strong data-i18n="variantLight">Light (Classic Ambiance)</strong>
+                    <span data-i18n="variantLightDesc">Warm light windows with dark graphite headers</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="styleTitle">Plasma 6 Style Edition</h3>
+              <div class="radio-cards">
+                <label class="rcard">
+                  <input type="radio" name="style" value="flat" />
+                  <div>
+                    <strong data-i18n="styleFlat">Modern Flat</strong>
+                    <span data-i18n="styleFlatDesc">Clean flat Unity 7.4+ panels &amp; widgets</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="style" value="classic" />
+                  <div>
+                    <strong data-i18n="styleClassic">Classic Backlit</strong>
+                    <span data-i18n="styleClassicDesc">3D backlit Launcher tiles &amp; smoky glass</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="style" value="legacy" />
+                  <div>
+                    <strong data-i18n="styleLegacy">Legacy (Keep pre-existing)</strong>
+                    <span data-i18n="styleLegacyDesc">Use pre-existing UnityAmbiance Plasma Style if present</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="buttonsTitle">Window Control Buttons</h3>
+              <div class="radio-cards">
+                <label class="rcard">
+                  <input type="radio" name="buttonStyle" value="modern" />
+                  <div>
+                    <strong data-i18n="buttonsModern">Modern Flat (Yaru)</strong>
+                    <span data-i18n="buttonsModernDesc">Crisp flat Ubuntu Yaru circular controls</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="buttonStyle" value="unity7" />
+                  <div>
+                    <strong data-i18n="buttonsUnity7">Classic Unity 7 (Matte)</strong>
+                    <span data-i18n="buttonsUnity7Desc">Bevelled matte Unity 7 circular controls</span>
+                  </div>
+                </label>
+              </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="optNoButtonAccent" />
+                <span>
+                  <strong data-i18n="neutralButtons">Neutral Close button (no accent colour)</strong>
+                  <small data-i18n="neutralButtonsDesc">Uses Unity Ambiance Neutral decoration &amp; graphite Close button in KDE, Aurorae, and GTK</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="accentTitle">Accent Colour</h3>
+              <div id="accentSwatches" class="swatch-grid"></div>
+              <div class="custom-accent-row">
+                <label for="optCustomAccent" data-i18n="customHex">Custom hex:</label>
+                <input type="color" id="optAccentPicker" value="#e95420" />
+                <input type="text" id="optCustomAccent" placeholder="#e95420" maxlength="7" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: MENUS & LIM -->
+        <section id="tab-menus" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="menusHeading">Global Menu &amp; Titlebar LIM</h2>
+            <p data-i18n="menusSub">Control where application menus appear for normal and maximized windows.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card card-wide">
+              <h3 data-i18n="menuModeTitle">Menu Architecture</h3>
+              <div class="radio-cards cols-2">
+                <label class="rcard">
+                  <input type="radio" name="menuMode" value="unity-lim" />
+                  <div>
+                    <strong data-i18n="mmUnityLim">LIM Always + Global Menu Only Maximized (unity-lim)</strong>
+                    <span data-i18n="mmUnityLimDesc">Normal windows keep LIM in titlebar; maximized/fullscreen windows show menu in the top panel with zero duplication.</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="menuMode" value="both" />
+                  <div>
+                    <strong data-i18n="mmBoth">Both — Ubuntu Unity Hybrid</strong>
+                    <span data-i18n="mmBothDesc">Top-panel Global Menu + LIM in window titlebars simultaneously.</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="menuMode" value="global" />
+                  <div>
+                    <strong data-i18n="mmGlobal">Global Menu Only</strong>
+                    <span data-i18n="mmGlobalDesc">Menus only in the top panel; LIM hidden so titlebars stay clean.</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="menuMode" value="lim" />
+                  <div>
+                    <strong data-i18n="mmLim">LIM Only (Titlebars)</strong>
+                    <span data-i18n="mmLimDesc">Menus only inside window titlebars; no Global Menu on top panel.</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="menuMode" value="none" />
+                  <div>
+                    <strong data-i18n="mmNone">Standard In-Window Menubars</strong>
+                    <span data-i18n="mmNoneDesc">Disables Global Menu, LIM, and UBUNTU_MENUPROXY.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="card" id="cardGlobalMenuVis">
+              <h3 data-i18n="gmVisTitle">Top-Panel Global Menu Visibility</h3>
+              <div class="field-group">
+                <select id="optGlobalMenuVis">
+                  <option value="always" data-i18n="gmAlways">Always visible (all windows)</option>
+                  <option value="maximized" data-i18n="gmMaximized">Only for maximized / fullscreen windows</option>
+                  <option value="hover" data-i18n="gmHover">Only on top-panel hover or Alt key</option>
+                  <option value="maximized-hover" data-i18n="gmMaxHover">Maximized windows only + hover or Alt</option>
+                </select>
+                <p class="hint" data-i18n="gmVisHint">Modes other than "Always" automatically upgrade an existing org.kde.plasma.appmenu slot to Unity Global Menu (org.ambiance.unity.globalmenu).</p>
+              </div>
+            </div>
+
+            <div class="card" id="cardLimVis">
+              <h3 data-i18n="limVisTitle">Titlebar LIM Visibility</h3>
+              <div class="field-group">
+                <select id="optLimVis">
+                  <option value="hover" data-i18n="limHover">On hover / Alt key (Unity 7 default)</option>
+                  <option value="always" data-i18n="limAlways">Always visible</option>
+                  <option value="always-caption-hover" data-i18n="limCaptionHover">Always visible (reveal full title on hover)</option>
+                  <option value="active-only" data-i18n="limActiveOnly">Always visible on active window only</option>
+                  <option value="active-hover" data-i18n="limActiveHover">On hover of active window only</option>
+                </select>
+              </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="optHideLimMax" />
+                <span>
+                  <strong data-i18n="hideLimMax">Hide titlebar LIM when maximized</strong>
+                  <small data-i18n="hideLimMaxDesc">Prevents duplicating the menu if maximized windows keep titlebars</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optFullTopbarPreset" />
+                <span>
+                  <strong data-i18n="fullTopbarPreset">Sync full Application Title Bar preset</strong>
+                  <small data-i18n="fullTopbarPresetDesc">Applies complete Ubuntu Unity metrics &amp; button order to Application Title Bar</small>
+                </span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PANELS & SYSTEM -->
+        <section id="tab-system" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="systemHeading">Panels, Workspaces, GTK &amp; Dependencies</h2>
+            <p data-i18n="systemSub">Configure panel layout replacement, 2×2 Expo grid, GTK3/GTK4 styling, and C++ plugin installation.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h3 data-i18n="layoutTitle">Panel Layout (Install action)</h3>
+              <div class="radio-cards">
+                <label class="rcard">
+                  <input type="radio" name="layout" value="keep" />
+                  <div>
+                    <strong data-i18n="layoutKeep">Keep existing panels (Safe)</strong>
+                    <span data-i18n="layoutKeepDesc">Updates existing top-bar widgets without deleting your panels</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="layout" value="unity-classic" />
+                  <div>
+                    <strong data-i18n="layoutUnity">Unity Classic (Top 24 px + Left Dock 64 px)</strong>
+                    <span data-i18n="layoutUnityDesc">Classic Ubuntu Unity layout with Dash, Dock, Top Bar &amp; Global Menu</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="layout" value="ambiance-modern" />
+                  <div>
+                    <strong data-i18n="layoutModern">Ambiance Modern (Bottom 40 px)</strong>
+                    <span data-i18n="layoutModernDesc">Single bottom panel with Unity Ambiance styling</span>
+                  </div>
+                </label>
+              </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="optUnityMaximized" />
+                <span>
+                  <strong data-i18n="unityMax">Merge maximized windows into top panel</strong>
+                  <small data-i18n="unityMaxDesc">Configures Application Title Bar + BorderlessMaximizedWindows=true (with Unity Classic layout)</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optUnityWorkspaces" />
+                <span>
+                  <strong data-i18n="unityWs">Unity 2×2 Workspace Grid &amp; Expo</strong>
+                  <small data-i18n="unityWsDesc">Sets 4 virtual desktops (2 rows), KWin Grid View/Slide, and Workspace Switcher tile</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="limBuildTitle">LIM Decoration &amp; Global Menu Plugin</h3>
+              <label class="toggle-row">
+                <input type="checkbox" id="optLim" />
+                <span>
+                  <strong data-i18n="enableLim">Build &amp; install Unity Ambiance LIM &amp; Global Menu plugins (--lim)</strong>
+                  <small data-i18n="enableLimDesc">Installs KWin decoration, Neutral variant, and Unity Global Menu Qt6 QML plugin</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optRebuildDeco" />
+                <span>
+                  <strong data-i18n="rebuildDeco">Force rebuild C++ plugins from source</strong>
+                  <small data-i18n="rebuildDecoDesc">Pass --rebuild-decoration (useful after KDE/Qt upgrades)</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optNoSystemLim" />
+                <span>
+                  <strong data-i18n="noSystemLim">User-local only (skip /usr system Qt6 install)</strong>
+                  <small data-i18n="noSystemLimDesc">Note: kwin_wayland with cap_sys_nice requires system Qt6 plugins</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="gtkTitle">GTK3, GTK4 / libadwaita &amp; Flatpak</h3>
+              <label class="toggle-row">
+                <input type="checkbox" id="optHarmonizeGtk" />
+                <span>
+                  <strong data-i18n="harmonizeGtk">Harmonise GTK3 &amp; GTK4 / libadwaita apps</strong>
+                  <small data-i18n="harmonizeGtkDesc">Applies Unity colours, circular CSD buttons, and Light/Dark sync</small>
+                </span>
+              </label>
+              <div class="inline-actions">
+                <button id="btnFlatpakOn" class="btn btn-secondary btn-sm" data-i18n="flatpakOn">Enable Flatpak GTK CSS</button>
+                <button id="btnFlatpakOff" class="btn btn-ghost btn-sm" data-i18n="flatpakOff">Revert Flatpak Override</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="depsTitle">Distro Dependencies &amp; Optional Extras</h3>
+              <label class="toggle-row">
+                <input type="checkbox" id="optInstallDeps" />
+                <span>
+                  <strong data-i18n="installDeps">Auto-install missing distro packages (--install-deps)</strong>
+                  <small data-i18n="installDepsDesc">Uses apt / dnf / pacman / zypper (prompts for password via KDE dialog)</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optBuildGtkAppmenu" />
+                <span>
+                  <strong data-i18n="buildGtkAppmenu">Build GTK3 Wayland AppMenu module</strong>
+                  <small data-i18n="buildGtkAppmenuDesc">Optional: enables Global Menu &amp; LIM for GTK3 apps like GIMP/Inkscape</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optInstallHumanity" />
+                <span>
+                  <strong data-i18n="installHumanity">Install humanity-icon-theme</strong>
+                  <small data-i18n="installHumanityDesc">Optional: silences Yaru's 'Icon theme "Humanity" not found' log</small>
+                </span>
+              </label>
+              <div class="inline-actions">
+                <button id="btnHumanityNow" class="btn btn-secondary btn-sm" data-i18n="installHumanityNow">Install Humanity Icons Now</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: MAINTENANCE, BACKUPS & UNINSTALL -->
+        <section id="tab-maintenance" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="maintHeading">Status, Diagnostics, Backups &amp; Safe Uninstall</h2>
+            <p data-i18n="maintSub">Inspect your environment, restore any previous backup, or cleanly remove Unity Ambiance.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card card-wide">
+              <div class="card-head-row">
+                <h3 data-i18n="statusTitle">Live System Status</h3>
+                <div class="inline-actions">
+                  <button id="btnRefreshState" class="btn btn-ghost btn-sm" data-i18n="refresh">Refresh</button>
+                  <button id="btnRunDoctor" class="btn btn-secondary btn-sm" data-i18n="runDoctor">Run Full --doctor</button>
+                </div>
+              </div>
+              <div id="statusGrid" class="status-grid"></div>
+            </div>
+
+            <div class="card card-wide">
+              <div class="card-head-row">
+                <h3 data-i18n="backupsTitle">Backups &amp; One-Click Restore</h3>
+                <span class="hint" data-i18n="backupsHint">Stored under kde-backups/</span>
+              </div>
+              <div id="backupsList" class="backups-list"></div>
+            </div>
+
+            <div class="card card-wide card-danger">
+              <h3 data-i18n="uninstallTitle">Safe Complete Uninstall</h3>
+              <p class="hint" data-i18n="uninstallDesc">Removes all installed Unity Ambiance packages, user configs, and system Qt6 plugins, restoring your pre-install KDE/GTK settings from backup.</p>
+              <div class="inline-actions">
+                <button id="btnUninstallDry" class="btn btn-secondary" data-i18n="uninstallDry">Preview Uninstall (--dry-run)</button>
+                <button id="btnUninstallNow" class="btn btn-danger" data-i18n="uninstallNow">Uninstall Unity Ambiance</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- BOTTOM ACTION BAR & LIVE CONSOLE -->
+    <footer class="action-dock">
+      <div class="cli-bar">
+        <span class="cli-label" data-i18n="cliPreviewLabel">Command:</span>
+        <code id="cliPreview">./setup.sh --apply dark --lim</code>
+        <button id="btnCopyCli" class="btn btn-ghost btn-xs" data-i18n="copyBtn">Copy</button>
+      </div>
+
+      <div class="action-row">
+        <div class="action-buttons">
+          <button id="btnInstallApply" class="btn btn-primary" data-i18n="btnInstallApply">Install &amp; Apply</button>
+          <button id="btnQuickApply" class="btn btn-secondary" data-i18n="btnQuickApply">Quick Reconfigure</button>
+          <button id="btnToggleConsole" class="btn btn-ghost" data-i18n="btnConsole">Console</button>
+        </div>
+        <div id="jobStatus" class="job-status"></div>
+      </div>
+
+      <div id="consoleDrawer" class="console-drawer collapsed">
+        <div class="console-head">
+          <strong data-i18n="consoleTitle">Live Output</strong>
+          <div>
+            <button id="btnCancelJob" class="btn btn-danger btn-xs" style="display:none" data-i18n="cancelJob">Cancel</button>
+            <button id="btnClearConsole" class="btn btn-ghost btn-xs" data-i18n="clearConsole">Clear</button>
+          </div>
+        </div>
+        <pre id="consoleOutput" class="console-output"></pre>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/assets/i18n.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

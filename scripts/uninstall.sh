@@ -233,8 +233,9 @@ if [[ "$dry_run" -eq 0 ]]; then
     rm -rf -- "$STATE_DIR"
     info "Removed project state directory: $STATE_DIR"
   fi
-  if command -v qdbus6 >/dev/null 2>&1 && ! is_sandbox; then
-    timeout 5 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  qdbus_bin="$(detect_qdbus || true)"
+  if [[ -n "$qdbus_bin" ]] && ! is_sandbox; then
+    timeout 5 "$qdbus_bin" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
   fi
   _sys_qt="$(detect_sys_qt_plugin_dir)"
   if [[ -n "$_sys_qt" ]] && [[ -f "$_sys_qt/org.kde.kdecoration3/org.ambiance.unity.decoration.so" || -f "$_sys_qt/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" || -f "$_sys_qt/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then

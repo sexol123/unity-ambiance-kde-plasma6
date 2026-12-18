@@ -47,20 +47,20 @@ log "1/7 Shell and Python syntax"
 for sh in "$PROJECT_ROOT"/scripts/*.sh; do
   if bash -n "$sh"; then pass "bash -n $(basename "$sh")"; else fail "bash -n $(basename "$sh")"; fi
 done
-for extra_sh in "$PROJECT_ROOT/setup.sh" "$PROJECT_ROOT/packaging/debian/build-deb.sh"; do
+for extra_sh in "$PROJECT_ROOT/setup.sh" "$PROJECT_ROOT/unity-ambiance-configurator" "$PROJECT_ROOT/configurator/askpass.sh" "$PROJECT_ROOT/packaging/debian/build-deb.sh"; do
   if [[ -f "$extra_sh" ]]; then
     if bash -n "$extra_sh"; then pass "bash -n ${extra_sh#"$PROJECT_ROOT"/}"; else fail "bash -n ${extra_sh#"$PROJECT_ROOT"/}"; fi
   fi
 done
-for py in "$PROJECT_ROOT"/scripts/*.py; do
+for py in "$PROJECT_ROOT"/scripts/*.py "$PROJECT_ROOT"/configurator/*.py; do
   if "$PYTHON_BIN" -m py_compile "$py" 2>/dev/null; then
-    pass "py_compile $(basename "$py")"
+    pass "py_compile ${py#"$PROJECT_ROOT"/}"
   else
-    fail "py_compile $(basename "$py")"
+    fail "py_compile ${py#"$PROJECT_ROOT"/}"
   fi
 done
 # Remove bytecode cache produced by py_compile inside the project.
-rm -rf -- "$PROJECT_ROOT/scripts/__pycache__"
+rm -rf -- "$PROJECT_ROOT/scripts/__pycache__" "$PROJECT_ROOT/configurator/__pycache__"
 
 log "2/7 Contrast checks"
 if "$PYTHON_BIN" "$PROJECT_ROOT/scripts/contrast-check.py" >/tmp/unity-ambiance-contrast.log 2>&1; then

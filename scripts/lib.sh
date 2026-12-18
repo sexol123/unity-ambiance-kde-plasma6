@@ -63,6 +63,7 @@ $XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Neutral
 $XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern-Neutral
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
+$XDG_DATA_HOME/applications/unity-ambiance-configurator.desktop
 EOF
 }
 
@@ -268,7 +269,7 @@ detect_sys_qt_plugin_dir() {
   fi
   if [[ -z "$dir" ]]; then
     local d
-    for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do
+    for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib/aarch64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do
       if [[ -d "$d" ]]; then
         dir="$d"
         break
@@ -276,4 +277,54 @@ detect_sys_qt_plugin_dir() {
     done
   fi
   printf '%s\n' "$dir"
+}
+
+# Resolve Qt6 qdbus binary across Debian/Ubuntu (qdbus6), Fedora/openSUSE (qdbus-qt6), and Arch (qdbus6/qdbus).
+detect_qdbus() {
+  local bin
+  for bin in qdbus6 qdbus-qt6 qdbus; do
+    if command -v "$bin" >/dev/null 2>&1; then
+      printf '%s\n' "$bin"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Print numeric Plasma version like "6.7.4" without spawning a Qt GUI process.
+detect_plasma_version() {
+  local f base ver=""
+  for f in \
+    /usr/lib/*/libPlasma.so.6.* \
+    /usr/lib64/libPlasma.so.6.* \
+    /usr/lib/libPlasma.so.6.* \
+    /usr/lib/*/libkdecorations3.so.6.* \
+    /usr/lib64/libkdecorations3.so.6.* \
+    /usr/lib/libkdecorations3.so.6.*; do
+    if [[ -f "$f" ]]; then
+      base="$(basename -- "$f")"
+      ver="$(printf '%s\n' "$base" | grep -oE '6\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+      [[ -n "$ver" ]] && { printf '%s\n' "$ver"; return 0; }
+    fi
+  done
+  if command -v dpkg-query >/dev/null 2>&1; then
+    ver="$(dpkg-query -W -f='${Version}\n' plasma-workspace 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+  elif command -v rpm >/dev/null 2>&1; then
+    ver="$(rpm -q --qf '%{VERSION}\n' plasma-workspace 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+  elif command -v pacman >/dev/null 2>&1; then
+    ver="$(pacman -Q plasma-workspace 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+  fi
+  [[ -n "$ver" ]] && printf '%s\n' "$ver"
+}
+
+# Return 0 if Plasma >= 6.3 (KDecoration3 era) or if version cannot be determined.
+plasma_supports_kdecoration3() {
+  local ver minor
+  ver="$(detect_plasma_version)"
+  [[ -z "$ver" ]] && return 0
+  if [[ "${ver%%.*}" -gt 6 ]]; then return 0; fi
+  if [[ "${ver%%.*}" -lt 6 ]]; then return 1; fi
+  minor="${ver#*.}"
+  minor="${minor%%.*}"
+  [[ "$minor" -ge 3 ]]
 }

@@ -2,6 +2,8 @@ cmake_minimum_required (VERSION 3.16.0)
 project (unity-ambiance-decoration)
 
 option(BUILD_TESTING "Build tests" OFF)
+option(BUILD_DECORATION "Build KDecoration3 window decoration and KCM (requires Plasma 6.3+)" ON)
+option(BUILD_GLOBALMENU "Build Unity Global Menu Qt6 QML plugin (Plasma 6.0+)" ON)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,17 +34,21 @@ find_package(Qt6 CONFIG REQUIRED COMPONENTS
     QmlIntegration
     Qml
 )
-find_package(KF6 REQUIRED COMPONENTS I18n)
-
 include(ECMQtDeclareLoggingCategory)
 
-ki18n_install(po)
-
 add_subdirectory (src/libdbusmenuqt)
-add_subdirectory (src)
-add_subdirectory(po)
 
-install(DIRECTORY scripts/unity-ambiance-tiling DESTINATION ${KDE_INSTALL_DATADIR}/kwin/scripts)
+if(BUILD_DECORATION)
+    find_package(KF6 REQUIRED COMPONENTS I18n)
+    ki18n_install(po)
+    add_subdirectory (src)
+    add_subdirectory(po)
+    install(DIRECTORY scripts/unity-ambiance-tiling DESTINATION ${KDE_INSTALL_DATADIR}/kwin/scripts)
+endif()
+
+if(BUILD_GLOBALMENU)
+    add_subdirectory (src/globalmenu)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

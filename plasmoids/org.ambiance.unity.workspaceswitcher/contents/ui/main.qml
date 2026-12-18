@@ -232,7 +232,7 @@ PlasmoidItem {
         root.execCounter += 1;
         const fb = fallbackShortcut || "Overview";
         const cmd = "sh -c '"
-            + "Q=$(command -v qdbus6 || command -v qdbus || true); "
+            + "Q=$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus || true); "
             + "[ -n \"$Q\" ] || exit 0; "
             + "N=$(\"$Q\" org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null || true); "
             + "S=\"" + shortcutName + "\"; "
@@ -293,7 +293,7 @@ PlasmoidItem {
         const ids = vdi.desktopIds;
         if (ids && idx >= 0 && idx < ids.length) {
             root.execCounter += 1;
-            runner.connectSource("sh -c 'Q=$(command -v qdbus6 || command -v qdbus); "
+            runner.connectSource("sh -c 'Q=$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus); "
                 + "[ -n \"$Q\" ] && \"$Q\" org.kde.KWin /KWin org.kde.KWin.setCurrentDesktop "
                 + (idx + 1) + " >/dev/null 2>&1' # " + root.execCounter);
         }

@@ -1,13 +1,14 @@
 # Unity Ambiance for KDE Plasma 6
 
-An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (Wayland and X11), inspired by **Ubuntu Unity 7**. It provides both **Light** and **Dark** themes from one shared design-token set:
+An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (**Plasma 6.0+** core & Unity Global Menu; **Plasma 6.3+** for the C++ KDecoration3 LIM plugin; Wayland and X11), inspired by **Ubuntu Unity 7**. It provides both **Light** and **Dark** themes from one shared design-token set:
 
 - **Light**: warm light windows, dark graphite headers/panels, Ubuntu orange accents (or custom/neutral).
 - **Dark**: warm graphite and aubergine surfaces, crisp light typography, Ubuntu orange accents (or custom/neutral).
 
 ## Highlights
 
-- **Cross-distro one-command setup & interactive wizard (`./setup.sh`)**: Debian KDE, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora KDE, Arch/EndeavourOS/CachyOS/Manjaro, openSUSE Tumbleweed/Slowroll/Leap, plus immutable/atomic OS detection (Kinoite/Bazzite/SteamOS).
+- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with 10 ready-made presets, live interactive Normal/Maximized desktop preview, full settings tabs, live streaming console, diagnostics, one-click backup restore, and safe uninstall (also installs a **Unity Ambiance Configurator** desktop launcher in the KDE Dash).
+- **Cross-distro & cross-configuration support (`./setup.sh`)**: Debian KDE, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora KDE, Arch/EndeavourOS/CachyOS/Manjaro, openSUSE Tumbleweed/Slowroll/Leap, atomic/immutable OS detection (Kinoite/Bazzite/SteamOS), automatic `qdbus6`/`qdbus-qt6`/`qdbus` detection, Wayland & X11 session-aware GTK AppMenu, non-systemd `scripts/restart-plasma.sh` fallback, and graceful Plasma 6.0–6.2 fallback (`--globalmenu-only` + Aurorae).
 - **Two Plasma 6 Style editions**: **Modern Flat** (`UnityAmbiance6[-Dark]`) and **Classic Backlit** (`UnityAmbiance6-Classic[-Dark]`) with full 56-file Breeze 6 SVGZ contract.
 - **Two distinct KDecoration3 Window Decorations** (zero duplication):
   - **Unity Ambiance** (`org.ambiance.unity.decoration`): classic accented Close button (follows KDE AccentColor / Ubuntu Orange), with button shape (**Classic Unity 7 Matte** or **Modern Flat Yaru**) configurable in System Settings KCM.
@@ -29,19 +30,22 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 git clone <repo-url> unity-ambiance-plasma6
 cd unity-ambiance-plasma6
 
-# Option A: Interactive guided wizard (install, configure, doctor, restore, or uninstall)
+# Option A: Visual GUI Configurator (easiest for beginners — 10 presets + 10 languages + live preview)
+./unity-ambiance-configurator
+
+# Option B: Interactive terminal wizard (install, configure, doctor, restore, or uninstall)
 ./setup.sh
 
-# Option B: One-command full Ubuntu Unity experience (Dark + Global Menu + LIM + 2x2 workspaces + deps)
+# Option C: One-command full Ubuntu Unity experience (Dark + Global Menu + LIM + 2x2 workspaces + deps)
 ./setup.sh --install-deps --apply dark --layout unity-classic --unity-maximized --unity-workspaces --lim
 
-# Option C: Install theme + LIM + Global Menu WITHOUT replacing your existing panels
+# Option D: Install theme + LIM + Global Menu WITHOUT replacing your existing panels
 ./setup.sh --install-deps --apply dark --menu-mode both --lim
 
-# Option D: Neutral (no accent colour on Close button) + smart LIM (hidden when maximized)
+# Option E: Neutral (no accent colour on Close button) + smart LIM (hidden when maximized)
 ./setup.sh --apply dark --no-button-accent --menu-mode both --hide-lim-maximized --lim
 
-# Option E: Inspect distro dependency command without installing anything
+# Option F: Inspect distro dependency command without installing anything
 ./setup.sh --print-deps --lim
 ```
 
@@ -105,6 +109,7 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 
 | Component | Variants | Location |
 |---|---|---|
+| Visual Configurator GUI | 10 presets, 10 EU locales, live preview, `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
 | KDE colour schemes | `UnityAmbiance`, `UnityAmbiance-Dark` | `colors/` |
 | Plasma 6 Styles | `UnityAmbiance6[-Dark]`, `UnityAmbiance6-Classic[-Dark]` | `plasma/` |
 | Kvantum themes (GPL-3.0+) | `UnityAmbiance` (Light + Dark), `UnityAmbiance-Dark` | `kvantum/` |
@@ -137,10 +142,16 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 # Regenerate all theme assets from design/tokens/
 ./scripts/build.sh
 
-# Build & run CTest on the KDecoration3 LIM decoration fork
+# Build & run CTest on the KDecoration3 LIM decoration + Unity Global Menu plugin (Plasma 6.3+)
 ./scripts/build-decoration.sh
 
-# Run the entire automated validation & sandbox test suite (9 suites)
+# Build ONLY the standalone Unity Global Menu Qt6 QML plugin (works on Plasma 6.0+ without KDecoration3)
+./scripts/build-decoration.sh --globalmenu-only
+
+# Safely restart Plasma Shell (systemd user unit or kquitapp6/kstart fallback on non-systemd)
+./scripts/restart-plasma.sh
+
+# Run the entire automated validation & sandbox test suite (10 suites)
 ./tests/run-all.sh
 ```
 

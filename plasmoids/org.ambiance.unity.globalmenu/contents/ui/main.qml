@@ -12,6 +12,7 @@ PlasmoidItem {
     id: root
 
     preferredRepresentation: fullRepresentation
+    Plasmoid.constraintHints: Plasmoid.CanFillArea
 
     // Dynamically instantiated org.ambiance.unity.globalmenu GlobalMenuModel
     // so the applet never crashes or shows a red error box if loaded before
@@ -26,6 +27,7 @@ PlasmoidItem {
     property bool panelHovered: false
     property int barImplicitWidth: 0
 
+    readonly property rect effectiveScreenGeometry: root.screenGeometry
     readonly property int visibilityMode: Plasmoid.configuration.visibilityMode
     readonly property bool compactView: Plasmoid.configuration.compactView
     readonly property bool maximizedOnlyMode: visibilityMode === 1 || visibilityMode === 3
@@ -60,13 +62,19 @@ PlasmoidItem {
 
     Layout.fillHeight: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
     Layout.fillWidth: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    Layout.minimumWidth: showBar ? Math.min(barImplicitWidth, 24) : 0
-    Layout.preferredWidth: showBar ? barImplicitWidth : 0
-    Layout.maximumWidth: showBar ? barImplicitWidth : 0
+    Layout.minimumWidth: showBar ? Math.max(24, barImplicitWidth) : 0
+    Layout.preferredWidth: showBar ? Math.max(24, barImplicitWidth) : 0
+    Layout.maximumWidth: showBar ? Math.max(24, barImplicitWidth) : 0
 
     onWindowEligibleChanged: {
         if (!windowEligible && menuModel) {
             menuModel.closeMenu();
+        }
+    }
+
+    onActiveMenuIndexChanged: {
+        if (activeMenuIndex < 0) {
+            syncTimer.restart();
         }
     }
 
@@ -89,12 +97,14 @@ PlasmoidItem {
         id: tasksModel
         sortMode: TaskManager.TasksModel.SortDisabled
         groupMode: TaskManager.TasksModel.GroupDisabled
-        filterByVirtualDesktop: true
-        filterByActivity: true
+        filterByVirtualDesktop: Boolean(virtualDesktopInfo.currentDesktop)
+        filterByActivity: Boolean(activityInfo.currentActivity)
         filterByScreen: !Plasmoid.configuration.allScreens
+            && root.effectiveScreenGeometry.width > 0
+            && root.effectiveScreenGeometry.height > 0
         virtualDesktop: virtualDesktopInfo.currentDesktop
         activity: activityInfo.currentActivity
-        screenGeometry: Plasmoid.containment ? Plasmoid.containment.screenGeometry : Qt.rect(0, 0, 0, 0)
+        screenGeometry: root.effectiveScreenGeometry
 
         onActiveTaskChanged: syncTimer.restart()
         onDataChanged: syncTimer.restart()
@@ -111,9 +121,28 @@ PlasmoidItem {
         onTriggered: root.syncActiveWindow()
     }
 
-    function syncActiveWindow() {
+    function findActiveTaskIndex() {
         const idx = tasksModel.activeTask;
-        if (!idx || !idx.valid) {
+        if (idx && idx.valid) {
+            return idx;
+        }
+        const total = tasksModel.count;
+        for (let i = 0; i < total; ++i) {
+            const rowIdx = tasksModel.index(i, 0);
+            if (rowIdx && rowIdx.valid && tasksModel.data(rowIdx, TaskManager.AbstractTasksModel.IsActive)) {
+                return rowIdx;
+            }
+        }
+        return null;
+    }
+
+    function syncActiveWindow() {
+        const idx = findActiveTaskIndex();
+        if (!idx) {
+            // Keep the currently open dropdown menu alive while focus is on the popup/panel.
+            if (root.activeMenuIndex >= 0) {
+                return;
+            }
             root.activeServiceName = "";
             root.activeObjectPath = "";
             root.activeIsMaximized = false;
@@ -137,7 +166,7 @@ PlasmoidItem {
         if (root.menuModel) {
             if (root.activeServiceName.length > 0 && root.activeObjectPath.length > 0) {
                 root.menuModel.setApplicationMenu(root.activeServiceName, root.activeObjectPath);
-            } else {
+            } else if (root.activeMenuIndex < 0) {
                 root.menuModel.clearMenu();
             }
         }
@@ -163,21 +192,22 @@ PlasmoidItem {
     fullRepresentation: Item {
         id: barRoot
 
-        readonly property int computedWidth: {
-            if (!root.showBar) {
-                return 0;
-            }
-            if (root.compactView) {
-                return Math.max(24, Math.round(height));
-            }
-            return Math.max(24, Math.ceil(menuRow.implicitWidth));
-        }
+        readonly property int measuredWidth: root.compactView
+            ? Math.max(24, Math.round(height))
+            : Math.max(24, Math.ceil(menuRow.implicitWidth))
 
-        implicitWidth: computedWidth
+        implicitWidth: root.showBar ? measuredWidth : 0
         implicitHeight: Kirigami.Units.gridUnit
 
-        onComputedWidthChanged: root.barImplicitWidth = computedWidth
-        Component.onCompleted: root.barImplicitWidth = computedWidth
+        Layout.fillHeight: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+        Layout.fillWidth: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        Layout.minimumWidth: root.showBar ? measuredWidth : 0
+        Layout.preferredWidth: root.showBar ? measuredWidth : 0
+        Layout.maximumWidth: root.showBar ? measuredWidth : 0
+        clip: true
+
+        onMeasuredWidthChanged: root.barImplicitWidth = measuredWidth
+        Component.onCompleted: root.barImplicitWidth = measuredWidth
 
         HoverHandler {
             id: panelHover
@@ -315,14 +345,14 @@ PlasmoidItem {
             }
         }
 
-        // Horizontal Unity-style menu bar
+        // Horizontal Unity-style menu bar (always kept visible in non-compact mode so implicitWidth is always measured)
         Row {
             id: menuRow
-            visible: root.showBar && !root.compactView
+            visible: !root.compactView
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
             spacing: 0
-            opacity: root.revealed ? 1.0 : 0.0
+            opacity: (root.showBar && root.revealed) ? 1.0 : 0.0
 
             Behavior on opacity {
                 enabled: Plasmoid.configuration.fadeAnimation
@@ -379,7 +409,7 @@ PlasmoidItem {
                         id: btnMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        enabled: menuBtn.enabled && root.revealed
+                        enabled: menuBtn.enabled && root.showBar && root.revealed
                         onPressed: (mouse) => {
                             if (mouse.button === Qt.LeftButton) {
                                 barRoot.openButtonMenu(menuBtn.index, false);

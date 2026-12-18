@@ -56,3 +56,29 @@ phase-level notes referenced by `docs/implementation-status.md`.
   Kvantum rendering remain pending (`kdeglobals [KDE] widgetStyle` was
   rewritten to `Breeze` after apply), so the theme is not marked Verified.
   See `implementation-status.md` and `testing.md`.
+
+## Phase 3 & Phase 4 — 2026-12-17 — LIM Decoration, Cross-Distro Setup, Packaging & Polish (`1.0.0`)
+
+- Built and staged forked KDecoration3 LIM decoration (`org.ambiance.unity.decoration`),
+  KCM, tiling script, GTK3 Wayland AppMenu env/conflict wiring, and GTK3/GTK4 CSS presets.
+- Added Classic Backlit Plasma Styles & Global Themes (`--style classic`), dynamic
+  `--accent` colour support, `FollowsColorScheme=true` icon wrappers, Unity 2×2
+  Workspace Switcher plasmoid, `setup.sh`, `packaging/debian/build-deb.sh`, and
+  unified `tests/run-all.sh`.
+
+## Release 1.1.0 — 2026-12-18 — Visual Configurator, Unity Global Menu (`unity-lim`), Neutral Variant & Plasma 6.0–6.8+ Compatibility
+
+- Added zero-dependency Visual Configurator (`./unity-ambiance-configurator`, `configurator/`)
+  with 10 presets, 10 European locales, live Normal/Maximized preview, live console,
+  diagnostics, restore/uninstall, `kdialog` askpass, and `.desktop` launcher.
+- Added `org.ambiance.unity.globalmenu` plasmoid + `libunityglobalmenuplugin.so` QML plugin
+  (`--menu-mode unity-lim`, `--global-menu-visibility`, live panel widget sync).
+- Added `Unity Ambiance Neutral` decoration (`org.ambiance.unity.neutral.decoration`),
+  matching Aurorae themes, full GTK3/GTK4/libadwaita CSS harmonisation + `--flatpak-gtk`,
+  rich Expo Workspace Switcher settings, top-panel drag clamp, dock expander pips, and
+  `--install-humanity-icons`.
+- Added Plasma 6.0–6.8+ cross-version and cross-configuration compatibility:
+  `--globalmenu-only` standalone build for Plasma 6.0–6.2, crash-free `libPlasma.so.6.*`
+  version detection, `detect_qdbus()` (`qdbus6`/`qdbus-qt6`/`qdbus`), X11/Wayland
+  session-aware `GTK_MODULES`, and non-systemd-safe `scripts/restart-plasma.sh`.
+- See `../CHANGELOG.md` for full release notes.

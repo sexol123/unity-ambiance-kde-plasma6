@@ -189,5 +189,4 @@ install(TARGETS unityambiancedecoration unityambiancedecoration_neutral
         DESTINATION ${KDE_INSTALL_PLUGINDIR}/org.kde.kdecoration3)
         
 add_subdirectory(kcm)
-add_subdirectory(globalmenu)
 

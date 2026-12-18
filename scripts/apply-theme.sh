@@ -438,7 +438,8 @@ if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" 
 fi
 
 if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
-   && grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+   && { [[ "$menu_mode" == "unity-lim" || -n "$global_menu_visibility" ]] \
+        || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
   mkdir -p "$STATE_DIR"
   topbar_args=(
     configure
@@ -457,6 +458,68 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
     info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + Unity Global Menu (visibility=$global_menu_visibility)"
   else
     info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + horizontal Global Menu"
+  fi
+  # Live-sync running Plasma panel widgets so changes apply immediately without restarting plasmashell.
+  qdbus_bin="$(detect_qdbus || true)"
+  if ! is_sandbox && [[ -n "$qdbus_bin" ]]; then
+    gm_vis_num=""
+    case "$global_menu_visibility" in
+      always) gm_vis_num="0" ;;
+      maximized) gm_vis_num="1" ;;
+      hover) gm_vis_num="2" ;;
+      maximized-hover) gm_vis_num="3" ;;
+    esac
+    want_unity_gm=0
+    if [[ "$menu_mode" == "unity-lim" || "$gm_vis_num" == "1" || "$gm_vis_num" == "2" || "$gm_vis_num" == "3" ]]; then
+      want_unity_gm=1
+    fi
+    live_js="panels().forEach(function(p){
+      var widgets = p.widgets();
+      var hasUnityGm = false;
+      var oldAppMenuId = '';
+      var titleBarId = '';
+      widgets.forEach(function(w){
+        if (w.type === 'org.ambiance.unity.globalmenu') {
+          hasUnityGm = true;
+          w.currentConfigGroup = ['Appearance'];
+          w.writeConfig('compactView', false);"
+    if [[ -n "$gm_vis_num" ]]; then
+      live_js="${live_js} w.writeConfig('visibilityMode', ${gm_vis_num});"
+    fi
+    live_js="${live_js}
+        } else if (w.type === 'com.github.antroids.application-title-bar') {
+          titleBarId = String(w.id);
+          w.currentConfigGroup = ['Appearance'];
+          w.writeConfig('widgetButtonsAuroraeTheme', '${aurorae_btn_theme}');
+        } else if (w.type === 'org.kde.plasma.appmenu') {
+          oldAppMenuId = String(w.id);
+        }
+      });
+      if (${want_unity_gm} === 1 && p.location === 'top' && !hasUnityGm) {
+        widgets.forEach(function(w){
+          if (w.type === 'org.kde.plasma.appmenu') { w.remove(); }
+        });
+        var gm = p.addWidget('org.ambiance.unity.globalmenu');
+        if (gm) {
+          gm.currentConfigGroup = ['Appearance'];
+          gm.writeConfig('compactView', false);
+          gm.writeConfig('visibilityMode', ${gm_vis_num:-1});
+          p.currentConfigGroup = ['General'];
+          var rawOrder = String(p.readConfig('AppletOrder', ''));
+          if (rawOrder.length > 0) {
+            var order = rawOrder.split(';').filter(function(x){ return x.length > 0 && x !== String(gm.id) && x !== oldAppMenuId; });
+            var insertAt = 0;
+            if (titleBarId.length > 0) {
+              var ti = order.indexOf(titleBarId);
+              if (ti >= 0) { insertAt = ti + 1; }
+            }
+            order.splice(insertAt, 0, String(gm.id));
+            p.writeConfig('AppletOrder', order.join(';'));
+          }
+        }
+      }
+    });"
+    timeout 6 "$qdbus_bin" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$live_js" >/dev/null 2>&1 || true
   fi
 fi
 

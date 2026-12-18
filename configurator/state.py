@@ -1,0 +1,754 @@
+#!/usr/bin/env python3
+"""State reader, curated presets, and validated CLI command builder for Unity Ambiance Configurator."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+BACKUP_NAME_RE = re.compile(r"^[0-9A-Za-z._-]+$")
+
+ACCENT_SWATCHES: list[dict[str, str]] = [
+    {"id": "default", "hex": "#E95420", "name_en": "Ubuntu Orange", "name_ru": "Ubuntu Оранжевый"},
+    {"id": "aubergine", "hex": "#77216F", "name_en": "Aubergine", "name_ru": "Баклажановый"},
+    {"id": "purple", "hex": "#7851A9", "name_en": "Purple", "name_ru": "Фиолетовый"},
+    {"id": "blue", "hex": "#1E78D6", "name_en": "Blue", "name_ru": "Синий"},
+    {"id": "teal", "hex": "#1E8E8A", "name_en": "Teal", "name_ru": "Бирюзовый"},
+    {"id": "green", "hex": "#3B8C47", "name_en": "Green", "name_ru": "Зелёный"},
+    {"id": "red", "hex": "#C83737", "name_en": "Red", "name_ru": "Красный"},
+    {"id": "amber", "hex": "#D98218", "name_en": "Amber", "name_ru": "Янтарный"},
+    {"id": "pink", "hex": "#C23B7A", "name_en": "Pink", "name_ru": "Розовый"},
+]
+
+RGB_TO_ACCENT: dict[str, str] = {
+    "233,84,32": "default",
+    "221,72,20": "default",
+    "119,33,111": "aubergine",
+    "120,81,169": "purple",
+    "30,120,214": "blue",
+    "30,142,138": "teal",
+    "59,140,71": "green",
+    "200,55,55": "red",
+    "217,130,24": "amber",
+    "194,59,122": "pink",
+}
+
+PRESETS: list[dict[str, Any]] = [
+    {
+        "id": "unity-lim-hybrid",
+        "badge_en": "Recommended",
+        "badge_ru": "Рекомендуемый",
+        "name_en": "Unity LIM + Maximized Global Menu",
+        "name_ru": "LIM всегда + Global Menu только в полном экране",
+        "desc_en": "Always-on LIM in normal window titlebars; top-panel Global Menu appears ONLY when a window is maximized or fullscreen (zero duplication).",
+        "desc_ru": "LIM всегда виден в заголовках обычных окон; глобальное меню в верхней панели появляется ТОЛЬКО у развёрнутых и полноэкранных окон (без дублирования).",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "unity-lim",
+            "globalMenuVisibility": "maximized",
+            "limVisibility": "always",
+            "hideLimMaximized": True,
+            "layout": "keep",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "unity7-classic-dark",
+        "badge_en": "Authentic",
+        "badge_ru": "Классика 16.04",
+        "name_en": "Ubuntu Unity 7 Classic (Dark)",
+        "name_ru": "Ubuntu Unity 7 Классика (Тёмная)",
+        "desc_en": "Iconic 3D backlit left dock, matte Unity 7 circular buttons, Ubuntu orange accent, hover LIM + top-panel Global Menu & 2×2 Expo grid.",
+        "desc_ru": "Фирменный док с 3D-подсветкой плиток, матовые кнопки Unity 7, оранжевый акцент, LIM по наведению, Global Menu и сетка рабочих столов 2×2.",
+        "settings": {
+            "variant": "dark",
+            "style": "classic",
+            "buttonStyle": "unity7",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "both",
+            "globalMenuVisibility": "always",
+            "limVisibility": "hover",
+            "hideLimMaximized": True,
+            "layout": "unity-classic",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "unity7-classic-light",
+        "badge_en": "Light Classic",
+        "badge_ru": "Светлая классика",
+        "name_en": "Ubuntu Ambiance Light (Classic)",
+        "name_ru": "Ubuntu Ambiance Светлая (Классика)",
+        "desc_en": "Warm light windows paired with dark graphite top bar and aubergine-tinted 3D backlit dock — true Ubuntu 14.04–16.04 Ambiance.",
+        "desc_ru": "Тёплые светлые окна с тёмной графитовой верхней панелью и классическим доком — настоящий Ubuntu Ambiance 14.04–16.04.",
+        "settings": {
+            "variant": "light",
+            "style": "classic",
+            "buttonStyle": "unity7",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "both",
+            "globalMenuVisibility": "always",
+            "limVisibility": "hover",
+            "hideLimMaximized": True,
+            "layout": "unity-classic",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "modern-flat-dark",
+        "badge_en": "Modern",
+        "badge_ru": "Современный",
+        "name_en": "Modern Flat Unity (Dark)",
+        "name_ru": "Современный Flat Unity (Тёмная)",
+        "desc_en": "Clean flat Unity 7.4+ aesthetic with crisp Yaru flat buttons, Ubuntu Orange accents, and smart hybrid menus.",
+        "desc_ru": "Чистый плоский стиль Unity 7.4+ с чёткими кнопками Yaru, оранжевыми акцентами и гибридным меню.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "both",
+            "globalMenuVisibility": "always",
+            "limVisibility": "hover",
+            "hideLimMaximized": True,
+            "layout": "keep",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "modern-flat-light",
+        "badge_en": "Daytime",
+        "badge_ru": "Дневная",
+        "name_en": "Modern Flat Unity (Light)",
+        "name_ru": "Современный Flat Unity (Светлая)",
+        "desc_en": "Bright, crisp modern flat Light theme with dark header contrast and Yaru flat buttons.",
+        "desc_ru": "Светлая контрастная плоская тема с тёмными шапками и современными кнопками Yaru.",
+        "settings": {
+            "variant": "light",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "unity-lim",
+            "globalMenuVisibility": "maximized",
+            "limVisibility": "hover",
+            "hideLimMaximized": True,
+            "layout": "keep",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "neutral-minimal",
+        "badge_en": "No Accent",
+        "badge_ru": "Без акцента",
+        "name_en": "Neutral Graphite (Accent-Free Buttons)",
+        "name_ru": "Нейтральный графит (кнопки без акцента)",
+        "desc_en": "Uses the Neutral window decoration (graphite Close button with zero orange), flat modern style, and maximized-only Global Menu.",
+        "desc_ru": "Использует декорацию Neutral без оранжевой кнопки закрытия, плоский стиль и глобальное меню только при развёртывании.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": True,
+            "accent": "default",
+            "menuMode": "unity-lim",
+            "globalMenuVisibility": "maximized",
+            "limVisibility": "hover",
+            "hideLimMaximized": True,
+            "layout": "keep",
+            "unityMaximized": True,
+            "unityWorkspaces": False,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "aubergine-studio",
+        "badge_en": "Ubuntu Purple",
+        "badge_ru": "Баклажановый",
+        "name_en": "Ubuntu Aubergine Studio",
+        "name_ru": "Ubuntu Баклажановая студия",
+        "desc_en": "Deep Ubuntu Aubergine (#77216F) accent across Plasma, Kvantum, GTK3/GTK4, and Close button with 3D backlit dock.",
+        "desc_ru": "Глубокий баклажановый акцент Ubuntu (#77216F) во всём интерфейсе: Plasma, Kvantum, GTK3/GTK4 и кнопки окон.",
+        "settings": {
+            "variant": "dark",
+            "style": "classic",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "aubergine",
+            "menuMode": "unity-lim",
+            "globalMenuVisibility": "maximized",
+            "limVisibility": "always",
+            "hideLimMaximized": True,
+            "layout": "keep",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "global-menu-focus",
+        "badge_en": "Clean Titles",
+        "badge_ru": "Чистые заголовки",
+        "name_en": "Pure Global Menu (macOS / Unity Bar)",
+        "name_ru": "Только Global Menu (чистые заголовки)",
+        "desc_en": "All app menus live exclusively in the top bar; window titlebars stay uncluttered with LIM turned off.",
+        "desc_ru": "Все меню приложений находятся только в верхней панели; заголовки окон остаются максимально чистыми без LIM.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "blue",
+            "menuMode": "global",
+            "globalMenuVisibility": "always",
+            "limVisibility": "hover",
+            "hideLimMaximized": False,
+            "layout": "unity-classic",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "ambiance-modern-bottom",
+        "badge_en": "Bottom Panel",
+        "badge_ru": "Нижняя панель",
+        "name_en": "Ambiance Modern (Bottom Taskbar + LIM)",
+        "name_ru": "Ambiance Modern (Нижняя панель + LIM)",
+        "desc_en": "Familiar 40 px bottom panel layout with LIM inside window titlebars and calm Teal accents.",
+        "desc_ru": "Привычная нижняя панель 40 px с меню LIM прямо в заголовках окон и спокойным бирюзовым акцентом.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "teal",
+            "menuMode": "lim",
+            "globalMenuVisibility": "always",
+            "limVisibility": "always",
+            "hideLimMaximized": False,
+            "layout": "ambiance-modern",
+            "unityMaximized": False,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "standard-windows",
+        "badge_en": "Traditional",
+        "badge_ru": "Обычные меню",
+        "name_en": "Traditional Menus (No Global / No LIM)",
+        "name_ru": "Стандартные меню внутри окон",
+        "desc_en": "Full Unity Ambiance colours, Plasma Style, Kvantum, and GTK3/GTK4 look while keeping standard in-window menubars.",
+        "desc_ru": "Полное оформление Unity Ambiance (цвета, Plasma, Kvantum, GTK3/GTK4), но с обычными меню внутри окон.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "none",
+            "globalMenuVisibility": "always",
+            "limVisibility": "hover",
+            "hideLimMaximized": False,
+            "layout": "keep",
+            "unityMaximized": False,
+            "unityWorkspaces": False,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+]
+
+
+def _read_ini_key(path: Path, section: str, key: str) -> str:
+    if not path.is_file():
+        return ""
+    cur = ""
+    try:
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if s.startswith("[") and s.endswith("]"):
+                cur = s[1:-1]
+                continue
+            if cur == section and "=" in line and not s.startswith(("#", ";")):
+                k, v = line.split("=", 1)
+                if k.strip() == key:
+                    return v.strip()
+    except OSError:
+        return ""
+    return ""
+
+
+def _detect_distro() -> dict[str, Any]:
+    pretty = "Linux"
+    fam = "unknown"
+    os_release = Path("/etc/os-release")
+    if os_release.is_file():
+        data: dict[str, str] = {}
+        for line in os_release.read_text(encoding="utf-8", errors="replace").splitlines():
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                data[k.strip()] = v.strip().strip('"')
+        pretty = data.get("PRETTY_NAME") or data.get("NAME") or pretty
+        tokens = f"{data.get('ID', '')} {data.get('ID_LIKE', '')}".lower()
+        if any(t in tokens for t in ("debian", "ubuntu", "pika", "neon", "pop", "mint")):
+            fam = "debian"
+        elif any(t in tokens for t in ("fedora", "rhel", "centos", "nobara", "rocky", "alma")):
+            fam = "fedora"
+        elif any(t in tokens for t in ("arch", "manjaro", "endeavour", "cachy", "garuda")):
+            fam = "arch"
+        elif any(t in tokens for t in ("suse", "opensuse")):
+            fam = "opensuse"
+    atomic = Path("/run/ostree-booted").exists()
+    return {"pretty": pretty, "family": fam, "atomic": atomic}
+
+
+def _detect_plasma_info() -> dict[str, Any]:
+    ver = ""
+    supports_kdec3 = True
+    for base in (Path("/usr/lib/x86_64-linux-gnu"), Path("/usr/lib/aarch64-linux-gnu"), Path("/usr/lib64"), Path("/usr/lib")):
+        if not base.is_dir():
+            continue
+        for pat in ("libPlasma.so.6.*", "libkdecorations3.so.6.*"):
+            matches = sorted(base.glob(pat))
+            for cand in matches:
+                m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", cand.name)
+                if m:
+                    ver = m.group(0)
+                    major, minor = int(m.group(1)), int(m.group(2))
+                    supports_kdec3 = (major > 6) or (major == 6 and minor >= 3)
+                    break
+            if ver:
+                break
+        if ver:
+            break
+    if not ver and shutil.which("dpkg-query"):
+        try:
+            out = subprocess.check_output(
+                ["dpkg-query", "-W", "-f=${Version}\n", "plasma-workspace"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+            )
+            m = re.search(r"(?:\d+:)?(\d+)\.(\d+)(?:\.(\d+))?", out)
+            if m:
+                ver = ".".join(p for p in m.groups() if p)
+                major, minor = int(m.group(1)), int(m.group(2))
+                supports_kdec3 = (major > 6) or (major == 6 and minor >= 3)
+        except Exception:
+            pass
+    session = os.environ.get("XDG_SESSION_TYPE") or ("wayland" if os.environ.get("WAYLAND_DISPLAY") else "x11")
+    return {
+        "version": ver or "6.x",
+        "supportsKDecoration3": supports_kdec3,
+        "sessionType": session,
+    }
+
+
+def _detect_qdbus() -> str:
+    for name in ("qdbus6", "qdbus-qt6", "qdbus"):
+        if shutil.which(name):
+            return name
+    return "qdbus6"
+
+
+def _detect_qt_paths() -> tuple[str, str]:
+    plugin_dir = ""
+    qml_dir = ""
+    if shutil.which("qtpaths6"):
+        try:
+            plugin_dir = subprocess.check_output(["qtpaths6", "--plugin-dir"], text=True, timeout=3).strip()
+        except Exception:
+            pass
+    if shutil.which("qmake6"):
+        try:
+            qml_dir = subprocess.check_output(["qmake6", "-query", "QT_INSTALL_QML"], text=True, timeout=3).strip()
+        except Exception:
+            pass
+    for d in ("/usr/lib/x86_64-linux-gnu/qt6/plugins", "/usr/lib64/qt6/plugins", "/usr/lib/qt6/plugins"):
+        if not plugin_dir and Path(d).is_dir():
+            plugin_dir = d
+    for d in ("/usr/lib/x86_64-linux-gnu/qt6/qml", "/usr/lib64/qt6/qml", "/usr/lib/qt6/qml"):
+        if not qml_dir and Path(d).is_dir():
+            qml_dir = d
+    return plugin_dir, qml_dir
+
+
+def read_backups(project_root: Path) -> list[dict[str, Any]]:
+    backup_root = Path(os.environ.get("UNITY_AMBIANCE_BACKUP_DIR", project_root / "kde-backups"))
+    if not backup_root.is_dir():
+        return []
+    items: list[dict[str, Any]] = []
+    for entry in sorted(backup_root.iterdir(), key=lambda p: p.name, reverse=True):
+        if not entry.is_dir():
+            continue
+        manifest = entry / "manifest.json"
+        if not manifest.is_file():
+            continue
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+        items.append({
+            "name": entry.name,
+            "path": str(entry),
+            "action": data.get("action", "backup"),
+            "createdAt": data.get("createdAt", ""),
+            "entries": len(data.get("entries", [])),
+        })
+    return items[:25]
+
+
+def read_system_state(project_root: Path) -> dict[str, Any]:
+    cfg_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+    state_dir = data_home / "unity-ambiance"
+
+    manifest_file = state_dir / "install-manifest.json"
+    installed = manifest_file.is_file()
+
+    kdeglobals = cfg_home / "kdeglobals"
+    plasmarc = cfg_home / "plasmarc"
+    kwinrc = cfg_home / "kwinrc"
+    kdecrc = cfg_home / "kdecoration_unityambiancerc"
+    appletsrc = cfg_home / "plasma-org.kde.plasma.desktop-appletsrc"
+
+    color_scheme = _read_ini_key(kdeglobals, "General", "ColorScheme")
+    variant = "light" if color_scheme == "UnityAmbiance" else "dark"
+
+    plasma_theme = _read_ini_key(plasmarc, "Theme", "name")
+    if plasma_theme.startswith("UnityAmbiance6-Classic"):
+        style = "classic"
+    elif plasma_theme == "UnityAmbiance":
+        style = "legacy"
+    else:
+        style = "flat"
+
+    accent_rgb = _read_ini_key(kdeglobals, "General", "AccentColor")
+    accent = "default"
+    if accent_rgb:
+        if accent_rgb in RGB_TO_ACCENT:
+            accent = RGB_TO_ACCENT[accent_rgb]
+        else:
+            parts = [p.strip() for p in accent_rgb.split(",")]
+            if len(parts) == 3 and all(p.isdigit() for p in parts):
+                r, g, b = (max(0, min(255, int(p))) for p in parts)
+                accent = f"#{r:02x}{g:02x}{b:02x}"
+
+    btn_kdec = _read_ini_key(kdecrc, "Windeco", "UnityButtonStyle")
+    button_style = "unity7" if btn_kdec == "ButtonUnityClassic" else "modern"
+
+    deco_lib = _read_ini_key(kwinrc, "org.kde.kdecoration2", "library")
+    close_accent_cfg = _read_ini_key(kdecrc, "Windeco", "CloseButtonUsesAccent").lower()
+    no_button_accent = (deco_lib == "org.ambiance.unity.neutral.decoration") or (close_accent_cfg == "false")
+
+    hide_lim = _read_ini_key(kdecrc, "Windeco", "HideApplicationMenu").lower() == "true"
+    always_show = _read_ini_key(kdecrc, "Windeco", "MenuAlwaysShow").lower() == "true"
+    caption_hover = _read_ini_key(kdecrc, "Windeco", "ShowCaptionOnHover").lower() == "true"
+    active_only = _read_ini_key(kdecrc, "Windeco", "MenuActiveWindowOnly").lower() == "true"
+    hide_lim_max = _read_ini_key(kdecrc, "Windeco", "HideMenuWhenMaximized").lower() == "true"
+    borderless_max = _read_ini_key(kwinrc, "Windows", "BorderlessMaximizedWindows").lower() == "true"
+    ws_num = _read_ini_key(kwinrc, "Desktops", "Number")
+    ws_rows = _read_ini_key(kwinrc, "Desktops", "Rows")
+    workspaces_2x2 = (ws_num == "4" and ws_rows == "2")
+
+    if active_only and always_show:
+        lim_visibility = "active-only"
+    elif active_only:
+        lim_visibility = "active-hover"
+    elif always_show and caption_hover:
+        lim_visibility = "always-caption-hover"
+    elif always_show:
+        lim_visibility = "always"
+    else:
+        lim_visibility = "hover"
+
+    has_appmenu = False
+    has_unity_gm = False
+    has_titlebar = False
+    gm_vis_code = "0"
+    if appletsrc.is_file():
+        atext = appletsrc.read_text(encoding="utf-8", errors="replace")
+        has_appmenu = "plugin=org.kde.plasma.appmenu" in atext
+        has_unity_gm = "plugin=org.ambiance.unity.globalmenu" in atext
+        has_titlebar = "plugin=com.github.antroids.application-title-bar" in atext
+        m = re.search(r"plugin=org\.ambiance\.unity\.globalmenu[\s\S]{0,400}?visibilityMode=(\d+)", atext)
+        if m:
+            gm_vis_code = m.group(1)
+
+    vis_by_code = {"0": "always", "1": "maximized", "2": "hover", "3": "maximized-hover"}
+    global_menu_visibility = vis_by_code.get(gm_vis_code, "always")
+
+    if hide_lim and not (has_appmenu or has_unity_gm):
+        menu_mode = "none"
+    elif hide_lim:
+        menu_mode = "global"
+    elif has_unity_gm and global_menu_visibility == "maximized" and not hide_lim:
+        menu_mode = "unity-lim"
+    elif not (has_appmenu or has_unity_gm):
+        menu_mode = "lim"
+    else:
+        menu_mode = "both"
+
+    gtk3_active = (cfg_home / "gtk-3.0" / "gtk.css").is_file() and "unity-ambiance" in (
+        cfg_home / "gtk-3.0" / "gtk.css"
+    ).read_text(encoding="utf-8", errors="replace")
+    gtk4_active = (cfg_home / "gtk-4.0" / "gtk.css").is_file() and "unity-ambiance" in (
+        cfg_home / "gtk-4.0" / "gtk.css"
+    ).read_text(encoding="utf-8", errors="replace")
+
+    sys_plugins, sys_qml = _detect_qt_paths()
+    lim_plugin_installed = bool(
+        (state_dir / "qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so").is_file()
+        or (sys_plugins and (Path(sys_plugins) / "org.kde.kdecoration3/org.ambiance.unity.decoration.so").is_file())
+    )
+    gm_plugin_installed = bool(
+        (state_dir / "qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so").is_file()
+        or (sys_qml and (Path(sys_qml) / "org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so").is_file())
+    )
+
+    humanity_installed = Path("/usr/share/icons/Humanity").is_dir()
+    kvantum_available = shutil.which("kvantummanager") is not None
+    flatpak_available = shutil.which("flatpak") is not None
+    titlebar_installed = (
+        (data_home / "plasma/plasmoids/com.github.antroids.application-title-bar").is_dir()
+        or Path("/usr/share/plasma/plasmoids/com.github.antroids.application-title-bar").is_dir()
+    )
+
+    lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
+    supported_langs = ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl")
+    default_lang = "en"
+    for code in supported_langs:
+        if lang_env.startswith(code):
+            default_lang = code
+            break
+    if lang_env.startswith("be"):
+        default_lang = "ru"
+
+    plasma_info = _detect_plasma_info()
+    return {
+        "installed": installed,
+        "defaultLang": default_lang,
+        "distro": _detect_distro(),
+        "plasma": plasma_info,
+        "status": {
+            "plasmaVersion": plasma_info["version"],
+            "sessionType": plasma_info["sessionType"],
+            "supportsKDecoration3": plasma_info["supportsKDecoration3"],
+            "colorScheme": color_scheme or "default",
+            "plasmaTheme": plasma_theme or "default",
+            "decorationLibrary": deco_lib or "default",
+            "limPluginInstalled": lim_plugin_installed,
+            "globalMenuPluginInstalled": gm_plugin_installed,
+            "hasKdeAppmenu": has_appmenu,
+            "hasUnityGlobalMenu": has_unity_gm,
+            "hasTitlebarApplet": has_titlebar,
+            "titlebarAppletInstalled": titlebar_installed,
+            "borderlessMaximized": borderless_max,
+            "workspaces2x2": workspaces_2x2,
+            "gtk3Active": gtk3_active,
+            "gtk4Active": gtk4_active,
+            "humanityInstalled": humanity_installed,
+            "kvantumAvailable": kvantum_available,
+            "flatpakAvailable": flatpak_available,
+        },
+        "currentSettings": {
+            "variant": variant,
+            "style": style,
+            "buttonStyle": button_style,
+            "noButtonAccent": no_button_accent,
+            "accent": accent,
+            "menuMode": menu_mode,
+            "globalMenuVisibility": global_menu_visibility,
+            "limVisibility": lim_visibility,
+            "hideLimMaximized": hide_lim_max,
+            "layout": "keep",
+            "unityMaximized": borderless_max or titlebar_installed,
+            "fullTopbarPreset": False,
+            "unityWorkspaces": workspaces_2x2,
+            "lim": plasma_info["supportsKDecoration3"],
+            "rebuildDecoration": False,
+            "noSystemLim": False,
+            "harmonizeGtk": True if (not installed or gtk3_active or gtk4_active) else False,
+            "installDeps": not installed,
+            "buildGtkAppmenu": False,
+            "installHumanity": False,
+        },
+        "accents": ACCENT_SWATCHES,
+        "presets": PRESETS,
+        "backups": read_backups(project_root),
+    }
+
+
+def _validate_choice(value: Any, allowed: tuple[str, ...], default: str) -> str:
+    s = str(value or "").strip()
+    return s if s in allowed else default
+
+
+def _validate_accent(value: Any) -> str:
+    s = str(value or "default").strip()
+    allowed_names = {a["id"] for a in ACCENT_SWATCHES} | {"orange"}
+    if s in allowed_names:
+        return s
+    if HEX_RE.match(s):
+        return s.lower()
+    return "default"
+
+
+def build_command(action: str, payload: dict[str, Any], project_root: Path) -> list[str]:
+    """Build a strictly validated command argv list for setup.sh or Plasma helpers."""
+    setup_sh = str(project_root / "setup.sh")
+
+    if action == "doctor":
+        return [setup_sh, "--doctor"]
+
+    if action == "uninstall":
+        cmd = [setup_sh, "--uninstall"]
+        if payload.get("dryRun"):
+            cmd.append("--dry-run")
+        return cmd
+
+    if action == "restore":
+        cmd = [setup_sh, "--restore"]
+        bname = str(payload.get("backupName") or "").strip()
+        if bname:
+            if not BACKUP_NAME_RE.match(bname) or ".." in bname:
+                raise ValueError("Invalid backup name")
+            backup_root = Path(os.environ.get("UNITY_AMBIANCE_BACKUP_DIR", project_root / "kde-backups"))
+            target = (backup_root / bname).resolve()
+            if not target.is_dir() or target.parent != backup_root.resolve():
+                raise ValueError(f"Backup not found: {bname}")
+            cmd.append(str(target))
+        if payload.get("dryRun"):
+            cmd.append("--dry-run")
+        return cmd
+
+    if action == "humanity":
+        return [setup_sh, "--install-humanity-icons"]
+
+    if action == "flatpak-gtk":
+        return [setup_sh, "--flatpak-gtk"]
+
+    if action == "unflatpak-gtk":
+        return [setup_sh, "--unflatpak-gtk"]
+
+    if action == "restart-plasma":
+        return [str(project_root / "scripts" / "restart-plasma.sh")]
+
+    if action == "reload-kwin":
+        return [_detect_qdbus(), "org.kde.KWin", "/KWin", "reconfigure"]
+
+    if action not in ("install", "configure"):
+        raise ValueError(f"Unsupported action: {action}")
+
+    variant = _validate_choice(payload.get("variant"), ("dark", "light"), "dark")
+    style = _validate_choice(payload.get("style"), ("flat", "classic", "legacy"), "flat")
+    button_style = _validate_choice(payload.get("buttonStyle"), ("auto", "modern", "unity7"), "modern")
+    accent = _validate_accent(payload.get("accent"))
+    menu_mode = _validate_choice(payload.get("menuMode"), ("both", "unity-lim", "global", "lim", "none"), "both")
+    gm_vis = _validate_choice(
+        payload.get("globalMenuVisibility"),
+        ("always", "maximized", "hover", "maximized-hover"),
+        "always",
+    )
+    lim_vis = _validate_choice(
+        payload.get("limVisibility"),
+        ("hover", "always", "always-caption-hover", "active-only", "active-hover"),
+        "hover",
+    )
+    layout = _validate_choice(payload.get("layout"), ("keep", "unity-classic", "ambiance-modern"), "keep")
+
+    cmd = [setup_sh]
+    if action == "configure":
+        cmd.append("--configure")
+    else:
+        if payload.get("installDeps"):
+            cmd.append("--install-deps")
+        if payload.get("buildGtkAppmenu"):
+            cmd.append("--build-gtk-appmenu")
+        if payload.get("installHumanity"):
+            cmd.append("--install-humanity-icons")
+
+    cmd.extend(["--apply", variant, "--style", style, "--button-style", button_style])
+
+    if payload.get("noButtonAccent"):
+        cmd.append("--no-button-accent")
+    elif action == "configure":
+        cmd.append("--button-accent")
+
+    if accent and accent != "default":
+        cmd.extend(["--accent", accent])
+    elif action == "configure":
+        cmd.extend(["--accent", "default"])
+
+    cmd.extend(["--menu-mode", menu_mode])
+    if menu_mode in ("both", "unity-lim", "global"):
+        cmd.extend(["--global-menu-visibility", gm_vis])
+    if menu_mode in ("both", "unity-lim", "lim"):
+        cmd.extend(["--lim-visibility", lim_vis])
+        if payload.get("hideLimMaximized"):
+            cmd.append("--hide-lim-maximized")
+        else:
+            cmd.append("--show-lim-maximized")
+
+    if payload.get("fullTopbarPreset"):
+        cmd.append("--full-topbar-preset")
+
+    if not payload.get("harmonizeGtk", True):
+        cmd.append("--no-gtk")
+
+    if action == "install":
+        if payload.get("lim", True):
+            cmd.append("--lim")
+            if payload.get("rebuildDecoration"):
+                cmd.append("--rebuild-decoration")
+            if payload.get("noSystemLim"):
+                cmd.append("--no-system-lim")
+        if layout != "keep":
+            cmd.extend(["--layout", layout])
+            if layout == "unity-classic" and payload.get("unityMaximized"):
+                cmd.append("--unity-maximized")
+        if payload.get("unityWorkspaces"):
+            cmd.append("--unity-workspaces")
+
+    return cmd
+
+
+def format_cli_preview(action: str, payload: dict[str, Any], project_root: Path) -> str:
+    argv = build_command(action, payload, project_root)
+    if argv and argv[0] == str(project_root / "setup.sh"):
+        argv = ["./setup.sh"] + argv[1:]
+    return " ".join(shlex.quote(a) for a in argv)

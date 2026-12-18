@@ -39,18 +39,27 @@ package) if you want Kvantum styling, then rerun
 `./scripts/apply-theme.sh light|dark`. The theme files are already installed
 in `~/.config/Kvantum/`.
 
-## Yaru icons/cursor warning
+## Yaru or Humanity icon/cursor warnings (`Icon theme "Humanity" not found`)
 
 If `Yaru` / `Yaru-dark` icon or cursor themes are not installed, the installer
 keeps your current theme and prints a warning. Install the system Yaru theme
-or select another icon/cursor set in System Settings. Nothing else is broken.
+or select another icon/cursor set in System Settings.
+
+On Debian/Ubuntu/PikaOS, Yaru's `index.theme` lists `Humanity` as a fallback
+parent, which can emit harmless `kf.iconthemes: Icon theme "Humanity" not found.`
+messages in logs. Install the optional package with:
+
+```bash
+./setup.sh --install-humanity-icons
+```
 
 ## `--layout` fails: cannot reach Plasma Shell scripting interface
 
-`apply-layout.sh` requires `qdbus6` and a running Plasma 6 session
-(`qdbus6 org.kde.plasmashell /PlasmaShell`). If the interface is unreachable,
-the script exits **before changing panels**; your layout is untouched. Run it
-from within the Plasma Wayland/X11 session after logging in.
+`apply-layout.sh` requires a Qt6 D-Bus CLI (`qdbus6`, `qdbus-qt6`, or `qdbus` —
+automatically detected across Debian/Ubuntu/Arch/Fedora/openSUSE) and a running
+Plasma 6 session (`org.kde.plasmashell /PlasmaShell`). If the interface is
+unreachable, the script exits **before changing panels**; your layout is
+untouched. Run it from within the Plasma Wayland/X11 session after logging in.
 
 If the layout script was submitted but you want your previous panel
 configuration back, restore the `layout-*` backup printed by the script:
@@ -58,7 +67,7 @@ configuration back, restore the `layout-*` backup printed by the script:
 ```bash
 ./scripts/restore.sh --list | head
 ./scripts/restore.sh kde-backups/<layout-backup-dir>
-# then log out/in or restart plasmashell
+./scripts/restart-plasma.sh   # works on both systemd and non-systemd distros
 ```
 
 ## Panels changed after choosing the Global Theme in System Settings
@@ -132,9 +141,13 @@ qdbus6 org.kde.KWin /KWin reconfigure
 
 ## Duplicate menus (both top-panel Global Menu and titlebar LIM visible)
 
-Choose your preferred pairing with `--menu-mode` and `--hide-lim-maximized`:
+Choose your preferred pairing with `--menu-mode`, `--global-menu-visibility`,
+and `--hide-lim-maximized`:
 
 ```bash
+# Always-on LIM in titlebar + top-panel Global Menu ONLY when maximized/fullscreen
+./setup.sh --configure --menu-mode unity-lim
+
 # Smart hybrid: top-panel Global Menu + LIM on unmaximized windows only
 ./setup.sh --configure --menu-mode both --hide-lim-maximized
 
@@ -143,6 +156,48 @@ Choose your preferred pairing with `--menu-mode` and `--hide-lim-maximized`:
 
 # Titlebar LIM only (omit Global Menu from top panel)
 ./scripts/apply-layout.sh unity-classic --menu-mode lim
+```
+
+## Unity Global Menu (`--menu-mode unity-lim`) does not appear on maximized windows
+
+1. Verify `org.ambiance.unity.globalmenu` is installed and active on your top
+   panel by running `./setup.sh --doctor`.
+2. Ensure `libunityglobalmenuplugin.so` is installed (`./scripts/build-decoration.sh --globalmenu-only`
+   on Plasma 6.0–6.2, or `./setup.sh --lim` on Plasma 6.3+), then reload Plasma
+   with `./scripts/restart-plasma.sh` (or log out and back in).
+3. If your top panel previously had standard `org.kde.plasma.appmenu`, re-run
+   `./setup.sh --configure --menu-mode unity-lim` — `apply-theme.sh` upgrades or
+   inserts `org.ambiance.unity.globalmenu` on the live top panel automatically.
+
+## Plasma 6.0–6.2 says KDecoration3 is unavailable
+
+The C++ LIM window decorations (`Unity Ambiance` & `Unity Ambiance Neutral`)
+require **KDecoration3** (introduced in **KDE Plasma 6.3**). On Plasma
+6.0–6.2, `./setup.sh` and the Visual Configurator automatically detect the
+Plasma version, build only the standalone **Unity Global Menu**
+(`--globalmenu-only`, requiring only `ECM` + `Qt6`), and keep Aurorae / your
+existing window decoration without failing.
+
+## Visual Configurator browser does not open or sudo password prompt fails
+
+- `./unity-ambiance-configurator` prints a localized localhost URL
+  (`http://127.0.0.1:<port>/`) to the terminal. Copy and open it in any browser,
+  or pass `--port <N>` / `--no-open`.
+- For actions that need `sudo` (installing distro packages or copying system
+  Qt6 plugins on Wayland `cap_sys_nice`), the configurator uses
+  `configurator/askpass.sh` (`kdialog --password`). If `kdialog` is not
+  installed, run the command shown in the configurator's preview directly in a
+  terminal instead.
+
+## Plasma Shell disappeared after running `plasmashell --replace` manually
+
+Running `plasmashell --replace` directly in a terminal binds Plasma to that
+terminal's job/session, so closing Konsole kills `plasmashell`. Always use the
+included safe restart helper instead (works on both systemd and non-systemd
+distributions):
+
+```bash
+./scripts/restart-plasma.sh
 ```
 
 ## Uninstall says install manifest not found
@@ -193,18 +248,14 @@ and check again.
 
 ## Orange outline around the active window
 
-The Phase 2 theme does not modify KWin decorations. The pre-existing Material
-Decoration may have `~/.config/kdecoration_materialrc [Windeco]
-ActiveBorderUsesAccent=true`, which draws an orange accent border around the
-active window. Change it in System Settings → Window Decorations (or set
-`ActiveBorderUsesAccent=false` in a backup-first edit of that file); this is
-independent of `apply-theme.sh`, which intentionally leaves KWin decoration
-configuration untouched. The current Dark spot-check screenshot showed no
-orange outline, but this external setting is not managed by the theme.
-The system `KvAmbiance` theme remains untouched as a safe fallback; select it
-in Kvantum Manager or via config if needed. Report visual issues with desktop
-environment/scale/app details rather than assuming static validation proved
-live rendering.
+Without `--lim`, theme installation does not modify KWin decorations. A
+pre-existing Material Decoration may have `~/.config/kdecoration_materialrc
+[Windeco] ActiveBorderUsesAccent=true`, which draws an orange accent border
+around the active window. Change it in **System Settings → Window Decorations**
+(or set `ActiveBorderUsesAccent=false` in that file). Under `--lim`, `Unity
+Ambiance` and `Unity Ambiance Neutral` use their own isolated
+`~/.config/kdecoration_unityambiancerc` and never touch system Material
+Decoration or system `KvAmbiance`.
 
 ## Light “panels” have dark background by design
 

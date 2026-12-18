@@ -15,11 +15,12 @@ diagnostics (`--doctor`), and complete uninstallation (`--uninstall`).
 ## 1. Supported Distributions & Dependencies
 
 ### Requirements
-- **KDE Plasma 6** (6.2+ recommended; contract validated on 6.7.4 / Qt 6.10 / KF6 6.30)
-- **Wayland** or **X11** session
-- **Python 3** (standard library for install/apply; Pillow only if regenerating assets via `scripts/build.sh`)
-- **Optional (recommended)**: Qt6 Kvantum (`libkvantum.so`), Yaru icon/cursor theme, Ubuntu font
-- **For `--lim` window decoration**: CMake, C++20 compiler, Qt6/KF6/KDecoration3 & Wayland protocol dev headers
+- **KDE Plasma 6.0+** (Qt 6.6+, KF 6.0+) for the full visual suite, Aurorae button themes, GTK3/GTK4 CSS, Layouts, Workspace Switcher, Visual Configurator, and standalone **Unity Global Menu** (`--globalmenu-only`).
+- **KDE Plasma 6.3+** (Qt 6.7+, KF 6.8+, `KDecoration3`) for the C++ `--lim` window decorations (`Unity Ambiance` & `Unity Ambiance Neutral`; contract validated on Plasma 6.7.4 / Qt 6.10 / KF6 6.30, with compile-time guards for 6.3–6.8+). On Plasma 6.0–6.2, `./setup.sh` automatically falls back to `--globalmenu-only` + Aurorae without failing.
+- **Wayland** or **X11** session (session-aware GTK3 AppMenu handling; works with `qdbus6`, `qdbus-qt6`, or `qdbus`, and both systemd and non-systemd init systems via `scripts/restart-plasma.sh`).
+- **Python 3** (standard library for install/apply/Visual Configurator; Pillow only if regenerating assets via `scripts/build.sh`)
+- **Optional (recommended)**: Qt6 Kvantum (`libkvantum.so`), Yaru icon/cursor theme, Humanity fallback icons (`--install-humanity-icons`), Ubuntu font
+- **For `--lim` window decoration (Plasma 6.3+)**: CMake, C++20 compiler, Qt6/KF6/KDecoration3 & Wayland protocol dev headers (standalone `--globalmenu-only` requires only `ECM` + `Qt6`)
 - **For maximized top-panel window buttons (`--unity-maximized`)**: Plasma 6 applet [Application Title Bar](https://store.kde.org/p/2135509) (`com.github.antroids.application-title-bar`) installed via **Right-click Panel → Add Widgets → Get New Widgets**
 
 ### Automatic Dependency Installation (`--install-deps`)
@@ -105,9 +106,24 @@ sudo zypper install git meson ninja pkg-config gtk3-devel libdbusmenu-gtk3-devel
 
 ---
 
-## 2. Guided Interactive Setup vs. One-Command CLI
+## 2. Visual Configurator, Guided Wizard & One-Command CLI
 
-### Interactive Wizard (Easiest)
+### Visual Configurator App (Easiest for Beginners)
+Launch the zero-dependency GUI configurator (works out of the box with Python 3 even before installing dependencies, supports **10 European languages** — English, Russian, Ukrainian, German, French, Spanish, Italian, Polish, Portuguese, Dutch — and installs a **Unity Ambiance Configurator** entry into your KDE Application Launcher):
+
+```bash
+./unity-ambiance-configurator
+# or:
+./setup.sh --gui
+```
+
+The terminal prints a localized link (`http://127.0.0.1:<port>/`) and opens your default browser automatically (or pass `--no-open` / `--port <N>`). It provides:
+- **10 one-click presets** (including `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
+- **Live Normal / Maximized desktop preview** that updates in real time
+- Full controls for colours, accents, buttons, Neutral mode, menus/LIM, layouts, 2×2 workspaces, GTK3/GTK4, Flatpak, dependencies, and Humanity icons
+- Live streaming console, diagnostics, timestamped backup restore, and safe complete uninstall (with dry-run preview and graphical KDE `kdialog` password prompt for system-level steps)
+
+### Interactive Terminal Wizard
 Simply run `./setup.sh` in a terminal (or `./setup.sh --interactive`):
 
 ```bash
@@ -224,7 +240,7 @@ During `--apply light|dark`, Unity Ambiance automatically harmonises GTK3 and GT
   # Revert anytime:
   ./setup.sh --unflatpak-gtk
   ```
-- **GTK3 Wayland AppMenu (Global Menu & LIM for GTK3 apps)**: pass `--build-gtk-appmenu` to build and install [appmenu-gtk-module-wayland](https://github.com/guiodic/appmenu-gtk-module-wayland). The session env script (`~/.config/plasma-workspace/env/unity-ambiance.sh`) automatically drops conflicting X11 `appmenu-gtk-module` entries and enables `appmenu-gtk-module-wayland` + `UBUNTU_MENUPROXY=1`.
+- **GTK3 AppMenu (Global Menu & LIM for GTK3 apps)**: pass `--build-gtk-appmenu` to build and install [appmenu-gtk-module-wayland](https://github.com/guiodic/appmenu-gtk-module-wayland). The session env script (`~/.config/plasma-workspace/env/unity-ambiance.sh`) is session-aware: on **Wayland** it drops conflicting X11 `appmenu-gtk-module` entries and enables `appmenu-gtk-module-wayland` + `UBUNTU_MENUPROXY=1`; on **X11** (`XDG_SESSION_TYPE=x11`) it drops `appmenu-gtk-module-wayland` and preserves/enables X11 `appmenu-gtk-module`.
 
 ---
 
@@ -258,6 +274,13 @@ Every install, apply, and layout operation writes a timestamped backup with `man
 ```
 
 `--uninstall` removes only project-owned files, restores pre-existing user files and KDE/GTK/top-bar/workspace config keys to their pre-install values, removes project-owned system Qt6 `.so` files (never touching system Material Decoration or Breeze), and preserves `kde-backups/` and any legacy `~/.local/share/plasma/desktoptheme/UnityAmbiance` theme.
+
+### Restarting Plasma Shell Safely
+If you want to reload Plasma Shell after changing panels or plugins without logging out, use the included helper (supports both systemd user sessions and non-systemd distros such as Gentoo OpenRC, Void, Artix, or Devuan):
+
+```bash
+./scripts/restart-plasma.sh
+```
 
 ---
 

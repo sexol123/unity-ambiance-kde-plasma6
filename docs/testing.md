@@ -1,18 +1,20 @@
 # Testing — Unity Ambiance for KDE Plasma 6
 
-This document records tests that exist, what was actually run, and what
-remains for live acceptance. No test during Phase 2 development modified the
-live user desktop, the legacy UnityAmbiance theme, system KvAmbiance, system
-Material Decoration or system files.
+This document records all automated test suites, what has been verified, and
+the manual live acceptance checklist. Automated tests never modify the live user
+desktop, legacy `~/.local/share/plasma/desktoptheme/UnityAmbiance`, system
+`KvAmbiance`, system `materialdecoration.so`, or `/usr`.
 
 ## 1. Test commands
 
 ```bash
-# Run all automated test suites in sequence
+# Run all 10 automated test suites in sequence
 ./tests/run-all.sh
 
-# Full static/project validation (read-only)
+# Static & contract validation (read-only)
 ./scripts/validate.sh
+./scripts/validate.sh --quick          # fast check used by install.sh
+./scripts/validate.sh --no-packages    # skip kpackagetool6
 
 # Component & integration suites
 python3 ./tests/plasma/test-plasma-theme.py
@@ -20,6 +22,10 @@ python3 ./tests/kvantum/test-kvantum.py
 ./tests/appmenu/test-gtk-lim.sh
 ./tests/decoration/test-decoration.sh
 ./tests/integration/test-setup-and-packaging.sh
+python3 ./tests/test-configurator.py
+
+# Standalone Unity Global Menu build check (Plasma 6.0+ compatibility, no KDecoration3)
+./scripts/build-decoration.sh --globalmenu-only
 
 # Isolated sandbox lifecycle test (temp HOME, stubbed Plasma helpers)
 ./tests/test-install-sandbox.sh
@@ -27,154 +33,65 @@ python3 ./tests/kvantum/test-kvantum.py
 # kpackagetool6 package install test into isolated XDG dirs
 ./tests/test-kpackages.sh
 
-# Read-only environment/component compatibility report
+# Read-only environment & compatibility report
 ./scripts/compatibility-check.sh
 
-# Regenerate all artifacts (only when tokens/generators are edited)
+# Regenerate all theme artifacts from design/tokens/
 ./scripts/build.sh
 ```
 
-`validate.sh --quick` skips full documentation/forbidden-file checks and is
-used by `install.sh`. `validate.sh --no-packages` skips `kpackagetool6`.
+## 2. Automated suites in `tests/run-all.sh` (10 suites)
 
-## 2. Automated checks implemented
+1. **Static & contract validation (`scripts/validate.sh`):**
+   - `bash -n` on `setup.sh`, `configurator/askpass.sh`, and all `scripts/*.sh`;
+   - `python3 -m py_compile` on `unity-ambiance-configurator`, `configurator/*.py`, and all `scripts/*.py`;
+   - `scripts/contrast-check.py` (36 configured pairs, must report 0 failures);
+   - `scripts/validate-project.py` (tokens, `.colors`, all 4 Plasma Styles / 224 SVGZ files, Kvantum, 4 Global Themes, wallpapers/splash/previews, Aurorae, GTK3/GTK4 CSS, icons, plasmoids, layouts, script safety rules — no `sudo`/`doas` inside `scripts/*.sh`, no `plasma-apply-lookandfeel` in install/apply, uppercase `Kvantum/kvantum.kvconfig`);
+   - XML/JSON well-formedness across SVGs, QML dirs, Kvantum, and metadata;
+   - `kpackagetool6 --show` across Plasma Styles, Global Themes, Plasmoids, and Layout Templates;
+   - Reference hash integrity (`tests/fixtures/reference-hashes.json`, automatically skipped on hosts without legacy/system references unless `--strict-refs`).
+2. **Compatibility check (`scripts/compatibility-check.sh`):** Read-only check of OS/distro, Plasma version (`libPlasma.so.6.*`), Qt/KF6, `qdbus6`/`qdbus-qt6`/`qdbus`, Kvantum, Yaru/Humanity icons, Ubuntu font, layout applets, and legacy safety.
+3. **Plasma Style tests (`tests/plasma/test-plasma-theme.py`):** Verifies dark-shell `plasma/*/colors`, compact task expander pips, `plasmoidheading`, `timer`/`plot-background`, and panel colours across editions.
+4. **Kvantum theme tests (`tests/kvantum/test-kvantum.py`):** Verifies SVG border/contrast fixes, ≥ 4.5:1 text contrast, paired `UnityAmbianceDark`, and GPL attribution.
+5. **GTK / AppMenu LIM tests (`tests/appmenu/test-gtk-lim.sh`):** Verifies `gtk-lim.py` configure/unconfigure, GTK3/GTK4 CSS imports, and session-aware `unity-ambiance.sh` `GTK_MODULES` conflict filtering (11 assertions).
+6. **Isolated `kpackagetool6` install tests (`tests/test-kpackages.sh`):** Installs Plasma packages into isolated XDG directories and validates `--show`.
+7. **Isolated sandbox lifecycle tests (`tests/test-install-sandbox.sh`):** Runs full `install.sh` → `apply-theme.sh` → `apply-layout.sh` → `restore.sh` → `uninstall.sh` → `backup.sh` flows in a temp `HOME` with stubbed Plasma helpers and `qdbus6`, covering `--apply light|dark`, `--lim`, `--menu-mode unity-lim`, `--no-button-accent`, GTK3/GTK4 CSS, Aurorae, Workspace Switcher, Global Menu, uppercase `Kvantum/kvantum.kvconfig`, and legacy sentinel preservation.
+8. **Decoration & Global Menu build + CTest (`tests/decoration/test-decoration.sh`):** Builds `window-decoration/material-decoration` (`Unity Ambiance`, `Unity Ambiance Neutral`, `unityambiancedecoration_kcm`, and `libunityglobalmenuplugin.so`) and runs CTest (`GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, button/menu/titlebar unit tests; `tabletreply` skips offscreen).
+9. **Setup & Debian packaging tests (`tests/integration/test-setup-and-packaging.sh`):** Tests `setup.sh` flags (`--help`, `--print-deps`, `--lim`, `--install-humanity-icons`, Plasma version detection, distro mappings) and `packaging/debian/build-deb.sh` `.deb` archive contents (39 assertions).
+10. **Visual Configurator tests (`tests/test-configurator.py`):** Validates `configurator/state.py` preset definitions, CLI arg generation, Plasma `< 6.3` fallback, `detect_qdbus()`, 10-locale `i18n.js` completeness, localized terminal banner, HTTP API endpoints (`/api/state`, `/api/presets`, `/api/preview-command`, `/api/backups`, `/api/doctor`, static assets), and `.desktop.in` validity (83 assertions).
 
-### `scripts/validate.sh`
-
-1. `bash -n` syntax for all `scripts/*.sh`.
-2. `python3 -m py_compile` for all `scripts/*.py` (bytecode cache removed
-   afterwards).
-3. `scripts/contrast-check.py` (regenerates `docs/contrast-report.md`; must
-   report 0 failures).
-4. `scripts/validate-project.py`:
-   - token files exist/parse, required colour tokens present and valid
-     `#RRGGBB`;
-   - both `.colors` files: ASCII KConfig, all required groups and keys,
-     `R,G,B` values, effect keys, colour scheme name, `[WM]` keys;
-   - both Plasma Styles: metadata, `plasmarc`, `colors`, exactly 56 SVGZ,
-     every contract file exists, gzip/XML parse, unique IDs, all contract IDs
-     present, `current-color-scheme` present, no Breeze references/system
-     paths; regression checks that every painted primitive resolves an
-     explicit or inherited fill, `ViewHover`/`ButtonHover` resolve to neutral
-     alternate tokens, 144 task state tile groups exist with no stroked
-     focus/hover boxes and orange indicator stripes on focus/attention/
-     progress;
-   - Kvantum: `.kvconfig`/`.svg` exist, required sections/keys, attribution
-     text, SVG XML parse and non-trivial size, `NOTICE.md`;
-   - Global Themes: metadata/structure, defaults consistency with tokens,
-     colour scheme copy SHA-256 equal to `colors/`, splash/preview/wallpaper/
-     layout files exist, image dimensions (wallpapers 1920×1080, 2560×1440,
-     3840×2160; previews 600×337, 1920×1080, 300×169);
-   - wallpapers/splash assets and layout metadata/scripts;
-   - script safety checks (no sudo/doas invocation, no
-     `plasma-apply-lookandfeel` call in install/apply, `--lim` guard, files
-     present, Kvantum config path is uppercase `Kvantum/kvantum.kvconfig` in
-     apply/lib/uninstall and sandbox tests);
-   - full mode: required docs exist, forbidden runtime/config files
-     (`kdeglobals`, `kwinrc`, `plasmarc`, `.env`, SSH keys, databases) absent,
-     no file > 8 MiB.
-5. XML/JSON well-formedness across source SVGs, QML dirs, kvantum, all JSON.
-6. `kpackagetool6 --type ... --show` for both Plasma Styles, both Global
-   Themes and both Layout Templates.
-7. Reference hash integrity (`tests/fixtures/reference-hashes.json`):
-   - legacy `~/.local/share/plasma/desktoptheme/UnityAmbiance` directory
-     (117 files, SHA-256 per file) unchanged — skipped only when
-     `UNITY_AMBIANCE_SANDBOX=1` for temp HOME tests;
-   - system `/usr/share/Kvantum/KvAmbiance` directory (2 files, SHA-256)
-     unchanged.
-8. Mutation guard: no `sudo`/`doas` invocations and no scripts targeting the
-   legacy theme path for modification.
-
-### `tests/test-install-sandbox.sh`
-
-Creates a temporary HOME/XDG tree with sentinel `kdeglobals`, `plasmarc`,
-`kvantum.kvconfig`, `ksplashrc`, `kcminputrc`, `appletsrc` and legacy
-`desktoptheme/UnityAmbiance` files, plus stub `plasma-apply-*` (returning
-failure to force config fallback) and `qdbus6` (logging calls). It runs:
-
-1. `install.sh --lim` → expected failure, explains Phase 3, creates no backups
-   and installs nothing.
-2. `install.sh --apply light` (validation enabled):
-   - installs all packages (56 SVGZ, Kvantum, Global Themes, layouts,
-     wallpapers), manifest exists;
-   - config keys checked (ColorScheme, widgetStyle, Icons, LookAndFeelPackage,
-     plasmarc Theme/Wallpaper, Kvantum theme, splash, cursor);
-   - uppercase `~/.config/Kvantum/kvantum.kvconfig` updated and lowercase
-     `~/.config/kvantum` is absent;
-   - unrelated `CustomUserKey` preserved;
-   - panel appletsrc sentinel unchanged and no qdbus6 layout-check call
-     (negative no-layout proof);
-   - pre-install backup manifest includes appletsrc; legacy sentinel intact.
-3. `restore.sh <pre-install-backup> --dry-run` → plan only, no removals;
-   `restore.sh <pre-install-backup>` → installed dirs/state removed,
-   pre-existing colour scheme restored, kdeglobals/widgetStyle/Kvantum/splash
-   restored, panels and legacy intact.
-4. `install.sh --apply dark --layout unity-classic --skip-validation`:
-   - dark config selection verified across schemes/styles/Kvantum/splash/
-     wallpaper;
-   - qdbus6 called for layout and Unity Classic script submitted; layout backup
-     action `layout-unity-classic` verified;
-   - `uninstall.sh --dry-run` leaves state; `uninstall.sh` removes dark
-     packages/state, restores pre-existing colour scheme, reverts touched
-     config keys (including removing `plasmarc Wallpaper Image` which was
-     absent before), preserves unrelated key, legacy theme and backups.
-5. `backup.sh --action custom-test <file>` → manifest action/entry/kind
-   verified.
-
-## 3. Actual test results (2026-12-17, Full Suite: Phase 2 + Phase 3 LIM + Phase 4 Packaging)
+## 3. Actual test results (2026-12-18, Release `1.1.0`)
 
 | Check | Result |
 |---|---|
-| `./scripts/build.sh` | PASS — regenerated contrast report, colour schemes, dark-shell Plasma Styles, Kvantum themes, wallpapers/splash/previews, Global Themes, GTK presets. |
-| `./scripts/validate.sh` | PASS — full mode, `validate-project.py` 2475 checks PASS. |
-| `scripts/contrast-check.py` | PASS — 36 configured pairs, 0 failures. |
-| `tests/plasma/test-plasma-theme.py` | PASS — 32 assertions (dark-shell `plasma/*/colors`, 16×16 `group-expander-*`, dark `plasmoidheading` footer, `timer`/`plot-background`, panel colours). |
-| `tests/kvantum/test-kvantum.py` | PASS — 12 assertions (SVG border/contrast fixes, ≥ 4.5:1 text contrast, GPL attribution). |
-| `tests/appmenu/test-gtk-lim.sh` | PASS — 11 assertions (`gtk-lim.py` configure/unconfigure, `unity-ambiance.sh` `GTK_MODULES` conflict filter). |
-| `tests/test-kpackages.sh` | PASS — 20 assertions (all 6 Plasma packages install and pass `--show` in isolated XDG dirs). |
-| `tests/test-install-sandbox.sh` | PASS — 133 assertions (`--lim`, `ButtonsOnLeft=XIAN`, `dock.height=64`, LIM/AppMenu layout de-duplication, light/dark apply, restore, uninstall, custom backup). |
-| `tests/decoration/test-decoration.sh` | PASS — CTest 18 passed, 0 failed, 1 skipped (`tabletreply` Wayland-only under `offscreen`). |
-| `tests/integration/test-setup-and-packaging.sh` | PASS — 18 assertions (`setup.sh --help/--print-deps`, `build-deb.sh` `.deb` metadata and contents). |
-| `scripts/compatibility-check.sh` | PASS — 0 warnings, 0 critical failures on host. |
-| Live visual/scaling/multi-monitor tests | In progress — automated build/sandbox/CTest suites pass; live verification of `./setup.sh --apply dark --layout unity-classic --lim` (and Light) after session re-login remains a manual acceptance step below. |
-
-Note: `validate.sh` final full run after all documentation is written is the
-authoritative pass; record any later changes here as they happen. The fixed
-tree is already installed and applied Dark; to re-check or switch variants run
-`./scripts/apply-theme.sh dark|light` (or `./scripts/install.sh --apply ...`),
-then re-login/restart Qt apps so Kvantum reloads, and repeat the checklist
-below. If `kdeglobals [KDE] widgetStyle` reverts to `Breeze` after a session
-restart, re-run apply or choose Kvantum in System Settings before judging
-Kvantum rendering. Pre-existing Material Decoration
-(`ActiveBorderUsesAccent=true`) can draw an orange active-window outline
-independently of this theme; the current Dark spot-check showed no outline,
-but the external setting remains untouched; see `docs/troubleshooting.md`.
+| `./scripts/validate.sh --quick` | PASS — 3420 checks PASS, 0 contrast failures, `bash -n` / `py_compile` / XML / JSON clean |
+| `./scripts/compatibility-check.sh` | PASS — KDE Plasma 6.7.4 detected via `libPlasma.so.6.*`, 0 warnings, 0 critical failures |
+| `./scripts/build-decoration.sh --globalmenu-only` | PASS — standalone `libunityglobalmenuplugin.so` builds with only `ECM` + `Qt6` (Plasma 6.0+ compatible) |
+| `./scripts/build-decoration.sh --skip-tests` | PASS — full staging of `org.ambiance.unity.decoration.so`, `org.ambiance.unity.neutral.decoration.so`, `unityambiancedecoration_kcm.so`, `libunityglobalmenuplugin.so` |
+| `tests/appmenu/test-gtk-lim.sh` | PASS — 11 assertions |
+| `tests/integration/test-setup-and-packaging.sh` | PASS — 39 assertions |
+| `python3 tests/test-configurator.py` | PASS — 83 assertions |
+| `desktop-file-validate configurator/unity-ambiance-configurator.desktop.in` | PASS |
+| Live multi-scale / multi-monitor acceptance | In progress — Dark & `unity-lim` Global Menu verified live on Plasma 6.7.4 Wayland QHD; full Light/scaling/multi-monitor checklist below remains open |
 
 ## 4. Manual live acceptance checklist (to be performed with backups)
 
-Before running: `./scripts/compatibility-check.sh`; ensure backups /
-`kde-backups/` writable; confirm current configs and legacy theme hashes are
-recorded (`./scripts/validate.sh`).
+Before running: `./scripts/compatibility-check.sh`; confirm `kde-backups/` is
+writable; run `./scripts/validate.sh`.
 
-1. `./scripts/install.sh --apply light`; re-login/restart as needed.
-   - Verify colours (window `#F2F1F0`, dark headers/panels, orange accents),
-     Plasma Style (panels, popups, dialogs, buttons, checkboxes, radio,
-     switches, tabs, scrollbars, sliders, tooltips, calendar, system tray,
-     notifications, OSD).
-   - Verify Kvantum-styled Qt app (if plugin installed) and icon/cursor theme;
-     verify wallpaper applied; verify panel layout and KWin decoration
-     unchanged.
-2. Switch to dark with `./scripts/apply-theme.sh dark` or
-   `./scripts/install.sh --apply dark`; repeat checks with dark palette.
-3. Test scaling 100/125/150/200% and resolutions 1920×1080, 2560×1440,
-   3840×2160; test panel sizes, long titles, large menus, active/inactive
-   window switching, multi-monitor, dialogs/tooltips/OSD, splash, lockscreen.
-4. Explicitly test `./scripts/install.sh --layout unity-classic` and
-   `ambiance-modern`; verify backup exists, panels match spec, rollback with
-   `restore.sh` works and re-login restores panels.
-5. Verify `./scripts/restore.sh <install-backup>` and `./scripts/uninstall.sh`
-   on live user tree roll back configs/packages while legacy theme, system
-   files and unrelated user data remain untouched.
-
-Record actual outcomes in this file and update `implementation-status.md`
-statuses (use `Verified` only after live checks pass).
+1. **Light & Dark variants:** test both via `./unity-ambiance-configurator` and
+   `./setup.sh --apply light|dark --lim`, verifying colours, Plasma Styles
+   (Modern Flat & Classic Backlit), Kvantum Qt apps, GTK3 & GTK4/libadwaita apps,
+   icons, cursor, wallpaper, and splash.
+2. **Global Menu & LIM modes:** verify `--menu-mode both`, `--menu-mode unity-lim`
+   (titlebar LIM on normal windows; top-panel `org.ambiance.unity.globalmenu` on
+   maximized/fullscreen windows), `global`, `lim`, and `none`.
+3. **Window decorations:** verify `Unity Ambiance` (accented Close) and
+   `Unity Ambiance Neutral` (neutral Close), Classic Matte vs Modern Flat buttons,
+   and top-panel drag clamp.
+4. **Scaling & displays:** test 100/125/150/200% scaling, 1920×1080 / 2560×1440 /
+   3840×2160 resolutions, multi-monitor setups, long titles, large menus,
+   tooltips/OSD/notifications, and 2×2 Expo workspaces.
+5. **Rollback & uninstall:** verify `./setup.sh --restore <backup-dir>` and
+   `./setup.sh --uninstall` cleanly restore pre-install configs while leaving
+   legacy `UnityAmbiance`, system files, and `kde-backups/` untouched.

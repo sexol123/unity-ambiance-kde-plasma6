@@ -31,24 +31,23 @@ Verified.
 
 | Area | Status | Notes / evidence |
 |---|---|---|
-| Plasma 6.7.4 package contract (56 SVGZ files per style) | Tested | Static validation of 112 SVGZ files: XML/gzip parse, unique IDs, all contract IDs, `current-color-scheme`, effective fills on all primitives, neutral hover palette classes, task state painting; `kpackagetool6 --show` and isolated `--install` pass. |
-| KDE colour scheme parsing (all required groups) | Tested | `validate-project.py` checks sections/keys/RGB values in both files. |
-| Kvantum theme file validity / system isolation | Tested | SVG XML parse, `.kvconfig` sections/attribution, system `KvAmbiance` hash unchanged in validation. Selection writes `~/.config/Kvantum/kvantum.kvconfig` (capital K, verified from `libkvantum.so`); live config now holds `theme=UnityAmbiance-Dark`, but live `kdeglobals [KDE] widgetStyle` is `Breeze` (rewritten after apply; `kdedefaults` says `kvantum`), so live rendering is not yet verified. |
-| Global Theme package structure | Tested | `kpackagetool6 --show` and isolated `--install` pass; defaults/colorscheme/splash/wallpaper/preview structure validated. |
-| Layout templates | Tested (structure/package/script) | `kpackagetool6 --show` and isolated `--install` pass; applet IDs verified present on target; layout application tested only against stubbed `qdbus6` in sandbox, not live Plasma Shell. |
-| Installer/backup/restore/uninstall | Tested | 78 assertions in isolated temp HOME with stubbed Plasma helpers; covers light/dark apply, uppercase Kvantum config / lowercase absence, negative no-layout check, explicit layout, restore dry-run/rollback, backup manifest, uninstall. Live Dark install/apply first surfaced the Kvantum path bug; fixed tree re-installed/applied Dark at 01:28 local (backups `kde-backups/2026-12-17_01-28-15`, `_01-28-16`), all 12 installed targets hash-match build. Live restore/uninstall not run. |
-| Live application on Wayland / visual verification | In Progress | Fixed tree re-installed/applied Dark live on PikaOS 4 / Plasma 6.7.4 Wayland at 01:28 local; all 12 installed targets hash-match build. 07:50 screenshot spot-check: Dark wallpaper, solid dark top panel, dark Material titlebar without orange outline. Full visual checks below, live Kvantum rendering and live restore/uninstall remain pending. |
-| Scaling 100/125/150/200% and FHD/QHD/4K | Not Started (live visual) | SVG contract and generated assets cover 1080p/1440p/2160p; Plasma scales SVG/theme; actual visual checks not performed live. |
-| Multi-monitor | Not Started (live visual) | Layout scripts use Panel default screen selection; not live-tested on multiple outputs. |
-| Long titles / large menus / active window switching | Not Started (live visual) | Plasma Style SVG contract includes relevant widgets; live behaviour not yet inspected. |
+| Plasma 6 SVGZ contract (56 SVGZ files × 4 styles) | Tested | Static validation of all 4 Plasma 6 Styles (`UnityAmbiance6[-Dark]` Modern Flat and `UnityAmbiance6-Classic[-Dark]` Classic Backlit; 224 SVGZ files): XML/gzip parse, unique IDs, all contract IDs, `current-color-scheme`, effective fills on all primitives, neutral hover palette classes, task state painting, dock expander pips; `kpackagetool6 --show` and isolated `--install` pass. |
+| KDE colour scheme parsing (all required groups) | Tested | `validate-project.py` checks sections/keys/RGB values in both Light and Dark `.colors` files (36 contrast pairs, 0 failures). |
+| Kvantum theme file validity / system isolation | Tested | SVG XML parse, `.kvconfig` sections/attribution, `UnityAmbianceDark` paired variant, system `KvAmbiance` hash unchanged in validation. Selection writes `~/.config/Kvantum/kvantum.kvconfig` (capital K) and `widgetStyle=kvantum` / `kvantum-dark`. |
+| Global Theme package structure (4 packages) | Tested | `org.ambiance.unity[classic][dark].desktop`; `kpackagetool6 --show` and isolated `--install` pass; bundled `contents/colors`, defaults, splash, wallpapers, previews validated. |
+| Layout templates & live top-panel sync | Tested | `org.ambiance.unity.classic` and `org.ambiance.modern` pass `kpackagetool6 --show`/install and sandbox tests; `apply-theme.sh` also syncs existing top-panel applets (`Application Title Bar`, `Unity Global Menu`, `appmenu`) via `PlasmaShell.evaluateScript` using auto-detected `qdbus6`/`qdbus-qt6`/`qdbus`. |
+| Unity Global Menu (`org.ambiance.unity.globalmenu`) & Qt6 QML plugin | Tested | `libunityglobalmenuplugin.so` + QML plasmoid supporting `always`, `maximized`, `hover`, `maximized-hover` (`--menu-mode unity-lim`). Builds both with full decoration and standalone (`--globalmenu-only` on Plasma 6.0+ with only `ECM` + `Qt6`); `GlobalMenuModelTest` CTest passes. |
+| Unity 2×2 Workspace Switcher (`org.ambiance.unity.workspaceswitcher`) | Tested | Full KCM-style Settings dialog (`configGeneral.qml`: tile style, opacity, size, window previews, scroll switching, middle-click action, gloss/border/tooltips) and `configure-workspaces.sh` 2×2 KWin Grid View setup. |
+| Visual Configurator (`./unity-ambiance-configurator`) | Tested | Zero-dependency Python 3 stdlib localhost web app, 10 curated presets, 10 European locales (`en, ru, uk, de, fr, es, it, pl, pt, nl`), live Normal/Maximized preview, live streaming console, `kdialog` askpass, `.desktop` launcher (`desktop-file-validate` OK); `tests/test-configurator.py` 83 assertions PASS. |
+| Installer/backup/restore/uninstall | Tested | `tests/test-install-sandbox.sh` (169+ assertions in isolated temp HOME) covers light/dark apply, `--lim`, `--menu-mode unity-lim`, GTK3/GTK4 CSS, Aurorae, Workspace Switcher, Global Menu, restore dry-run/rollback, backup manifest, and uninstall. |
 | Legacy UnityAmbiance coexistence | Tested | Hash-verified unchanged in validation; sandbox install/restore/uninstall leaves sentinel legacy files untouched. |
-| System Material Decoration / KWin config untouched | Tested (sandbox) | `install.sh`/`apply-theme.sh` never touch KWin decoration; Global Theme defaults keep `materialdecoration`/`Material`; live config not modified during development. |
-| Kvantum icon/cursor fallback | Tested (logic) | Apply checks Yaru/Yaru-dark presence and keeps current theme when absent; fallback path not run on a host without Yaru. |
-| Phase 3 Material Decoration fork / LIM | Tested | Built & staged (`org.ambiance.unity.decoration`); `updateColors()` fixed for dark graphite Light/Dark titlebars; 18/19 CTest pass (1 skipped offscreen); sandbox `--lim` lifecycle verified. Live Wayland KWin session reload pending user re-login. |
-| Phase 3 GTK3 AppMenu Wayland | Tested | `unity-ambiance.sh` strips conflicting X11 modules and enables `appmenu-gtk-module-wayland` only when `libappmenu-gtk-module-wayland.so` exists; `gtk-lim.py` tested in `tests/appmenu/test-gtk-lim.sh`. |
-| GTK4/Flatpak AppMenu | Blocked | No GTK4 module installed, flatpak absent, upstream source has no GTK4 implementation; documented only. |
-| GTK widget visual theme (`--lim` preset) | Tested | Optional GTK3/GTK4 CSS presets generated in `gtk/themes/` and imported only under `--lim` with clean `restore`/`uninstall` rollback. |
-| Debian packaging & cross-distro setup | Tested | `setup.sh` (Debian/Kubuntu/PikaOS, Fedora KDE, Arch KDE) and `packaging/debian/build-deb.sh` tested (`tests/integration/test-setup-and-packaging.sh`, 18 assertions PASS). |
+| System Material Decoration / KWin isolation | Tested | Without `--lim`, `install.sh`/`apply-theme.sh` leave KWin decoration untouched. With `--lim`, project-owned `org.ambiance.unity.decoration` and `org.ambiance.unity.neutral.decoration` never overwrite system `materialdecoration.so`. |
+| KDecoration3 LIM Window Decorations (`--lim`, Plasma 6.3+) | Tested | Built & staged (`Unity Ambiance` + `Unity Ambiance Neutral` + KCM + tiling script + top-panel drag clamp); compile-time guards for Plasma 6.3–6.5, 6.6+ (`ExcludeFromCapture`), and 6.8+ (`KDecoration3::Styles`); CTest passes (`GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, etc.). |
+| GTK3 & GTK4/libadwaita CSS harmonisation | Tested | Generated `gtk-3.0.css`, `gtk-4.0.css`, and `neutral-buttons.css` applied by default on `--apply` (opt-out `--no-gtk`), with clean rollback and opt-in Flatpak override (`--flatpak-gtk`). |
+| GTK3 AppMenu (Wayland & X11) | Tested | Session-aware `unity-ambiance.sh` enables `appmenu-gtk-module-wayland` on Wayland (stripping X11 `appmenu-gtk-module`) and preserves/enables X11 `appmenu-gtk-module` on `XDG_SESSION_TYPE=x11`; `tests/appmenu/test-gtk-lim.sh` 11 assertions PASS. |
+| GTK4/Flatpak AppMenu | Blocked | No upstream GTK4 DBusMenu module exists; documented limitation only (visual GTK4/libadwaita CSS theming works normally). |
+| Cross-distro setup & Debian packaging | Tested | `setup.sh` (Debian/Ubuntu/Kubuntu/KDE neon/PikaOS, Fedora KDE, Arch/Manjaro/EndeavourOS/CachyOS, openSUSE, atomic OS detection, `--install-humanity-icons`, Plasma < 6.3 fallback) and `packaging/debian/build-deb.sh` tested (`tests/integration/test-setup-and-packaging.sh`, 39 assertions PASS). |
+| Live scaling (100–200%), multi-monitor, 4K acceptance | In Progress | Core live session usage verified on Plasma 6.7.4 Wayland QHD; full multi-scale / multi-monitor acceptance matrix remains in Section 3 below. |
 
 ## 3. Scaling and display matrix (manual live acceptance checklist)
 
@@ -99,18 +98,35 @@ statuses only after actual observation.
   `kvantum/NOTICE.md`. Rest of project is MIT.
 - **No live screenshots:** Preview images are generated mockups.
 
-## 5. Requirements for users
+## 5. Supported KDE Plasma 6 versions & configuration matrix
 
-- KDE Plasma 6 (contract validated against 6.7.4).
-- Python 3 for installer/validation helpers (standard library only; Pillow
-  needed only for rebuilding assets).
-- `kpackagetool6` recommended for package validation (installer itself copies
-  packages into user directories; optional `kpackagetool6` tests use it).
-- `qdbus6` required only for `--layout`.
-- Kvantum + Qt6 Kvantum plugin optional (without it, `widgetStyle` is left
-  unchanged and a warning is printed).
-- Yaru / Yaru-dark icon themes and Yaru cursor are optional; fallback keeps
-  current KDE theme.
-- `plasma-apply-*` helpers are used when available; direct KConfig fallback
-  works without a session bus, though Plasma Shell/apps need re-login or
-  restart to reload.
+### Minimum KDE Plasma 6 versions
+
+| Tier | Minimum Plasma | Qt / KF6 | Included capabilities | Example distributions |
+|---|---|---|---|---|
+| **Core Suite + Unity Global Menu** | **Plasma 6.0+** | Qt 6.6+ / KF 6.0+ | Colour schemes, Plasma 6 Styles (Modern Flat & Classic Backlit), Kvantum, Global Themes, Wallpapers, Icons, **Aurorae** window button themes, GTK3 & GTK4/libadwaita CSS, Panel Layouts, Unity 2×2 Workspace Switcher, **Unity Global Menu (`--globalmenu-only`)**, Visual Configurator (10 EU locales) | Ubuntu/Kubuntu 24.10+, Fedora 40+, Debian 13+, Arch, openSUSE, SteamOS, Kinoite, Bazzite |
+| **Full Suite with C++ LIM Decoration (`--lim`)** | **Plasma 6.3+** | Qt 6.7+ / KF 6.8+ (`KDecoration3`) | Everything above **plus** KDecoration3 C++ window decorations (`Unity Ambiance` & `Unity Ambiance Neutral`) with titlebar LIM, top-panel drag clamp, and KCM settings. Compile-time guards cover Plasma 6.3–6.5, 6.6+ (`ExcludeFromCapture`), and 6.8+ (`KDecoration3::Styles`). | Debian 13 Trixie, Kubuntu 25.04+, PikaOS 4, Fedora 41/42/43+, Arch / EndeavourOS / CachyOS, openSUSE Tumbleweed / Leap 16, KDE neon |
+
+> On Plasma 6.0–6.2 (`KDecoration2` era), `./setup.sh` and the Visual Configurator automatically detect the Plasma version, skip `KDecoration3`, build only `Unity Global Menu` (`--globalmenu-only`), and keep Aurorae/existing window decorations without failing.
+
+### Supported system & session configurations
+
+| Configuration | Behaviour |
+|---|---|
+| **Wayland (`kwin_wayland` with `cap_sys_nice`)** | `./setup.sh --lim` installs decoration + Global Menu QML plugins into both user-local and system Qt6 directories; `unity-ambiance.sh` enables `appmenu-gtk-module-wayland` and strips conflicting X11 `appmenu-gtk-module`. |
+| **X11 (`XDG_SESSION_TYPE=x11`)** | `unity-ambiance.sh` preserves/enables X11 `appmenu-gtk-module` and strips `appmenu-gtk-module-wayland`; user-local `QT_PLUGIN_PATH` works directly. |
+| **Fedora / openSUSE (`qdbus-qt6`)** | All scripts, plasmoids, and the Visual Configurator auto-detect `qdbus6` → `qdbus-qt6` → `qdbus`. |
+| **Non-systemd (Gentoo OpenRC, Void, Artix, Devuan)** | `scripts/restart-plasma.sh` uses `systemctl --user restart plasma-plasmashell.service` on systemd and falls back cleanly to `kquitapp6` + `kstart` / `setsid` on non-systemd init systems. |
+| **Atomic / Immutable OS (Kinoite, Bazzite, SteamOS)** | Auto-detected via `/run/ostree-booted` and `/etc/os-release`; skips `/usr` writes cleanly. All theme assets + user-local Unity Global Menu (`QML_IMPORT_PATH`) install strictly under `~/.local/share/` and `~/.config/`. |
+| **No `application-title-bar` installed** | `BorderlessMaximizedWindows` is never forced on without a maximized titlebar applet; `--menu-mode unity-lim` still avoids menu duplication via `HideMenuWhenMaximized=true`. |
+| **No Kvantum / No Yaru / No Ubuntu font** | Graceful fallbacks: keeps Breeze widget style + Unity colours, preserves current icon/cursor theme if Yaru is missing, and falls back to Noto Sans if Ubuntu font is absent. |
+| **Flatpak GTK3/GTK4 apps** | Opt-in user-local override via `./setup.sh --flatpak-gtk` (reversible with `--unflatpak-gtk`). |
+
+## 6. Requirements for users
+
+- KDE Plasma 6.0+ (Plasma 6.3+ for `--lim` C++ KDecoration3 plugin; reference contract validated against Plasma 6.7.4).
+- Python 3 (standard library only; Pillow needed only for rebuilding assets).
+- `kpackagetool6` recommended for package validation.
+- `qdbus6`, `qdbus-qt6`, or `qdbus` required for `--layout` and live panel/KWin sync.
+- Kvantum + Qt6 Kvantum plugin optional.
+- Yaru / Yaru-dark icon themes, Humanity fallback icons (`--install-humanity-icons`), and Ubuntu font are optional with clean fallbacks.

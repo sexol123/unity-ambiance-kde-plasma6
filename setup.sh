@@ -22,6 +22,7 @@ Running ./setup.sh with no arguments in an interactive terminal launches the
 guided setup & configuration wizard. In scripts/CI, pass explicit flags.
 
 Main workflows:
+  ./setup.sh --gui                             Launch visual GUI configurator
   ./setup.sh --interactive                     Launch guided interactive wizard
   ./setup.sh --install-deps --apply dark --layout unity-classic --unity-maximized --unity-workspaces --lim
   ./setup.sh --apply dark --menu-mode unity-lim --lim
@@ -33,6 +34,7 @@ Main workflows:
   ./setup.sh --restore [--list | BACKUP_DIR]   Restore a timestamped backup
 
 Setup options:
+  --gui                   Launch the visual Unity Ambiance Configurator app.
   --interactive, -i       Run the interactive install / configure / uninstall wizard.
   --install-deps, --deps  Install required/recommended distro packages via sudo
                           (apt-get / dnf / pacman / zypper) before installing.
@@ -137,6 +139,14 @@ detect_sys_qt_qml_dir() {
 check_not_root() {
   if [[ "$(id -u)" -eq 0 ]]; then
     die "Do not run ./setup.sh as root (via sudo ./setup.sh). Run as your normal user — setup.sh will prompt for sudo only when installing distro packages or system Qt6 plugins."
+  fi
+}
+
+run_sudo() {
+  if [[ ! -t 0 && -n "${SUDO_ASKPASS:-}" ]]; then
+    sudo -A "$@"
+  else
+    sudo "$@"
   fi
 }
 
@@ -262,12 +272,12 @@ install_humanity_icons() {
   case "$fam" in
     debian)
       say "Installing optional humanity-icon-theme via apt-get"
-      sudo apt-get update && sudo apt-get install -y humanity-icon-theme \
+      run_sudo apt-get update && run_sudo apt-get install -y humanity-icon-theme \
         || warn "Could not install humanity-icon-theme from apt repositories."
       ;;
     fedora)
       say "Installing optional humanity-icon-theme via dnf"
-      sudo dnf install -y humanity-icon-theme \
+      run_sudo dnf install -y humanity-icon-theme \
         || warn "humanity-icon-theme is not available in configured dnf repositories."
       ;;
     arch)
@@ -275,7 +285,7 @@ install_humanity_icons() {
       ;;
     opensuse)
       say "Installing optional humanity-icon-theme via zypper"
-      sudo zypper --non-interactive install humanity-icon-theme \
+      run_sudo zypper --non-interactive install humanity-icon-theme \
         || warn "humanity-icon-theme is not available in configured zypper repositories."
       ;;
     *)
@@ -312,9 +322,9 @@ install_deps_for_family() {
         pkgs+=(git meson ninja-build pkg-config libgtk-3-dev libdbusmenu-gtk3-dev)
       fi
       say "Installing Debian/Ubuntu/PikaOS packages via apt-get"
-      sudo apt-get update || die "apt-get update failed (check internet connection or another running apt process)."
-      sudo apt-get install -y "${pkgs[@]}" || die "apt-get install failed. Verify repositories and retry."
-      sudo apt-get install -y yaru-theme-icon fonts-ubuntu 2>/dev/null || warn "Optional packages yaru-theme-icon / fonts-ubuntu unavailable (continuing with fallbacks)."
+      run_sudo apt-get update || die "apt-get update failed (check internet connection or another running apt process)."
+      run_sudo apt-get install -y "${pkgs[@]}" || die "apt-get install failed. Verify repositories and retry."
+      run_sudo apt-get install -y yaru-theme-icon fonts-ubuntu 2>/dev/null || warn "Optional packages yaru-theme-icon / fonts-ubuntu unavailable (continuing with fallbacks)."
       ;;
     fedora)
       local pkgs=(python3 python3-pillow kvantum yaru-icon-theme)
@@ -332,8 +342,8 @@ install_deps_for_family() {
         pkgs+=(git meson ninja-build pkgconf-pkg-config gtk3-devel libdbusmenu-gtk3-devel)
       fi
       say "Installing Fedora KDE packages via dnf"
-      sudo dnf install -y "${pkgs[@]}" || die "dnf install failed."
-      sudo dnf install -y ubuntu-family-fonts 2>/dev/null || warn "Optional ubuntu-family-fonts unavailable (continuing with Noto Sans fallback)."
+      run_sudo dnf install -y "${pkgs[@]}" || die "dnf install failed."
+      run_sudo dnf install -y ubuntu-family-fonts 2>/dev/null || warn "Optional ubuntu-family-fonts unavailable (continuing with Noto Sans fallback)."
       ;;
     arch)
       local pkgs=(python python-pillow kvantum ttf-ubuntu-font-family)
@@ -349,8 +359,8 @@ install_deps_for_family() {
         pkgs+=(git meson ninja pkgconf gtk3 libdbusmenu-gtk3)
       fi
       say "Installing Arch KDE packages via pacman"
-      sudo pacman -S --needed --noconfirm "${pkgs[@]}" || die "pacman install failed (try 'sudo pacman -Sy' first if databases are stale)."
-      sudo pacman -S --needed --noconfirm yaru-icon-theme 2>/dev/null || warn "Optional yaru-icon-theme not in official repos (install from AUR or use included wrapper + Breeze fallback)."
+      run_sudo pacman -S --needed --noconfirm "${pkgs[@]}" || die "pacman install failed (try 'sudo pacman -Sy' first if databases are stale)."
+      run_sudo pacman -S --needed --noconfirm yaru-icon-theme 2>/dev/null || warn "Optional yaru-icon-theme not in official repos (install from AUR or use included wrapper + Breeze fallback)."
       ;;
     opensuse)
       local pkgs=(python3 python3-Pillow kvantum-manager kvantum-qt6)
@@ -368,8 +378,8 @@ install_deps_for_family() {
         pkgs+=(git meson ninja pkg-config gtk3-devel libdbusmenu-gtk3-devel)
       fi
       say "Installing openSUSE KDE packages via zypper"
-      sudo zypper --non-interactive install "${pkgs[@]}" || die "zypper install failed."
-      sudo zypper --non-interactive install ubuntu-fonts yaru-icon-theme 2>/dev/null || warn "Optional ubuntu-fonts / yaru-icon-theme unavailable (continuing with fallbacks)."
+      run_sudo zypper --non-interactive install "${pkgs[@]}" || die "zypper install failed."
+      run_sudo zypper --non-interactive install ubuntu-fonts yaru-icon-theme 2>/dev/null || warn "Optional ubuntu-fonts / yaru-icon-theme unavailable (continuing with fallbacks)."
       ;;
     *)
       die "Unsupported distribution for --install-deps. Run './setup.sh --print-deps --lim' to see required packages."
@@ -421,9 +431,9 @@ uninstall_system_lim_files() {
     return 0
   fi
   say "Removing project-owned Unity Ambiance plugins from system Qt6 directories"
-  sudo rm -f -- "${existing[@]}"
+  run_sudo rm -f -- "${existing[@]}"
   if [[ -n "$sys_qt_qml" && -d "$sys_qt_qml/org/ambiance/unity/globalmenu" ]]; then
-    sudo rmdir -p --ignore-fail-on-non-empty "$sys_qt_qml/org/ambiance/unity/globalmenu" 2>/dev/null || true
+    run_sudo rmdir -p --ignore-fail-on-non-empty "$sys_qt_qml/org/ambiance/unity/globalmenu" 2>/dev/null || true
   fi
   info "System Unity Ambiance plugins removed. System Material decoration was left untouched."
 }
@@ -537,7 +547,7 @@ maybe_build_gtk_appmenu() {
   if git clone --depth 1 https://github.com/guiodic/appmenu-gtk-module-wayland.git "$tmp_src/src" >/dev/null 2>&1 \
      && meson setup "$tmp_src/build" "$tmp_src/src" --prefix=/usr/local >/dev/null 2>&1 \
      && ninja -C "$tmp_src/build" >/dev/null 2>&1; then
-    sudo ninja -C "$tmp_src/build" install || warn "Failed to install appmenu-gtk-module-wayland."
+    run_sudo ninja -C "$tmp_src/build" install || warn "Failed to install appmenu-gtk-module-wayland."
   else
     warn "Could not build optional appmenu-gtk-module-wayland (continuing without GTK3 Wayland AppMenu)."
   fi
@@ -743,6 +753,8 @@ forward_args=()
 while [[ $# -gt 0 ]]; do
   arg="$1"
   case "$arg" in
+    --gui)
+      exec "$PROJECT_ROOT/unity-ambiance-configurator" ;;
     --interactive|-i) interactive=1; shift ;;
     --install-deps|--deps) install_deps=1; shift ;;
     --print-deps) print_deps=1; shift ;;
@@ -869,8 +881,9 @@ if [[ "$configure_only" -eq 1 ]]; then
     [[ "$cur_s" == "UnityAmbiance" ]] && cfg_variant="light" || cfg_variant="dark"
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
-  if command -v qdbus6 >/dev/null 2>&1 && [[ -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
-    timeout 5 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  qdbus_bin="$(command -v qdbus6 2>/dev/null || command -v qdbus-qt6 2>/dev/null || command -v qdbus 2>/dev/null || true)"
+  if [[ -n "$qdbus_bin" && -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
+    timeout 5 "$qdbus_bin" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
   fi
   exit 0
 fi
@@ -897,38 +910,79 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
   kcm_so="$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   gm_qml_so="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
   gm_qmldir="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir"
-  if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" || ! -f "$gm_qml_so" ]]; then
-    "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --skip-tests
-    # Avoid rebuilding a second time inside install.sh.
+
+  # Detect Plasma < 6.3 (no KDecoration3 ABI) without spawning a Qt GUI process.
+  plasma_ver=""
+  plasma_has_kdec3=1
+  for _pf in \
+    /usr/lib/*/libPlasma.so.6.* \
+    /usr/lib64/libPlasma.so.6.* \
+    /usr/lib/libPlasma.so.6.*; do
+    if [[ -f "$_pf" ]]; then
+      plasma_ver="$(basename -- "$_pf" | grep -oE '6\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+      [[ -n "$plasma_ver" ]] && break
+    fi
+  done
+  if [[ -n "$plasma_ver" ]]; then
+    p_maj="${plasma_ver%%.*}"
+    p_min="${plasma_ver#*.}"; p_min="${p_min%%.*}"
+    if [[ "$p_maj" -eq 6 && "$p_min" -lt 3 ]]; then
+      plasma_has_kdec3=0
+    fi
+  fi
+
+  if [[ "$plasma_has_kdec3" -eq 0 ]]; then
+    warn "Detected KDE Plasma $plasma_ver (< 6.3): KDecoration3 LIM decoration requires Plasma 6.3+."
+    info "Building Unity Global Menu QML plugin (--globalmenu-only) and continuing without --lim (Aurorae Unity button themes still apply)."
+    if [[ ! -f "$gm_qml_so" || "$rebuild_decoration" -eq 1 ]]; then
+      "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --globalmenu-only --skip-tests || warn "Could not build Unity Global Menu QML plugin."
+    fi
+    sys_qt_qml="$(detect_sys_qt_qml_dir)"
+    if ! is_atomic_os && [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]] && command -v sudo >/dev/null 2>&1; then
+      say "Installing Unity Global Menu QML plugin into $sys_qt_qml/org/ambiance/unity/globalmenu"
+      run_sudo install -Dm644 "$gm_qml_so" "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+      run_sudo install -Dm644 "$gm_qmldir" "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
+    fi
     filtered_args=()
     for a in "${forward_args[@]}"; do
-      [[ "$a" == "--rebuild-decoration" ]] && continue
+      [[ "$a" == "--lim" || "$a" == "--rebuild-decoration" ]] && continue
       filtered_args+=("$a")
     done
-    forward_args=("${filtered_args[@]}" "--no-build-decoration")
-  fi
-  sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
-  sys_qt_qml="$(detect_sys_qt_qml_dir)"
-  if is_atomic_os; then
-    warn "Atomic OS detected: skipping write to system plugin dir ($sys_qt_plugins); using user-local plugin path only."
-  elif [[ -n "$sys_qt_plugins" ]] && command -v sudo >/dev/null 2>&1; then
-    say "Installing project-owned Unity Ambiance decorations into $sys_qt_plugins (required when kwin_wayland has cap_sys_nice)"
-    sudo install -Dm644 "$plugin_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
-    if [[ -f "$neutral_so" ]]; then
-      sudo install -Dm644 "$neutral_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
-    fi
-    # Clean up obsolete duplicate flat plugin from older versions so System Settings stays clean.
-    if [[ -f "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
-      sudo rm -f -- "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
-    fi
-    sudo install -Dm644 "$kcm_so" "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
-    if [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]]; then
-      say "Installing Unity Global Menu QML plugin into $sys_qt_qml/org/ambiance/unity/globalmenu"
-      sudo install -Dm644 "$gm_qml_so" "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
-      sudo install -Dm644 "$gm_qmldir" "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
-    fi
+    forward_args=("${filtered_args[@]}")
   else
-    warn "Could not install into system Qt6 plugin directory (missing dir or sudo); falling back to user-local plugin path only."
+    if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" || ! -f "$gm_qml_so" ]]; then
+      "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --skip-tests
+      # Avoid rebuilding a second time inside install.sh.
+      filtered_args=()
+      for a in "${forward_args[@]}"; do
+        [[ "$a" == "--rebuild-decoration" ]] && continue
+        filtered_args+=("$a")
+      done
+      forward_args=("${filtered_args[@]}" "--no-build-decoration")
+    fi
+    sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+    sys_qt_qml="$(detect_sys_qt_qml_dir)"
+    if is_atomic_os; then
+      warn "Atomic OS detected: skipping write to system plugin dir ($sys_qt_plugins); using user-local plugin path only."
+    elif [[ -n "$sys_qt_plugins" ]] && command -v sudo >/dev/null 2>&1; then
+      say "Installing project-owned Unity Ambiance decorations into $sys_qt_plugins (required when kwin_wayland has cap_sys_nice)"
+      run_sudo install -Dm644 "$plugin_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+      if [[ -f "$neutral_so" ]]; then
+        run_sudo install -Dm644 "$neutral_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
+      fi
+      # Clean up obsolete duplicate flat plugin from older versions so System Settings stays clean.
+      if [[ -f "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
+        run_sudo rm -f -- "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+      fi
+      run_sudo install -Dm644 "$kcm_so" "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+      if [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]]; then
+        say "Installing Unity Global Menu QML plugin into $sys_qt_qml/org/ambiance/unity/globalmenu"
+        run_sudo install -Dm644 "$gm_qml_so" "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+        run_sudo install -Dm644 "$gm_qmldir" "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
+      fi
+    else
+      warn "Could not install into system Qt6 plugin directory (missing dir or sudo); falling back to user-local plugin path only."
+    fi
   fi
 fi
 

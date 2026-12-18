@@ -1,0 +1,570 @@
+(() => {
+  "use strict";
+
+  const TOKEN = window.__UNITY_TOKEN__ || "";
+  const I18N_BUNDLE = window.__UNITY_I18N__ || { LANGUAGES: [], UI: {}, PRESET_L10N: {}, ACCENT_L10N: {} };
+  const LANGUAGES = I18N_BUNDLE.LANGUAGES || [];
+  const UI_STRINGS = I18N_BUNDLE.UI || {};
+  const PRESET_L10N = I18N_BUNDLE.PRESET_L10N || {};
+  const ACCENT_L10N = I18N_BUNDLE.ACCENT_L10N || {};
+
+  let appState = null;
+  let lang = "en";
+  let previewMaximized = false;
+  let selectedPresetId = "";
+  let activeJobId = null;
+  let activeJobOffset = 0;
+
+  const settings = {
+    variant: "dark",
+    style: "flat",
+    buttonStyle: "modern",
+    noButtonAccent: false,
+    accent: "default",
+    menuMode: "unity-lim",
+    globalMenuVisibility: "maximized",
+    limVisibility: "always",
+    hideLimMaximized: true,
+    layout: "keep",
+    unityMaximized: true,
+    fullTopbarPreset: false,
+    unityWorkspaces: true,
+    lim: true,
+    rebuildDecoration: false,
+    noSystemLim: false,
+    harmonizeGtk: true,
+    installDeps: false,
+    buildGtkAppmenu: false,
+    installHumanity: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key) {
+    return (UI_STRINGS[lang] && UI_STRINGS[lang][key])
+      || (UI_STRINGS.en && UI_STRINGS.en[key])
+      || key;
+  }
+
+  function initLanguageDropdown() {
+    const sel = $("langSelect");
+    if (!sel) return;
+    sel.innerHTML = "";
+    for (const item of LANGUAGES) {
+      const opt = document.createElement("option");
+      opt.value = item.code;
+      opt.textContent = item.label;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener("change", (e) => {
+      lang = e.target.value;
+      try { localStorage.setItem("unityAmbianceLang", lang); } catch (_) {}
+      applyTranslations();
+    });
+  }
+
+  async function api(path, method = "GET", body = null) {
+    const opts = {
+      method,
+      headers: { "X-Unity-Token": TOKEN },
+    };
+    if (body !== null) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch(path, opts);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function accentHex(accentId) {
+    if (!accentId || accentId === "default" || accentId === "orange") return "#e95420";
+    if (accentId.startsWith("#") && accentId.length === 7) return accentId;
+    const found = (appState?.accents || []).find((a) => a.id === accentId);
+    return found ? found.hex : "#e95420";
+  }
+
+  function presetText(p) {
+    if (lang === "ru") return [p.badge_ru, p.name_ru, p.desc_ru];
+    if (lang === "en") return [p.badge_en, p.name_en, p.desc_en];
+    const loc = PRESET_L10N[lang] && PRESET_L10N[lang][p.id];
+    if (loc) return loc;
+    return [p.badge_en, p.name_en, p.desc_en];
+  }
+
+  function accentLabel(a) {
+    if (lang === "ru") return a.name_ru;
+    if (lang === "en") return a.name_en;
+    const loc = ACCENT_L10N[lang] && ACCENT_L10N[lang][a.id];
+    return loc || a.name_en;
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = lang;
+    const sel = $("langSelect");
+    if (sel && sel.value !== lang) sel.value = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    if (appState) {
+      renderBadges();
+      renderPresets();
+      renderAccents();
+      renderStatus();
+      renderBackups();
+      renderPreview();
+    }
+  }
+
+  function renderBadges() {
+    const d = appState.distro || {};
+    $("distroBadge").textContent = d.pretty || "Linux";
+    const ib = $("installBadge");
+    if (appState.installed) {
+      ib.textContent = t("installed");
+      ib.className = "pill pill-ok";
+    } else {
+      ib.textContent = t("notInstalled");
+      ib.className = "pill pill-warn";
+    }
+    $("btnQuickApply").disabled = !appState.installed || Boolean(activeJobId);
+  }
+
+  function renderPresets() {
+    const grid = $("presetsGrid");
+    grid.innerHTML = "";
+    for (const p of appState.presets || []) {
+      const card = document.createElement("div");
+      card.className = "preset-card" + (p.id === selectedPresetId ? " selected" : "");
+      const s = p.settings;
+      const ac = accentHex(s.accent);
+      const closeDot = s.noButtonAccent ? "#67655f" : ac;
+      const bgDot = s.variant === "light" ? "#f1eee8" : "#2f2e2b";
+      const [badge, name, desc] = presetText(p);
+      card.innerHTML = `
+        <div class="preset-top">
+          <div class="preset-dots">
+            <span style="background:${closeDot}"></span>
+            <span style="background:${bgDot}"></span>
+            <span style="background:${ac}"></span>
+          </div>
+          <span class="preset-badge">${badge}</span>
+        </div>
+        <h3>${name}</h3>
+        <p>${desc}</p>
+        <div class="preset-tags">
+          <span class="preset-tag">${s.variant}</span>
+          <span class="preset-tag">${s.style}</span>
+          <span class="preset-tag">${s.menuMode}</span>
+          <span class="preset-tag">${s.noButtonAccent ? "neutral" : s.buttonStyle}</span>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        selectedPresetId = p.id;
+        Object.assign(settings, p.settings);
+        syncFormFromSettings();
+        renderPresets();
+        renderAccents();
+        renderPreview();
+        updateCliPreview();
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function renderAccents() {
+    const box = $("accentSwatches");
+    box.innerHTML = "";
+    for (const a of appState.accents || []) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch-btn" + (settings.accent === a.id ? " active" : "");
+      btn.innerHTML = `<span class="swatch-dot" style="background:${a.hex}"></span><span>${accentLabel(a)}</span>`;
+      btn.addEventListener("click", () => {
+        settings.accent = a.id;
+        selectedPresetId = "";
+        $("optAccentPicker").value = a.hex;
+        $("optCustomAccent").value = a.hex;
+        renderAccents();
+        renderPresets();
+        renderPreview();
+        updateCliPreview();
+      });
+      box.appendChild(btn);
+    }
+    const hex = accentHex(settings.accent);
+    $("optAccentPicker").value = hex;
+    $("optCustomAccent").value = hex;
+  }
+
+  function renderStatus() {
+    const st = appState.status || {};
+    const rows = [
+      [t("stColorScheme"), st.colorScheme, true],
+      [t("stPlasmaTheme"), st.plasmaTheme, true],
+      [t("stKwinDeco"), st.decorationLibrary, st.decorationLibrary?.includes("ambiance")],
+      [t("stLimPlugin"), st.limPluginInstalled ? "OK" : "—", st.limPluginInstalled],
+      [t("stGmPlugin"), st.globalMenuPluginInstalled ? "OK" : "—", st.globalMenuPluginInstalled],
+      [t("stTopMenu"), st.hasUnityGlobalMenu ? "Unity Global Menu" : (st.hasKdeAppmenu ? "KDE AppMenu" : "—"), st.hasUnityGlobalMenu || st.hasKdeAppmenu],
+      [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
+      [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
+      [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
+    ];
+    const grid = $("statusGrid");
+    grid.innerHTML = "";
+    for (const [label, val, isOk] of rows) {
+      const div = document.createElement("div");
+      div.className = "status-item " + (isOk ? "ok" : "warn");
+      div.innerHTML = `<span>${label}</span><strong>${val}</strong>`;
+      grid.appendChild(div);
+    }
+  }
+
+  function renderBackups() {
+    const list = $("backupsList");
+    list.innerHTML = "";
+    const backups = appState.backups || [];
+    if (!backups.length) {
+      list.innerHTML = `<p class="hint">${t("noBackups")}</p>`;
+      return;
+    }
+    for (const b of backups) {
+      const row = document.createElement("div");
+      row.className = "backup-row";
+      row.innerHTML = `
+        <div class="backup-meta">
+          <strong>${b.name}</strong>
+          <span>${b.action} • ${b.entries} ${t("filesLabel")}</span>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-ghost btn-xs" data-act="dry">${t("previewRestore")}</button>
+          <button class="btn btn-secondary btn-xs" data-act="run">${t("restoreNow")}</button>
+        </div>
+      `;
+      row.querySelector('[data-act="dry"]').addEventListener("click", () => {
+        runAction("restore", { backupName: b.name, dryRun: true });
+      });
+      row.querySelector('[data-act="run"]').addEventListener("click", () => {
+        if (confirm(`${t("confirmRestore")} ${b.name}?`)) {
+          runAction("restore", { backupName: b.name, dryRun: false });
+        }
+      });
+      list.appendChild(row);
+    }
+  }
+
+  function makeButtonsHtml() {
+    const clsExtra = settings.buttonStyle === "unity7" ? " unity7" : "";
+    const closeCls = settings.noButtonAccent ? "neutral" : "close";
+    return `
+      <span class="pv-btn-dot ${closeCls}${clsExtra}">×</span>
+      <span class="pv-btn-dot${clsExtra}">−</span>
+      <span class="pv-btn-dot${clsExtra}">□</span>
+    `;
+  }
+
+  function renderPreview() {
+    const hex = accentHex(settings.accent);
+    document.documentElement.style.setProperty("--accent", hex);
+
+    const stage = $("desktopStage");
+    stage.classList.toggle("light-wall", settings.variant === "light");
+    stage.classList.toggle("bottom-layout", settings.layout === "ambiance-modern");
+
+    const dock = $("pvDock");
+    dock.classList.toggle("classic", settings.style === "classic");
+    $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
+
+    const win = $("pvWindow");
+    win.classList.toggle("light", settings.variant === "light");
+    win.classList.toggle("maximized", previewMaximized);
+
+    const isBottom = settings.layout === "ambiance-modern";
+    const borderlessMax = previewMaximized && !isBottom && settings.unityMaximized;
+
+    const btnHtml = makeButtonsHtml();
+    $("pvWinButtons").innerHTML = btnHtml;
+    $("pvTopButtons").innerHTML = btnHtml;
+    $("pvTopButtons").classList.toggle("hidden", !borderlessMax);
+    $("pvWinHeader").classList.toggle("hidden", borderlessMax);
+
+    const hasGlobal = !isBottom && ["both", "unity-lim", "global"].includes(settings.menuMode);
+    const gmVis = settings.globalMenuVisibility;
+    const gmEligible = !["maximized", "maximized-hover"].includes(gmVis) || previewMaximized;
+    const gmHover = ["hover", "maximized-hover"].includes(gmVis);
+    const pvGm = $("pvGlobalMenu");
+    pvGm.classList.toggle("hidden", !(hasGlobal && gmEligible));
+    pvGm.classList.toggle("hover-faded", gmHover);
+
+    const hasLim = ["both", "unity-lim", "lim"].includes(settings.menuMode);
+    const limHiddenNow = borderlessMax || (previewMaximized && settings.hideLimMaximized);
+    const limHover = ["hover", "active-hover"].includes(settings.limVisibility);
+    const pvLim = $("pvLimMenu");
+    pvLim.classList.toggle("hidden", !(hasLim && !limHiddenNow));
+    pvLim.classList.toggle("hover-faded", limHover);
+    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover);
+
+    $("pvInWindowMenu").classList.toggle("visible", settings.menuMode === "none");
+
+    $("prevNormal").classList.toggle("active", !previewMaximized);
+    $("prevMaximized").classList.toggle("active", previewMaximized);
+
+    const cap = `${settings.variant.toUpperCase()} • ${settings.style} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
+    $("previewCaption").textContent = cap;
+  }
+
+  function syncFormFromSettings() {
+    document.querySelectorAll('input[name="variant"]').forEach((i) => { i.checked = i.value === settings.variant; });
+    document.querySelectorAll('input[name="style"]').forEach((i) => { i.checked = i.value === settings.style; });
+    document.querySelectorAll('input[name="buttonStyle"]').forEach((i) => { i.checked = i.value === settings.buttonStyle; });
+    document.querySelectorAll('input[name="menuMode"]').forEach((i) => { i.checked = i.value === settings.menuMode; });
+    document.querySelectorAll('input[name="layout"]').forEach((i) => { i.checked = i.value === settings.layout; });
+
+    $("optNoButtonAccent").checked = Boolean(settings.noButtonAccent);
+    $("optGlobalMenuVis").value = settings.globalMenuVisibility;
+    $("optLimVis").value = settings.limVisibility;
+    $("optHideLimMax").checked = Boolean(settings.hideLimMaximized);
+    $("optFullTopbarPreset").checked = Boolean(settings.fullTopbarPreset);
+    $("optUnityMaximized").checked = Boolean(settings.unityMaximized);
+    $("optUnityWorkspaces").checked = Boolean(settings.unityWorkspaces);
+    $("optLim").checked = Boolean(settings.lim);
+    $("optRebuildDeco").checked = Boolean(settings.rebuildDecoration);
+    $("optNoSystemLim").checked = Boolean(settings.noSystemLim);
+    $("optHarmonizeGtk").checked = Boolean(settings.harmonizeGtk);
+    $("optInstallDeps").checked = Boolean(settings.installDeps);
+    $("optBuildGtkAppmenu").checked = Boolean(settings.buildGtkAppmenu);
+    $("optInstallHumanity").checked = Boolean(settings.installHumanity);
+
+    updateConditionalCards();
+  }
+
+  function updateConditionalCards() {
+    const hasGlobal = ["both", "unity-lim", "global"].includes(settings.menuMode);
+    const hasLim = ["both", "unity-lim", "lim"].includes(settings.menuMode);
+    $("cardGlobalMenuVis").style.opacity = hasGlobal ? "1" : "0.45";
+    $("optGlobalMenuVis").disabled = !hasGlobal;
+    $("cardLimVis").style.opacity = hasLim ? "1" : "0.45";
+    $("optLimVis").disabled = !hasLim;
+    $("optHideLimMax").disabled = !hasLim;
+  }
+
+  async function updateCliPreview() {
+    try {
+      const data = await api("/api/preview-command", "POST", { action: "install", settings });
+      $("cliPreview").textContent = data.command;
+    } catch (err) {
+      $("cliPreview").textContent = String(err.message || err);
+    }
+  }
+
+  function setBusy(busy) {
+    const ids = [
+      "btnInstallApply", "btnQuickApply", "btnRunDoctor", "btnUninstallDry",
+      "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff", "btnHumanityNow",
+    ];
+    for (const id of ids) {
+      const el = $(id);
+      if (el) el.disabled = busy;
+    }
+    if (!busy && appState) {
+      $("btnQuickApply").disabled = !appState.installed;
+    }
+    $("btnCancelJob").style.display = busy ? "inline-block" : "none";
+  }
+
+  function openConsole() {
+    $("consoleDrawer").classList.remove("collapsed");
+  }
+
+  async function runAction(action, payload = null) {
+    if (activeJobId) return;
+    openConsole();
+    const out = $("consoleOutput");
+    out.textContent = "";
+    const statusEl = $("jobStatus");
+    statusEl.textContent = t("runningMsg");
+    statusEl.className = "job-status running";
+    setBusy(true);
+
+    try {
+      const res = await api("/api/run", "POST", { action, settings: payload || settings });
+      activeJobId = res.jobId;
+      activeJobOffset = 0;
+      pollJob();
+    } catch (err) {
+      out.textContent += `Error: ${err.message}\n`;
+      statusEl.textContent = err.message;
+      statusEl.className = "job-status err";
+      setBusy(false);
+    }
+  }
+
+  async function pollJob() {
+    if (!activeJobId) return;
+    try {
+      const data = await api(`/api/job/${activeJobId}?offset=${activeJobOffset}`);
+      if (data.lines && data.lines.length) {
+        const out = $("consoleOutput");
+        out.textContent += data.lines.join("");
+        out.scrollTop = out.scrollHeight;
+        activeJobOffset = data.offset;
+      }
+      if (data.running) {
+        setTimeout(pollJob, 250);
+      } else {
+        const statusEl = $("jobStatus");
+        if (data.exitCode === 0) {
+          statusEl.textContent = t("doneOk");
+          statusEl.className = "job-status ok";
+        } else {
+          statusEl.textContent = `${t("doneErr")} ${data.exitCode}`;
+          statusEl.className = "job-status err";
+        }
+        activeJobId = null;
+        setBusy(false);
+        if (data.state) {
+          appState = data.state;
+          renderBadges();
+          renderStatus();
+          renderBackups();
+        }
+      }
+    } catch (err) {
+      activeJobId = null;
+      setBusy(false);
+      $("jobStatus").textContent = err.message;
+      $("jobStatus").className = "job-status err";
+    }
+  }
+
+  function wireEvents() {
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    $("prevNormal").addEventListener("click", () => { previewMaximized = false; renderPreview(); });
+    $("prevMaximized").addEventListener("click", () => { previewMaximized = true; renderPreview(); });
+
+    const onChange = () => {
+      selectedPresetId = "";
+      renderPresets();
+      updateConditionalCards();
+      renderPreview();
+      updateCliPreview();
+    };
+
+    document.querySelectorAll('input[name="variant"]').forEach((el) => el.addEventListener("change", (e) => { settings.variant = e.target.value; onChange(); }));
+    document.querySelectorAll('input[name="style"]').forEach((el) => el.addEventListener("change", (e) => { settings.style = e.target.value; onChange(); }));
+    document.querySelectorAll('input[name="buttonStyle"]').forEach((el) => el.addEventListener("change", (e) => { settings.buttonStyle = e.target.value; onChange(); }));
+    document.querySelectorAll('input[name="layout"]').forEach((el) => el.addEventListener("change", (e) => { settings.layout = e.target.value; onChange(); }));
+
+    document.querySelectorAll('input[name="menuMode"]').forEach((el) => el.addEventListener("change", (e) => {
+      settings.menuMode = e.target.value;
+      if (settings.menuMode === "unity-lim") {
+        settings.globalMenuVisibility = "maximized";
+        settings.limVisibility = "always";
+        settings.hideLimMaximized = true;
+        syncFormFromSettings();
+      }
+      onChange();
+    }));
+
+    $("optNoButtonAccent").addEventListener("change", (e) => { settings.noButtonAccent = e.target.checked; onChange(); });
+    $("optGlobalMenuVis").addEventListener("change", (e) => { settings.globalMenuVisibility = e.target.value; onChange(); });
+    $("optLimVis").addEventListener("change", (e) => { settings.limVisibility = e.target.value; onChange(); });
+    $("optHideLimMax").addEventListener("change", (e) => { settings.hideLimMaximized = e.target.checked; onChange(); });
+    $("optFullTopbarPreset").addEventListener("change", (e) => { settings.fullTopbarPreset = e.target.checked; onChange(); });
+    $("optUnityMaximized").addEventListener("change", (e) => { settings.unityMaximized = e.target.checked; onChange(); });
+    $("optUnityWorkspaces").addEventListener("change", (e) => { settings.unityWorkspaces = e.target.checked; onChange(); });
+    $("optLim").addEventListener("change", (e) => { settings.lim = e.target.checked; onChange(); });
+    $("optRebuildDeco").addEventListener("change", (e) => { settings.rebuildDecoration = e.target.checked; onChange(); });
+    $("optNoSystemLim").addEventListener("change", (e) => { settings.noSystemLim = e.target.checked; onChange(); });
+    $("optHarmonizeGtk").addEventListener("change", (e) => { settings.harmonizeGtk = e.target.checked; onChange(); });
+    $("optInstallDeps").addEventListener("change", (e) => { settings.installDeps = e.target.checked; onChange(); });
+    $("optBuildGtkAppmenu").addEventListener("change", (e) => { settings.buildGtkAppmenu = e.target.checked; onChange(); });
+    $("optInstallHumanity").addEventListener("change", (e) => { settings.installHumanity = e.target.checked; onChange(); });
+
+    $("optAccentPicker").addEventListener("input", (e) => {
+      settings.accent = e.target.value.toLowerCase();
+      $("optCustomAccent").value = settings.accent;
+      renderAccents();
+      onChange();
+    });
+
+    $("optCustomAccent").addEventListener("change", (e) => {
+      const v = e.target.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        settings.accent = v.toLowerCase();
+        $("optAccentPicker").value = settings.accent;
+        renderAccents();
+        onChange();
+      }
+    });
+
+    $("btnInstallApply").addEventListener("click", () => {
+      if (settings.layout !== "keep" && !confirm(t("confirmLayout"))) return;
+      runAction("install");
+    });
+    $("btnQuickApply").addEventListener("click", () => runAction("configure"));
+    $("btnRunDoctor").addEventListener("click", () => runAction("doctor", {}));
+    $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
+    $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
+    $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
+    $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
+    $("btnRestartPlasma").addEventListener("click", () => runAction("restart-plasma", {}));
+    $("btnUninstallDry").addEventListener("click", () => runAction("uninstall", { dryRun: true }));
+    $("btnUninstallNow").addEventListener("click", () => {
+      if (confirm(t("confirmUninstall"))) runAction("uninstall", { dryRun: false });
+    });
+
+    $("btnRefreshState").addEventListener("click", () => loadInitialState(false));
+    $("btnToggleConsole").addEventListener("click", () => $("consoleDrawer").classList.toggle("collapsed"));
+    $("btnClearConsole").addEventListener("click", () => { $("consoleOutput").textContent = ""; });
+    $("btnCancelJob").addEventListener("click", async () => {
+      if (activeJobId) await api(`/api/job/${activeJobId}/cancel`, "POST", {});
+    });
+
+    $("btnCopyCli").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("cliPreview").textContent);
+        const btn = $("btnCopyCli");
+        const old = btn.textContent;
+        btn.textContent = t("copied");
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      } catch (_) {}
+    });
+
+    $("btnShutdown").addEventListener("click", async () => {
+      try { await api("/api/shutdown", "POST", {}); } catch (_) {}
+      window.close();
+    });
+  }
+
+  async function loadInitialState(syncSettings = true) {
+    appState = await api("/api/state");
+    if (syncSettings) {
+      let saved = "";
+      try { saved = localStorage.getItem("unityAmbianceLang") || ""; } catch (_) {}
+      lang = (saved && UI_STRINGS[saved]) ? saved : (appState.defaultLang || "en");
+      Object.assign(settings, appState.currentSettings || {});
+      syncFormFromSettings();
+    }
+    applyTranslations();
+    updateCliPreview();
+  }
+
+  initLanguageDropdown();
+  wireEvents();
+  loadInitialState(true).catch((err) => {
+    openConsole();
+    $("consoleOutput").textContent = `Failed to load state: ${err.message}\n`;
+  });
+})();

@@ -109,9 +109,10 @@ fi
 
 script_file="$PROJECT_ROOT/layouts/$layout/apply.js"
 [[ -f "$script_file" ]] || die "Layout script missing: $script_file"
-need_cmd qdbus6
+QDBUS_BIN="$(detect_qdbus || true)"
+[[ -n "$QDBUS_BIN" ]] || die "Required command not found: qdbus6 (or qdbus-qt6 / qdbus)"
 
-if ! timeout 6 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print("unity-ambiance-layout-check")' >/dev/null 2>&1; then
+if ! timeout 6 "$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print("unity-ambiance-layout-check")' >/dev/null 2>&1; then
   die "Cannot reach the Plasma Shell scripting interface (is a Plasma 6 Wayland/X11 session running?). No layout changes were made."
 fi
 
@@ -218,7 +219,7 @@ elif [[ "$unity_workspaces" -eq 1 ]]; then
   info "Unity Workspace Switcher tile enabled on bottom panel (2x2 KWin grid)"
 fi
 
-if ! timeout 20 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script_text" >/dev/null 2>&1; then
+if ! timeout 20 "$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script_text" >/dev/null 2>&1; then
   die "Plasma Shell rejected or failed to evaluate the layout script. Backup: ${backup_dir:-none}"
 fi
 log "Layout '$layout' submitted to Plasma Shell."
