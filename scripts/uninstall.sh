@@ -13,15 +13,16 @@ Usage: uninstall.sh [--dry-run]
 
 Removes the packages installed by install.sh:
   - colour schemes, Plasma Styles, Kvantum themes, Global Themes,
-    layout templates and wallpaper packages belonging to this project
+    layout templates, Aurorae button themes, icon wrappers, GTK presets,
+    and wallpaper packages belonging to this project
   - the project state directory (~/.local/share/unity-ambiance)
 If a managed destination existed before installation, its backup copy is
 restored instead of being deleted.
 
 Does not remove kde-backups/, does not touch the legacy
 ~/.local/share/plasma/desktoptheme/UnityAmbiance, and does not touch system
-directories. KDE configuration keys pointing at the removed theme are restored
-to their pre-install values where available.
+directories. KDE/GTK configuration keys pointing at the removed theme are
+restored to their pre-install values where available.
 EOF
 }
 
@@ -109,9 +110,24 @@ restore_key_if_ours() {
   fi
 }
 
+restore_key_if_changed() {
+  local current_file="$1" backup_file="$2" section="$3" key="$4"
+  [[ -f "$current_file" ]] || return 0
+  local cur_v old_v=""
+  cur_v="$(get_ini "$current_file" "$section" "$key" 2>/dev/null || true)"
+  [[ -n "$backup_file" && -f "$backup_file" ]] && old_v="$(get_ini "$backup_file" "$section" "$key" 2>/dev/null || true)"
+  if [[ "$cur_v" != "$old_v" ]]; then
+    if [[ "$dry_run" -eq 1 ]]; then
+      info "[dry-run] would restore $section/$key in $current_file"
+    elif [[ -n "$old_v" ]]; then
+      set_ini "$current_file" "$section" "$key" "$old_v"
+    else
+      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$current_file" "$section" "$key"
+    fi
+  fi
+}
+
 if [[ -n "$pre_backup" && -d "$pre_backup" ]]; then
-  backup_files_dir="$pre_backup/files"
-  # Find backed-up config files by scanning the backup manifest entries.
   cfg_backup_for() {
     "$PYTHON_BIN" - "$pre_backup/manifest.json" "$1" <<'PY'
 import json, sys
@@ -136,6 +152,7 @@ PY
   b_def_ksplash="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/ksplashrc")"
   b_def_kwin="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kwinrc")"
   b_def_pkg="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/package")"
+
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark
@@ -145,30 +162,22 @@ PY
   restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru
   restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark
   restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
-  # Restore AccentColor if modified after pre-install backup.
-  for _acc_pair in "$XDG_CONFIG_HOME/kdeglobals:$b_kde" "$XDG_CONFIG_HOME/kdedefaults/kdeglobals:$b_def_kde"; do
-    _cur_f="${_acc_pair%%:*}"; _bak_f="${_acc_pair#*:}"
-    if [[ -f "$_cur_f" ]]; then
-      _cur_acc="$(get_ini "$_cur_f" General AccentColor 2>/dev/null || true)"
-      _old_acc=""
-      [[ -n "$_bak_f" && -f "$_bak_f" ]] && _old_acc="$(get_ini "$_bak_f" General AccentColor 2>/dev/null || true)"
-      if [[ "$_cur_acc" != "$_old_acc" ]]; then
-        if [[ "$dry_run" -eq 1 ]]; then
-          info "[dry-run] would restore General/AccentColor in $_cur_f"
-        elif [[ -n "$_old_acc" ]]; then
-          set_ini "$_cur_f" General AccentColor "$_old_acc"
-        else
-          "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$_cur_f" General AccentColor
-        fi
-      fi
-    fi
+
+  # Restore AccentColor and Ubuntu/Noto font keys if modified during apply.
+  restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General AccentColor
+  restore_key_if_changed "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General AccentColor
+  for _fkey in font fixed smallestReadableFont toolBarFont menuFont activeFont taskbarFont; do
+    restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General "$_fkey"
+    restore_key_if_changed "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General "$_fkey"
   done
+
   # Phase 3 LIM keys (only restored when they still point at our plugin).
-  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration
-  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration org.ambiance.unity.neutral.decoration org.ambiance.unity.flat.decoration
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 theme "Unity Ambiance" "Unity Ambiance Neutral" "Unity Ambiance Flat"
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnLeft XIAN XIA
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows BorderlessMaximizedWindows true
+
   # Sync kdedefaults rollback so System Settings Global Theme stays clean after uninstall.
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark
@@ -176,8 +185,9 @@ PY
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" "$b_def_kcminput" Mouse cursorTheme Yaru
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 library org.ambiance.unity.decoration
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 theme "Unity Ambiance"
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 library org.ambiance.unity.decoration org.ambiance.unity.neutral.decoration org.ambiance.unity.flat.decoration
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 theme "Unity Ambiance" "Unity Ambiance Neutral" "Unity Ambiance Flat"
+
   if [[ "$dry_run" -eq 0 && -f "$XDG_CONFIG_HOME/kdedefaults/package" ]]; then
     cur_pkg="$(tr -d '[:space:]' < "$XDG_CONFIG_HOME/kdedefaults/package" 2>/dev/null || true)"
     case "$cur_pkg" in
@@ -190,18 +200,19 @@ PY
         ;;
     esac
   fi
+
   if [[ "$dry_run" -eq 1 ]]; then
-    info "[dry-run] would remove managed GTK --lim CSS import/keys in $XDG_CONFIG_HOME/gtk-{3.0,4.0}"
+    info "[dry-run] would remove managed GTK CSS import/keys in $XDG_CONFIG_HOME/gtk-{3.0,4.0}"
   else
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" unconfigure \
       --config-dir "$XDG_CONFIG_HOME" \
-      --backup-gtk3 "$b_gtk3" --backup-gtk4 "$b_gtk4" || warn "GTK --lim cleanup reported an error"
+      --backup-gtk3 "$b_gtk3" --backup-gtk4 "$b_gtk4" || warn "GTK cleanup reported an error"
   fi
 fi
 
 if [[ -f "$STATE_DIR/topbar-prev.json" ]]; then
   if [[ "$dry_run" -eq 1 ]]; then
-    info "[dry-run] would restore top-panel Application Title Bar configuration from $STATE_DIR/topbar-prev.json"
+    info "[dry-run] would restore top-panel applet configuration from $STATE_DIR/topbar-prev.json"
   else
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" unconfigure \
       --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" \
@@ -221,6 +232,14 @@ if [[ "$dry_run" -eq 0 ]]; then
   if [[ -d "$STATE_DIR" ]]; then
     rm -rf -- "$STATE_DIR"
     info "Removed project state directory: $STATE_DIR"
+  fi
+  if command -v qdbus6 >/dev/null 2>&1 && ! is_sandbox; then
+    timeout 5 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  fi
+  _sys_qt="$(detect_sys_qt_plugin_dir)"
+  if [[ -n "$_sys_qt" ]] && [[ -f "$_sys_qt/org.kde.kdecoration3/org.ambiance.unity.decoration.so" || -f "$_sys_qt/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" || -f "$_sys_qt/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
+    warn "System Qt6 LIM plugin files are still installed in $_sys_qt/org.kde.kdecoration3/."
+    info "Run './setup.sh --uninstall-system-lim' (or './setup.sh --uninstall') to remove them cleanly."
   fi
   log "Uninstall complete. Backups in $BACKUP_ROOT were preserved. Re-login to reload desktop configuration."
 else

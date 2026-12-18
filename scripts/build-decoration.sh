@@ -86,6 +86,7 @@ cmake --install "$build_dir" --prefix "$stage_dir"
 
 for required in \
   "$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" \
+  "$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" \
   "$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so" \
   "$stage_dir/share/kwin/scripts/unity-ambiance-tiling/metadata.json" \
   "$stage_dir/share/applications/unityambiancedecoration_kcm.desktop" \

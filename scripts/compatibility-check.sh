@@ -136,7 +136,7 @@ for max_applet in com.github.antroids.application-title-bar org.kde.windowbutton
 done
 
 say "Layout applets"
-for applet in org.kde.plasma.kickerdash org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.kickoff org.kde.plasma.pager org.kde.plasma.panelspacer org.kde.plasma.showdesktop; do
+for applet in org.kde.plasma.kickerdash org.kde.plasma.icontasks org.kde.plasma.appmenu org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.kickoff org.kde.plasma.pager org.kde.plasma.panelspacer org.kde.plasma.showdesktop; do
   short="${applet##*.}"
   found=0
   [[ -d "/usr/share/plasma/plasmoids/$applet" ]] && found=1

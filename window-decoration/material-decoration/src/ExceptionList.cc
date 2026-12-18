@@ -30,6 +30,8 @@ void copyInternalSettings(const InternalSettingsPtr &src, const InternalSettings
     }
     dst->setTitleAlignment(src->titleAlignment());
     dst->setButtonSize(src->buttonSize());
+    dst->setUnityButtonStyle(src->unityButtonStyle());
+    dst->setCloseButtonUsesAccent(src->closeButtonUsesAccent());
     dst->setActiveOpacity(src->activeOpacity());
     dst->setInactiveOpacity(src->inactiveOpacity());
     dst->setCornerRadius(src->cornerRadius());
@@ -46,6 +48,8 @@ void copyInternalSettings(const InternalSettingsPtr &src, const InternalSettings
     dst->setShowCaptionOnHover(src->showCaptionOnHover());
     dst->setMinWidthForCaption(src->minWidthForCaption());
     dst->setMenuAlwaysShow(src->menuAlwaysShow());
+    dst->setHideMenuWhenMaximized(src->hideMenuWhenMaximized());
+    dst->setMenuActiveWindowOnly(src->menuActiveWindowOnly());
     dst->setSearchEnabled(src->searchEnabled());
     dst->setHamburgerMenu(src->hamburgerMenu());
     dst->setShowDisabledActions(src->showDisabledActions());

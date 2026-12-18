@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Description": "Unity Ambiance Neutral window decoration (no accent color on Close button) with Locally Integrated Menu",
+        "EnabledByDefault": true,
+        "Name": "Unity Ambiance Neutral",
+        "ServiceTypes": [
+            "org.kde.kdecoration3"
+        ]
+    },
+    "X-KDE-ConfigModule": "unityambiancedecoration_kcm",
+    "org.kde.kdecoration3": {
+        "blur": true,
+        "recommendedBorderSize": "None",
+        "styles": [
+            "shadow",
+            "titled"
+        ]
+    }
+}

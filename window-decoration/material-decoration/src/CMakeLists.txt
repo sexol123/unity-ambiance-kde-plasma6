@@ -154,15 +154,15 @@ if(HAVE_WAYLAND_KEYSTATE)
     target_link_libraries(unityambiancedecoration PRIVATE unityambiance_keystate)
 endif()
 
-add_library (unityambiancedecoration_flat MODULE
-    plugin_flat.cc
+add_library (unityambiancedecoration_neutral MODULE
+    plugin_neutral.cc
     $<TARGET_OBJECTS:unityambiancedecoration_common>
 )
-set_target_properties(unityambiancedecoration_flat PROPERTIES AUTOMOC ON OUTPUT_NAME "org.ambiance.unity.flat.decoration")
-target_include_directories(unityambiancedecoration_flat PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
-target_link_libraries (unityambiancedecoration_flat PUBLIC unityambiancedecoration_common)
+set_target_properties(unityambiancedecoration_neutral PROPERTIES AUTOMOC ON OUTPUT_NAME "org.ambiance.unity.neutral.decoration")
+target_include_directories(unityambiancedecoration_neutral PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries (unityambiancedecoration_neutral PUBLIC unityambiancedecoration_common)
 if(HAVE_WAYLAND_KEYSTATE)
-    target_link_libraries(unityambiancedecoration_flat PRIVATE unityambiance_keystate)
+    target_link_libraries(unityambiancedecoration_neutral PRIVATE unityambiance_keystate)
 endif()
 
 # Core library with shared code (e.g., settings)
@@ -185,7 +185,7 @@ target_link_libraries(unityambiancedecoration_core PUBLIC
 set_property(TARGET unityambiancedecoration_core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 include(KDEInstallDirs)
-install(TARGETS unityambiancedecoration unityambiancedecoration_flat
+install(TARGETS unityambiancedecoration unityambiancedecoration_neutral
         DESTINATION ${KDE_INSTALL_PLUGINDIR}/org.kde.kdecoration3)
         
 add_subdirectory(kcm)

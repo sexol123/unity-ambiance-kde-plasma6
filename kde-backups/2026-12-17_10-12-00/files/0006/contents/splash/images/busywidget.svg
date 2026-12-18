@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <!-- Original busy indicator arc. -->
-  <circle cx="32" cy="32" r="25" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6"/>
-  <path d="M 32 7 A 25 25 0 0 1 55.6 20" fill="none" stroke="#dd4814" stroke-width="6" stroke-linecap="round"/>
-  <path d="M 55.6 20 A 25 25 0 0 1 57 32" fill="none" stroke="#f07746" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="5" fill="#dd4814"/>
-</svg>

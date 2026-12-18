@@ -75,17 +75,21 @@ statuses only after actual observation.
   (`#3C3B37` / `#2C2B29`) and Plasma Shell SVGs/`colors` remain dark graphite
   in both Light and Dark variants so panel clocks, KickerDash categories,
   and shell popups always render light text on dark surfaces.
-- **Optional GTK CSS preset (`--lim`):** Standard `--apply` leaves GTK apps
-  on installed Yaru GTK styling; passing `--lim` imports token-derived
-  `gtk-3.0.css` / `gtk-4.0.css` presets from `gtk/themes/` with rollback.
-- **Window decoration (`--lim` vs. without `--lim`):** Without `--lim`,
-  Phase 2 preserves the existing KWin decoration (`materialdecoration`). With
-  `--lim`, the forked `org.ambiance.unity.decoration` is activated with
-  `ButtonsOnLeft=XIAN` and `kdecoration_unityambiancerc` (`CornerRadius=0`,
-  `ActiveBorderUsesAccent=false`).
-- **LIM vs. top-panel Global Menu:** When `--lim` decoration is active in
-  `kwinrc`, `apply-layout.sh unity-classic` omits `org.kde.plasma.appmenu`
-  from the top bar so menus live inside titlebars without duplication.
+- **GTK3 & GTK4/libadwaita CSS harmonisation:** Standard `--apply` installs
+  and imports dedicated, parser-clean `gtk-3.0.css` and `gtk-4.0.css`
+  (libadwaita named colours + circular Unity CSD buttons) with clean rollback
+  (opt-out: `--no-gtk`). Flatpak GTK apps can opt in via `./setup.sh --flatpak-gtk`.
+- **Window decorations (`Unity Ambiance` & `Unity Ambiance Neutral`):** Without
+  `--lim`, the user's current KWin decoration is preserved. With `--lim`, both
+  `org.ambiance.unity.decoration` (accented Close button) and
+  `org.ambiance.unity.neutral.decoration` (neutral no-accent Close button) are
+  installed, with Classic Matte / Modern Flat button style and LIM visibility
+  rules (`HideApplicationMenu`, `HideMenuWhenMaximized`, `MenuActiveWindowOnly`,
+  `MenuAlwaysShow`, `ShowCaptionOnHover`) configurable via CLI or KCM.
+- **Global Menu & LIM pairing (`--menu-mode`):** Supports `both` (Ubuntu Unity
+  hybrid — default), `both --hide-lim-maximized` (smart hybrid), `global`
+  (top-panel Global Menu only), `lim` (titlebar LIM only), and `none` (standard
+  in-window menubars).
 - **Global Theme reset layout:** Our `--apply` never calls
   `plasma-apply-lookandfeel`; if a user manually chooses the Global Theme in
   System Settings and accepts KDE's layout reset prompt, the L&F default

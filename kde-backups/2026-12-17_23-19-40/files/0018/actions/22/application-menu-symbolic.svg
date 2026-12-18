@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
-  <defs>
-    <style type="text/css" id="current-color-scheme">
-      .ColorScheme-Text { color:#333333; }
-    </style>
-  </defs>
-  <g class="ColorScheme-Text" fill="currentColor"><rect x="3" y="5" width="16" height="1.8" rx="0.9"/><rect x="3" y="10.1" width="16" height="1.8" rx="0.9"/><rect x="3" y="15.2" width="16" height="1.8" rx="0.9"/></g>
-</svg>

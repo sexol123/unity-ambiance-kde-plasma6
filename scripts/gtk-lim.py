@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""User-local GTK configuration helpers for the explicit --lim activation path.
+"""User-local GTK3 & GTK4/libadwaita configuration helpers for Unity Ambiance.
 
-This script only edits files inside the user's XDG config directory (or the
-paths explicitly passed to it by the installer). It preserves unrelated
-settings and is never called by ordinary theme installation or --apply.
+Edits only files inside the user's XDG config directory (or explicitly passed
+paths), preserving unrelated settings and supporting exact rollback on
+uninstall/restore.
 """
 from __future__ import annotations
 
@@ -15,10 +15,11 @@ SECTION_RE = re.compile(r"^\[(.+)\]\s*$")
 CONFLICT_MODULES = {"appmenu-gtk-module", "appmenu-gtk3-module"}
 WAYLAND_MODULE = "appmenu-gtk-module-wayland"
 PRESET_MARKER = "/* unity-ambiance --lim GTK preset */"
+NEUTRAL_MARKER = "/* unity-ambiance neutral GTK buttons */"
 
 
-def split_sections(lines: list[str]) -> list[tuple[str, int, int]]:
-    """Return (section, start, end) ranges, end exclusive."""
+def split_sections(lines: list[str]):
+    """Yield (section, start, end) ranges, end exclusive."""
     starts: list[tuple[str, int]] = []
     current = ""
     for i, raw in enumerate(lines):
@@ -130,15 +131,15 @@ def resolve_gtk3_conflict(path: Path) -> tuple[bool, str, str]:
     return False, before, after
 
 
-def set_css_import(css_path: Path, preset_css: Path) -> None:
+def set_css_import(css_path: Path, preset_css: Path, *, neutral_css: Path | None = None) -> None:
     lines = read_text(css_path).splitlines()
     cleaned: list[str] = []
     skip_next_import = False
     for raw in lines:
-        if raw.strip() == PRESET_MARKER:
+        if raw.strip() in (PRESET_MARKER, NEUTRAL_MARKER):
             skip_next_import = True
             continue
-        if skip_next_import and "unity-ambiance" in raw and "@import" in raw:
+        if skip_next_import and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw):
             skip_next_import = False
             continue
         skip_next_import = False
@@ -149,6 +150,9 @@ def set_css_import(css_path: Path, preset_css: Path) -> None:
         cleaned.append("")
     cleaned.append(PRESET_MARKER)
     cleaned.append(f'@import url("{preset_css.resolve().as_uri()}");')
+    if neutral_css is not None and neutral_css.is_file():
+        cleaned.append(NEUTRAL_MARKER)
+        cleaned.append(f'@import url("{neutral_css.resolve().as_uri()}");')
     write_text(css_path, "\n".join(cleaned) + "\n")
 
 
@@ -175,25 +179,42 @@ def cmd_configure(args: argparse.Namespace) -> None:
     config_dir = Path(args.config_dir).expanduser()
     preset_dir = Path(args.preset_dir).expanduser()
     font = args.font or detect_font()
+    prefer_dark = "true" if args.variant == "dark" else "false"
+    neutral_css = (preset_dir / "neutral-buttons.css") if args.neutral_buttons else None
     gtk3 = config_dir / "gtk-3.0"
     gtk4 = config_dir / "gtk-4.0"
 
     settings3 = gtk3 / "settings.ini"
+    set_key_preserving(settings3, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
     set_key_preserving(settings3, "Settings", "gtk-decoration-layout", "close,minimize,maximize:")
     set_key_preserving(settings3, "Settings", "gtk-font-name", font)
-    changed, before, after = resolve_gtk3_conflict(settings3)
-    print(f"gtk-3.0 gtk-modules: {'changed ' + before + ' -> ' + after if changed else (before or 'unchanged')}")
-    set_css_import(gtk3 / "gtk.css", preset_dir / "gtk-3.0.css")
+    if args.icon_theme:
+        set_key_preserving(settings3, "Settings", "gtk-icon-theme-name", args.icon_theme)
+    if args.cursor_theme:
+        set_key_preserving(settings3, "Settings", "gtk-cursor-theme-name", args.cursor_theme)
+    if args.menu_mode == "none":
+        set_key_preserving(settings3, "Settings", "gtk-shell-shows-menubar", "0")
+    elif args.menu_mode in ("both", "global", "lim"):
+        set_key_preserving(settings3, "Settings", "gtk-shell-shows-menubar", "1")
+    if not args.keep_x11_appmenu:
+        changed, before, after = resolve_gtk3_conflict(settings3)
+        print(f"gtk-3.0 gtk-modules: {'changed ' + before + ' -> ' + after if changed else (before or 'unchanged')}")
+    set_css_import(gtk3 / "gtk.css", preset_dir / "gtk-3.0.css", neutral_css=neutral_css)
 
     settings4 = gtk4 / "settings.ini"
+    set_key_preserving(settings4, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
     set_key_preserving(settings4, "Settings", "gtk-decoration-layout", "close,minimize,maximize:")
     set_key_preserving(settings4, "Settings", "gtk-font-name", font)
-    set_css_import(gtk4 / "gtk.css", preset_dir / "gtk-4.0.css")
+    if args.icon_theme:
+        set_key_preserving(settings4, "Settings", "gtk-icon-theme-name", args.icon_theme)
+    if args.cursor_theme:
+        set_key_preserving(settings4, "Settings", "gtk-cursor-theme-name", args.cursor_theme)
+    set_css_import(gtk4 / "gtk.css", preset_dir / "gtk-4.0.css", neutral_css=neutral_css)
     print(f"GTK preset applied for {args.variant}: {preset_dir}")
 
 
 def remove_css_import(css_path: Path) -> bool:
-    """Remove only the managed --lim import block, keeping unrelated CSS."""
+    """Remove only the managed import blocks, keeping unrelated CSS."""
     if not css_path.exists():
         return False
     lines = css_path.read_text(encoding="utf-8").splitlines()
@@ -201,11 +222,11 @@ def remove_css_import(css_path: Path) -> bool:
     removed = False
     skip_next = False
     for raw in lines:
-        if raw.strip() == PRESET_MARKER:
+        if raw.strip() in (PRESET_MARKER, NEUTRAL_MARKER):
             removed = True
             skip_next = True
             continue
-        if skip_next and "@import" in raw and "unity-ambiance" in raw:
+        if skip_next and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw):
             skip_next = False
             continue
         skip_next = False
@@ -235,11 +256,12 @@ def restore_key_if_ours(path: Path, backup: Path | None, key: str, ours: set[str
             return False
         old = None
         if backup and backup.exists():
-            for bsec, bstart, bend in split_sections(backup.read_text(encoding="utf-8").splitlines()):
+            blines = backup.read_text(encoding="utf-8").splitlines()
+            for bsec, bstart, bend in split_sections(blines):
                 if bsec != "Settings":
                     continue
                 for i in range(bstart, bend):
-                    stripped = backup.read_text(encoding="utf-8").splitlines()[i].strip()
+                    stripped = blines[i].strip()
                     if stripped.startswith(key + "="):
                         old = stripped.split("=", 1)[1].strip()
                         break
@@ -262,42 +284,43 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
     remove_css_import(gtk3 / "gtk.css")
     remove_css_import(gtk4 / "gtk.css")
 
-    # For gtk-modules, restore the backup value only if the current value is
-    # exactly our conflict-free filtered result.
     for settings, backup in ((gtk3 / "settings.ini", b3), (gtk4 / "settings.ini", b4)):
         if not settings.exists():
             continue
+        slines = settings.read_text(encoding="utf-8").splitlines()
         current_mods = None
-        for sec, start, end in split_sections(settings.read_text(encoding="utf-8").splitlines()):
+        for sec, start, end in split_sections(slines):
             if sec != "Settings":
                 continue
             for i in range(start, end):
-                stripped = settings.read_text(encoding="utf-8").splitlines()[i].strip()
+                stripped = slines[i].strip()
                 if stripped.startswith("gtk-modules="):
                     current_mods = stripped.split("=", 1)[1].strip()
                     break
             break
-        if current_mods is not None:
-            filtered = ":".join(m for m in current_mods.split(":") if m and m not in CONFLICT_MODULES)
-            ours_mods = {filtered}
-            if backup and backup.exists():
-                old_mods = None
-                for sec, start, end in split_sections(backup.read_text(encoding="utf-8").splitlines()):
-                    if sec != "Settings":
-                        continue
-                    for i in range(start, end):
-                        stripped = backup.read_text(encoding="utf-8").splitlines()[i].strip()
-                        if stripped.startswith("gtk-modules="):
-                            old_mods = stripped.split("=", 1)[1].strip()
-                            break
-                    break
-                if old_mods is not None:
-                    old_filtered = ":".join(m for m in old_mods.split(":") if m and m not in CONFLICT_MODULES)
-                    if old_filtered == current_mods:
-                        set_key_preserving(settings, "Settings", "gtk-modules", old_mods)
+        if current_mods is not None and backup and backup.exists():
+            blines = backup.read_text(encoding="utf-8").splitlines()
+            old_mods = None
+            for sec, start, end in split_sections(blines):
+                if sec != "Settings":
+                    continue
+                for i in range(start, end):
+                    stripped = blines[i].strip()
+                    if stripped.startswith("gtk-modules="):
+                        old_mods = stripped.split("=", 1)[1].strip()
+                        break
+                break
+            if old_mods is not None:
+                old_filtered = ":".join(m for m in old_mods.split(":") if m and m not in CONFLICT_MODULES)
+                if old_filtered == current_mods:
+                    set_key_preserving(settings, "Settings", "gtk-modules", old_mods)
         restore_key_if_ours(settings, backup, "gtk-decoration-layout", {"close,minimize,maximize:"})
         restore_key_if_ours(settings, backup, "gtk-font-name", {"Ubuntu 10", "Noto Sans 10"})
-    print("GTK --lim customisation removed")
+        restore_key_if_ours(settings, backup, "gtk-application-prefer-dark-theme", {"true", "false"})
+        restore_key_if_ours(settings, backup, "gtk-icon-theme-name", {"UnityAmbiance", "UnityAmbiance-Dark", "Yaru", "Yaru-dark"})
+        restore_key_if_ours(settings, backup, "gtk-cursor-theme-name", {"Yaru"})
+        restore_key_if_ours(settings, backup, "gtk-shell-shows-menubar", {"0", "1"})
+    print("GTK customisation removed")
 
 
 def cmd_modules(args: argparse.Namespace) -> None:
@@ -305,11 +328,12 @@ def cmd_modules(args: argparse.Namespace) -> None:
     if not path.exists():
         print("")
         return
-    for sec, start, end in split_sections(path.read_text(encoding="utf-8").splitlines()):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for sec, start, end in split_sections(lines):
         if sec != "Settings":
             continue
         for i in range(start, end):
-            line = path.read_text(encoding="utf-8").splitlines()[i].strip()
+            line = lines[i].strip()
             if line.startswith("gtk-modules="):
                 print(line.split("=", 1)[1])
                 return
@@ -324,15 +348,23 @@ def main() -> None:
     p_cfg.add_argument("--variant", choices=["light", "dark"], required=True)
     p_cfg.add_argument("--preset-dir", required=True)
     p_cfg.add_argument("--font", default="")
+    p_cfg.add_argument("--icon-theme", default="")
+    p_cfg.add_argument("--cursor-theme", default="")
+    p_cfg.add_argument("--menu-mode", default="", choices=["", "both", "global", "lim", "none"])
+    p_cfg.add_argument("--neutral-buttons", action="store_true")
+    p_cfg.add_argument("--keep-x11-appmenu", action="store_true")
     p_cfg.set_defaults(func=cmd_configure)
+
     p_mod = sub.add_parser("modules")
     p_mod.add_argument("settings")
     p_mod.set_defaults(func=cmd_modules)
+
     p_un = sub.add_parser("unconfigure")
     p_un.add_argument("--config-dir", required=True)
     p_un.add_argument("--backup-gtk3", default="")
     p_un.add_argument("--backup-gtk4", default="")
     p_un.set_defaults(func=cmd_unconfigure)
+
     args = ap.parse_args()
     args.func(args)
 

@@ -26,6 +26,9 @@ deps_lim="$("$PROJECT_ROOT/setup.sh" --print-deps --lim)"
 [[ -n "$deps_lim" ]] || fail "setup.sh --print-deps --lim returned empty output"
 pass "setup.sh --print-deps --lim"
 
+"$PROJECT_ROOT/setup.sh" --doctor >/dev/null
+pass "setup.sh --doctor"
+
 "$PROJECT_ROOT/packaging/debian/build-deb.sh" --out-dir "$TMP" >/dev/null
 deb_file="$(find "$TMP" -maxdepth 1 -name 'unity-ambiance-plasma6_*_all.deb' | head -n1)"
 [[ -f "$deb_file" ]] || fail "Debian package was not produced"
@@ -56,6 +59,11 @@ for expected in \
   "usr/share/icons/UnityAmbiance-Dark/index.theme" \
   "usr/share/aurorae/themes/UnityAmbiance/close.svg" \
   "usr/share/aurorae/themes/UnityAmbiance-Modern/close.svg" \
+  "usr/share/aurorae/themes/UnityAmbiance-Neutral/close.svg" \
+  "usr/share/aurorae/themes/UnityAmbiance-Modern-Neutral/close.svg" \
+  "usr/share/unity-ambiance/gtk/UnityAmbiance/gtk-3.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityAmbiance-Dark/gtk-4.0.css" \
+  "usr/share/doc/unity-ambiance-plasma6/application-title-bar.cfg" \
   "usr/share/plasma/look-and-feel/org.ambiance.unitydark.desktop/contents/colors" \
   "usr/share/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
   "usr/share/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" \

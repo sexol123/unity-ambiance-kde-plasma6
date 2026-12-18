@@ -1,9 +1,0 @@
-{
-  "KPlugin": {
-    "Id": "UnityAmbiance-Modern",
-    "Name": "Unity Ambiance Modern",
-    "Description": "Unity Ambiance Modern circular window control buttons for top-panel applets and Aurorae",
-    "License": "MIT",
-    "Version": "1.0.0"
-  }
-}

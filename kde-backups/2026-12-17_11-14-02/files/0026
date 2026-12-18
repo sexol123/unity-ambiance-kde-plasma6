@@ -1,8 +1,0 @@
-[TabBox]
-LayoutName=org.kde.breeze.desktop
-
-[org.kde.kdecoration2]
-BorderSize=None
-NoPlugin=false
-library=materialdecoration
-theme=Material

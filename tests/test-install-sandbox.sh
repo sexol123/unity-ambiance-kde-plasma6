@@ -43,6 +43,7 @@ make_stubs() {
     "$stage/share/applications" "$stage/share/metainfo" \
     "$stage/share/locale/de/LC_MESSAGES"
   printf 'fake decoration plugin\n' >"$stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+  printf 'fake neutral decoration plugin\n' >"$stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   printf 'fake decoration kcm\n' >"$stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   printf '{"KPlugin":{"Name":"Unity Ambiance Tiling"}}\n' >"$stage/share/kwin/scripts/unity-ambiance-tiling/metadata.json"
   printf '// tiling script\n' >"$stage/share/kwin/scripts/unity-ambiance-tiling/contents/code/main.js"
@@ -162,6 +163,7 @@ prepare_home "$H1"
 run_install "$H1" --apply dark --lim --layout unity-classic --skip-validation >"$SANDBOX/log/lim.out" 2>&1 || { cat "$SANDBOX/log/lim.out" >&2; fail "install --apply dark --lim --layout unity-classic failed"; }
 pass "install.sh --apply dark --lim --layout unity-classic exited 0"
 assert_file "$H1/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+assert_file "$H1/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
 assert_file "$H1/.local/share/unity-ambiance/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
 assert_dir "$H1/.local/share/kwin/scripts/unity-ambiance-tiling"
 assert_file "$H1/.local/share/applications/unityambiancedecoration_kcm.desktop"
@@ -190,7 +192,7 @@ assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 ButtonsOnLeft)" "
 assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 BorderSize)" "Normal" "unrelated kwinrc key preserved"
 assert_eq "$(ini_get "$H1/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)" "" "kwinrc right buttons cleared"
 assert_grep "$SANDBOX/log/apply.log" "dock.height = 64" "Unity Classic layout sets dock.height = 64"
-assert_not_grep "$SANDBOX/log/apply.log" "org.kde.plasma.appmenu" "LIM active: top-panel global menu omitted to avoid duplication"
+assert_grep "$SANDBOX/log/apply.log" "org.kde.plasma.appmenu" "Default --menu-mode both retains Ubuntu top-panel Global Menu alongside LIM"
 assert_eq "$(ini_get "$H1/.config/gtk-3.0/settings.ini" Settings gtk-modules)" "colorreload-gtk-module:window-decorations-gtk-module" "GTK3 conflicting appmenu module removed"
 assert_eq "$(ini_get "$H1/.config/gtk-3.0/settings.ini" Settings gtk-decoration-layout)" "close,minimize,maximize:" "GTK3 decoration layout set"
 assert_eq "$(ini_get "$H1/.config/gtk-4.0/settings.ini" Settings gtk-decoration-layout)" "close,minimize,maximize:" "GTK4 decoration layout set"
@@ -435,6 +437,35 @@ assert_eq "$(ini_get "$H5/.config/kdeglobals" General AccentColor)" "" "uninstal
 assert_eq "$(ini_get "$H5/.config/kwinrc" Desktops Rows)" "" "uninstall restores KWin Desktops/Rows"
 assert_eq "$(ini_get "$H5/.config/plasmarc" Theme name)" "default" "uninstall restores plasmarc Theme=default"
 assert_grep "$H5/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "uninstall preserves legacy UnityAmbiance after --style legacy"
+
+echo "== 5b. Neutral buttons & Global Menu / LIM mode combinations =="
+H5M="$SANDBOX/home-modes"
+prepare_home "$H5M"
+: >"$SANDBOX/log/apply.log"
+run_install "$H5M" --apply dark --lim --no-button-accent --menu-mode lim --lim-visibility active-only --hide-lim-maximized --layout unity-classic --skip-validation >"$SANDBOX/log/modes-lim.out" 2>&1 \
+  || { cat "$SANDBOX/log/modes-lim.out" >&2; fail "install --no-button-accent --menu-mode lim failed"; }
+assert_eq "$(ini_get "$H5M/.config/kwinrc" org.kde.kdecoration2 library)" "org.ambiance.unity.neutral.decoration" "--no-button-accent selects neutral decoration plugin"
+assert_eq "$(ini_get "$H5M/.config/kwinrc" org.kde.kdecoration2 theme)" "Unity Ambiance Neutral" "--no-button-accent selects neutral decoration theme"
+assert_eq "$(ini_get "$H5M/.config/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent)" "false" "--no-button-accent sets CloseButtonUsesAccent=false"
+assert_eq "$(ini_get "$H5M/.config/kdecoration_unityambiancerc" Windeco HideApplicationMenu)" "false" "--menu-mode lim keeps LIM enabled"
+assert_eq "$(ini_get "$H5M/.config/kdecoration_unityambiancerc" Windeco HideMenuWhenMaximized)" "true" "--hide-lim-maximized sets HideMenuWhenMaximized=true"
+assert_eq "$(ini_get "$H5M/.config/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly)" "true" "--lim-visibility active-only sets MenuActiveWindowOnly=true"
+assert_eq "$(ini_get "$H5M/.config/kdecoration_unityambiancerc" Windeco MenuAlwaysShow)" "true" "--lim-visibility active-only sets MenuAlwaysShow=true"
+assert_not_grep "$SANDBOX/log/apply.log" "org.kde.plasma.appmenu" "--menu-mode lim omits top-panel Global Menu"
+assert_grep "$H5M/.config/gtk-3.0/gtk.css" "neutral-buttons.css" "--no-button-accent imports neutral GTK3 button override"
+assert_grep "$H5M/.config/gtk-4.0/gtk.css" "neutral-buttons.css" "--no-button-accent imports neutral GTK4 button override"
+
+# Reconfigure to Global Menu only + Light mode (verifying Light/Dark GTK switch too)
+: >"$SANDBOX/log/apply.log"
+run_script "$H5M" apply-theme.sh light --menu-mode global --no-backup >"$SANDBOX/log/modes-global.out" 2>&1 \
+  || { cat "$SANDBOX/log/modes-global.out" >&2; fail "apply-theme.sh light --menu-mode global failed"; }
+assert_eq "$(ini_get "$H5M/.config/kdecoration_unityambiancerc" Windeco HideApplicationMenu)" "true" "--menu-mode global hides titlebar LIM"
+assert_eq "$(ini_get "$H5M/.config/gtk-3.0/settings.ini" Settings gtk-application-prefer-dark-theme)" "false" "apply-theme light switches GTK3 dark preference to false"
+assert_grep "$H5M/.config/gtk-4.0/gtk.css" "UnityAmbiance/gtk-4.0.css" "apply-theme light switches GTK4 preset to Light"
+
+run_script "$H5M" uninstall.sh >"$SANDBOX/log/modes-uninst.out" 2>&1 || fail "uninstall after neutral/modes failed"
+assert_eq "$(ini_get "$H5M/.config/kwinrc" org.kde.kdecoration2 library)" "materialdecoration" "uninstall restores kwinrc library from neutral decoration"
+assert_not_grep "$H5M/.config/gtk-3.0/gtk.css" "neutral-buttons.css" "uninstall removes neutral GTK3 override"
 
 echo "== 6. backup.sh custom paths =="
 H4="$SANDBOX/home-backup"

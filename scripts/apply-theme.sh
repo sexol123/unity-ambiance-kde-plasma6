@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Apply Unity Ambiance Light or Dark colours and visuals WITHOUT touching the
-# Plasma panel layout or the KWin window decoration.
+# Plasma panel layout or changing the KWin window decoration library.
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 # shellcheck source=lib.sh
@@ -18,6 +18,7 @@ Installs nothing. Applies an already-installed variant:
       * legacy        : pre-existing user UnityAmbiance Plasma Style (when installed), paired with Classic design
   - Optional Accent colour (--accent default|orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB)
   - Kvantum theme and widget style (if the Qt6 Kvantum plugin is available)
+  - GTK3 & GTK4/libadwaita CSS preset and settings harmonisation (opt-out: --no-gtk)
   - Ubuntu UI font keys (falling back to Noto Sans when Ubuntu is unavailable)
   - FollowsColorScheme icon wrapper theme (inheriting Yaru) and Yaru cursor theme
   - splash theme and Look-and-Feel package marker
@@ -27,7 +28,16 @@ Options:
   --style flat|classic|legacy       Select Plasma Style / Global Theme design edition (alias: --design)
   --button-style auto|modern|unity7 Window button style: modern (flat Ubuntu Yaru), unity7/classic
                                     (matte Unity 7), or auto (matches --style; default)
+  --no-button-accent                Use Neutral (no accent colour) Close button in decoration,
+                                    top-panel Aurorae theme, and GTK3/GTK4 CSD (alias: --neutral-buttons)
   --accent NAME|#RRGGBB             Apply custom or preset accent colour across KDE, Kvantum and GTK
+  --menu-mode MODE                  Menu configuration: both|global|lim|none
+  --lim-visibility MODE             LIM display mode in titlebars:
+                                    hover|always|always-caption-hover|active-only|active-hover
+  --hide-lim-maximized              Hide titlebar LIM on maximized windows (ideal with top-panel Global Menu)
+  --show-lim-maximized              Allow titlebar LIM on maximized windows
+  --full-topbar-preset              Sync existing Application Title Bar applet with full Unity preset
+  --no-gtk                          Skip GTK3/GTK4 theme & CSS harmonisation
   --no-backup                       Skip creating a config backup
 
 It never calls plasma-apply-lookandfeel, never removes panel applets and never
@@ -39,8 +49,16 @@ variant=""
 style_edition="flat"
 button_style="auto"
 explicit_button_style=""
+no_button_accent=0
+explicit_button_accent=0
 accent_spec=""
+menu_mode=""
+lim_visibility=""
+hide_lim_maximized=""
+full_topbar_preset=0
+no_gtk=0
 no_backup=0
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     light|dark) variant="$1"; shift ;;
@@ -54,11 +72,29 @@ while [[ $# -gt 0 ]]; do
       button_style="$2"; explicit_button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; explicit_button_style="$button_style"; shift ;;
+    --no-button-accent|--neutral-buttons)
+      no_button_accent=1; explicit_button_accent=1; shift ;;
+    --button-accent)
+      no_button_accent=0; explicit_button_accent=1; shift ;;
     --accent)
       [[ $# -ge 2 && "$2" != -* ]] || die "--accent requires a preset name or #RRGGBB"
       accent_spec="$2"; shift 2 ;;
     --accent=*)
       accent_spec="${1#*=}"; shift ;;
+    --menu-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires both, global, lim, or none"
+      menu_mode="$2"; shift 2 ;;
+    --menu-mode=*)
+      menu_mode="${1#*=}"; shift ;;
+    --lim-visibility)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--lim-visibility requires hover, always, always-caption-hover, active-only, or active-hover"
+      lim_visibility="$2"; shift 2 ;;
+    --lim-visibility=*)
+      lim_visibility="${1#*=}"; shift ;;
+    --hide-lim-maximized) hide_lim_maximized="true"; shift ;;
+    --show-lim-maximized) hide_lim_maximized="false"; shift ;;
+    --full-topbar-preset) full_topbar_preset=1; shift ;;
+    --no-gtk) no_gtk=1; shift ;;
     --no-backup) no_backup=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "Unknown argument for apply-theme.sh: $1" ;;
@@ -86,6 +122,20 @@ case "$button_style" in
   *) die "--button-style must be 'auto', 'modern' (or flat), or 'unity7' (or classic)" ;;
 esac
 
+if [[ -n "$menu_mode" ]]; then
+  case "$menu_mode" in
+    both|global|lim|none) ;;
+    *) die "--menu-mode must be both, global, lim, or none (got: $menu_mode)" ;;
+  esac
+fi
+
+if [[ -n "$lim_visibility" ]]; then
+  case "$lim_visibility" in
+    hover|always|always-caption-hover|active-only|active-hover) ;;
+    *) die "--lim-visibility must be hover, always, always-caption-hover, active-only, or active-hover (got: $lim_visibility)" ;;
+  esac
+fi
+
 case "$variant" in
   light)
     scheme="UnityAmbiance"
@@ -94,6 +144,7 @@ case "$variant" in
     wallpaper_id="UnityAmbiance"
     icons="UnityAmbiance"
     fallback_icons="Yaru"
+    gtk_preset_name="UnityAmbiance"
     if [[ "$style_edition" == "flat" ]]; then
       plasma_style="UnityAmbiance6"
       lfe_id="org.ambiance.unity.desktop"
@@ -109,6 +160,7 @@ case "$variant" in
     wallpaper_id="UnityAmbiance-Dark"
     icons="UnityAmbiance-Dark"
     fallback_icons="Yaru-dark"
+    gtk_preset_name="UnityAmbiance-Dark"
     if [[ "$style_edition" == "flat" ]]; then
       plasma_style="UnityAmbiance6-Dark"
       lfe_id="org.ambiance.unitydark.desktop"
@@ -162,9 +214,6 @@ if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
 else
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
   merged=1
-fi
-if [[ "$merged" -eq 1 ]]; then
-  set_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme "$scheme"
 fi
 set_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme "$scheme"
 
@@ -268,7 +317,9 @@ if [[ -n "$chosen_icons" ]]; then
 else
   warn "Icon theme '$icons' is not installed; keeping the current icon theme"
 fi
+chosen_cursor=""
 if [[ -f "/usr/share/icons/Yaru/cursor.theme" || -f "/usr/share/icons/Yaru/index.theme" || -d "$XDG_DATA_HOME/icons/Yaru/cursors" ]]; then
+  chosen_cursor="Yaru"
   set_ini "$XDG_CONFIG_HOME/kcminputrc" Mouse cursorTheme Yaru
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" Mouse cursorTheme Yaru
   if command -v plasma-apply-cursortheme >/dev/null 2>&1; then
@@ -298,29 +349,104 @@ fi
 set_ini "$XDG_CONFIG_HOME/plasmarc" Wallpaper Image "$wallpaper_id"
 
 # Re-assert the Qt style at the end: some Plasma helpers refresh kdeglobals and
-# otherwise restore Breeze/widget defaults after we selected Kvantum. Remove a
-# stray legacy [General] widgetStyle override that would shadow the [KDE] key.
+# otherwise restore Breeze/widget defaults after we selected Kvantum.
 if [[ -f "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" && "$has_kvantum_plugin" -eq 1 ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General widgetStyle 2>/dev/null || true
   set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE widgetStyle "$widget_style"
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" KDE widgetStyle "$widget_style"
 fi
 
-# 6. Window button style (Modern Flat Ubuntu vs Unity 7 Matte) and existing
-#    top-panel Application Title Bar maximized button order/theme sync.
+# 6. Window button style (Modern Flat Ubuntu vs Unity 7 Matte), Close accent,
+#    LIM visibility conditions, and top-panel Application Title Bar / Global Menu sync.
 kdec_unity_style="$([[ "$resolved_button_style" == "modern" ]] && printf 'ButtonModernFlat' || printf 'ButtonUnityClassic')"
-aurorae_btn_theme="$([[ "$resolved_button_style" == "modern" ]] && printf 'UnityAmbiance-Modern' || printf 'UnityAmbiance')"
-if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" || -n "$explicit_button_style" ]]; then
-  set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$kdec_unity_style"
-  info "Window button style: $resolved_button_style ($kdec_unity_style)"
+aurorae_base="$([[ "$resolved_button_style" == "modern" ]] && printf 'UnityAmbiance-Modern' || printf 'UnityAmbiance')"
+aurorae_btn_theme="$aurorae_base"
+if [[ "$no_button_accent" -eq 1 ]]; then
+  aurorae_btn_theme="${aurorae_base}-Neutral"
 fi
-if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] && grep -qF 'plugin=com.github.antroids.application-title-bar' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+
+kdec_rc="$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
+if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" ]]; then
+  if [[ -f "$kdec_rc" || -n "$explicit_button_style" ]]; then
+    set_ini "$kdec_rc" Windeco UnityButtonStyle "$kdec_unity_style"
+    info "Window button style: $resolved_button_style ($kdec_unity_style)"
+  fi
+  if [[ "$explicit_button_accent" -eq 1 ]]; then
+    set_ini "$kdec_rc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
+    info "Close button accent: $([[ "$no_button_accent" -eq 1 ]] && printf 'neutral (no accent)' || printf 'accented')"
+  fi
+  case "$menu_mode" in
+    global|none)
+      set_ini "$kdec_rc" Windeco HideApplicationMenu true
+      ;;
+    both|lim)
+      set_ini "$kdec_rc" Windeco HideApplicationMenu false
+      ;;
+  esac
+  case "$lim_visibility" in
+    hover)
+      set_ini "$kdec_rc" Windeco MenuAlwaysShow false
+      set_ini "$kdec_rc" Windeco ShowCaptionOnHover false
+      set_ini "$kdec_rc" Windeco MenuActiveWindowOnly false
+      ;;
+    always)
+      set_ini "$kdec_rc" Windeco MenuAlwaysShow true
+      set_ini "$kdec_rc" Windeco ShowCaptionOnHover false
+      set_ini "$kdec_rc" Windeco MenuActiveWindowOnly false
+      ;;
+    always-caption-hover)
+      set_ini "$kdec_rc" Windeco MenuAlwaysShow true
+      set_ini "$kdec_rc" Windeco ShowCaptionOnHover true
+      set_ini "$kdec_rc" Windeco MenuActiveWindowOnly false
+      ;;
+    active-only)
+      set_ini "$kdec_rc" Windeco MenuAlwaysShow true
+      set_ini "$kdec_rc" Windeco ShowCaptionOnHover false
+      set_ini "$kdec_rc" Windeco MenuActiveWindowOnly true
+      ;;
+    active-hover)
+      set_ini "$kdec_rc" Windeco MenuAlwaysShow false
+      set_ini "$kdec_rc" Windeco ShowCaptionOnHover false
+      set_ini "$kdec_rc" Windeco MenuActiveWindowOnly true
+      ;;
+  esac
+  if [[ -n "$hide_lim_maximized" ]]; then
+    set_ini "$kdec_rc" Windeco HideMenuWhenMaximized "$hide_lim_maximized"
+  fi
+fi
+
+if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
+   && grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
   mkdir -p "$STATE_DIR"
-  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" configure \
-    --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" \
-    --state-file "$STATE_DIR/topbar-prev.json" \
+  topbar_args=(
+    configure
+    --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
+    --state-file "$STATE_DIR/topbar-prev.json"
     --aurorae-theme "$aurorae_btn_theme"
-  info "Synced top-panel Application Title Bar: maximized buttons order (Close, Minimize, Maximize) + $aurorae_btn_theme SVG buttons"
+  )
+  if [[ "$full_topbar_preset" -eq 1 ]]; then
+    topbar_args+=(--full-preset)
+  fi
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" "${topbar_args[@]}"
+  info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + horizontal Global Menu"
+fi
+
+# 7. GTK3 & GTK4/libadwaita visual harmonisation (always stays in sync with Light/Dark).
+gtk_preset_dir="$STATE_DIR/gtk/$gtk_preset_name"
+if [[ "$no_gtk" -eq 0 && -d "$gtk_preset_dir" ]]; then
+  gtk_args=(
+    configure
+    --config-dir "$XDG_CONFIG_HOME"
+    --variant "$variant"
+    --preset-dir "$gtk_preset_dir"
+    --keep-x11-appmenu
+  )
+  [[ -n "$chosen_icons" ]] && gtk_args+=(--icon-theme "$chosen_icons")
+  [[ -n "$chosen_cursor" ]] && gtk_args+=(--cursor-theme "$chosen_cursor")
+  [[ -n "$menu_mode" ]] && gtk_args+=(--menu-mode "$menu_mode")
+  [[ "$no_button_accent" -eq 1 ]] && gtk_args+=(--neutral-buttons)
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_args[@]}" >/dev/null
+  info "GTK3 & GTK4/libadwaita harmonised ($variant$([[ "$no_button_accent" -eq 1 ]] && printf ', neutral buttons' || true))"
 fi
 
 info "Plasma Style selected: $plasma_style (edition=$style_edition)"

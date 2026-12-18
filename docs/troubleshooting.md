@@ -84,13 +84,66 @@ theme after apply because your config had it selected elsewhere, choose
 `./scripts/apply-theme.sh`. You can keep the old theme installed as a
 fallback; uninstall never removes it.
 
-## `--lim` does not work
+## Window decoration not appearing or reverting on Wayland (`cap_sys_nice`)
 
-LIM, the forked Material Decoration decoration, GTK3 AppMenu Wayland wiring and
-`--lim` activation are Phase 3 work (ADR 0008/0009) and are not part of this
-Phase 2 theme release. `install.sh --lim` exits with status 2 and changes
-nothing. The theme works with the currently installed Material Decoration
-untouched.
+On many distributions (including PikaOS, Debian, Fedora, Arch), `/usr/bin/kwin_wayland`
+has Linux file capability `cap_sys_nice=ep`. This sets `AT_SECURE=1`, causing
+glibc/Qt6 to ignore user-level `QT_PLUGIN_PATH`.
+
+**Solution:** Run `./setup.sh --lim` (without `sudo`; it prompts for `sudo` only
+to install `org.ambiance.unity.decoration.so`, `org.ambiance.unity.neutral.decoration.so`,
+and `unityambiancedecoration_kcm.so` into the system Qt6 plugin directory), then
+log out and back in. Run `./setup.sh --doctor` to verify the exact paths.
+
+## Duplicate "Unity Ambiance" and "Unity Ambiance Flat" decorations
+
+Older builds shipped an extra `org.ambiance.unity.flat.decoration.so` plugin.
+Current versions replace it with **Unity Ambiance Neutral** (`org.ambiance.unity.neutral.decoration.so`,
+accent-free Close button) and expose **Classic Unity 7 (Matte)** vs **Modern Flat (Yaru)**
+directly inside the KCM configuration dialog. Re-running `./setup.sh --lim` (or
+`./setup.sh --uninstall-system-lim`) automatically removes the obsolete flat `.so`.
+
+## GTK3/GTK4 apps don't follow Unity Ambiance or show old colours
+
+1. Run `./setup.sh --doctor` to verify that `~/.config/gtk-3.0/gtk.css` and
+   `~/.config/gtk-4.0/gtk.css` import the active Unity Ambiance preset.
+2. Re-apply with `./setup.sh --configure --apply dark` (or `light`) and restart
+   running GTK apps.
+3. For **Flatpak** GTK apps, run `./setup.sh --flatpak-gtk` so sandboxed apps
+   can read `~/.config/gtk-3.0` and `~/.config/gtk-4.0`.
+4. If GTK3 apps on Wayland fail to export Global Menu / LIM, check
+   `~/.config/gtk-3.0/settings.ini` for `appmenu-gtk-module` (X11-only module
+   that KDE's `kde-gtk-config` sometimes re-adds). Run `./setup.sh --build-gtk-appmenu --lim`
+   and re-login so `appmenu-gtk-module-wayland` is used instead.
+
+## Maximized windows have no Close/Minimize/Maximize buttons
+
+If `BorderlessMaximizedWindows=true` is enabled in `~/.config/kwinrc`, maximized
+windows hide their titlebar and rely on a top-panel applet such as
+**Application Title Bar** (`com.github.antroids.application-title-bar`,
+https://store.kde.org/p/2135509). Either install that applet and run
+`./scripts/apply-layout.sh unity-classic --unity-maximized`, or disable
+borderless maximized windows via:
+
+```bash
+python3 scripts/kde-config-merge.py set ~/.config/kwinrc Windows BorderlessMaximizedWindows false
+qdbus6 org.kde.KWin /KWin reconfigure
+```
+
+## Duplicate menus (both top-panel Global Menu and titlebar LIM visible)
+
+Choose your preferred pairing with `--menu-mode` and `--hide-lim-maximized`:
+
+```bash
+# Smart hybrid: top-panel Global Menu + LIM on unmaximized windows only
+./setup.sh --configure --menu-mode both --hide-lim-maximized
+
+# Top-panel Global Menu only (hide LIM in all titlebars)
+./setup.sh --configure --menu-mode global
+
+# Titlebar LIM only (omit Global Menu from top panel)
+./scripts/apply-layout.sh unity-classic --menu-mode lim
+```
 
 ## Uninstall says install manifest not found
 

@@ -66,10 +66,15 @@ public:
     bool showTilingPopup(const QRectF &anchor, bool fromHover = false);
     bool isTilingPopupVisible() const;
     NavigableMenu *createNavigableMenu(QWidget *parent = nullptr);
-    bool isFlatVariant() const { return m_flatVariant; }
-    // True when window buttons must be drawn flat: always for the "Unity Ambiance Flat"
-    // plugin, otherwise when UnityButtonStyle=ButtonModernFlat is configured.
+    bool isNeutralVariant() const { return m_neutralVariant; }
+    // True when window buttons must be drawn flat (Modern Flat Yaru style).
     bool useFlatButtons() const;
+    // True when the Close button should be filled with the active accent colour.
+    // Always false for the "Unity Ambiance Neutral" plugin.
+    bool useCloseAccent() const;
+    // True when LIM should be suppressed in the titlebar (disabled globally,
+    // hidden on maximized windows, or hidden on inactive windows).
+    bool shouldSuppressAppMenu() const;
     qreal circleButtonDiameter() const;
 
 signals:
@@ -93,7 +98,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
-    bool m_flatVariant = false;
+    bool m_neutralVariant = false;
 
 private:
     std::unique_ptr<TilingPopup> m_tilingPopup;

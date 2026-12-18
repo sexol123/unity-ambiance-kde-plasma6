@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# One-command cross-distro setup wrapper for Unity Ambiance for KDE Plasma 6.
-# Optionally installs distro runtime/build dependencies (Debian/Kubuntu/PikaOS,
-# Fedora KDE, Arch Linux KDE), installs the project-owned LIM decoration plugin
-# into the system Qt6 plugin dir (required on Wayland when kwin_wayland has
-# cap_sys_nice / AT_SECURE=1), and delegates user-local install to install.sh.
+# Universal cross-distro setup, configuration, diagnostics, and safe uninstaller
+# for Unity Ambiance for KDE Plasma 6.
+#
+# Supports:
+#   - Debian / Ubuntu / Kubuntu / KDE neon / PikaOS / Pop!_OS (apt-get)
+#   - Fedora KDE / RHEL-derivatives (dnf)
+#   - Arch Linux / EndeavourOS / CachyOS / Manjaro (pacman)
+#   - openSUSE Tumbleweed / Slowroll / Leap (zypper)
+#   - Detects immutable/atomic systems (ostree / Kinoite / Bazzite / SteamOS)
+#
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
@@ -11,65 +16,59 @@ PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   cat <<'EOF'
-Usage: ./setup.sh [setup options] [install.sh options...]
+Usage: ./setup.sh [command / setup options] [install.sh options...]
 
-Examples:
-  ./setup.sh --install-deps --apply dark --lim
-  ./setup.sh --apply dark --style classic --unity-workspaces --lim
-  ./setup.sh --apply dark --accent blue --lim
-  ./setup.sh --apply dark --layout unity-classic --unity-workspaces --lim
-  ./setup.sh --apply light --layout ambiance-modern
-  ./setup.sh --print-deps --lim
-  ./setup.sh --uninstall-system-lim
+Running ./setup.sh with no arguments in an interactive terminal launches the
+guided setup & configuration wizard. In scripts/CI, pass explicit flags.
+
+Main workflows:
+  ./setup.sh --interactive                     Launch guided interactive wizard
+  ./setup.sh --install-deps --apply dark --layout unity-classic --unity-maximized --unity-workspaces --lim
+  ./setup.sh --apply dark --menu-mode both --lim-visibility hover --hide-lim-maximized --lim
+  ./setup.sh --apply dark --no-button-accent --lim
+  ./setup.sh --configure --apply dark --menu-mode global --accent blue
+  ./setup.sh --doctor                          Diagnose environment, plugins, GTK & menus
+  ./setup.sh --uninstall [--dry-run]           Safe complete uninstall (user + system LIM)
+  ./setup.sh --restore [--list | BACKUP_DIR]   Restore a timestamped backup
 
 Setup options:
-  --install-deps          Install required/recommended distro packages via sudo
-                          (apt-get / dnf / pacman) before running scripts/install.sh.
+  --interactive, -i       Run the interactive install / configure / uninstall wizard.
+  --install-deps, --deps  Install required/recommended distro packages via sudo
+                          (apt-get / dnf / pacman / zypper) before installing.
   --print-deps            Print the dependency install command for this distro and exit.
-  --no-system-lim         With --lim, skip installing the two project-owned .so files
-                          into the system Qt6 plugin directory (note: kwin_wayland with
-                          cap_sys_nice ignores user QT_PLUGIN_PATH).
-  --uninstall-system-lim  Remove only the two project-owned Unity Ambiance .so files
+  --configure             Reconfigure an existing installation (theme, accent, buttons,
+                          menu mode, LIM visibility, GTK) without reinstalling packages.
+  --doctor                Run compatibility & runtime configuration diagnostics and exit.
+  --uninstall             Safely uninstall all user-local files/configs AND remove
+                          project-owned system Qt6 LIM .so files if present.
+  --uninstall-system-lim  Remove only the project-owned Unity Ambiance .so files
                           from the system Qt6 plugin directory and exit.
+  --restore [ARG]         Run scripts/restore.sh (--list or a backup directory).
+  --no-system-lim         With --lim, skip installing .so files into the system Qt6
+                          plugin directory (note: kwin_wayland with cap_sys_nice
+                          ignores user QT_PLUGIN_PATH).
   --build-gtk-appmenu     Best-effort build/install of guiodic/appmenu-gtk-module-wayland
-                          if missing on the host (requires git, meson/ninja, gtk3 dev).
-  -h, --help              Show this help (and install.sh options).
+                          if missing on the host (requires git, meson, ninja, gtk3 dev).
+  --flatpak-gtk           Grant user-local Flatpak apps read-only access to
+                          xdg-config/gtk-3.0 and xdg-config/gtk-4.0 so Flatpak GTK
+                          apps adopt Unity Ambiance styling.
+  --unflatpak-gtk         Revert the user-local Flatpak GTK config override.
+  --dry-run               Preview changes when paired with --uninstall or --restore.
+  --yes, -y               Non-interactive mode (accept defaults without prompting).
+  -h, --help              Show this help (and scripts/install.sh options).
 
-All other flags (--apply, --layout, --lim, --unity-maximized, --rebuild-decoration,
---skip-validation, etc.) are passed to scripts/install.sh.
+All theme/layout/menu/LIM flags (--apply, --style, --button-style,
+--no-button-accent, --accent, --menu-mode, --lim-visibility,
+--hide-lim-maximized, --layout, --lim, --unity-maximized, --unity-workspaces,
+--full-topbar-preset, --no-gtk, --rebuild-decoration, --skip-validation)
+are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
 EOF
 }
 
-install_deps=0
-print_deps=0
-no_system_lim=0
-uninstall_system_lim=0
-build_gtk_appmenu=0
-needs_lim=0
-rebuild_decoration=0
-forward_args=()
-
-for arg in "$@"; do
-  case "$arg" in
-    --install-deps|--deps) install_deps=1 ;;
-    --print-deps) print_deps=1 ;;
-    --no-system-lim) no_system_lim=1 ;;
-    --uninstall-system-lim) uninstall_system_lim=1 ;;
-    --build-gtk-appmenu) build_gtk_appmenu=1 ;;
-    --lim)
-      needs_lim=1
-      forward_args+=("$arg") ;;
-    --rebuild-decoration)
-      rebuild_decoration=1
-      forward_args+=("$arg") ;;
-    -h|--help)
-      usage
-      printf '\n--- scripts/install.sh --help ---\n'
-      "$PROJECT_ROOT/scripts/install.sh" --help
-      exit 0 ;;
-    *) forward_args+=("$arg") ;;
-  esac
-done
+say()  { printf '==> %s\n' "$*" >&2; }
+info() { printf '    %s\n' "$*" >&2; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 detect_distro_family() {
   local id="" id_like=""
@@ -80,11 +79,20 @@ detect_distro_family() {
     id_like="$(. /etc/os-release && printf '%s' "${ID_LIKE:-}" | tr '[:upper:]' '[:lower:]')"
   fi
   case " $id $id_like " in
-    *" debian "*|*" ubuntu "*|*" pika "*) printf 'debian\n' ;;
-    *" fedora "*|*" rhel "*) printf 'fedora\n' ;;
-    *" arch "*|*" manjaro "*|*" endeavouros "*|*" cachyos "*) printf 'arch\n' ;;
+    *" debian "*|*" ubuntu "*|*" pika "*|*" neon "*|*" pop "*|*" linuxmint "*|*" tuxedo "*) printf 'debian\n' ;;
+    *" fedora "*|*" rhel "*|*" nobara "*|*" ultramarine "*) printf 'fedora\n' ;;
+    *" arch "*|*" manjaro "*|*" endeavouros "*|*" cachyos "*|*" garuda "*) printf 'arch\n' ;;
+    *" opensuse "*|*" suse "*|*" opensuse-tumbleweed "*|*" opensuse-leap "*|*" opensuse-slowroll "*) printf 'opensuse\n' ;;
     *) printf 'unknown\n' ;;
   esac
+}
+
+is_atomic_os() {
+  [[ -e /run/ostree-booted ]] && return 0
+  if [[ -r /etc/os-release ]] && grep -qiE '^(ID|VARIANT_ID)=(kinoite|bazzite|steamos|silverblue|aurora)' /etc/os-release 2>/dev/null; then
+    return 0
+  fi
+  return 1
 }
 
 detect_sys_qt_plugin_dir() {
@@ -94,7 +102,7 @@ detect_sys_qt_plugin_dir() {
   fi
   if [[ -z "$dir" ]]; then
     local d
-    for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do
+    for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib/aarch64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do
       if [[ -d "$d" ]]; then
         dir="$d"
         break
@@ -104,12 +112,17 @@ detect_sys_qt_plugin_dir() {
   printf '%s\n' "$dir"
 }
 
-family="$(detect_distro_family)"
+check_not_root() {
+  if [[ "$(id -u)" -eq 0 ]]; then
+    die "Do not run ./setup.sh as root (via sudo ./setup.sh). Run as your normal user — setup.sh will prompt for sudo only when installing distro packages or system Qt6 plugins."
+  fi
+}
 
 print_cmd_for_family() {
-  case "$1" in
+  local fam="$1" with_lim="$2" with_gtk_appmenu="$3"
+  case "$fam" in
     debian)
-      if [[ "$needs_lim" -eq 1 ]]; then
+      if [[ "$with_lim" -eq 1 ]]; then
         cat <<'EOF'
 sudo apt-get update && sudo apt-get install -y \
   python3 python3-pil qt6-style-kvantum qt-style-kvantum-themes \
@@ -121,6 +134,9 @@ sudo apt-get update && sudo apt-get install -y \
   plasma-wayland-protocols wayland-protocols libwayland-dev && \
 sudo apt-get install -y yaru-theme-icon fonts-ubuntu || true
 EOF
+        if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+          printf 'sudo apt-get install -y git meson ninja-build pkg-config libgtk-3-dev libdbusmenu-gtk3-dev\n'
+        fi
       else
         cat <<'EOF'
 sudo apt-get update && sudo apt-get install -y \
@@ -130,7 +146,7 @@ EOF
       fi
       ;;
     fedora)
-      if [[ "$needs_lim" -eq 1 ]]; then
+      if [[ "$with_lim" -eq 1 ]]; then
         cat <<'EOF'
 sudo dnf install -y \
   python3 python3-pillow kvantum yaru-icon-theme \
@@ -142,6 +158,9 @@ sudo dnf install -y \
   plasma-wayland-protocols-devel wayland-protocols-devel wayland-devel && \
 sudo dnf install -y ubuntu-family-fonts || true
 EOF
+        if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+          printf 'sudo dnf install -y git meson ninja-build pkgconf-pkg-config gtk3-devel libdbusmenu-gtk3-devel\n'
+        fi
       else
         cat <<'EOF'
 sudo dnf install -y python3 python3-pillow kvantum yaru-icon-theme && \
@@ -150,7 +169,7 @@ EOF
       fi
       ;;
     arch)
-      if [[ "$needs_lim" -eq 1 ]]; then
+      if [[ "$with_lim" -eq 1 ]]; then
         cat <<'EOF'
 sudo pacman -S --needed \
   python python-pillow kvantum ttf-ubuntu-font-family \
@@ -159,41 +178,60 @@ sudo pacman -S --needed \
   kiconthemes kwindowsystem kwidgetsaddons kcmutils \
   plasma-wayland-protocols wayland-protocols wayland
 EOF
+        if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+          printf 'sudo pacman -S --needed git meson ninja pkgconf gtk3 libdbusmenu-gtk3\n'
+        fi
       else
         cat <<'EOF'
 sudo pacman -S --needed python python-pillow kvantum ttf-ubuntu-font-family
 EOF
       fi
       ;;
+    opensuse)
+      if [[ "$with_lim" -eq 1 ]]; then
+        cat <<'EOF'
+sudo zypper --non-interactive install \
+  python3 python3-Pillow kvantum-manager kvantum-qt6 \
+  cmake gcc-c++ extra-cmake-modules gettext-tools \
+  qt6-base-devel qt6-declarative-devel kdecoration6-devel \
+  kf6-kconfig-devel kf6-kconfigwidgets-devel kf6-kcoreaddons-devel \
+  kf6-kguiaddons-devel kf6-ki18n-devel kf6-kiconthemes-devel \
+  kf6-kwindowsystem-devel kf6-kwidgetsaddons-devel kf6-kcmutils-devel \
+  plasma-wayland-protocols-devel wayland-protocols-devel wayland-devel && \
+sudo zypper --non-interactive install ubuntu-fonts yaru-icon-theme || true
+EOF
+        if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+          printf 'sudo zypper --non-interactive install git meson ninja pkg-config gtk3-devel libdbusmenu-gtk3-devel\n'
+        fi
+      else
+        cat <<'EOF'
+sudo zypper --non-interactive install python3 python3-Pillow kvantum-manager kvantum-qt6 && \
+sudo zypper --non-interactive install ubuntu-fonts yaru-icon-theme || true
+EOF
+      fi
+      ;;
     *)
       printf '# Unknown distro family. Install: Python 3, Pillow, Kvantum (Qt6), Yaru icons, Ubuntu font%s\n' \
-        "$([[ "$needs_lim" -eq 1 ]] && printf ', and CMake/Qt6/KF6/KDecoration3 dev packages' || true)"
+        "$([[ "$with_lim" -eq 1 ]] && printf ', and CMake/Qt6/KF6/KDecoration3 dev packages' || true)"
       ;;
   esac
 }
 
-if [[ "$print_deps" -eq 1 ]]; then
-  print_cmd_for_family "$family"
-  exit 0
-fi
+install_deps_for_family() {
+  local fam="$1" with_lim="$2" with_gtk_appmenu="$3"
+  if is_atomic_os; then
+    warn "Detected an immutable/atomic OS (ostree / Kinoite / Bazzite / SteamOS)."
+    warn "Automatic system package installation is skipped. Layer packages with rpm-ostree or build inside distrobox/toolbox."
+    info "Reference packages:"
+    print_cmd_for_family "$fam" "$with_lim" "$with_gtk_appmenu" >&2
+    return 0
+  fi
+  command -v sudo >/dev/null 2>&1 || die "'sudo' is required for --install-deps. Run --print-deps and install packages manually."
 
-if [[ "$uninstall_system_lim" -eq 1 ]]; then
-  sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
-  [[ -n "$sys_qt_plugins" ]] || { printf 'ERROR: Could not locate system Qt6 plugin directory.\n' >&2; exit 1; }
-  printf '==> Removing project-owned Unity Ambiance decoration plugins from %s\n' "$sys_qt_plugins" >&2
-  sudo rm -f -- \
-    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" \
-    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" \
-    "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
-  printf '==> Done. System Material decoration was left untouched.\n' >&2
-  exit 0
-fi
-
-if [[ "$install_deps" -eq 1 ]]; then
-  case "$family" in
+  case "$fam" in
     debian)
-      pkgs=(python3 python3-pil qt6-style-kvantum qt-style-kvantum-themes)
-      if [[ "$needs_lim" -eq 1 ]]; then
+      local pkgs=(python3 python3-pil qt6-style-kvantum qt-style-kvantum-themes)
+      if [[ "$with_lim" -eq 1 ]]; then
         pkgs+=(
           cmake g++ extra-cmake-modules gettext
           qt6-base-dev qt6-declarative-dev libkdecorations3-dev
@@ -203,14 +241,17 @@ if [[ "$install_deps" -eq 1 ]]; then
           plasma-wayland-protocols wayland-protocols libwayland-dev
         )
       fi
-      sudo apt-get update
-      sudo apt-get install -y "${pkgs[@]}"
-      # Optional visual packages (fonts-ubuntu may live in non-free on stock Debian).
-      sudo apt-get install -y yaru-theme-icon fonts-ubuntu 2>/dev/null || true
+      if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+        pkgs+=(git meson ninja-build pkg-config libgtk-3-dev libdbusmenu-gtk3-dev)
+      fi
+      say "Installing Debian/Ubuntu/PikaOS packages via apt-get"
+      sudo apt-get update || die "apt-get update failed (check internet connection or another running apt process)."
+      sudo apt-get install -y "${pkgs[@]}" || die "apt-get install failed. Verify repositories and retry."
+      sudo apt-get install -y yaru-theme-icon fonts-ubuntu 2>/dev/null || warn "Optional packages yaru-theme-icon / fonts-ubuntu unavailable (continuing with fallbacks)."
       ;;
     fedora)
-      pkgs=(python3 python3-pillow kvantum yaru-icon-theme)
-      if [[ "$needs_lim" -eq 1 ]]; then
+      local pkgs=(python3 python3-pillow kvantum yaru-icon-theme)
+      if [[ "$with_lim" -eq 1 ]]; then
         pkgs+=(
           cmake gcc-c++ extra-cmake-modules gettext
           qt6-qtbase-devel qt6-qtdeclarative-devel kdecoration-devel
@@ -220,12 +261,16 @@ if [[ "$install_deps" -eq 1 ]]; then
           plasma-wayland-protocols-devel wayland-protocols-devel wayland-devel
         )
       fi
-      sudo dnf install -y "${pkgs[@]}"
-      sudo dnf install -y ubuntu-family-fonts 2>/dev/null || true
+      if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+        pkgs+=(git meson ninja-build pkgconf-pkg-config gtk3-devel libdbusmenu-gtk3-devel)
+      fi
+      say "Installing Fedora KDE packages via dnf"
+      sudo dnf install -y "${pkgs[@]}" || die "dnf install failed."
+      sudo dnf install -y ubuntu-family-fonts 2>/dev/null || warn "Optional ubuntu-family-fonts unavailable (continuing with Noto Sans fallback)."
       ;;
     arch)
-      pkgs=(python python-pillow kvantum ttf-ubuntu-font-family)
-      if [[ "$needs_lim" -eq 1 ]]; then
+      local pkgs=(python python-pillow kvantum ttf-ubuntu-font-family)
+      if [[ "$with_lim" -eq 1 ]]; then
         pkgs+=(
           cmake gcc extra-cmake-modules gettext qt6-base qt6-declarative
           kdecoration kconfig kconfigwidgets kcoreaddons kguiaddons ki18n
@@ -233,35 +278,488 @@ if [[ "$install_deps" -eq 1 ]]; then
           plasma-wayland-protocols wayland-protocols wayland
         )
       fi
-      sudo pacman -S --needed --noconfirm "${pkgs[@]}"
-      sudo pacman -S --needed --noconfirm yaru-icon-theme 2>/dev/null || true
+      if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+        pkgs+=(git meson ninja pkgconf gtk3 libdbusmenu-gtk3)
+      fi
+      say "Installing Arch KDE packages via pacman"
+      sudo pacman -S --needed --noconfirm "${pkgs[@]}" || die "pacman install failed (try 'sudo pacman -Sy' first if databases are stale)."
+      sudo pacman -S --needed --noconfirm yaru-icon-theme 2>/dev/null || warn "Optional yaru-icon-theme not in official repos (install from AUR or use included wrapper + Breeze fallback)."
+      ;;
+    opensuse)
+      local pkgs=(python3 python3-Pillow kvantum-manager kvantum-qt6)
+      if [[ "$with_lim" -eq 1 ]]; then
+        pkgs+=(
+          cmake gcc-c++ extra-cmake-modules gettext-tools
+          qt6-base-devel qt6-declarative-devel kdecoration6-devel
+          kf6-kconfig-devel kf6-kconfigwidgets-devel kf6-kcoreaddons-devel
+          kf6-kguiaddons-devel kf6-ki18n-devel kf6-kiconthemes-devel
+          kf6-kwindowsystem-devel kf6-kwidgetsaddons-devel kf6-kcmutils-devel
+          plasma-wayland-protocols-devel wayland-protocols-devel wayland-devel
+        )
+      fi
+      if [[ "$with_gtk_appmenu" -eq 1 ]]; then
+        pkgs+=(git meson ninja pkg-config gtk3-devel libdbusmenu-gtk3-devel)
+      fi
+      say "Installing openSUSE KDE packages via zypper"
+      sudo zypper --non-interactive install "${pkgs[@]}" || die "zypper install failed."
+      sudo zypper --non-interactive install ubuntu-fonts yaru-icon-theme 2>/dev/null || warn "Optional ubuntu-fonts / yaru-icon-theme unavailable (continuing with fallbacks)."
       ;;
     *)
-      printf 'ERROR: Unsupported distribution for --install-deps. Run --print-deps to see required packages.\n' >&2
-      exit 1
+      die "Unsupported distribution for --install-deps. Run './setup.sh --print-deps --lim' to see required packages."
       ;;
   esac
-fi
+}
+
+uninstall_system_lim_files() {
+  local dry="$1"
+  local sys_qt_plugins
+  sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+  if [[ -z "$sys_qt_plugins" ]]; then
+    warn "Could not locate system Qt6 plugin directory; skipping system LIM cleanup."
+    return 0
+  fi
+  local targets=(
+    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
+    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+    "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+  )
+  local existing=()
+  local f
+  for f in "${targets[@]}"; do
+    [[ -e "$f" || -L "$f" ]] && existing+=("$f")
+  done
+  if [[ "${#existing[@]}" -eq 0 ]]; then
+    info "No project-owned system LIM plugins present in $sys_qt_plugins"
+    return 0
+  fi
+  if [[ "$dry" -eq 1 ]]; then
+    for f in "${existing[@]}"; do
+      info "[dry-run] would remove system plugin: $f"
+    done
+    return 0
+  fi
+  if is_atomic_os; then
+    warn "Atomic OS detected; cannot directly remove files under $sys_qt_plugins."
+    return 0
+  fi
+  say "Removing project-owned Unity Ambiance decoration plugins from $sys_qt_plugins"
+  sudo rm -f -- "${existing[@]}"
+  info "System LIM plugins removed. System Material decoration was left untouched."
+}
+
+run_doctor() {
+  local rc=0
+  "$PROJECT_ROOT/scripts/compatibility-check.sh" || rc=$?
+  printf '\nUnity Ambiance runtime configuration check\n'
+  printf '==========================================\n'
+  local cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  local fam
+  fam="$(detect_distro_family)"
+  printf '  Distro family     : %s%s\n' "$fam" "$(is_atomic_os && printf ' (atomic/immutable)' || true)"
+
+  if [[ -f "$data/unity-ambiance/install-manifest.json" ]]; then
+    printf '  [ok]   Installed manifest present (%s)\n' "$data/unity-ambiance/install-manifest.json"
+  else
+    printf '  [info] Not installed yet (no install-manifest.json)\n'
+  fi
+
+  local lib="" theme="" borderless=""
+  if [[ -f "$cfg/kwinrc" ]]; then
+    lib="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kwinrc" org.kde.kdecoration2 library 2>/dev/null || true)"
+    theme="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kwinrc" org.kde.kdecoration2 theme 2>/dev/null || true)"
+    borderless="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kwinrc" Windows BorderlessMaximizedWindows 2>/dev/null || true)"
+    printf '  [info] KWin decoration : library=%s theme=%s\n' "${lib:-unset}" "${theme:-unset}"
+    printf '  [info] BorderlessMaximizedWindows=%s\n' "${borderless:-false}"
+  fi
+
+  local sys_qt
+  sys_qt="$(detect_sys_qt_plugin_dir)"
+  if [[ -n "$sys_qt" ]]; then
+    for so in org.ambiance.unity.decoration.so org.ambiance.unity.neutral.decoration.so; do
+      if [[ -f "$sys_qt/org.kde.kdecoration3/$so" ]]; then
+        printf '  [ok]   System plugin installed: %s/org.kde.kdecoration3/%s\n' "$sys_qt" "$so"
+      fi
+    done
+    if [[ -f "$sys_qt/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
+      printf '  [warn] Legacy duplicate plugin found: %s/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so (re-run ./setup.sh --lim to replace with Neutral)\n' "$sys_qt"
+    fi
+  fi
+
+  if [[ -f "$cfg/kdecoration_unityambiancerc" ]]; then
+    local bs acc hide_lim hide_max active_only always_show
+    bs="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kdecoration_unityambiancerc" Windeco UnityButtonStyle 2>/dev/null || true)"
+    acc="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent 2>/dev/null || true)"
+    hide_lim="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kdecoration_unityambiancerc" Windeco HideApplicationMenu 2>/dev/null || true)"
+    hide_max="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kdecoration_unityambiancerc" Windeco HideMenuWhenMaximized 2>/dev/null || true)"
+    active_only="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly 2>/dev/null || true)"
+    always_show="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/kdecoration_unityambiancerc" Windeco MenuAlwaysShow 2>/dev/null || true)"
+    printf '  [info] Decoration cfg  : buttons=%s closeAccent=%s hideLIM=%s alwaysShow=%s hideMax=%s activeOnly=%s\n' \
+      "${bs:-default}" "${acc:-true}" "${hide_lim:-false}" "${always_show:-false}" "${hide_max:-false}" "${active_only:-false}"
+  fi
+
+  if [[ -f "$cfg/plasma-org.kde.plasma.desktop-appletsrc" ]]; then
+    local has_appmenu="no" has_titlebar="no"
+    grep -qF 'plugin=org.kde.plasma.appmenu' "$cfg/plasma-org.kde.plasma.desktop-appletsrc" && has_appmenu="yes"
+    grep -qF 'plugin=com.github.antroids.application-title-bar' "$cfg/plasma-org.kde.plasma.desktop-appletsrc" && has_titlebar="yes"
+    printf '  [info] Top panel       : Global Menu (appmenu)=%s, Application Title Bar=%s\n' "$has_appmenu" "$has_titlebar"
+    if [[ "$borderless" == "true" && "$has_titlebar" == "no" ]]; then
+      printf '  [warn] BorderlessMaximizedWindows=true without Application Title Bar on panel — maximized windows will have no visible close/restore buttons!\n'
+    fi
+  fi
+
+  if [[ -f "$cfg/gtk-3.0/settings.ini" ]]; then
+    local gmods
+    gmods="$(python3 "$PROJECT_ROOT/scripts/gtk-lim.py" modules "$cfg/gtk-3.0/settings.ini" 2>/dev/null || true)"
+    if [[ ":$gmods:" == *":appmenu-gtk-module:"* || ":$gmods:" == *":appmenu-gtk3-module:"* ]]; then
+      printf '  [warn] gtk-3.0/settings.ini contains X11 appmenu-gtk-module (%s); on Wayland this may conflict with appmenu-gtk-module-wayland.\n' "$gmods"
+    else
+      printf '  [ok]   gtk-3.0/settings.ini has no conflicting X11 appmenu module\n'
+    fi
+  fi
+  if [[ -f "$cfg/gtk-3.0/gtk.css" ]] && grep -qF "unity-ambiance" "$cfg/gtk-3.0/gtk.css"; then
+    printf '  [ok]   GTK3 CSS preset active\n'
+  else
+    printf '  [info] GTK3 CSS preset not active\n'
+  fi
+  if [[ -f "$cfg/gtk-4.0/gtk.css" ]] && grep -qF "unity-ambiance" "$cfg/gtk-4.0/gtk.css"; then
+    printf '  [ok]   GTK4/libadwaita CSS preset active\n'
+  else
+    printf '  [info] GTK4/libadwaita CSS preset not active\n'
+  fi
+  return "$rc"
+}
 
 maybe_build_gtk_appmenu() {
   if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null | grep -q .; then
+    info "libappmenu-gtk-module-wayland.so is already installed."
+    return 0
+  fi
+  if is_atomic_os; then
+    warn "Atomic OS detected; skipping /usr/local build of appmenu-gtk-module-wayland."
     return 0
   fi
   if ! command -v git >/dev/null 2>&1 || ! command -v meson >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1; then
-    printf 'WARNING: Skipping appmenu-gtk-module-wayland build (git/meson/ninja required).\n' >&2
+    warn "Skipping appmenu-gtk-module-wayland build (git, meson, and ninja required; pass --install-deps --build-gtk-appmenu)."
     return 0
   fi
   local tmp_src
   tmp_src="$(mktemp -d "${TMPDIR:-/tmp}/unity-ambiance-gtk-appmenu.XXXXXX")"
+  say "Building optional appmenu-gtk-module-wayland from GitHub"
   if git clone --depth 1 https://github.com/guiodic/appmenu-gtk-module-wayland.git "$tmp_src/src" >/dev/null 2>&1 \
      && meson setup "$tmp_src/build" "$tmp_src/src" --prefix=/usr/local >/dev/null 2>&1 \
      && ninja -C "$tmp_src/build" >/dev/null 2>&1; then
-    sudo ninja -C "$tmp_src/build" install || printf 'WARNING: Failed to install appmenu-gtk-module-wayland.\n' >&2
+    sudo ninja -C "$tmp_src/build" install || warn "Failed to install appmenu-gtk-module-wayland."
   else
-    printf 'WARNING: Could not build optional appmenu-gtk-module-wayland (continuing without GTK3 Wayland AppMenu).\n' >&2
+    warn "Could not build optional appmenu-gtk-module-wayland (continuing without GTK3 Wayland AppMenu)."
   fi
   rm -rf -- "$tmp_src"
 }
+
+run_interactive_wizard() {
+  check_not_root
+  printf '\n=== Unity Ambiance for KDE Plasma 6 — Setup & Configuration ===\n\n'
+  printf 'Choose an action:\n'
+  printf '  1) Install & apply Unity Ambiance (recommended)\n'
+  printf '  2) Reconfigure existing installation (variant, accent, buttons, menu/LIM)\n'
+  printf '  3) Run environment & config diagnostics (--doctor)\n'
+  printf '  4) Restore a backup\n'
+  printf '  5) Safely uninstall Unity Ambiance\n'
+  printf '  0) Exit\n\n'
+  local action=""
+  read -r -p "Selection [1]: " action
+  action="${action:-1}"
+
+  case "$action" in
+    0) exit 0 ;;
+    3) run_doctor; exit $? ;;
+    4)
+      "$PROJECT_ROOT/scripts/restore.sh" --list
+      local bdir=""
+      read -r -p "Backup directory to restore (blank = latest, q = cancel): " bdir
+      [[ "$bdir" == "q" || "$bdir" == "Q" ]] && exit 0
+      if [[ -n "$bdir" ]]; then
+        exec "$PROJECT_ROOT/scripts/restore.sh" "$bdir"
+      else
+        exec "$PROJECT_ROOT/scripts/restore.sh"
+      fi
+      ;;
+    5)
+      local confirm=""
+      read -r -p "Uninstall all Unity Ambiance packages and restore previous configs? [y/N]: " confirm
+      if [[ "$confirm" =~ ^[Yy]$ ]]; then
+        exec "$0" --uninstall
+      fi
+      exit 0
+      ;;
+    1|2) ;;
+    *) die "Invalid selection: $action" ;;
+  esac
+
+  local is_reconf=0
+  [[ "$action" == "2" ]] && is_reconf=1
+
+  local ans=""
+  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — default)\n  2) Light (Classic Ambiance Light with dark top bar)\n'
+  read -r -p "Variant [1]: " ans
+  local w_variant="dark"
+  [[ "$ans" == "2" ]] && w_variant="light"
+
+  printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
+  read -r -p "Edition [1]: " ans
+  local w_style="flat"
+  [[ "$ans" == "2" ]] && w_style="classic"
+
+  printf '\nWindow control buttons:\n  1) Modern Flat (Yaru circles) with accent Close button (default)\n  2) Modern Flat (Yaru circles) Neutral — NO accent colour\n  3) Classic Unity 7 (matte bevelled) with accent Close button\n  4) Classic Unity 7 (matte bevelled) Neutral — NO accent colour\n'
+  read -r -p "Buttons [1]: " ans
+  local w_btn="modern" w_no_accent=0
+  case "${ans:-1}" in
+    2) w_btn="modern"; w_no_accent=1 ;;
+    3) w_btn="unity7"; w_no_accent=0 ;;
+    4) w_btn="unity7"; w_no_accent=1 ;;
+    *) w_btn="modern"; w_no_accent=0 ;;
+  esac
+
+  printf '\nAccent colour (default/orange, aubergine, purple, blue, teal, green, red, amber, pink, or #RRGGBB):\n'
+  read -r -p "Accent [default]: " ans
+  local w_accent="${ans:-default}"
+
+  printf '\nMenu mode (Global Menu in top panel vs LIM in window titlebars):\n'
+  printf '  1) Both — Ubuntu Unity hybrid: Global Menu in top panel + LIM in titlebars (default)\n'
+  printf '  2) Both (Smart) — Global Menu in top panel + LIM only on UNMAXIMIZED windows\n'
+  printf '  3) Global Menu only — Top panel Global Menu only (LIM hidden in titlebars)\n'
+  printf '  4) LIM only — Titlebar LIM only (no Global Menu on top panel)\n'
+  printf '  5) None — Standard in-window menubars\n'
+  read -r -p "Menu mode [1]: " ans
+  local w_menu="both" w_hide_max=0
+  case "${ans:-1}" in
+    2) w_menu="both"; w_hide_max=1 ;;
+    3) w_menu="global" ;;
+    4) w_menu="lim" ;;
+    5) w_menu="none" ;;
+    *) w_menu="both" ;;
+  esac
+
+  local w_lim_vis="hover"
+  if [[ "$w_menu" == "both" || "$w_menu" == "lim" ]]; then
+    printf '\nLIM titlebar visibility:\n'
+    printf '  1) On hover / Alt key (authentic Unity 7 — default)\n'
+    printf '  2) Always visible\n'
+    printf '  3) Always visible (show full window title on hover)\n'
+    printf '  4) Always visible on active window only\n'
+    printf '  5) On hover of active window only\n'
+    read -r -p "LIM visibility [1]: " ans
+    case "${ans:-1}" in
+      2) w_lim_vis="always" ;;
+      3) w_lim_vis="always-caption-hover" ;;
+      4) w_lim_vis="active-only" ;;
+      5) w_lim_vis="active-hover" ;;
+      *) w_lim_vis="hover" ;;
+    esac
+  fi
+
+  local w_args=(--apply "$w_variant" --style "$w_style" --button-style "$w_btn" --accent "$w_accent" --menu-mode "$w_menu" --lim-visibility "$w_lim_vis")
+  [[ "$w_no_accent" -eq 1 ]] && w_args+=(--no-button-accent)
+  [[ "$w_hide_max" -eq 1 ]] && w_args+=(--hide-lim-maximized)
+
+  if [[ "$is_reconf" -eq 1 ]]; then
+    printf '\nReady to run: ./setup.sh --configure %s\n' "${w_args[*]}"
+    read -r -p "Proceed? [Y/n]: " ans
+    [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]] || exit 0
+    exec "$0" --configure "${w_args[@]}"
+  fi
+
+  local w_lim=1
+  read -r -p $'\nBuild & install Unity Ambiance LIM KWin window decoration? [Y/n]: ' ans
+  [[ "$ans" =~ ^[Nn]$ ]] && w_lim=0
+  [[ "$w_lim" -eq 1 ]] && w_args+=(--lim)
+
+  printf '\nPanel layout:\n'
+  printf '  1) Keep existing panels (safe default; syncs existing top-bar widgets)\n'
+  printf '  2) Apply Unity Classic (24 px top bar + 64 px left dock + Global Menu)\n'
+  printf '  3) Apply Unity Classic + Maximized top-bar merge (BorderlessMaximizedWindows)\n'
+  printf '  4) Apply Ambiance Modern (40 px bottom panel)\n'
+  read -r -p "Panel layout [1]: " ans
+  case "${ans:-1}" in
+    2) w_args+=(--layout unity-classic) ;;
+    3) w_args+=(--layout unity-classic --unity-maximized) ;;
+    4) w_args+=(--layout ambiance-modern) ;;
+    *) ;;
+  esac
+
+  read -r -p "Configure Unity 2x2 workspace grid (4 desktops, 2 rows)? [Y/n]: " ans
+  [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]] && w_args+=(--unity-workspaces)
+
+  read -r -p "Auto-install missing distro dependencies via sudo first? [Y/n]: " ans
+  [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]] && w_args=(--install-deps "${w_args[@]}")
+
+  printf '\nSummary command:\n  ./setup.sh %s\n\n' "${w_args[*]}"
+  read -r -p "Proceed? [Y/n]: " ans
+  [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]] || exit 0
+  exec "$0" "${w_args[@]}"
+}
+
+# Launch interactive wizard only when invoked with no arguments on an interactive TTY.
+if [[ $# -eq 0 && -t 0 && -t 1 && -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
+  run_interactive_wizard
+fi
+
+interactive=0
+install_deps=0
+print_deps=0
+configure_only=0
+doctor=0
+uninstall_all=0
+no_system_lim=0
+uninstall_system_lim=0
+build_gtk_appmenu=0
+flatpak_gtk=0
+unflatpak_gtk=0
+restore_mode=0
+restore_arg=""
+dry_run=0
+needs_lim=0
+rebuild_decoration=0
+forward_args=()
+
+while [[ $# -gt 0 ]]; do
+  arg="$1"
+  case "$arg" in
+    --interactive|-i) interactive=1; shift ;;
+    --install-deps|--deps) install_deps=1; shift ;;
+    --print-deps) print_deps=1; shift ;;
+    --configure) configure_only=1; shift ;;
+    --doctor) doctor=1; shift ;;
+    --uninstall) uninstall_all=1; shift ;;
+    --no-system-lim) no_system_lim=1; shift ;;
+    --uninstall-system-lim) uninstall_system_lim=1; shift ;;
+    --build-gtk-appmenu) build_gtk_appmenu=1; shift ;;
+    --flatpak-gtk) flatpak_gtk=1; shift ;;
+    --unflatpak-gtk) unflatpak_gtk=1; shift ;;
+    --dry-run) dry_run=1; shift ;;
+    --yes|-y) shift ;;
+    --restore)
+      restore_mode=1
+      if [[ $# -ge 2 && "$2" != --dry-run ]]; then
+        restore_arg="$2"; shift 2
+      else
+        shift
+      fi ;;
+    --lim)
+      needs_lim=1
+      forward_args+=("$arg"); shift ;;
+    --rebuild-decoration)
+      rebuild_decoration=1
+      forward_args+=("$arg"); shift ;;
+    -h|--help)
+      usage
+      printf '\n--- scripts/install.sh --help ---\n'
+      "$PROJECT_ROOT/scripts/install.sh" --help
+      exit 0 ;;
+    *)
+      forward_args+=("$arg"); shift ;;
+  esac
+done
+
+family="$(detect_distro_family)"
+
+if [[ "$interactive" -eq 1 ]]; then
+  run_interactive_wizard
+fi
+
+if [[ "$print_deps" -eq 1 ]]; then
+  print_cmd_for_family "$family" "$needs_lim" "$build_gtk_appmenu"
+  exit 0
+fi
+
+if [[ "$doctor" -eq 1 ]]; then
+  run_doctor
+  exit $?
+fi
+
+if [[ "$restore_mode" -eq 1 ]]; then
+  check_not_root
+  r_args=()
+  [[ -n "$restore_arg" ]] && r_args+=("$restore_arg")
+  [[ "$dry_run" -eq 1 ]] && r_args+=(--dry-run)
+  exec "$PROJECT_ROOT/scripts/restore.sh" "${r_args[@]}"
+fi
+
+if [[ "$uninstall_system_lim" -eq 1 ]]; then
+  check_not_root
+  uninstall_system_lim_files "$dry_run"
+  exit 0
+fi
+
+if [[ "$uninstall_all" -eq 1 ]]; then
+  check_not_root
+  u_args=()
+  [[ "$dry_run" -eq 1 ]] && u_args+=(--dry-run)
+  if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/install-manifest.json" ]]; then
+    "$PROJECT_ROOT/scripts/uninstall.sh" "${u_args[@]}"
+  else
+    info "No user-local install manifest found; checking system LIM plugins."
+  fi
+  uninstall_system_lim_files "$dry_run"
+  exit 0
+fi
+
+if [[ "$flatpak_gtk" -eq 1 ]]; then
+  check_not_root
+  command -v flatpak >/dev/null 2>&1 || die "flatpak command not found."
+  say "Granting user-local Flatpak apps read-only access to GTK3/GTK4 Unity Ambiance configs"
+  flatpak override --user --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro
+  info "Done. Revert anytime with: ./setup.sh --unflatpak-gtk"
+  [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 ]] && exit 0
+fi
+
+if [[ "$unflatpak_gtk" -eq 1 ]]; then
+  check_not_root
+  command -v flatpak >/dev/null 2>&1 || die "flatpak command not found."
+  say "Reverting user-local Flatpak GTK config overrides"
+  flatpak override --user --nofilesystem=xdg-config/gtk-3.0 --nofilesystem=xdg-config/gtk-4.0
+  exit 0
+fi
+
+check_not_root
+
+if [[ "$configure_only" -eq 1 ]]; then
+  # Extract --apply variant (default dark or current scheme) and forward theme flags to apply-theme.sh.
+  cfg_variant=""
+  cfg_args=()
+  i=0
+  while [[ "$i" -lt "${#forward_args[@]}" ]]; do
+    a="${forward_args[$i]}"
+    case "$a" in
+      --apply)
+        cfg_variant="${forward_args[$((i + 1))]:-}"
+        i=$((i + 2)) ;;
+      --apply=*)
+        cfg_variant="${a#*=}"
+        i=$((i + 1)) ;;
+      light|dark)
+        cfg_variant="$a"
+        i=$((i + 1)) ;;
+      *)
+        cfg_args+=("$a")
+        i=$((i + 1)) ;;
+    esac
+  done
+  if [[ -z "$cfg_variant" ]]; then
+    cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
+    [[ "$cur_s" == "UnityAmbiance" ]] && cfg_variant="light" || cfg_variant="dark"
+  fi
+  "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
+  if command -v qdbus6 >/dev/null 2>&1 && [[ -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
+    timeout 5 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  fi
+  exit 0
+fi
+
+if [[ "$install_deps" -eq 1 ]]; then
+  install_deps_for_family "$family" "$needs_lim" "$build_gtk_appmenu"
+fi
 
 if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$needs_lim" -eq 1 ]]; }; then
   maybe_build_gtk_appmenu
@@ -270,8 +768,9 @@ fi
 if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
   stage_dir="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
   plugin_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+  neutral_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   kcm_so="$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
-  if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$kcm_so" ]]; then
+  if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" ]]; then
     "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --skip-tests
     # Avoid rebuilding a second time inside install.sh.
     filtered_args=()
@@ -282,16 +781,21 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
     forward_args=("${filtered_args[@]}" "--no-build-decoration")
   fi
   sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
-  if [[ -n "$sys_qt_plugins" ]]; then
-    printf '==> Installing project-owned Unity Ambiance decoration into %s (required for Wayland kwin_wayland cap_sys_nice)\n' "$sys_qt_plugins" >&2
+  if is_atomic_os; then
+    warn "Atomic OS detected: skipping write to system plugin dir ($sys_qt_plugins); using user-local plugin path only."
+  elif [[ -n "$sys_qt_plugins" ]] && command -v sudo >/dev/null 2>&1; then
+    say "Installing project-owned Unity Ambiance decorations into $sys_qt_plugins (required when kwin_wayland has cap_sys_nice)"
     sudo install -Dm644 "$plugin_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
-    flat_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
-    if [[ -f "$flat_so" ]]; then
-      sudo install -Dm644 "$flat_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+    if [[ -f "$neutral_so" ]]; then
+      sudo install -Dm644 "$neutral_so" "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
+    fi
+    # Clean up obsolete duplicate flat plugin from older versions so System Settings stays clean.
+    if [[ -f "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
+      sudo rm -f -- "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
     fi
     sudo install -Dm644 "$kcm_so" "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   else
-    printf 'WARNING: Could not detect system Qt6 plugin directory; falling back to user-local plugin path only.\n' >&2
+    warn "Could not install into system Qt6 plugin directory (missing dir or sudo); falling back to user-local plugin path only."
   fi
 fi
 

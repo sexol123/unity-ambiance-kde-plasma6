@@ -156,7 +156,9 @@ void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
     const QRectF circleRect(physLeft / scale, physTop / scale, diameter, diameter);
     const QPointF center = circleRect.center();
 
-    const bool useAccentClose = (type == KDecoration3::DecorationButtonType::Close) && (active || hovered || pressed);
+    const bool useAccentClose = (type == KDecoration3::DecorationButtonType::Close)
+        && (!deco || deco->useCloseAccent())
+        && (active || hovered || pressed);
     QColor glyph;
 
     painter->save();

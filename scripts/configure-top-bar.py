@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Synchronise existing com.github.antroids.application-title-bar top-panel applets.
+"""Synchronise existing top-panel Unity applets in plasma-org.kde.plasma.desktop-appletsrc.
 
-When the user has ``com.github.antroids.application-title-bar`` on their top
-panel (for Unity 7 ``BorderlessMaximizedWindows=true``), its upstream defaults:
-1. Order maximized buttons as ``Close, Maximize, Minimize`` (``X A I``) instead
-   of Unity 7's ``Close, Minimize, Maximize`` (``X I A``).
-2. Use ``widgetButtonsIconsTheme=0`` (Plasma), which draws Breeze icons and
-   applies a permanent ``MultiEffect { blur: 2 }`` to the Maximize button.
+Handles:
+1. ``com.github.antroids.application-title-bar``: configures Unity 7 maximized
+   button order (``Close, Minimize, Maximize``), crisp unblurred Aurorae SVG
+   buttons (``UnityAmbiance[-Modern][-Neutral]``), and clean Ubuntu Unity
+   titlebar metrics matching ``configs/application-title-bar.cfg``.
+2. ``org.kde.plasma.appmenu``: ensures horizontal Ubuntu-style Global Menu
+   bar (``compactView=false``) when present on a panel.
 
-This helper non-destructively updates any existing instance of that applet in
-``plasma-org.kde.plasma.desktop-appletsrc`` to use Unity ``Close, Minimize,
-Maximize`` ordering and our crisp, unblurred ``UnityAmbiance[-Modern]`` Aurorae
-SVG button theme, recording previous values for clean uninstall rollback.
+All previous values are recorded in ``--state-file`` so ``unconfigure``
+restores the user's exact pre-install applet settings.
 """
 from __future__ import annotations
 
@@ -23,32 +22,27 @@ from pathlib import Path
 SECTION_RE = re.compile(r"^\[(.+)\]\s*$")
 APPLET_HDR_RE = re.compile(r"^Containments\]\[\d+\]\[Applets\]\[\d+$")
 
+UNITY_TITLEBAR_DEFAULTS: dict[str, str] = {
+    "overrideElementsMaximized": "true",
+    "widgetElements": "windowTitle,spacer",
+    "widgetElementsMaximized": "windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle",
+    "widgetButtonsIconsTheme": "2",
+    "widgetButtonsMargins": "0",
+    "widgetMargins": "1",
+    "widgetSpacing": "0",
+    "windowTitleSource": "2",
+    "windowTitleSourceMaximized": "2",
+    "windowTitleFontBold": "true",
+    "windowTitleFontSize": "11",
+    "windowTitleMarginsLeft": "10",
+    "windowTitleMarginsRight": "10",
+    "windowTitleUndefined": "Plasma",
+    "windowTitleDragEnabled": "true",
+    "windowTitleDragOnlyMaximized": "true",
+}
 
-def parse_lines(text: str) -> list[str]:
-    return text.splitlines()
 
-
-def configure(appletsrc: Path, state_file: Path, aurorae_theme: str) -> bool:
-    if not appletsrc.is_file():
-        return False
-    raw = appletsrc.read_text(encoding="utf-8")
-    lines = parse_lines(raw)
-
-    # Locate all [Containments][C][Applets][A] blocks with plugin=com.github.antroids.application-title-bar
-    cur_sec = ""
-    target_prefixes: list[str] = []
-    for ln in lines:
-        m = SECTION_RE.match(ln.strip())
-        if m:
-            cur_sec = m.group(1)
-            continue
-        if APPLET_HDR_RE.match(cur_sec) and ln.strip() == "plugin=com.github.antroids.application-title-bar":
-            target_prefixes.append(cur_sec)
-
-    if not target_prefixes:
-        return False
-
-    # Parse into ordered section->lines dict preserving exact formatting
+def parse_sections(lines: list[str]) -> tuple[list[str], dict[str, list[str]]]:
     sec_order: list[str] = []
     sec_map: dict[str, list[str]] = {"": []}
     cur = ""
@@ -61,6 +55,97 @@ def configure(appletsrc: Path, state_file: Path, aurorae_theme: str) -> bool:
                 sec_map[cur] = []
         else:
             sec_map[cur].append(ln)
+    return sec_order, sec_map
+
+
+def serialize_sections(sec_order: list[str], sec_map: dict[str, list[str]]) -> str:
+    out_chunks: list[str] = []
+    if sec_map[""]:
+        out_chunks.extend(sec_map[""])
+    for s in sec_order:
+        out_chunks.append(f"[{s}]")
+        out_chunks.extend(sec_map[s])
+    return "\n".join(out_chunks).rstrip() + "\n"
+
+
+def apply_section_updates(
+    sec_order: list[str],
+    sec_map: dict[str, list[str]],
+    section: str,
+    updates: dict[str, str],
+    saved_before: dict[str, dict[str, str | None]],
+) -> bool:
+    if section not in sec_map:
+        sec_order.append(section)
+        sec_map[section] = []
+
+    kv: dict[str, str] = {}
+    for ln in sec_map[section]:
+        if "=" in ln and not ln.lstrip().startswith(("#", ";")):
+            k, v = ln.split("=", 1)
+            kv[k.strip()] = v.strip()
+
+    if section not in saved_before:
+        saved_before[section] = {k: kv.get(k) for k in updates}
+    else:
+        for k in updates:
+            saved_before[section].setdefault(k, kv.get(k))
+
+    changed = False
+    body = [ln for ln in sec_map[section] if ln.strip() != ""]
+    seen_keys: set[str] = set()
+    new_body: list[str] = []
+    for ln in body:
+        if "=" in ln and not ln.lstrip().startswith(("#", ";")):
+            k, _ = ln.split("=", 1)
+            ks = k.strip()
+            if ks in updates:
+                new_ln = f"{ks}={updates[ks]}"
+                if new_ln != ln:
+                    changed = True
+                new_body.append(new_ln)
+                seen_keys.add(ks)
+                continue
+        new_body.append(ln)
+    for ks, val in updates.items():
+        if ks not in seen_keys:
+            new_body.append(f"{ks}={val}")
+            changed = True
+    new_body.append("")
+    sec_map[section] = new_body
+    return changed
+
+
+def configure(
+    appletsrc: Path,
+    state_file: Path,
+    aurorae_theme: str,
+    *,
+    apply_full_preset: bool = False,
+) -> bool:
+    if not appletsrc.is_file():
+        return False
+    lines = appletsrc.read_text(encoding="utf-8").splitlines()
+
+    cur_sec = ""
+    titlebar_prefixes: list[str] = []
+    appmenu_prefixes: list[str] = []
+    for ln in lines:
+        m = SECTION_RE.match(ln.strip())
+        if m:
+            cur_sec = m.group(1)
+            continue
+        if APPLET_HDR_RE.match(cur_sec):
+            stripped = ln.strip()
+            if stripped == "plugin=com.github.antroids.application-title-bar":
+                titlebar_prefixes.append(cur_sec)
+            elif stripped == "plugin=org.kde.plasma.appmenu":
+                appmenu_prefixes.append(cur_sec)
+
+    if not titlebar_prefixes and not appmenu_prefixes:
+        return False
+
+    sec_order, sec_map = parse_sections(lines)
 
     saved_before: dict[str, dict[str, str | None]] = {}
     if state_file.is_file():
@@ -70,73 +155,43 @@ def configure(appletsrc: Path, state_file: Path, aurorae_theme: str) -> bool:
             saved_before = {}
 
     changed = False
-    for prefix in target_prefixes:
+    for prefix in titlebar_prefixes:
         app_sec = f"{prefix}][Configuration][Appearance"
-        if app_sec not in sec_map:
-            sec_order.append(app_sec)
-            sec_map[app_sec] = []
-
         kv: dict[str, str] = {}
-        for ln in sec_map[app_sec]:
+        for ln in sec_map.get(app_sec, []):
             if "=" in ln and not ln.lstrip().startswith(("#", ";")):
                 k, v = ln.split("=", 1)
                 kv[k.strip()] = v.strip()
 
-        if app_sec not in saved_before:
-            saved_before[app_sec] = {
-                "widgetElementsMaximized": kv.get("widgetElementsMaximized"),
-                "widgetElements": kv.get("widgetElements"),
-                "widgetButtonsIconsTheme": kv.get("widgetButtonsIconsTheme"),
-                "widgetButtonsAuroraeTheme": kv.get("widgetButtonsAuroraeTheme"),
-                "widgetButtonsMargins": kv.get("widgetButtonsMargins"),
+        if apply_full_preset:
+            updates = dict(UNITY_TITLEBAR_DEFAULTS)
+            updates["widgetButtonsAuroraeTheme"] = aurorae_theme
+        else:
+            updates = {
+                "widgetButtonsIconsTheme": "2",
+                "widgetButtonsAuroraeTheme": aurorae_theme,
+                "widgetButtonsMargins": kv.get("widgetButtonsMargins", "0"),
             }
+            for list_key in ("widgetElementsMaximized", "widgetElements"):
+                val = kv.get(list_key, "")
+                if "windowCloseButton,windowMaximizeButton,windowMinimizeButton" in val:
+                    updates[list_key] = val.replace(
+                        "windowCloseButton,windowMaximizeButton,windowMinimizeButton",
+                        "windowCloseButton,windowMinimizeButton,windowMaximizeButton",
+                    )
 
-        updates: dict[str, str] = {
-            "widgetButtonsIconsTheme": "2",
-            "widgetButtonsAuroraeTheme": aurorae_theme,
-            "widgetButtonsMargins": kv.get("widgetButtonsMargins", "2"),
-        }
-        for list_key in ("widgetElementsMaximized", "widgetElements"):
-            val = kv.get(list_key, "")
-            if "windowCloseButton,windowMaximizeButton,windowMinimizeButton" in val:
-                updates[list_key] = val.replace(
-                    "windowCloseButton,windowMaximizeButton,windowMinimizeButton",
-                    "windowCloseButton,windowMinimizeButton,windowMaximizeButton",
-                )
+        if apply_section_updates(sec_order, sec_map, app_sec, updates, saved_before):
+            changed = True
 
-        # Apply updates to sec_map[app_sec]
-        body = [ln for ln in sec_map[app_sec] if ln.strip() != ""]
-        seen_keys: set[str] = set()
-        new_body: list[str] = []
-        for ln in body:
-            if "=" in ln and not ln.lstrip().startswith(("#", ";")):
-                k, _ = ln.split("=", 1)
-                ks = k.strip()
-                if ks in updates:
-                    new_ln = f"{ks}={updates[ks]}"
-                    if new_ln != ln:
-                        changed = True
-                    new_body.append(new_ln)
-                    seen_keys.add(ks)
-                    continue
-            new_body.append(ln)
-        for ks, val in updates.items():
-            if ks not in seen_keys:
-                new_body.append(f"{ks}={val}")
-                changed = True
-        new_body.append("")
-        sec_map[app_sec] = new_body
+    for prefix in appmenu_prefixes:
+        app_sec = f"{prefix}][Configuration][Appearance"
+        if apply_section_updates(sec_order, sec_map, app_sec, {"compactView": "false"}, saved_before):
+            changed = True
 
     if changed:
         state_file.parent.mkdir(parents=True, exist_ok=True)
         state_file.write_text(json.dumps(saved_before, indent=2) + "\n", encoding="utf-8")
-        out_chunks: list[str] = []
-        if sec_map[""]:
-            out_chunks.extend(sec_map[""])
-        for s in sec_order:
-            out_chunks.append(f"[{s}]")
-            out_chunks.extend(sec_map[s])
-        appletsrc.write_text("\n".join(out_chunks).rstrip() + "\n", encoding="utf-8")
+        appletsrc.write_text(serialize_sections(sec_order, sec_map), encoding="utf-8")
     return changed
 
 
@@ -144,19 +199,8 @@ def unconfigure(appletsrc: Path, state_file: Path) -> bool:
     if not state_file.is_file() or not appletsrc.is_file():
         return False
     saved = json.loads(state_file.read_text(encoding="utf-8"))
-    lines = parse_lines(appletsrc.read_text(encoding="utf-8"))
-    sec_order: list[str] = []
-    sec_map: dict[str, list[str]] = {"": []}
-    cur = ""
-    for ln in lines:
-        m = SECTION_RE.match(ln.strip())
-        if m:
-            cur = m.group(1)
-            if cur not in sec_map:
-                sec_order.append(cur)
-                sec_map[cur] = []
-        else:
-            sec_map[cur].append(ln)
+    lines = appletsrc.read_text(encoding="utf-8").splitlines()
+    sec_order, sec_map = parse_sections(lines)
 
     for app_sec, prev_kv in saved.items():
         if app_sec not in sec_map:
@@ -180,13 +224,7 @@ def unconfigure(appletsrc: Path, state_file: Path) -> bool:
         new_body.append("")
         sec_map[app_sec] = new_body
 
-    out_chunks: list[str] = []
-    if sec_map[""]:
-        out_chunks.extend(sec_map[""])
-    for s in sec_order:
-        out_chunks.append(f"[{s}]")
-        out_chunks.extend(sec_map[s])
-    appletsrc.write_text("\n".join(out_chunks).rstrip() + "\n", encoding="utf-8")
+    appletsrc.write_text(serialize_sections(sec_order, sec_map), encoding="utf-8")
     state_file.unlink(missing_ok=True)
     return True
 
@@ -198,12 +236,13 @@ def main() -> int:
     p_cfg.add_argument("--appletsrc", type=Path, required=True)
     p_cfg.add_argument("--state-file", type=Path, required=True)
     p_cfg.add_argument("--aurorae-theme", default="UnityAmbiance-Modern")
+    p_cfg.add_argument("--full-preset", action="store_true", help="Apply full Unity Application Title Bar preset (matching configs/application-title-bar.cfg)")
     p_unc = sub.add_parser("unconfigure")
     p_unc.add_argument("--appletsrc", type=Path, required=True)
     p_unc.add_argument("--state-file", type=Path, required=True)
     args = ap.parse_args()
     if args.cmd == "configure":
-        configure(args.appletsrc, args.state_file, args.aurorae_theme)
+        configure(args.appletsrc, args.state_file, args.aurorae_theme, apply_full_preset=args.full_preset)
     else:
         unconfigure(args.appletsrc, args.state_file)
     return 0

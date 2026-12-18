@@ -1,2 +1,0 @@
-/usr/bin/ar qc libunityambiancedecoration_core.a CMakeFiles/unityambiancedecoration_core.dir/unityambiancedecoration_core_autogen/mocs_compilation.cpp.o CMakeFiles/unityambiancedecoration_core.dir/ExceptionList.cc.o CMakeFiles/unityambiancedecoration_core.dir/SettingsProvider.cc.o CMakeFiles/unityambiancedecoration_core.dir/InternalSettings.cpp.o
-/usr/bin/ranlib libunityambiancedecoration_core.a

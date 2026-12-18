@@ -1,6 +1,7 @@
 // Unity Classic layout (Unity Ambiance for KDE Plasma 6)
-// 24 px dark top panel (global menu when LIM is not active, spacer, system tray,
-// digital clock) and a 64 px left icon dock (Dash launcher + 48 px icon tasks).
+// 24 px dark top panel (Application Title Bar when installed, Global Menu,
+// spacer, system tray, digital clock) and a 64 px left icon dock (Dash launcher,
+// 48 px icon tasks, and Unity 2x2 Workspace Switcher).
 // The layout template is never applied implicitly; use install.sh --layout unity-classic.
 var dock = new Panel;
 dock.location = "left";
@@ -39,11 +40,22 @@ if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("com.git
     titleBar.writeConfig("widgetElementsMaximized", "windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle");
     titleBar.writeConfig("widgetButtonsIconsTheme", "2");
     titleBar.writeConfig("widgetButtonsAuroraeTheme", "UnityAmbiance");
-    titleBar.writeConfig("widgetButtonsMargins", "2");
-    titleBar.writeConfig("windowTitleHideEmpty", "true");
-    titleBar.writeConfig("windowTitleUndefined", "");
+    titleBar.writeConfig("widgetButtonsMargins", "0");
+    titleBar.writeConfig("widgetMargins", "1");
+    titleBar.writeConfig("widgetSpacing", "0");
+    titleBar.writeConfig("windowTitleSource", "2");
+    titleBar.writeConfig("windowTitleSourceMaximized", "2");
+    titleBar.writeConfig("windowTitleFontBold", "true");
+    titleBar.writeConfig("windowTitleFontSize", "11");
+    titleBar.writeConfig("windowTitleMarginsLeft", "10");
+    titleBar.writeConfig("windowTitleMarginsRight", "10");
+    titleBar.writeConfig("windowTitleUndefined", "Plasma");
+    titleBar.writeConfig("windowTitleDragEnabled", "true");
+    titleBar.writeConfig("windowTitleDragOnlyMaximized", "true");
 }
-topPanel.addWidget("org.kde.plasma.appmenu");
+var appmenu = topPanel.addWidget("org.kde.plasma.appmenu");
+appmenu.currentConfigGroup = ["Appearance"];
+appmenu.writeConfig("compactView", "false");
 topPanel.addWidget("org.kde.plasma.panelspacer");
 topPanel.addWidget("org.kde.plasma.systemtray");
 var clock = topPanel.addWidget("org.kde.plasma.digitalclock");

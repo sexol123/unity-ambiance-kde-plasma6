@@ -317,7 +317,7 @@ for icon_id in ("UnityAmbiance", "UnityAmbiance-Dark"):
         if sp.is_file():
             ET.parse(sp)
 
-for aurorae_id in ("UnityAmbiance", "UnityAmbiance-Modern"):
+for aurorae_id in ("UnityAmbiance", "UnityAmbiance-Modern", "UnityAmbiance-Neutral", "UnityAmbiance-Modern-Neutral"):
     adir = ROOT / "aurorae" / aurorae_id
     check((adir / "metadata.json").is_file(), f"missing Aurorae metadata {adir}/metadata.json")
     for btn_svg in ("close.svg", "minimize.svg", "maximize.svg", "restore.svg"):
@@ -325,6 +325,9 @@ for aurorae_id in ("UnityAmbiance", "UnityAmbiance-Modern"):
         check(bp.is_file(), f"missing Aurorae button SVG {bp.relative_to(ROOT)}")
         if bp.is_file():
             ET.parse(bp)
+    if aurorae_id.endswith("-Neutral") and (adir / "close.svg").is_file():
+        check("ColorScheme-Highlight" not in (adir / "close.svg").read_text(encoding="utf-8"),
+              f"{aurorae_id}/close.svg must not use ColorScheme-Highlight accent fill")
 
 # --- Global Themes ----------------------------------------------------------
 global_theme_specs = (
@@ -472,6 +475,12 @@ if (decoration_root / "src" / "unityambiance.json").is_file():
     check("org.kde.kdecoration3" in dm.get("KPlugin", {}).get("ServiceTypes", []), "decoration metadata ServiceTypes mismatch")
     check(dm.get("X-KDE-ConfigModule") == "unityambiancedecoration_kcm", "decoration metadata config module mismatch")
     check("Id" not in dm.get("KPlugin", {}), "decoration metadata must not set an explicit KPlugin Id")
+check((decoration_root / "src" / "unityambiance_neutral.json").is_file(), "neutral decoration metadata missing")
+check(not (decoration_root / "src" / "unityambiance_flat.json").exists(), "legacy duplicate unityambiance_flat.json should be removed")
+if (decoration_root / "src" / "unityambiance_neutral.json").is_file():
+    ndm = json.loads((decoration_root / "src" / "unityambiance_neutral.json").read_text(encoding="utf-8"))
+    check(ndm.get("KPlugin", {}).get("Name") == "Unity Ambiance Neutral", "neutral decoration metadata Name mismatch")
+    check(ndm.get("X-KDE-ConfigModule") == "unityambiancedecoration_kcm", "neutral decoration config module mismatch")
 if (decoration_root / "src" / "InternalSettingsSchema.kcfg").is_file():
     kcfg_text = (decoration_root / "src" / "InternalSettingsSchema.kcfg").read_text(encoding="utf-8")
     check('kcfgfile name="kdecoration_unityambiancerc"' in kcfg_text, "decoration kcfg must use kdecoration_unityambiancerc")
@@ -488,8 +497,10 @@ if lim_cfg.is_file():
     check(wd.get("CornerRadius") == "0", "decoration config CornerRadius must be 0")
     check(wd.get("ActiveBorderUsesAccent") == "false", "decoration config should not force accent border")
 
+check((ROOT / "configs" / "application-title-bar.cfg").is_file(), "missing configs/application-title-bar.cfg")
 for variant, style_id in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Dark")):
     gdir = ROOT / "gtk" / "themes" / style_id
+    check((gdir / "neutral-buttons.css").is_file(), f"missing GTK neutral button override {gdir.relative_to(ROOT)}/neutral-buttons.css")
     for rel in ("gtk-3.0.css", "gtk-4.0.css"):
         gp = gdir / rel
         check(gp.is_file(), f"missing GTK preset {gp.relative_to(ROOT)}")
@@ -500,6 +511,10 @@ for variant, style_id in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Da
             check("headerbar" in gtext and "selection" in gtext, f"{gp.relative_to(ROOT)}: missing GTK selectors")
             check("linear-gradient" not in gtext, f"{gp.relative_to(ROOT)}: GTK headerbar must be flat without linear-gradient")
             check("unity-ambiance --lim" in gtext or "--lim" in gtext, f"{gp.relative_to(ROOT)}: preset must be marked as --lim optional")
+            if rel == "gtk-4.0.css":
+                check("-GtkWidget-window-dragging" not in gtext, f"{gp.relative_to(ROOT)}: GTK4 CSS must not contain GTK3-only -GtkWidget-window-dragging")
+                check("window_bg_color" in gtext and "headerbar_bg_color" in gtext and "accent_bg_color" in gtext,
+                      f"{gp.relative_to(ROOT)}: GTK4 CSS missing libadwaita color tokens")
 
 for name in ("build-decoration.sh", "gtk-lim.py", "generate-gtk-themes.py", "apply-accent.py", "configure-workspaces.sh", "configure-top-bar.py"):
     check((ROOT / "scripts" / name).is_file(), f"missing Phase 3 script scripts/{name}")

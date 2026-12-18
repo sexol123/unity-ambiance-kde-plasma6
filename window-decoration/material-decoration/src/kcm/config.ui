@@ -374,6 +374,30 @@ Requires the application menu to be always visible.</string>
          </item>
         </layout>
        </item>
+       <item row="17" column="0">
+        <widget class="QLabel" name="label_unityButtonStyle">
+         <property name="text">
+          <string>Window button style</string>
+         </property>
+         <property name="toolTip">
+          <string>Selects classic Unity 7 matte bevelled circles or modern flat Ubuntu Yaru circles.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="17" column="1">
+        <widget class="QComboBox" name="kcfg_UnityButtonStyle"/>
+       </item>
+       <item row="18" column="1">
+        <widget class="QCheckBox" name="kcfg_CloseButtonUsesAccent">
+         <property name="text">
+          <string>Use accent color for Close button</string>
+         </property>
+         <property name="toolTip">
+          <string>Highlights the Close button with the active accent color.
+Disable (or select Unity Ambiance Neutral) for neutral graphite buttons.</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="menuSearchTab">
@@ -559,6 +583,37 @@ When disabled, uses the decoration button highlighting.</string>
          <property name="toolTip">
           <string>Uses the window color scheme for popup menus and the tiling popup.
 When disabled, uses the default system palette.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="12" column="1">
+        <widget class="QCheckBox" name="kcfg_HideApplicationMenu">
+         <property name="text">
+          <string>Hide titlebar application menu (LIM)</string>
+         </property>
+         <property name="toolTip">
+          <string>Disables the Locally Integrated Menu inside window titlebars.
+Enable this when you prefer using only the top-panel Global Menu.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="13" column="1">
+        <widget class="QCheckBox" name="kcfg_HideMenuWhenMaximized">
+         <property name="text">
+          <string>Hide titlebar menu on maximized windows</string>
+         </property>
+         <property name="toolTip">
+          <string>Shows LIM only on unmaximized windows so maximized windows rely on the top-panel Global Menu without duplication.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="14" column="1">
+        <widget class="QCheckBox" name="kcfg_MenuActiveWindowOnly">
+         <property name="text">
+          <string>Show titlebar menu only on active window</string>
+         </property>
+         <property name="toolTip">
+          <string>Hides LIM on unfocused windows so inactive titlebars always display their window title.</string>
          </property>
         </widget>
        </item>

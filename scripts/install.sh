@@ -21,22 +21,41 @@ Installs (user-local only):
   - layout templates org.ambiance.unity.classic and org.ambiance.modern
   - wallpaper packages UnityAmbiance and UnityAmbiance-Dark
   - FollowsColorScheme icon wrapper themes UnityAmbiance and UnityAmbiance-Dark
+  - Aurorae top-panel button themes (Classic, Modern, Neutral, Modern-Neutral)
+  - GTK3 & GTK4/libadwaita CSS presets
 
 Options:
-  --apply light|dark       Apply colours, Plasma style, Kvantum, icons/cursor,
-                           splash and wallpaper after installation.
+  --apply light|dark       Apply colours, Plasma style, Kvantum, GTK3/GTK4,
+                           icons/cursor, splash and wallpaper after installation.
                            Does NOT change panel layout or KWin decoration.
   --style EDITION          Design edition when applying (--design alias):
                            flat (default), classic (3D backlit tiles & smoky glass),
-                           or legacy (use pre-existing user UnityAmbiance Plasma Style
-                           paired with Classic design).
+                           or legacy (use pre-existing user UnityAmbiance Plasma Style).
   --button-style STYLE     Window control button style (--buttons alias):
                            auto (default: modern flat Ubuntu for --style flat,
                            Unity 7 matte for --style classic), modern (flat Ubuntu
                            Yaru circles), or unity7 (classic Unity 7 matte circles).
+  --no-button-accent       Use Neutral (no accent colour) Close button: selects
+                           "Unity Ambiance Neutral" decoration with --lim, sets
+                           CloseButtonUsesAccent=false, Neutral Aurorae & GTK buttons
+                           (alias: --neutral-buttons).
   --accent COLOR           Optional accent colour preset or #RRGGBB across KDE,
                            Kvantum, GTK and KWin Close button:
                            default|orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB
+  --menu-mode MODE         Configure Global Menu & LIM pairing:
+                           both (default: top-panel Global Menu + LIM in titlebars),
+                           global (top-panel Global Menu only; hides LIM),
+                           lim (LIM in titlebars only; omits top-panel Global Menu),
+                           none (standard in-window menubars; disables both).
+  --lim-visibility MODE    LIM titlebar visibility behaviour:
+                           hover (default Unity 7: show on hover/Alt),
+                           always (always visible),
+                           always-caption-hover (always visible, reveal title on hover),
+                           active-only (always visible on active window only),
+                           active-hover (show on hover of active window only).
+  --hide-lim-maximized     Hide LIM in titlebars of maximized windows (ideal with
+                           top-panel Global Menu to avoid menu duplication).
+  --show-lim-maximized     Keep LIM enabled on maximized windows (default).
   --unity-workspaces       Configure KWin 2x2 virtual desktop grid (4 desktops, 2 rows)
                            with Grid View (Expo) + Slide effects (and place the Unity
                            Workspace Switcher tile when combined with --layout).
@@ -48,15 +67,16 @@ Options:
                            (via scripts/build-decoration.sh), write the Plasma env
                            script for Qt plugin discovery, select the decoration
                            in kwinrc, resolve the GTK3 AppMenu module conflict and
-                           activate the optional GTK CSS preset. Requires a
-                           re-login/Plasma restart to load the plugin. Never
-                           modifies system directories or the system Material
-                           decoration.
+                           activate the GTK CSS preset. Requires a re-login/Plasma
+                           restart to load the plugin.
   --rebuild-decoration     Force rebuilding the decoration plugin before --lim.
   --no-build-decoration    With --lim, fail instead of auto-building if staging is missing.
-  --unity-maximized        With --layout unity-classic, integrate a maximized-window
-                           titlebar buttons plasmoid (store.kde.org/p/2135509 or
-                           2151931) when installed and set BorderlessMaximizedWindows.
+  --unity-maximized        With --layout unity-classic, integrate Application Title Bar
+                           (matching configs/application-title-bar.cfg) on the top panel
+                           and enable BorderlessMaximizedWindows=true.
+  --full-topbar-preset     Sync an existing Application Title Bar applet with the full
+                           Unity preset from configs/application-title-bar.cfg.
+  --no-gtk                 Skip GTK3/GTK4 settings/CSS harmonisation during --apply.
   --skip-validation        Skip running scripts/validate.sh --quick first.
   -h, --help               Show this help.
   --version                Show version.
@@ -69,7 +89,12 @@ EOF
 apply_variant=""
 style_edition="flat"
 button_style="auto"
+no_button_accent=0
 accent_spec=""
+menu_mode="both"
+explicit_menu_mode=0
+lim_visibility=""
+hide_lim_maximized=""
 layout_name=""
 skip_validation=0
 lim=0
@@ -77,6 +102,9 @@ rebuild_decoration=0
 no_build_decoration=0
 unity_maximized=0
 unity_workspaces=0
+full_topbar_preset=0
+no_gtk=0
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --apply)
@@ -94,11 +122,25 @@ while [[ $# -gt 0 ]]; do
       button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; shift ;;
+    --no-button-accent|--neutral-buttons)
+      no_button_accent=1; shift ;;
     --accent)
       [[ $# -ge 2 && "$2" != -* ]] || die "--accent requires a preset name or #RRGGBB"
       accent_spec="$2"; shift 2 ;;
     --accent=*)
       accent_spec="${1#*=}"; shift ;;
+    --menu-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires both, global, lim, or none"
+      menu_mode="$2"; explicit_menu_mode=1; shift 2 ;;
+    --menu-mode=*)
+      menu_mode="${1#*=}"; explicit_menu_mode=1; shift ;;
+    --lim-visibility)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--lim-visibility requires hover, always, always-caption-hover, active-only, or active-hover"
+      lim_visibility="$2"; shift 2 ;;
+    --lim-visibility=*)
+      lim_visibility="${1#*=}"; shift ;;
+    --hide-lim-maximized) hide_lim_maximized="true"; shift ;;
+    --show-lim-maximized) hide_lim_maximized="false"; shift ;;
     --layout)
       [[ $# -ge 2 && "$2" != -* ]] || die "--layout requires unity-classic or ambiance-modern"
       layout_name="$2"; shift 2 ;;
@@ -110,6 +152,8 @@ while [[ $# -gt 0 ]]; do
     --no-build-decoration) no_build_decoration=1; shift ;;
     --unity-maximized) unity_maximized=1; shift ;;
     --unity-workspaces) unity_workspaces=1; shift ;;
+    --full-topbar-preset) full_topbar_preset=1; shift ;;
+    --no-gtk) no_gtk=1; shift ;;
     -h|--help) usage; exit 0 ;;
     --version) printf '%s\n' "$VERSION"; exit 0 ;;
     *) die "Unknown argument: $1 (use --help)" ;;
@@ -129,6 +173,16 @@ case "$button_style" in
   auto|modern|flat|yaru|classic|unity7|unity) ;;
   *) die "--button-style must be 'auto', 'modern' (or flat), or 'unity7' (or classic)" ;;
 esac
+case "$menu_mode" in
+  both|global|lim|none) ;;
+  *) die "--menu-mode must be 'both', 'global', 'lim', or 'none'" ;;
+esac
+if [[ -n "$lim_visibility" ]]; then
+  case "$lim_visibility" in
+    hover|always|always-caption-hover|active-only|active-hover) ;;
+    *) die "--lim-visibility must be hover, always, always-caption-hover, active-only, or active-hover" ;;
+  esac
+fi
 case "$layout_name" in
   "") ;;
   classic|unity-classic) layout_name="unity-classic" ;;
@@ -168,6 +222,10 @@ required_paths=(
   "$PROJECT_ROOT/icons/UnityAmbiance-Dark/index.theme"
   "$PROJECT_ROOT/aurorae/UnityAmbiance/close.svg"
   "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern/close.svg"
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Neutral/close.svg"
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral/close.svg"
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance/gtk-3.0.css"
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark/gtk-4.0.css"
 )
 for p in "${required_paths[@]}"; do
   [[ -e "$p" ]] || die "Project file missing: $p (run scripts/build.sh)"
@@ -175,6 +233,7 @@ done
 
 decoration_stage="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
 decoration_plugin_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+decoration_neutral_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
 decoration_kcm_src="$decoration_stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
 decoration_tiling_src="$decoration_stage/share/kwin/scripts/unity-ambiance-tiling"
 decoration_desktop_src="$decoration_stage/share/applications/unityambiancedecoration_kcm.desktop"
@@ -188,7 +247,7 @@ if [[ "$lim" -eq 1 ]]; then
   if [[ "$rebuild_decoration" -eq 1 ]] || { [[ "$stage_missing" -eq 1 && "$no_build_decoration" -eq 0 ]] && ! is_sandbox; }; then
     log "Building Unity Ambiance Decoration (--lim)"
     if ! "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$decoration_stage" --skip-tests; then
-      die "Failed to build decoration. On Debian/Kubuntu/Fedora/Arch install Qt6/KF6/KDecoration3 dev packages or run ./setup.sh --install-deps."
+      die "Failed to build decoration. On Debian/Kubuntu/Fedora/Arch/openSUSE install Qt6/KF6/KDecoration3 dev packages or run ./setup.sh --install-deps --lim."
     fi
   fi
   for p in "$decoration_plugin_src" "$decoration_kcm_src" "$decoration_tiling_src/metadata.json" \
@@ -221,7 +280,6 @@ if [[ "$lim" -eq 1 ]]; then
   mapfile -t lim_targets < <(lim_target_paths "$decoration_stage")
   mapfile -t lim_cfg < <(config_paths_for_lim)
 fi
-# De-duplicate while preserving order.
 all_backup_paths=()
 declare -A seen_paths=()
 for p in "${targets[@]}" "$STATE_DIR" "${apply_cfg[@]}" "${layout_cfg[@]}" "${lim_targets[@]}" "${lim_cfg[@]}"; do
@@ -287,6 +345,12 @@ install_one "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$XDG_DATA_HOME/icons/Unity
 log "Installing Aurorae top-panel window button themes"
 install_one "$PROJECT_ROOT/aurorae/UnityAmbiance" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern" dir
+install_one "$PROJECT_ROOT/aurorae/UnityAmbiance-Neutral" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Neutral" dir
+install_one "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern-Neutral" dir
+
+log "Installing GTK3 & GTK4/libadwaita CSS presets"
+install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$STATE_DIR/gtk/UnityAmbiance" dir
+install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$STATE_DIR/gtk/UnityAmbiance-Dark" dir
 
 # If --lim is not active and org.ambiance.unity.decoration.so is not installed
 # on this host yet, preserve the user's current KWin decoration inside the
@@ -312,11 +376,12 @@ fi
 if [[ "$lim" -eq 1 ]]; then
   log "Installing Phase 3 LIM decoration assets (user-local)"
   install_one "$decoration_plugin_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" file
-  # Optional alternative decoration with always-flat (Yaru-style) window buttons.
-  decoration_flat_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
-  if [[ -f "$decoration_flat_src" ]]; then
-    install_one "$decoration_flat_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" file
+  if [[ -f "$decoration_neutral_src" ]]; then
+    install_one "$decoration_neutral_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" file
   fi
+  # Clean up legacy duplicate flat plugin if present from an older install.
+  rm -f -- "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+
   install_one "$decoration_kcm_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so" file
   install_one "$decoration_tiling_src" "$XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling" dir
   install_one "$decoration_desktop_src" "$XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop" file
@@ -327,10 +392,6 @@ if [[ "$lim" -eq 1 ]]; then
       install_one "$mo" "$XDG_DATA_HOME/locale/$rel" file
     done < <(find "$decoration_stage/share/locale" -type f -name 'unityambiancedecoration.mo' -print0)
   fi
-
-  log "Installing optional GTK CSS presets"
-  install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$STATE_DIR/gtk/UnityAmbiance" dir
-  install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$STATE_DIR/gtk/UnityAmbiance-Dark" dir
 
   # Project-owned decoration settings: install defaults only when absent so
   # user customisation is preserved on reinstall.
@@ -351,8 +412,45 @@ if [[ "$lim" -eq 1 ]]; then
     set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
   fi
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$resolved_kdec_btn"
+  set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
+
+  case "$menu_mode" in
+    global|none) set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideApplicationMenu true ;;
+    both|lim)    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideApplicationMenu false ;;
+  esac
+  case "$lim_visibility" in
+    hover)
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuAlwaysShow false
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShowCaptionOnHover false
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly false ;;
+    always)
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuAlwaysShow true
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShowCaptionOnHover false
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly false ;;
+    always-caption-hover)
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuAlwaysShow true
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShowCaptionOnHover true
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly false ;;
+    active-only)
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuAlwaysShow true
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShowCaptionOnHover false
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly true ;;
+    active-hover)
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuAlwaysShow false
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShowCaptionOnHover false
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuActiveWindowOnly true ;;
+  esac
+  if [[ -n "$hide_lim_maximized" ]]; then
+    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideMenuWhenMaximized "$hide_lim_maximized"
+  fi
 
   log "Writing user-local Plasma environment and decoration selection"
+  menuproxy_export="export UBUNTU_MENUPROXY=1"
+  menuproxy_envd="UBUNTU_MENUPROXY=1"
+  if [[ "$menu_mode" == "none" ]]; then
+    menuproxy_export="unset UBUNTU_MENUPROXY"
+    menuproxy_envd="UBUNTU_MENUPROXY=0"
+  fi
   env_tmp="$(mktemp)"
   cat >"$env_tmp" <<EOF
 # Managed by Unity Ambiance for KDE Plasma 6 (--lim).
@@ -403,7 +501,7 @@ if [ -n "\$_unity_ambiance_gtk_modules" ]; then
 else
   unset GTK_MODULES
 fi
-export UBUNTU_MENUPROXY=1
+$menuproxy_export
 unset _unity_ambiance_gtk_modules _unity_ambiance_gtk_has_wayland _unity_ambiance_has_wayland_mod _unity_ambiance_so _unity_ambiance_old_ifs _unity_ambiance_mod
 EOF
   chmod 0755 "$env_tmp"
@@ -414,23 +512,34 @@ EOF
   cat >"$envd_tmp" <<EOF
 # Managed by Unity Ambiance for KDE Plasma 6 (--lim).
 QT_PLUGIN_PATH=$STATE_DIR/qt6/plugins:\${QT_PLUGIN_PATH}
-UBUNTU_MENUPROXY=1
+$menuproxy_envd
 EOF
   install_one "$envd_tmp" "$XDG_CONFIG_HOME/environment.d/90-unity-ambiance.conf" file
   rm -f -- "$envd_tmp"
 
-  set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library "org.ambiance.unity.decoration"
-  set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
+  chosen_deco_lib="org.ambiance.unity.decoration"
+  chosen_deco_theme="Unity Ambiance"
+  if [[ "$no_button_accent" -eq 1 && -f "$decoration_neutral_src" ]]; then
+    chosen_deco_lib="org.ambiance.unity.neutral.decoration"
+    chosen_deco_theme="Unity Ambiance Neutral"
+  fi
+  set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library "$chosen_deco_lib"
+  set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "$chosen_deco_theme"
   set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft "XIAN"
   set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
   mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
-  set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 library "org.ambiance.unity.decoration"
-  set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
+  set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 library "$chosen_deco_lib"
+  set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "$chosen_deco_theme"
 
-  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" configure \
-    --config-dir "$XDG_CONFIG_HOME" \
-    --variant "$lim_variant" \
+  gtk_lim_args=(
+    configure
+    --config-dir "$XDG_CONFIG_HOME"
+    --variant "$lim_variant"
     --preset-dir "$STATE_DIR/gtk/$([[ "$lim_variant" == "dark" ]] && printf UnityAmbiance-Dark || printf UnityAmbiance)"
+    --menu-mode "$menu_mode"
+  )
+  [[ "$no_button_accent" -eq 1 ]] && gtk_lim_args+=(--neutral-buttons)
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_lim_args[@]}"
 fi
 
 mkdir -p "$STATE_DIR"
@@ -475,8 +584,28 @@ if [[ -n "$apply_variant" ]]; then
   elif [[ "$lim" -eq 1 ]]; then
     apply_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
   fi
+  if [[ "$no_button_accent" -eq 1 ]]; then
+    apply_args+=("--no-button-accent")
+  fi
   if [[ -n "$accent_spec" ]]; then
     apply_args+=("--accent" "$accent_spec")
+  fi
+  if [[ "$explicit_menu_mode" -eq 1 || "$lim" -eq 1 ]]; then
+    apply_args+=("--menu-mode" "$menu_mode")
+  fi
+  if [[ -n "$lim_visibility" ]]; then
+    apply_args+=("--lim-visibility" "$lim_visibility")
+  fi
+  if [[ "$hide_lim_maximized" == "true" ]]; then
+    apply_args+=("--hide-lim-maximized")
+  elif [[ "$hide_lim_maximized" == "false" ]]; then
+    apply_args+=("--show-lim-maximized")
+  fi
+  if [[ "$full_topbar_preset" -eq 1 ]]; then
+    apply_args+=("--full-topbar-preset")
+  fi
+  if [[ "$no_gtk" -eq 1 ]]; then
+    apply_args+=("--no-gtk")
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "${apply_args[@]}"
 elif [[ -n "$accent_spec" ]]; then
@@ -495,8 +624,16 @@ if [[ "$unity_workspaces" -eq 1 && -z "$layout_name" ]]; then
 fi
 
 if [[ -n "$layout_name" ]]; then
-  log "Applying explicit layout: $layout_name"
-  layout_args=("$layout_name")
+  log "Applying explicit layout: $layout_name (menu-mode=$menu_mode)"
+  layout_args=("$layout_name" "--menu-mode" "$menu_mode")
+  if [[ "$button_style" != "auto" ]]; then
+    layout_args+=("--button-style" "$button_style")
+  else
+    layout_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
+  fi
+  if [[ "$no_button_accent" -eq 1 ]]; then
+    layout_args+=("--no-button-accent")
+  fi
   if [[ "$unity_maximized" -eq 1 ]]; then
     layout_args+=("--unity-maximized")
   fi
@@ -529,8 +666,8 @@ if [[ "$lim" -eq 1 ]]; then
 
   if [[ "$has_sys_plugin" -eq 0 && "$kwin_has_caps" -eq 1 ]] && ! is_sandbox; then
     warn "kwin_wayland has cap_sys_nice (AT_SECURE=1), so it ignores user QT_PLUGIN_PATH."
-    warn "Skipped KWin reconfigure so kwinrc keeps org.ambiance.unity.decoration."
-    info "Run './setup.sh --lim' (or install the two built .so files into ${sys_qt_plugins:-/usr/lib/x86_64-linux-gnu/qt6/plugins}/org.kde.kdecoration3{,.kcm}/) so KWin Wayland loads the Unity Ambiance decoration."
+    warn "Skipped KWin reconfigure so kwinrc keeps $chosen_deco_lib."
+    info "Run './setup.sh --lim' (or install the built .so files into ${sys_qt_plugins:-/usr/lib/x86_64-linux-gnu/qt6/plugins}/org.kde.kdecoration3{,.kcm}/) so KWin Wayland loads the Unity Ambiance decoration."
   else
     if command -v qdbus6 >/dev/null 2>&1 && ! is_sandbox; then
       timeout 5 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true

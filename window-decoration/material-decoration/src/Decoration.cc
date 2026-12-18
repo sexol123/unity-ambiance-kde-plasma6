@@ -655,7 +655,7 @@ void Decoration::mousePressEvent(QMouseEvent *event)
     // Determine if the click occurred on any of the button groups.
     // Menu buttons always allow dragging, while 
     // left and right groups depend on the configuration.
-    const bool onMenuButtons = m_menuButtons && m_menuButtons->geometry().contains(pos);
+    const bool onMenuButtons = m_menuButtons && !shouldSuppressAppMenu() && m_menuButtons->geometry().contains(pos);
     const bool onStandardButtons = dragFromButtonsEnabled() && (
         (m_leftButtons && m_leftButtons->geometry().contains(pos)) ||
         (m_rightButtons && m_rightButtons->geometry().contains(pos))
@@ -698,7 +698,7 @@ void Decoration::hoverMoveEvent(QHoverEvent *event)
 
     // The platform check has been removed, and the logic is now unified.
     // The event is forwarded from AppMenuButtonGroup::eventFilter on X11.
-    if (m_menuButtons && m_menuButtons->geometry().contains(event->position())) {
+    if (m_menuButtons && !shouldSuppressAppMenu() && m_menuButtons->geometry().contains(event->position())) {
         m_menuButtons->handleHoverMove(event->position());
     }
 }
@@ -726,7 +726,7 @@ void Decoration::hoverLeaveEvent(QHoverEvent *event)
 
 void Decoration::wheelEvent(QWheelEvent *event)
 {
-    if (!m_menuButtons || !m_menuButtons->geometry().contains(event->position())) {
+    if (!m_menuButtons || shouldSuppressAppMenu() || !m_menuButtons->geometry().contains(event->position())) {
         KDecoration3::Decoration::wheelEvent(event);
     }
 }
@@ -1095,12 +1095,31 @@ std::shared_ptr<KDecoration3::DecorationShadow> Decoration::createShadowObject(c
     return ret;
 }
 
+bool Decoration::shouldSuppressAppMenu() const
+{
+    if (!m_internalSettings) {
+        return false;
+    }
+    if (m_internalSettings->hideApplicationMenu()) {
+        return true;
+    }
+    if (window()) {
+        if (m_internalSettings->hideMenuWhenMaximized() && window()->isMaximized()) {
+            return true;
+        }
+        if (m_internalSettings->menuActiveWindowOnly() && !window()->isActive()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Decoration::menuAlwaysShow() const
 {
     if (!m_internalSettings) {
         return true;
     }
-    if (m_internalSettings->hideApplicationMenu()) {
+    if (shouldSuppressAppMenu()) {
         return false;
     }
     return m_internalSettings->menuAlwaysShow();
@@ -1188,8 +1207,15 @@ qreal Decoration::buttonPadding() const
 
 bool Decoration::useFlatButtons() const
 {
-    return m_flatVariant
-        || (m_internalSettings && m_internalSettings->unityButtonStyle() == InternalSettings::ButtonModernFlat);
+    return m_internalSettings && m_internalSettings->unityButtonStyle() == InternalSettings::ButtonModernFlat;
+}
+
+bool Decoration::useCloseAccent() const
+{
+    if (m_neutralVariant) {
+        return false;
+    }
+    return !m_internalSettings || m_internalSettings->closeButtonUsesAccent();
 }
 
 qreal Decoration::circleButtonDiameter() const
@@ -1603,7 +1629,7 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
 {
     // 1. Pre-checks and data gathering
     const auto *decoratedClient = window();
-    const bool appMenuVisible = !m_menuButtons->buttons().isEmpty();
+    const bool appMenuVisible = !m_menuButtons->buttons().isEmpty() && !shouldSuppressAppMenu();
     const bool isWaitingForMenu = m_menuButtons->isWaitingForMenu();
     const bool menuLoadedOnce = m_menuButtons->menuLoadedOnce();
     const bool hasAppMenu = decoratedClient->hasApplicationMenu();
@@ -1736,7 +1762,7 @@ void Decoration::paintButtons(QPainter *painter, const QRectF &repaintRegion) co
     if (m_rightButtons) {
         m_rightButtons->paint(painter, repaintRegion);
     }
-    if (m_menuButtons) {
+    if (m_menuButtons && !shouldSuppressAppMenu()) {
         m_menuButtons->paint(painter, repaintRegion);
     }
 }
@@ -1871,6 +1897,10 @@ void Decoration::onWidthChanged()
 
 void Decoration::onMaximizedChanged()
 {
+    if (m_menuButtons) {
+        m_menuButtons->setAlwaysShow(menuAlwaysShow());
+        m_menuButtons->updateShowing();
+    }
     updateBordersCornersBlurShadow();
     updateButtonsGeometry();
     updateTitleBar();
@@ -1884,6 +1914,10 @@ void Decoration::onShadedChanged()
 
 void Decoration::updateColorAppearance()
 {
+    if (m_menuButtons) {
+        m_menuButtons->setAlwaysShow(menuAlwaysShow());
+        m_menuButtons->updateShowing();
+    }
     updateColors();
     updateDecorationState();
     updateOpaqueState();

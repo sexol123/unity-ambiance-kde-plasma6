@@ -1,4 +1,0 @@
-@import 'colors.css';
-
-/* unity-ambiance --lim GTK preset */
-@import url("file:///home/serhii/.local/share/unity-ambiance/gtk/UnityAmbiance/gtk-4.0.css");

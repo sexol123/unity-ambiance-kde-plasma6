@@ -29,7 +29,10 @@ topPanel.height = 24;
 topPanel.floating = false;
 topPanel.hiding = "none";
 topPanel.lengthMode = "fill";
-topPanel.addWidget("org.kde.plasma.appmenu");
+// __UNITY_TITLEBAR_SLOT__
+var appmenu = topPanel.addWidget("org.kde.plasma.appmenu");
+appmenu.currentConfigGroup = ["Appearance"];
+appmenu.writeConfig("compactView", "false");
 topPanel.addWidget("org.kde.plasma.panelspacer");
 topPanel.addWidget("org.kde.plasma.systemtray");
 var clock = topPanel.addWidget("org.kde.plasma.digitalclock");

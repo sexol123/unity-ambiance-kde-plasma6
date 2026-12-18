@@ -2,11 +2,15 @@
 ActiveBorderUsesAccent=false
 ActiveOpacity=1
 ButtonSize=ButtonSmall
+CloseButtonUsesAccent=true
 UnityButtonStyle=ButtonModernFlat
 CornerRadius=0
+HideApplicationMenu=false
 HideCaptionWhenLimitedSpace=false
+HideMenuWhenMaximized=false
 InactiveOpacity=1
 LongPressEnabled=true
+MenuActiveWindowOnly=false
 MenuAlwaysShow=false
 OutlineActive=true
 SearchEnabled=false

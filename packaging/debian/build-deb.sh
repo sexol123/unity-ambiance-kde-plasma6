@@ -49,7 +49,11 @@ for req in \
   "$PROJECT_ROOT/icons/UnityAmbiance/index.theme" \
   "$PROJECT_ROOT/icons/UnityAmbiance-Dark/index.theme" \
   "$PROJECT_ROOT/aurorae/UnityAmbiance/close.svg" \
-  "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern/close.svg"; do
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern/close.svg" \
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Neutral/close.svg" \
+  "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral/close.svg" \
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance/gtk-3.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark/gtk-4.0.css"; do
   [[ -e "$req" ]] || die "Required build artifact missing: $req (run ./scripts/build.sh first)"
 done
 
@@ -68,6 +72,7 @@ mkdir -p \
   "$share/icons" \
   "$share/aurorae/themes" \
   "$share/Kvantum" \
+  "$share/unity-ambiance/gtk" \
   "$share/doc/unity-ambiance-plasma6"
 
 cp -a -- "$PROJECT_ROOT/colors/UnityAmbiance.colors" "$share/color-schemes/"
@@ -99,10 +104,18 @@ cp -a -- "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$share/icons/"
 
 cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance" "$share/aurorae/themes/"
 cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern" "$share/aurorae/themes/"
+cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance-Neutral" "$share/aurorae/themes/"
+cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral" "$share/aurorae/themes/"
+
+cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$share/unity-ambiance/gtk/"
+cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$share/unity-ambiance/gtk/"
 
 cp -a -- "$PROJECT_ROOT/README.md" "$share/doc/unity-ambiance-plasma6/README.md"
 cp -a -- "$PROJECT_ROOT/LICENSE" "$share/doc/unity-ambiance-plasma6/LICENSE"
 cp -a -- "$PROJECT_ROOT/kvantum/NOTICE.md" "$share/doc/unity-ambiance-plasma6/NOTICE-kvantum.md"
+if [[ -f "$PROJECT_ROOT/configs/application-title-bar.cfg" ]]; then
+  cp -a -- "$PROJECT_ROOT/configs/application-title-bar.cfg" "$share/doc/unity-ambiance-plasma6/application-title-bar.cfg"
+fi
 
 installed_size="$(du -sk "$pkg_stage/usr" | awk '{print $1}')"
 sed "s/@VERSION@/$VERSION/g" "$PROJECT_ROOT/packaging/debian/control.in" > "$pkg_stage/DEBIAN/control"

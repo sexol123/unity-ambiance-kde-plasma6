@@ -1080,6 +1080,10 @@ void AppMenuButtonGroup::unPressAllButtons()
 void AppMenuButtonGroup::updateShowing()
 {
     auto *deco = qobject_cast<Decoration *>(decoration());
+    if (deco && deco->shouldSuppressAppMenu()) {
+        setShowing(false);
+        return;
+    }
     if (m_alwaysShow && deco && deco->showCaptionOnHover() && deco->m_captionLimited) {
         setShowing(!m_hovered || isMenuOpen());
     } else {

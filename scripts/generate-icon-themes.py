@@ -626,7 +626,7 @@ def folder_svg(front_top: str, front_bot: str, back_tab: str, emblem_markup: str
 """
 
 
-def aurorae_button_svg(kind: str, modern_flat: bool, accent: str) -> str:
+def aurorae_button_svg(kind: str, modern_flat: bool, accent: str, close_accent: bool = True) -> str:
     """Generate a multi-state Aurorae button SVG (active/hover/pressed/toggled/inactive/deactivated)."""
     states = [
         ("active-center", 0, True, False, False, False),
@@ -643,7 +643,7 @@ def aurorae_button_svg(kind: str, modern_flat: bool, accent: str) -> str:
     for gid, ox, active, hovered, pressed, toggled in states:
         cx, cy, r = 11.0, 11.0, 8.0
         is_close = kind == "close"
-        use_accent = is_close and (active or hovered or pressed)
+        use_accent = is_close and close_accent and (active or hovered or pressed)
         if modern_flat:
             if use_accent:
                 op = "0.86" if pressed else ("1.0" if active else "0.94")
@@ -691,14 +691,18 @@ def aurorae_button_svg(kind: str, modern_flat: bool, accent: str) -> str:
         )
 
     body = "\n".join(groups)
-    return f"""<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="214" height="22" viewBox="0 0 214 22">
-  <defs>
+    defs_block = (
+        f"""  <defs>
     <style type="text/css" id="current-color-scheme">
       .ColorScheme-Highlight {{ color:{accent.lower()}; }}
     </style>
-  </defs>
-{body}
+  </defs>\n"""
+        if close_accent
+        else ""
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="22" viewBox="0 0 214 22">
+{defs_block}{body}
 </svg>
 """
 
@@ -707,14 +711,19 @@ def generate_aurorae_themes(accent: str) -> None:
     aurorae_root = ROOT / "aurorae"
     if aurorae_root.exists():
         shutil.rmtree(aurorae_root)
-    for folder, title, modern_flat in (
-        ("UnityAmbiance", "Unity Ambiance", False),
-        ("UnityAmbiance-Modern", "Unity Ambiance Modern", True),
+    for folder, title, modern_flat, close_accent in (
+        ("UnityAmbiance", "Unity Ambiance", False, True),
+        ("UnityAmbiance-Modern", "Unity Ambiance Modern", True, True),
+        ("UnityAmbiance-Neutral", "Unity Ambiance Neutral", False, False),
+        ("UnityAmbiance-Modern-Neutral", "Unity Ambiance Modern Neutral", True, False),
     ):
         out = aurorae_root / folder
         out.mkdir(parents=True, exist_ok=True)
         for kind in ("close", "minimize", "maximize", "restore"):
-            (out / f"{kind}.svg").write_text(aurorae_button_svg(kind, modern_flat, accent), encoding="utf-8")
+            (out / f"{kind}.svg").write_text(
+                aurorae_button_svg(kind, modern_flat, accent, close_accent=close_accent),
+                encoding="utf-8",
+            )
         (out / f"{folder}rc").write_text(
             "[General]\n"
             "ButtonWidth=20\n"

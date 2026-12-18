@@ -9,17 +9,29 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 usage() {
   cat <<'EOF'
-Usage: apply-layout.sh unity-classic|ambiance-modern [--no-backup] [--unity-maximized] [--unity-workspaces]
+Usage: apply-layout.sh unity-classic|ambiance-modern [options]
 
 WARNING: this replaces the current Plasma panels and applets using the Plasma
 Shell scripting API. It is intentionally a separate, explicit operation.
 Backups are stored under kde-backups/YYYY-MM-DD_HH-MM-SS/.
 
-  --unity-maximized   For unity-classic: if Application Title Bar or Window Buttons
-                      applet is installed, add it to the top panel and set
-                      kwinrc [Windows] BorderlessMaximizedWindows=true.
-  --unity-workspaces  Configure KWin 2x2 workspace grid + Expo Grid View and place
-                      the Unity Workspace Switcher tile on the dock/panel.
+Options:
+  --menu-mode MODE     Control top-panel Global Menu & titlebar LIM pairing:
+                         both   : Global Menu in top panel + LIM in titlebars (Ubuntu Unity hybrid; default)
+                         global : Global Menu in top panel only (hides LIM in titlebars)
+                         lim    : LIM in titlebars only (omits top-panel Global Menu)
+                         none   : Standard in-window menus (no Global Menu, hides LIM)
+                         auto   : Same as 'both' (keeps Ubuntu Global Menu on top panel)
+  --unity-maximized    For unity-classic: integrate Application Title Bar (or Window
+                       Buttons) in the top panel BEFORE Global Menu (matching
+                       configs/application-title-bar.cfg) and enable
+                       kwinrc [Windows] BorderlessMaximizedWindows=true.
+  --button-style STYLE Top-bar maximized button theme: modern (default) or unity7/classic.
+  --no-button-accent   Use Neutral (no accent color) top-bar maximized buttons.
+  --unity-workspaces   Configure KWin 2x2 workspace grid + Expo Grid View and place
+                       the Unity Workspace Switcher tile on the dock/panel.
+  --no-backup          Skip creating a panel backup.
+  -h, --help           Show this help.
 EOF
 }
 
@@ -27,18 +39,49 @@ layout=""
 no_backup=0
 unity_maximized=0
 unity_workspaces=0
-for arg in "$@"; do
-  case "$arg" in
-    unity-classic|classic) layout="unity-classic" ;;
-    ambiance-modern|modern) layout="ambiance-modern" ;;
-    --no-backup) no_backup=1 ;;
-    --unity-maximized) unity_maximized=1 ;;
-    --unity-workspaces) unity_workspaces=1 ;;
+menu_mode="auto"
+button_style="modern"
+no_button_accent=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    unity-classic|classic) layout="unity-classic"; shift ;;
+    ambiance-modern|modern) layout="ambiance-modern"; shift ;;
+    --menu-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires auto, both, global, lim, or none"
+      menu_mode="$2"; shift 2 ;;
+    --menu-mode=*)
+      menu_mode="${1#*=}"; shift ;;
+    --button-style|--buttons)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires modern or unity7"
+      button_style="$2"; shift 2 ;;
+    --button-style=*|--buttons=*)
+      button_style="${1#*=}"; shift ;;
+    --no-button-accent|--neutral-buttons)
+      no_button_accent=1; shift ;;
+    --no-backup) no_backup=1; shift ;;
+    --unity-maximized) unity_maximized=1; shift ;;
+    --unity-workspaces) unity_workspaces=1; shift ;;
     -h|--help) usage; exit 0 ;;
-    *) die "Unknown argument for apply-layout.sh: $arg" ;;
+    *) die "Unknown argument for apply-layout.sh: $1" ;;
   esac
 done
 [[ -n "$layout" ]] || { usage >&2; exit 2; }
+
+case "$menu_mode" in
+  auto|both|global|lim|none) ;;
+  *) die "--menu-mode must be auto, both, global, lim, or none (got: $menu_mode)" ;;
+esac
+
+case "$button_style" in
+  modern|flat|yaru|auto) aurorae_base="UnityAmbiance-Modern" ;;
+  classic|unity7|unity) aurorae_base="UnityAmbiance" ;;
+  *) die "--button-style must be modern or unity7 (got: $button_style)" ;;
+esac
+aurorae_theme="$aurorae_base"
+if [[ "$no_button_accent" -eq 1 ]]; then
+  aurorae_theme="${aurorae_base}-Neutral"
+fi
 
 script_file="$PROJECT_ROOT/layouts/$layout/apply.js"
 [[ -f "$script_file" ]] || die "Layout script missing: $script_file"
@@ -56,38 +99,73 @@ else
   backup_dir=""
 fi
 
-log "Applying layout: $layout"
-# qdbus6 passes the script as one argument; preserve newlines via a file read.
-# When Unity Ambiance LIM (--lim) is active in kwinrc, omit the top-panel
-# global menu widget so menus live inside window titlebars without duplication.
+log "Applying layout: $layout (menu-mode=$menu_mode)"
 script_text="$(cat "$script_file")"
+
 if [[ "$layout" == "unity-classic" ]]; then
-  deco_lib="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library 2>/dev/null || true)"
-  if [[ "$deco_lib" == "org.ambiance.unity.decoration" ]]; then
-    script_text="$(printf '%s\n' "$script_text" | grep -v 'org.kde.plasma.appmenu')"
-    info "LIM decoration active: omitting top-panel global menu (menus live in titlebars)"
+  # Resolve whether top-panel Global Menu should be included.
+  # By default (auto / both / global) we include org.kde.plasma.appmenu on the
+  # top panel just like Ubuntu Unity 7 so maximized and unmaximized workflows
+  # both have the classic top-bar menu. Only 'lim' and 'none' omit it.
+  include_global_menu=1
+  if [[ "$menu_mode" == "lim" || "$menu_mode" == "none" ]]; then
+    include_global_menu=0
   fi
-  if [[ "$unity_maximized" -eq 1 ]]; then
-    max_applet=""
-    for candidate in com.github.antroids.application-title-bar org.kde.windowbuttons org.kde.plasma.windowbuttons org.kde.windowtitle; do
-      if [[ -d "$XDG_DATA_HOME/plasma/plasmoids/$candidate" || -d "/usr/share/plasma/plasmoids/$candidate" ]]; then
-        max_applet="$candidate"
-        break
-      fi
-    done
+
+  if [[ "$include_global_menu" -eq 0 ]]; then
+    script_text="$(printf '%s\n' "$script_text" | grep -v 'org.kde.plasma.appmenu' | grep -v 'appmenu\.')"
+    info "Menu mode '$menu_mode': omitting top-panel Global Menu"
+  else
+    info "Top-panel Global Menu enabled (org.kde.plasma.appmenu, horizontal Ubuntu bar)"
+  fi
+
+  # Place Application Title Bar / Window Buttons BEFORE Global Menu on the top panel
+  # (matching Ubuntu Unity: [Close Min Max Title] [File Edit View ...] [Spacer] [Tray] [Clock]).
+  max_applet=""
+  for candidate in com.github.antroids.application-title-bar org.kde.windowbuttons org.kde.plasma.windowbuttons org.kde.windowtitle; do
+    if [[ -d "$XDG_DATA_HOME/plasma/plasmoids/$candidate" || -d "/usr/share/plasma/plasmoids/$candidate" ]]; then
+      max_applet="$candidate"
+      break
+    fi
+  done
+
+  if [[ "$unity_maximized" -eq 1 || -n "$max_applet" ]]; then
     if [[ -n "$max_applet" ]]; then
       if [[ "$max_applet" == "com.github.antroids.application-title-bar" ]]; then
-        max_js="var maxBar = topPanel.addWidget(\"$max_applet\"); maxBar.currentConfigGroup = [\"Appearance\"]; maxBar.writeConfig(\"overrideElementsMaximized\", \"true\"); maxBar.writeConfig(\"widgetElements\", \"windowTitle,spacer\"); maxBar.writeConfig(\"widgetElementsMaximized\", \"windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle\"); maxBar.writeConfig(\"widgetButtonsIconsTheme\", \"2\"); maxBar.writeConfig(\"widgetButtonsAuroraeTheme\", \"UnityAmbiance-Modern\"); maxBar.writeConfig(\"widgetButtonsMargins\", \"2\");"
-        script_text="$(printf '%s\n' "$script_text" | sed "s|topPanel.addWidget(\"org.kde.plasma.panelspacer\");|${max_js}\\ntopPanel.addWidget(\"org.kde.plasma.panelspacer\");|")"
+        max_js="var maxBar = topPanel.addWidget(\"com.github.antroids.application-title-bar\");
+maxBar.currentConfigGroup = [\"Appearance\"];
+maxBar.writeConfig(\"overrideElementsMaximized\", \"true\");
+maxBar.writeConfig(\"widgetElements\", \"windowTitle,spacer\");
+maxBar.writeConfig(\"widgetElementsMaximized\", \"windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle\");
+maxBar.writeConfig(\"widgetButtonsIconsTheme\", \"2\");
+maxBar.writeConfig(\"widgetButtonsAuroraeTheme\", \"${aurorae_theme}\");
+maxBar.writeConfig(\"widgetButtonsMargins\", \"0\");
+maxBar.writeConfig(\"widgetMargins\", \"1\");
+maxBar.writeConfig(\"widgetSpacing\", \"0\");
+maxBar.writeConfig(\"windowTitleSource\", \"2\");
+maxBar.writeConfig(\"windowTitleSourceMaximized\", \"2\");
+maxBar.writeConfig(\"windowTitleFontBold\", \"true\");
+maxBar.writeConfig(\"windowTitleFontSize\", \"11\");
+maxBar.writeConfig(\"windowTitleMarginsLeft\", \"10\");
+maxBar.writeConfig(\"windowTitleMarginsRight\", \"10\");
+maxBar.writeConfig(\"windowTitleUndefined\", \"Plasma\");
+maxBar.writeConfig(\"windowTitleDragEnabled\", \"true\");
+maxBar.writeConfig(\"windowTitleDragOnlyMaximized\", \"true\");"
       else
-        script_text="$(printf '%s\n' "$script_text" | sed "s|topPanel.addWidget(\"org.kde.plasma.panelspacer\");|topPanel.addWidget(\"$max_applet\");\\ntopPanel.addWidget(\"org.kde.plasma.panelspacer\");|")"
+        max_js="topPanel.addWidget(\"${max_applet}\");"
       fi
-      set_ini "$XDG_CONFIG_HOME/kwinrc" Windows BorderlessMaximizedWindows true
-      info "Unity maximized mode enabled ($max_applet + BorderlessMaximizedWindows=true)"
-    else
+      script_text="$("$PYTHON_BIN" -c 'import sys; s = sys.argv[1].replace("// __UNITY_TITLEBAR_SLOT__", sys.argv[2]); print(s)' "$script_text" "$max_js")"
+      if [[ "$unity_maximized" -eq 1 ]]; then
+        set_ini "$XDG_CONFIG_HOME/kwinrc" Windows BorderlessMaximizedWindows true
+        info "Unity maximized mode enabled ($max_applet + $aurorae_theme + BorderlessMaximizedWindows=true)"
+      else
+        info "Detected $max_applet: added to top panel with $aurorae_theme buttons"
+      fi
+    elif [[ "$unity_maximized" -eq 1 ]]; then
       warn "--unity-maximized requested, but neither Application Title Bar (https://store.kde.org/p/2135509) nor Window Buttons (https://store.kde.org/p/2151931) plasmoid is installed; keeping BorderlessMaximizedWindows unchanged."
     fi
   fi
+
   if [[ "$unity_workspaces" -eq 1 ]]; then
     "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
     script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\ndock.addWidget("org.ambiance.unity.workspaceswitcher");|')"
@@ -98,6 +176,7 @@ elif [[ "$unity_workspaces" -eq 1 ]]; then
   script_text="$(printf '%s\n' "$script_text" | sed 's|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
   info "Unity Workspace Switcher tile enabled on bottom panel (2x2 KWin grid)"
 fi
+
 if ! timeout 20 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script_text" >/dev/null 2>&1; then
   die "Plasma Shell rejected or failed to evaluate the layout script. Backup: ${backup_dir:-none}"
 fi
