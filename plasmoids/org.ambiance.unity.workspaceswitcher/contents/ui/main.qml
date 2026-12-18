@@ -28,9 +28,109 @@ PlasmoidItem {
     property int hoveredQuadrant: -1
     property int execCounter: 0
 
+    // Per-desktop window counts and urgency flags computed from a single root TasksModel.
+    property var desktopWindowCounts: ({})
+    property var desktopUrgentFlags: ({})
+    property int currentDesktopWindowCount: 0
+
     TaskManager.VirtualDesktopInfo {
         id: vdi
+        onDesktopIdsChanged: statsTimer.restart()
+        onCurrentDesktopChanged: statsTimer.restart()
+        onNumberOfDesktopsChanged: statsTimer.restart()
     }
+
+    // Use ONE root TasksModel (never instantiate TasksModel inside a Repeater)
+    // to avoid Wayland libtaskmanager model churn and crashes on reload/config edits.
+    TaskManager.TasksModel {
+        id: allTasks
+        filterByVirtualDesktop: false
+        filterByCurrentVirtualDesktop: false
+        filterHidden: true
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        sortMode: TaskManager.TasksModel.SortDisabled
+
+        onCountChanged: statsTimer.restart()
+        onDataChanged: statsTimer.restart()
+        onRowsInserted: statsTimer.restart()
+        onRowsRemoved: statsTimer.restart()
+        onModelReset: statsTimer.restart()
+    }
+
+    Timer {
+        id: statsTimer
+        interval: 60
+        repeat: false
+        onTriggered: root.refreshWindowStats()
+    }
+
+    function refreshWindowStats() {
+        const counts = {};
+        const urgent = {};
+        const ids = vdi.desktopIds;
+        if (!ids || ids.length === 0) {
+            root.desktopWindowCounts = counts;
+            root.desktopUrgentFlags = urgent;
+            root.currentDesktopWindowCount = 0;
+            return;
+        }
+        for (let d = 0; d < ids.length; ++d) {
+            const key = String(ids[d]);
+            counts[key] = 0;
+            urgent[key] = false;
+        }
+        const total = allTasks.count;
+        for (let i = 0; i < total; ++i) {
+            const idx = allTasks.index(i, 0);
+            if (!idx.valid) {
+                continue;
+            }
+            const isWin = allTasks.data(idx, TaskManager.AbstractTasksModel.IsWindow);
+            if (!isWin) {
+                continue;
+            }
+            const onAll = Boolean(allTasks.data(idx, TaskManager.AbstractTasksModel.IsOnAllVirtualDesktops));
+            const demanding = Boolean(allTasks.data(idx, TaskManager.AbstractTasksModel.IsDemandingAttention));
+            if (onAll) {
+                for (let d = 0; d < ids.length; ++d) {
+                    const key = String(ids[d]);
+                    counts[key] = (counts[key] || 0) + 1;
+                    if (demanding) urgent[key] = true;
+                }
+            } else {
+                const vds = allTasks.data(idx, TaskManager.AbstractTasksModel.VirtualDesktops);
+                if (vds && vds.length !== undefined) {
+                    for (let j = 0; j < vds.length; ++j) {
+                        const key = String(vds[j]);
+                        if (counts[key] !== undefined) {
+                            counts[key] += 1;
+                            if (demanding) urgent[key] = true;
+                        }
+                    }
+                }
+            }
+        }
+        root.desktopWindowCounts = counts;
+        root.desktopUrgentFlags = urgent;
+        const curKey = String(vdi.currentDesktop);
+        root.currentDesktopWindowCount = counts[curKey] !== undefined ? counts[curKey] : 0;
+    }
+
+    function windowCountForIndex(idx) {
+        const ids = vdi.desktopIds;
+        if (!ids || idx < 0 || idx >= ids.length) return 0;
+        const key = String(ids[idx]);
+        return root.desktopWindowCounts[key] || 0;
+    }
+
+    function isUrgentForIndex(idx) {
+        const ids = vdi.desktopIds;
+        if (!ids || idx < 0 || idx >= ids.length) return false;
+        const key = String(ids[idx]);
+        return Boolean(root.desktopUrgentFlags[key]);
+    }
+
+    Component.onCompleted: statsTimer.restart()
 
     P5Support.DataSource {
         id: runner
@@ -43,6 +143,10 @@ PlasmoidItem {
     readonly property int desktopCount: Math.max(1, vdi.numberOfDesktops)
     readonly property int gridRows: {
         const count = desktopCount;
+        const overrideRows = Plasmoid.configuration.customGridRows;
+        if (overrideRows > 0) {
+            return Math.max(1, Math.min(count, overrideRows));
+        }
         const reported = vdi.desktopLayoutRows;
         if (reported > 0) {
             return Math.max(1, Math.min(count, reported));
@@ -74,28 +178,118 @@ PlasmoidItem {
         return i18n("Workspace %1", idx + 1);
     }
 
-    function triggerExpo() {
-        // KWin 6.7 ships Grid View (the Unity-like Expo) as a mode of the Overview effect, with its own
-        // 'Grid View' global shortcut under component 'kwin'. The mode is user-configurable; falls back to 'Overview' if the shortcut is not registered.
-        // A unique counter is appended so the DataSource always fires.
+    readonly property int tileStyle: Plasmoid.configuration.tileStyle
+    readonly property bool isTransparentTile: tileStyle === 3
+    readonly property bool isFlatTile: tileStyle === 2
+    readonly property real tileBgAlpha: isTransparentTile ? 0.0 : Math.max(0.2, Math.min(1.0, Plasmoid.configuration.tileOpacity / 100.0))
+    readonly property color safeCustomTileColor: Plasmoid.configuration.customTileColor ? Plasmoid.configuration.customTileColor : "#301A2D"
+    readonly property color safeCustomActiveColor: Plasmoid.configuration.customActiveColor ? Plasmoid.configuration.customActiveColor : "#DD4814"
+
+    readonly property color activeCellColor: {
+        switch (Plasmoid.configuration.activeHighlightStyle) {
+        case 1:
+            return "#DD4814";
+        case 2:
+            return "#7C7972";
+        case 3:
+            return safeCustomActiveColor;
+        default:
+            return Kirigami.Theme.highlightColor;
+        }
+    }
+
+    readonly property color inactiveCellColor: {
+        switch (tileStyle) {
+        case 1:
+            return "#3B3A36";
+        case 2:
+            return "#383733";
+        case 3:
+            return Qt.rgba(1, 1, 1, 0.16);
+        case 4:
+            return Qt.lighter(safeCustomTileColor, 1.32);
+        default:
+            return "#463042";
+        }
+    }
+
+    readonly property color hoveredCellColor: {
+        switch (tileStyle) {
+        case 1:
+            return "#52504A";
+        case 2:
+            return "#4E4D47";
+        case 3:
+            return Qt.rgba(1, 1, 1, 0.30);
+        case 4:
+            return Qt.lighter(safeCustomTileColor, 1.60);
+        default:
+            return "#5F435A";
+        }
+    }
+
+    function invokeKWinShortcut(shortcutName, fallbackShortcut) {
         root.execCounter += 1;
-        // Mode -> KWin global shortcut: 0 Grid View, 1 Overview, 2 Present Windows (current), 3 Present Windows (all)
-        const shortcuts = ["Grid View", "Overview", "Expose", "ExposeAll"];
-        const wanted = shortcuts[Math.max(0, Math.min(shortcuts.length - 1, Plasmoid.configuration.expoMode))];
+        const fb = fallbackShortcut || "Overview";
         const cmd = "sh -c '"
             + "Q=$(command -v qdbus6 || command -v qdbus || true); "
             + "[ -n \"$Q\" ] || exit 0; "
             + "N=$(\"$Q\" org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null || true); "
-            + "S=\"" + wanted + "\"; "
-            + "if ! printf \"%s\\n\" \"$N\" | grep -Fxq \"$S\"; then S=Overview; fi; "
+            + "S=\"" + shortcutName + "\"; "
+            + "if ! printf \"%s\\n\" \"$N\" | grep -Fxq \"$S\"; then S=\"" + fb + "\"; fi; "
             + "\"$Q\" org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut \"$S\" >/dev/null 2>&1"
             + "' # " + root.execCounter;
         runner.connectSource(cmd);
     }
 
+    function triggerShowDesktop() {
+        invokeKWinShortcut("Show Desktop", "Overview");
+    }
+
+    function triggerExpoMode(mode) {
+        if (mode === 4) {
+            triggerShowDesktop();
+            return;
+        }
+        const shortcuts = ["Grid View", "Overview", "Expose", "ExposeAll"];
+        const wanted = shortcuts[Math.max(0, Math.min(shortcuts.length - 1, mode))];
+        invokeKWinShortcut(wanted, "Overview");
+    }
+
+    function triggerExpo() {
+        triggerExpoMode(Plasmoid.configuration.expoMode);
+    }
+
+    function triggerMiddleClick(targetIdx) {
+        switch (Plasmoid.configuration.middleClickAction) {
+        case 0:
+            activateWorkspace(targetIdx);
+            break;
+        case 1:
+            invokeKWinShortcut("Overview", "Grid View");
+            break;
+        case 2:
+            invokeKWinShortcut("Grid View", "Overview");
+            break;
+        case 3:
+            invokeKWinShortcut("ExposeAll", "Overview");
+            break;
+        case 4:
+            invokeKWinShortcut("Expose", "Overview");
+            break;
+        case 5:
+            activateWorkspace((root.currentIndex + 1) % root.desktopCount);
+            break;
+        case 6:
+            triggerShowDesktop();
+            break;
+        case 7:
+        default:
+            break;
+        }
+    }
+
     function activateWorkspace(idx) {
-        // VirtualDesktopInfo has no invokable requestActivate() in Plasma 6; switch via KWin D-Bus
-        // (desktop numbers are 1-based).
         const ids = vdi.desktopIds;
         if (ids && idx >= 0 && idx < ids.length) {
             root.execCounter += 1;
@@ -109,7 +303,17 @@ PlasmoidItem {
         PlasmaCore.Action {
             text: i18n("Open Workspace Grid (Expo)")
             icon.name: "preferences-desktop-virtual"
-            onTriggered: root.triggerExpo()
+            onTriggered: root.invokeKWinShortcut("Grid View", "Overview")
+        },
+        PlasmaCore.Action {
+            text: i18n("Open Overview")
+            icon.name: "view-grid"
+            onTriggered: root.invokeKWinShortcut("Overview", "Grid View")
+        },
+        PlasmaCore.Action {
+            text: i18n("Present Windows (All Workspaces)")
+            icon.name: "window-duplicate"
+            onTriggered: root.invokeKWinShortcut("ExposeAll", "Overview")
         },
         PlasmaCore.Action {
             text: i18n("Next Workspace")
@@ -132,7 +336,12 @@ PlasmoidItem {
         readonly property int tileSpan: {
             const avail = Math.min(width, height);
             const pad = root.horizontalPanel ? 4 : 10;
-            return Math.min(46, Math.max(18, Math.round(avail - pad)));
+            const autoSpan = Math.min(46, Math.max(18, Math.round(avail - pad)));
+            const custom = Plasmoid.configuration.tileSize;
+            if (custom > 0) {
+                return Math.min(Math.max(18, Math.round(avail - 2)), custom);
+            }
+            return autoSpan;
         }
 
         function quadrantAtContainer(cx, cy) {
@@ -149,9 +358,16 @@ PlasmoidItem {
 
         PlasmaCore.ToolTipArea {
             anchors.fill: parent
-            mainText: i18n("Workspaces — %1", root.currentDesktopName)
+            active: Plasmoid.configuration.showTooltip
+            mainText: {
+                if (Plasmoid.configuration.showWindowCountInTooltip) {
+                    const wc = root.currentDesktopWindowCount;
+                    return i18np("%2 — %1 window", "%2 — %1 windows", wc, root.currentDesktopName);
+                }
+                return i18n("Workspaces — %1", root.currentDesktopName);
+            }
             subText: Plasmoid.configuration.clickOpensExpo
-                ? i18n("Click for 2×2 Workspace Grid (Expo) • Middle-click quadrant or scroll to switch")
+                ? i18n("Click for Workspace Grid (Expo) • Scroll to switch")
                 : i18n("Click quadrant or scroll to switch workspaces")
 
             MouseArea {
@@ -168,7 +384,9 @@ PlasmoidItem {
                 }
                 onClicked: (mouse) => {
                     const targetIdx = container.quadrantAtContainer(mouse.x, mouse.y);
-                    if (mouse.button === Qt.MiddleButton || !Plasmoid.configuration.clickOpensExpo) {
+                    if (mouse.button === Qt.MiddleButton) {
+                        root.triggerMiddleClick(targetIdx);
+                    } else if (!Plasmoid.configuration.clickOpensExpo) {
                         root.activateWorkspace(targetIdx);
                     } else {
                         root.triggerExpo();
@@ -181,10 +399,18 @@ PlasmoidItem {
                     const delta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
                     root.wheelDeltaAccumulator += delta;
                     if (Math.abs(root.wheelDeltaAccumulator) >= 120) {
-                        const step = root.wheelDeltaAccumulator > 0 ? -1 : 1;
+                        const rawStep = root.wheelDeltaAccumulator > 0 ? -1 : 1;
+                        const step = Plasmoid.configuration.invertScrollDirection ? -rawStep : rawStep;
                         root.wheelDeltaAccumulator = 0;
-                        const next = (root.currentIndex + step + root.desktopCount) % root.desktopCount;
-                        root.activateWorkspace(next);
+                        let next = root.currentIndex + step;
+                        if (Plasmoid.configuration.wrapAroundScroll) {
+                            next = (next + root.desktopCount) % root.desktopCount;
+                        } else {
+                            next = Math.max(0, Math.min(root.desktopCount - 1, next));
+                        }
+                        if (next !== root.currentIndex) {
+                            root.activateWorkspace(next);
+                        }
                     }
                     wheel.accepted = true;
                 }
@@ -196,34 +422,78 @@ PlasmoidItem {
             width: container.tileSpan
             height: container.tileSpan
             anchors.centerIn: parent
-            scale: mouseArea.pressed ? 0.93 : 1.0
-            radius: Math.max(4, Math.round(width * 0.16))
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, mouseArea.containsMouse ? 0.44 : 0.26)
+            scale: (Plasmoid.configuration.pressAnimation && mouseArea.pressed) ? 0.93 : 1.0
+            radius: Plasmoid.configuration.cornerRadius >= 0
+                ? Math.min(Math.round(width / 2), Plasmoid.configuration.cornerRadius)
+                : Math.max(4, Math.round(width * 0.16))
+            border.width: (!root.isTransparentTile && Plasmoid.configuration.showBorder) ? 1 : 0
+            border.color: Qt.rgba(1, 1, 1, mouseArea.containsMouse ? 0.44 : 0.24)
+            color: "transparent"
 
             Behavior on scale {
+                enabled: Plasmoid.configuration.pressAnimation
                 NumberAnimation { duration: 90 }
             }
 
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: mouseArea.containsMouse ? "#522F4D" : "#42243E"
+            Rectangle {
+                id: tileBg
+                anchors.fill: parent
+                radius: tile.radius
+                visible: !root.isTransparentTile
+                opacity: root.tileBgAlpha
+
+                readonly property color topStop: {
+                    switch (root.tileStyle) {
+                    case 1:
+                        return mouseArea.containsMouse ? "#4B4A45" : "#3E3D39";
+                    case 2:
+                        return mouseArea.containsMouse ? "#3C3B37" : "#302F2C";
+                    case 4:
+                        return mouseArea.containsMouse
+                            ? Qt.lighter(root.safeCustomTileColor, 1.32)
+                            : Qt.lighter(root.safeCustomTileColor, 1.18);
+                    default:
+                        return mouseArea.containsMouse ? "#522F4D" : "#42243E";
+                    }
                 }
-                GradientStop {
-                    position: 0.55
-                    color: mouseArea.containsMouse ? "#3B2037" : "#301A2D"
+                readonly property color midStop: {
+                    switch (root.tileStyle) {
+                    case 1:
+                        return mouseArea.containsMouse ? "#3C3B37" : "#32312E";
+                    case 2:
+                        return topStop;
+                    case 4:
+                        return mouseArea.containsMouse
+                            ? Qt.lighter(root.safeCustomTileColor, 1.12)
+                            : root.safeCustomTileColor;
+                    default:
+                        return mouseArea.containsMouse ? "#3B2037" : "#301A2D";
+                    }
                 }
-                GradientStop {
-                    position: 1.0
-                    color: mouseArea.containsMouse ? "#281526" : "#21101F"
+                readonly property color botStop: {
+                    switch (root.tileStyle) {
+                    case 1:
+                        return mouseArea.containsMouse ? "#2F2E2B" : "#262523";
+                    case 2:
+                        return topStop;
+                    case 4:
+                        return Qt.darker(root.safeCustomTileColor, 1.25);
+                    default:
+                        return mouseArea.containsMouse ? "#281526" : "#21101F";
+                    }
+                }
+
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: tileBg.topStop }
+                    GradientStop { position: 0.55; color: tileBg.midStop }
+                    GradientStop { position: 1.0; color: tileBg.botStop }
                 }
             }
 
             Item {
                 id: gridContainer
-                readonly property int pad: Math.max(3, Math.round(tile.width * 0.115))
-                readonly property int gap: tile.width >= 30 ? 2 : 1
+                readonly property int pad: root.isTransparentTile ? 1 : Math.max(3, Math.round(tile.width * 0.115))
+                readonly property int gap: Math.max(0, Math.min(6, Plasmoid.configuration.cellSpacing))
                 x: pad
                 y: pad
                 width: Math.max(6, tile.width - pad * 2)
@@ -242,6 +512,8 @@ PlasmoidItem {
                         readonly property real cellH: (gridContainer.height - (root.gridRows - 1) * gridContainer.gap) / root.gridRows
                         readonly property bool isCurrent: index === root.currentIndex
                         readonly property bool isHovered: index === root.hoveredQuadrant && mouseArea.containsMouse
+                        readonly property int winCount: root.windowCountForIndex(index)
+                        readonly property bool urgent: Plasmoid.configuration.highlightDemandingAttention && root.isUrgentForIndex(index)
 
                         x: Math.round(col * (cellW + gridContainer.gap))
                         y: Math.round(row * (cellH + gridContainer.gap))
@@ -250,29 +522,79 @@ PlasmoidItem {
                         radius: Math.max(1.5, Math.round(Math.min(width, height) * 0.16))
 
                         color: isCurrent
-                            ? Kirigami.Theme.highlightColor
-                            : (isHovered ? "#5F435A" : "#463042")
+                            ? root.activeCellColor
+                            : (isHovered ? root.hoveredCellColor : root.inactiveCellColor)
                         border.width: 1
-                        border.color: isCurrent
-                            ? Qt.rgba(1, 1, 1, 0.80)
-                            : Qt.rgba(1, 1, 1, isHovered ? 0.28 : 0.13)
+                        border.color: urgent
+                            ? "#FFD166"
+                            : (isCurrent
+                                ? Qt.rgba(1, 1, 1, 0.80)
+                                : Qt.rgba(1, 1, 1, isHovered ? 0.34 : 0.14))
 
+                        // Live window indicators (mode 1) or classic static miniature (mode 2)
                         Rectangle {
-                            visible: cell.width >= 9 && cell.height >= 8
-                            x: Math.max(2, Math.round(cell.width * 0.18))
-                            y: Math.max(2, Math.round(cell.height * 0.22))
-                            width: Math.max(3, Math.round(cell.width * 0.56))
-                            height: Math.max(2, Math.round(cell.height * 0.48))
+                            id: primaryWinRect
+                            visible: {
+                                if (Plasmoid.configuration.showWorkspaceNumbers) return false;
+                                if (cell.width < 8 || cell.height < 7) return false;
+                                if (Plasmoid.configuration.windowPreviewMode === 2) return true;
+                                if (Plasmoid.configuration.windowPreviewMode === 1) return cell.winCount >= 1;
+                                return false;
+                            }
+                            x: Math.max(2, Math.round(cell.width * 0.16))
+                            y: Math.max(2, Math.round(cell.height * 0.20))
+                            width: Math.max(3, Math.round(cell.width * (cell.winCount > 1 && Plasmoid.configuration.windowPreviewMode === 1 ? 0.48 : 0.58)))
+                            height: Math.max(2, Math.round(cell.height * (cell.winCount > 1 && Plasmoid.configuration.windowPreviewMode === 1 ? 0.42 : 0.48)))
                             radius: 1
                             color: cell.isCurrent
-                                ? Qt.rgba(1, 1, 1, 0.34)
-                                : Qt.rgba(1, 1, 1, 0.14)
+                                ? Qt.rgba(1, 1, 1, 0.42)
+                                : Qt.rgba(1, 1, 1, 0.24)
+                        }
+
+                        // Second overlapping miniature when 2+ windows are open (live mode)
+                        Rectangle {
+                            visible: !Plasmoid.configuration.showWorkspaceNumbers
+                                && Plasmoid.configuration.windowPreviewMode === 1
+                                && cell.winCount >= 2
+                                && cell.width >= 10 && cell.height >= 9
+                            x: Math.round(cell.width * 0.36)
+                            y: Math.round(cell.height * 0.40)
+                            width: Math.max(3, Math.round(cell.width * 0.48))
+                            height: Math.max(2, Math.round(cell.height * 0.42))
+                            radius: 1
+                            color: cell.isCurrent
+                                ? Qt.rgba(1, 1, 1, 0.62)
+                                : Qt.rgba(1, 1, 1, 0.38)
+                        }
+
+                        // Optional workspace number label (1, 2, 3, 4)
+                        Text {
+                            visible: Plasmoid.configuration.showWorkspaceNumbers && cell.width >= 8 && cell.height >= 8
+                            anchors.centerIn: parent
+                            text: String(cell.index + 1)
+                            color: cell.isCurrent ? "#FFFFFF" : Qt.rgba(1, 1, 1, cell.winCount > 0 ? 0.90 : 0.60)
+                            font.pixelSize: Math.max(7, Math.min(13, Math.round(Math.min(cell.width, cell.height) * 0.62)))
+                            font.bold: cell.isCurrent
+                            renderType: Text.QtRendering
+                        }
+
+                        // Urgent / demanding-attention dot
+                        Rectangle {
+                            visible: cell.urgent && cell.width >= 8 && cell.height >= 8
+                            width: Math.max(3, Math.round(Math.min(cell.width, cell.height) * 0.24))
+                            height: width
+                            radius: width / 2
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 1.5
+                            color: "#FFD166"
                         }
                     }
                 }
             }
 
             Rectangle {
+                visible: !root.isTransparentTile && !root.isFlatTile && Plasmoid.configuration.showGlossHighlight
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
@@ -280,7 +602,7 @@ PlasmoidItem {
                 height: Math.round(parent.height * 0.42)
                 radius: Math.max(3, tile.radius - 1)
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.12) }
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.13) }
                     GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }
                 }
             }

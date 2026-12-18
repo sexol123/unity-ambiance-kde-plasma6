@@ -31,7 +31,10 @@ Options:
   --no-button-accent                Use Neutral (no accent colour) Close button in decoration,
                                     top-panel Aurorae theme, and GTK3/GTK4 CSD (alias: --neutral-buttons)
   --accent NAME|#RRGGBB             Apply custom or preset accent colour across KDE, Kvantum and GTK
-  --menu-mode MODE                  Menu configuration: both|global|lim|none
+  --menu-mode MODE                  Menu configuration: both|unity-lim|global|lim|none
+                                    (unity-lim: always-on LIM in titlebars + Global Menu ONLY on maximized/fullscreen)
+  --global-menu-visibility MODE     Top-panel Unity Global Menu visibility (--global-menu-mode):
+                                    always|maximized|hover|maximized-hover
   --lim-visibility MODE             LIM display mode in titlebars:
                                     hover|always|always-caption-hover|active-only|active-hover
   --hide-lim-maximized              Hide titlebar LIM on maximized windows (ideal with top-panel Global Menu)
@@ -53,6 +56,7 @@ no_button_accent=0
 explicit_button_accent=0
 accent_spec=""
 menu_mode=""
+global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
 full_topbar_preset=0
@@ -82,10 +86,15 @@ while [[ $# -gt 0 ]]; do
     --accent=*)
       accent_spec="${1#*=}"; shift ;;
     --menu-mode)
-      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires both, global, lim, or none"
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires both, unity-lim, global, lim, or none"
       menu_mode="$2"; shift 2 ;;
     --menu-mode=*)
       menu_mode="${1#*=}"; shift ;;
+    --global-menu-visibility|--global-menu-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires always, maximized, hover, or maximized-hover"
+      global_menu_visibility="$2"; shift 2 ;;
+    --global-menu-visibility=*|--global-menu-mode=*)
+      global_menu_visibility="${1#*=}"; shift ;;
     --lim-visibility)
       [[ $# -ge 2 && "$2" != -* ]] || die "--lim-visibility requires hover, always, always-caption-hover, active-only, or active-hover"
       lim_visibility="$2"; shift 2 ;;
@@ -125,7 +134,20 @@ esac
 if [[ -n "$menu_mode" ]]; then
   case "$menu_mode" in
     both|global|lim|none) ;;
-    *) die "--menu-mode must be both, global, lim, or none (got: $menu_mode)" ;;
+    unity-lim|lim-maximized|hybrid)
+      menu_mode="unity-lim"
+      [[ -z "$lim_visibility" ]] && lim_visibility="always"
+      [[ -z "$hide_lim_maximized" ]] && hide_lim_maximized="true"
+      [[ -z "$global_menu_visibility" ]] && global_menu_visibility="maximized"
+      ;;
+    *) die "--menu-mode must be both, unity-lim, global, lim, or none (got: $menu_mode)" ;;
+  esac
+fi
+
+if [[ -n "$global_menu_visibility" ]]; then
+  case "$global_menu_visibility" in
+    always|maximized|hover|maximized-hover) ;;
+    *) die "--global-menu-visibility must be always, maximized, hover, or maximized-hover (got: $global_menu_visibility)" ;;
   esac
 fi
 
@@ -379,7 +401,7 @@ if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" 
     global|none)
       set_ini "$kdec_rc" Windeco HideApplicationMenu true
       ;;
-    both|lim)
+    both|unity-lim|lim)
       set_ini "$kdec_rc" Windeco HideApplicationMenu false
       ;;
   esac
@@ -416,7 +438,7 @@ if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" 
 fi
 
 if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
-   && grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+   && grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
   mkdir -p "$STATE_DIR"
   topbar_args=(
     configure
@@ -427,8 +449,15 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
   if [[ "$full_topbar_preset" -eq 1 ]]; then
     topbar_args+=(--full-preset)
   fi
+  if [[ -n "$global_menu_visibility" ]]; then
+    topbar_args+=(--global-menu-visibility "$global_menu_visibility")
+  fi
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" "${topbar_args[@]}"
-  info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + horizontal Global Menu"
+  if [[ -n "$global_menu_visibility" ]]; then
+    info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + Unity Global Menu (visibility=$global_menu_visibility)"
+  else
+    info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + horizontal Global Menu"
+  fi
 fi
 
 # 7. GTK3 & GTK4/libadwaita visual harmonisation (always stays in sync with Light/Dark).

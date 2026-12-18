@@ -143,6 +143,16 @@ if(DBUS_RUN_SESSION)
         KF6::WindowSystem KF6::ConfigCore KDecoration3::KDecoration KDecoration3::KDecoration3Private)
     add_test(NAME windowstate COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:windowstate_test>)
     set_tests_properties(windowstate PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    add_executable(globalmenumodel_test GlobalMenuModelTest.cc ../src/globalmenu/GlobalMenuModel.cc)
+    set_target_properties(globalmenumodel_test PROPERTIES AUTOMOC ON)
+    target_include_directories(globalmenumodel_test PRIVATE ../src/globalmenu ../src/libdbusmenuqt)
+    target_link_libraries(globalmenumodel_test PRIVATE dbusmenuqt Qt6::Widgets Qt6::Test Qt6::DBus Qt6::Qml)
+    target_compile_definitions(globalmenumodel_test PRIVATE
+        UNITY_GLOBALMENU_QML_IMPORT_DIR="${PROJECT_BINARY_DIR}/src/globalmenu")
+    add_dependencies(globalmenumodel_test unityglobalmenuplugin)
+    add_test(NAME globalmenumodel COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:globalmenumodel_test>)
+    set_tests_properties(globalmenumodel PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 endif()
 
 find_program(NODE_EXECUTABLE node)

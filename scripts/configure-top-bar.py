@@ -6,11 +6,16 @@ Handles:
    button order (``Close, Minimize, Maximize``), crisp unblurred Aurorae SVG
    buttons (``UnityAmbiance[-Modern][-Neutral]``), and clean Ubuntu Unity
    titlebar metrics matching ``configs/application-title-bar.cfg``.
-2. ``org.kde.plasma.appmenu``: ensures horizontal Ubuntu-style Global Menu
-   bar (``compactView=false``) when present on a panel.
+2. ``org.kde.plasma.appmenu`` and ``org.ambiance.unity.globalmenu``: ensures
+   horizontal Ubuntu-style Global Menu bar (``compactView=false``) when present
+   on a panel, and when a Unity visibility mode (``maximized``, ``hover``,
+   ``maximized-hover``) or ``--use-unity-globalmenu`` is requested, upgrades an
+   existing ``org.kde.plasma.appmenu`` slot to ``org.ambiance.unity.globalmenu``
+   and writes ``visibilityMode``.
 
-All previous values are recorded in ``--state-file`` so ``unconfigure``
-restores the user's exact pre-install applet settings.
+All previous values (including original plugin IDs) are recorded in
+``--state-file`` so ``unconfigure`` restores the user's exact pre-install
+applet settings.
 """
 from __future__ import annotations
 
@@ -21,6 +26,13 @@ from pathlib import Path
 
 SECTION_RE = re.compile(r"^\[(.+)\]\s*$")
 APPLET_HDR_RE = re.compile(r"^Containments\]\[\d+\]\[Applets\]\[\d+$")
+
+GLOBAL_MENU_VISIBILITY_MAP: dict[str, str] = {
+    "always": "0",
+    "maximized": "1",
+    "hover": "2",
+    "maximized-hover": "3",
+}
 
 UNITY_TITLEBAR_DEFAULTS: dict[str, str] = {
     "overrideElementsMaximized": "true",
@@ -122,6 +134,8 @@ def configure(
     aurorae_theme: str,
     *,
     apply_full_preset: bool = False,
+    global_menu_visibility: str = "",
+    use_unity_globalmenu: bool = False,
 ) -> bool:
     if not appletsrc.is_file():
         return False
@@ -130,6 +144,7 @@ def configure(
     cur_sec = ""
     titlebar_prefixes: list[str] = []
     appmenu_prefixes: list[str] = []
+    unity_globalmenu_prefixes: list[str] = []
     for ln in lines:
         m = SECTION_RE.match(ln.strip())
         if m:
@@ -141,8 +156,10 @@ def configure(
                 titlebar_prefixes.append(cur_sec)
             elif stripped == "plugin=org.kde.plasma.appmenu":
                 appmenu_prefixes.append(cur_sec)
+            elif stripped == "plugin=org.ambiance.unity.globalmenu":
+                unity_globalmenu_prefixes.append(cur_sec)
 
-    if not titlebar_prefixes and not appmenu_prefixes:
+    if not titlebar_prefixes and not appmenu_prefixes and not unity_globalmenu_prefixes:
         return False
 
     sec_order, sec_map = parse_sections(lines)
@@ -183,9 +200,31 @@ def configure(
         if apply_section_updates(sec_order, sec_map, app_sec, updates, saved_before):
             changed = True
 
+    vis_code = GLOBAL_MENU_VISIBILITY_MAP.get(global_menu_visibility, "")
+    should_upgrade_appmenu = use_unity_globalmenu or (vis_code in ("1", "2", "3"))
+
     for prefix in appmenu_prefixes:
+        if should_upgrade_appmenu:
+            if apply_section_updates(
+                sec_order,
+                sec_map,
+                prefix,
+                {"plugin": "org.ambiance.unity.globalmenu"},
+                saved_before,
+            ):
+                changed = True
+            unity_globalmenu_prefixes.append(prefix)
+        else:
+            app_sec = f"{prefix}][Configuration][Appearance"
+            if apply_section_updates(sec_order, sec_map, app_sec, {"compactView": "false"}, saved_before):
+                changed = True
+
+    for prefix in unity_globalmenu_prefixes:
         app_sec = f"{prefix}][Configuration][Appearance"
-        if apply_section_updates(sec_order, sec_map, app_sec, {"compactView": "false"}, saved_before):
+        gm_updates: dict[str, str] = {"compactView": "false"}
+        if vis_code:
+            gm_updates["visibilityMode"] = vis_code
+        if apply_section_updates(sec_order, sec_map, app_sec, gm_updates, saved_before):
             changed = True
 
     if changed:
@@ -237,12 +276,30 @@ def main() -> int:
     p_cfg.add_argument("--state-file", type=Path, required=True)
     p_cfg.add_argument("--aurorae-theme", default="UnityAmbiance-Modern")
     p_cfg.add_argument("--full-preset", action="store_true", help="Apply full Unity Application Title Bar preset (matching configs/application-title-bar.cfg)")
+    p_cfg.add_argument(
+        "--global-menu-visibility",
+        choices=("", "always", "maximized", "hover", "maximized-hover"),
+        default="",
+        help="Visibility mode for Unity Global Menu (maximized/hover/maximized-hover auto-upgrade org.kde.plasma.appmenu)",
+    )
+    p_cfg.add_argument(
+        "--use-unity-globalmenu",
+        action="store_true",
+        help="Upgrade existing org.kde.plasma.appmenu slots to org.ambiance.unity.globalmenu",
+    )
     p_unc = sub.add_parser("unconfigure")
     p_unc.add_argument("--appletsrc", type=Path, required=True)
     p_unc.add_argument("--state-file", type=Path, required=True)
     args = ap.parse_args()
     if args.cmd == "configure":
-        configure(args.appletsrc, args.state_file, args.aurorae_theme, apply_full_preset=args.full_preset)
+        configure(
+            args.appletsrc,
+            args.state_file,
+            args.aurorae_theme,
+            apply_full_preset=args.full_preset,
+            global_menu_visibility=args.global_menu_visibility,
+            use_unity_globalmenu=args.use_unity_globalmenu,
+        )
     else:
         unconfigure(args.appletsrc, args.state_file)
     return 0

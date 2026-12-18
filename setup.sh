@@ -24,6 +24,7 @@ guided setup & configuration wizard. In scripts/CI, pass explicit flags.
 Main workflows:
   ./setup.sh --interactive                     Launch guided interactive wizard
   ./setup.sh --install-deps --apply dark --layout unity-classic --unity-maximized --unity-workspaces --lim
+  ./setup.sh --apply dark --menu-mode unity-lim --lim
   ./setup.sh --apply dark --menu-mode both --lim-visibility hover --hide-lim-maximized --lim
   ./setup.sh --apply dark --no-button-accent --lim
   ./setup.sh --configure --apply dark --menu-mode global --accent blue
@@ -49,6 +50,10 @@ Setup options:
                           ignores user QT_PLUGIN_PATH).
   --build-gtk-appmenu     Best-effort build/install of guiodic/appmenu-gtk-module-wayland
                           if missing on the host (requires git, meson, ninja, gtk3 dev).
+  --install-humanity-icons
+                          Install optional humanity-icon-theme package via distro package
+                          manager (silences Yaru's 'Icon theme "Humanity" not found' log;
+                          alias: --humanity-icons). Can be run standalone or with install.
   --flatpak-gtk           Grant user-local Flatpak apps read-only access to
                           xdg-config/gtk-3.0 and xdg-config/gtk-4.0 so Flatpak GTK
                           apps adopt Unity Ambiance styling.
@@ -58,7 +63,7 @@ Setup options:
   -h, --help              Show this help (and scripts/install.sh options).
 
 All theme/layout/menu/LIM flags (--apply, --style, --button-style,
---no-button-accent, --accent, --menu-mode, --lim-visibility,
+--no-button-accent, --accent, --menu-mode, --global-menu-visibility, --lim-visibility,
 --hide-lim-maximized, --layout, --lim, --unity-maximized, --unity-workspaces,
 --full-topbar-preset, --no-gtk, --rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
@@ -112,6 +117,23 @@ detect_sys_qt_plugin_dir() {
   printf '%s\n' "$dir"
 }
 
+detect_sys_qt_qml_dir() {
+  local dir=""
+  if command -v qmake6 >/dev/null 2>&1; then
+    dir="$(qmake6 -query QT_INSTALL_QML 2>/dev/null || true)"
+  fi
+  if [[ -z "$dir" ]]; then
+    local d
+    for d in /usr/lib/x86_64-linux-gnu/qt6/qml /usr/lib/aarch64-linux-gnu/qt6/qml /usr/lib64/qt6/qml /usr/lib/qt6/qml; do
+      if [[ -d "$d" ]]; then
+        dir="$d"
+        break
+      fi
+    done
+  fi
+  printf '%s\n' "$dir"
+}
+
 check_not_root() {
   if [[ "$(id -u)" -eq 0 ]]; then
     die "Do not run ./setup.sh as root (via sudo ./setup.sh). Run as your normal user — setup.sh will prompt for sudo only when installing distro packages or system Qt6 plugins."
@@ -119,7 +141,7 @@ check_not_root() {
 }
 
 print_cmd_for_family() {
-  local fam="$1" with_lim="$2" with_gtk_appmenu="$3"
+  local fam="$1" with_lim="$2" with_gtk_appmenu="$3" with_humanity="${4:-0}"
   case "$fam" in
     debian)
       if [[ "$with_lim" -eq 1 ]]; then
@@ -213,6 +235,51 @@ EOF
     *)
       printf '# Unknown distro family. Install: Python 3, Pillow, Kvantum (Qt6), Yaru icons, Ubuntu font%s\n' \
         "$([[ "$with_lim" -eq 1 ]] && printf ', and CMake/Qt6/KF6/KDecoration3 dev packages' || true)"
+      ;;
+  esac
+  if [[ "$with_humanity" -eq 1 ]]; then
+    case "$fam" in
+      debian) printf 'sudo apt-get install -y humanity-icon-theme\n' ;;
+      fedora) printf 'sudo dnf install -y humanity-icon-theme || true\n' ;;
+      arch) printf '# Arch AUR (optional): yay -S humanity-icon-theme\n' ;;
+      opensuse) printf 'sudo zypper --non-interactive install humanity-icon-theme || true\n' ;;
+      *) printf '# Optional: install humanity-icon-theme from your distribution repositories\n' ;;
+    esac
+  fi
+}
+
+install_humanity_icons() {
+  local fam="$1"
+  if [[ -d /usr/share/icons/Humanity ]]; then
+    info "Humanity icon theme is already installed (/usr/share/icons/Humanity)."
+    return 0
+  fi
+  if is_atomic_os; then
+    warn "Atomic OS detected: skipping automatic humanity-icon-theme install (layer via rpm-ostree if available)."
+    return 0
+  fi
+  command -v sudo >/dev/null 2>&1 || die "'sudo' is required for --install-humanity-icons."
+  case "$fam" in
+    debian)
+      say "Installing optional humanity-icon-theme via apt-get"
+      sudo apt-get update && sudo apt-get install -y humanity-icon-theme \
+        || warn "Could not install humanity-icon-theme from apt repositories."
+      ;;
+    fedora)
+      say "Installing optional humanity-icon-theme via dnf"
+      sudo dnf install -y humanity-icon-theme \
+        || warn "humanity-icon-theme is not available in configured dnf repositories."
+      ;;
+    arch)
+      warn "humanity-icon-theme is not in official Arch repos. Install from AUR if desired (e.g. yay -S humanity-icon-theme)."
+      ;;
+    opensuse)
+      say "Installing optional humanity-icon-theme via zypper"
+      sudo zypper --non-interactive install humanity-icon-theme \
+        || warn "humanity-icon-theme is not available in configured zypper repositories."
+      ;;
+    *)
+      warn "Unsupported distro for automatic humanity-icon-theme installation."
       ;;
   esac
 }
@@ -312,25 +379,35 @@ install_deps_for_family() {
 
 uninstall_system_lim_files() {
   local dry="$1"
-  local sys_qt_plugins
+  local sys_qt_plugins sys_qt_qml
   sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
-  if [[ -z "$sys_qt_plugins" ]]; then
-    warn "Could not locate system Qt6 plugin directory; skipping system LIM cleanup."
+  sys_qt_qml="$(detect_sys_qt_qml_dir)"
+  if [[ -z "$sys_qt_plugins" && -z "$sys_qt_qml" ]]; then
+    warn "Could not locate system Qt6 plugin/QML directories; skipping system LIM cleanup."
     return 0
   fi
-  local targets=(
-    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
-    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
-    "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
-    "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
-  )
+  local targets=()
+  if [[ -n "$sys_qt_plugins" ]]; then
+    targets+=(
+      "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
+      "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
+      "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+      "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+    )
+  fi
+  if [[ -n "$sys_qt_qml" ]]; then
+    targets+=(
+      "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+      "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
+    )
+  fi
   local existing=()
   local f
   for f in "${targets[@]}"; do
     [[ -e "$f" || -L "$f" ]] && existing+=("$f")
   done
   if [[ "${#existing[@]}" -eq 0 ]]; then
-    info "No project-owned system LIM plugins present in $sys_qt_plugins"
+    info "No project-owned system LIM/QML plugins present"
     return 0
   fi
   if [[ "$dry" -eq 1 ]]; then
@@ -340,12 +417,15 @@ uninstall_system_lim_files() {
     return 0
   fi
   if is_atomic_os; then
-    warn "Atomic OS detected; cannot directly remove files under $sys_qt_plugins."
+    warn "Atomic OS detected; cannot directly remove system Qt6 files."
     return 0
   fi
-  say "Removing project-owned Unity Ambiance decoration plugins from $sys_qt_plugins"
+  say "Removing project-owned Unity Ambiance plugins from system Qt6 directories"
   sudo rm -f -- "${existing[@]}"
-  info "System LIM plugins removed. System Material decoration was left untouched."
+  if [[ -n "$sys_qt_qml" && -d "$sys_qt_qml/org/ambiance/unity/globalmenu" ]]; then
+    sudo rmdir -p --ignore-fail-on-non-empty "$sys_qt_qml/org/ambiance/unity/globalmenu" 2>/dev/null || true
+  fi
+  info "System Unity Ambiance plugins removed. System Material decoration was left untouched."
 }
 
 run_doctor() {
@@ -374,8 +454,9 @@ run_doctor() {
     printf '  [info] BorderlessMaximizedWindows=%s\n' "${borderless:-false}"
   fi
 
-  local sys_qt
+  local sys_qt sys_qml
   sys_qt="$(detect_sys_qt_plugin_dir)"
+  sys_qml="$(detect_sys_qt_qml_dir)"
   if [[ -n "$sys_qt" ]]; then
     for so in org.ambiance.unity.decoration.so org.ambiance.unity.neutral.decoration.so; do
       if [[ -f "$sys_qt/org.kde.kdecoration3/$so" ]]; then
@@ -385,6 +466,11 @@ run_doctor() {
     if [[ -f "$sys_qt/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
       printf '  [warn] Legacy duplicate plugin found: %s/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so (re-run ./setup.sh --lim to replace with Neutral)\n' "$sys_qt"
     fi
+  fi
+  if [[ -n "$sys_qml" && -f "$sys_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so" ]]; then
+    printf '  [ok]   Unity Global Menu QML plugin installed: %s/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so\n' "$sys_qml"
+  elif [[ -f "$data/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so" ]]; then
+    printf '  [ok]   Unity Global Menu QML plugin installed (user-local)\n'
   fi
 
   if [[ -f "$cfg/kdecoration_unityambiancerc" ]]; then
@@ -400,10 +486,11 @@ run_doctor() {
   fi
 
   if [[ -f "$cfg/plasma-org.kde.plasma.desktop-appletsrc" ]]; then
-    local has_appmenu="no" has_titlebar="no"
+    local has_appmenu="no" has_unity_gm="no" has_titlebar="no"
     grep -qF 'plugin=org.kde.plasma.appmenu' "$cfg/plasma-org.kde.plasma.desktop-appletsrc" && has_appmenu="yes"
+    grep -qF 'plugin=org.ambiance.unity.globalmenu' "$cfg/plasma-org.kde.plasma.desktop-appletsrc" && has_unity_gm="yes"
     grep -qF 'plugin=com.github.antroids.application-title-bar' "$cfg/plasma-org.kde.plasma.desktop-appletsrc" && has_titlebar="yes"
-    printf '  [info] Top panel       : Global Menu (appmenu)=%s, Application Title Bar=%s\n' "$has_appmenu" "$has_titlebar"
+    printf '  [info] Top panel       : KDE Global Menu=%s, Unity Global Menu=%s, Application Title Bar=%s\n' "$has_appmenu" "$has_unity_gm" "$has_titlebar"
     if [[ "$borderless" == "true" && "$has_titlebar" == "no" ]]; then
       printf '  [warn] BorderlessMaximizedWindows=true without Application Title Bar on panel — maximized windows will have no visible close/restore buttons!\n'
     fi
@@ -527,30 +614,53 @@ run_interactive_wizard() {
 
   printf '\nMenu mode (Global Menu in top panel vs LIM in window titlebars):\n'
   printf '  1) Both — Ubuntu Unity hybrid: Global Menu in top panel + LIM in titlebars (default)\n'
-  printf '  2) Both (Smart) — Global Menu in top panel + LIM only on UNMAXIMIZED windows\n'
-  printf '  3) Global Menu only — Top panel Global Menu only (LIM hidden in titlebars)\n'
-  printf '  4) LIM only — Titlebar LIM only (no Global Menu on top panel)\n'
-  printf '  5) None — Standard in-window menubars\n'
+  printf '  2) Unity LIM + Maximized Global Menu (unity-lim) — LIM ALWAYS visible in titlebars;\n'
+  printf '     Global Menu shown in top panel ONLY for maximized / fullscreen windows\n'
+  printf '  3) Both (Smart LIM) — Global Menu in top panel + LIM hidden on maximized windows\n'
+  printf '  4) Global Menu only — Top panel Global Menu only (LIM hidden in titlebars)\n'
+  printf '  5) LIM only — Titlebar LIM only (no Global Menu on top panel)\n'
+  printf '  6) None — Standard in-window menubars\n'
   read -r -p "Menu mode [1]: " ans
-  local w_menu="both" w_hide_max=0
+  local w_menu="both" w_hide_max=0 w_gm_vis=""
   case "${ans:-1}" in
-    2) w_menu="both"; w_hide_max=1 ;;
-    3) w_menu="global" ;;
-    4) w_menu="lim" ;;
-    5) w_menu="none" ;;
+    2) w_menu="unity-lim"; w_hide_max=1; w_gm_vis="maximized" ;;
+    3) w_menu="both"; w_hide_max=1 ;;
+    4) w_menu="global" ;;
+    5) w_menu="lim" ;;
+    6) w_menu="none" ;;
     *) w_menu="both" ;;
   esac
 
+  if [[ "$w_menu" == "both" || "$w_menu" == "global" ]]; then
+    printf '\nTop-panel Global Menu visibility:\n'
+    printf '  1) Always visible for all windows (default)\n'
+    printf '  2) Only for maximized / fullscreen windows (Unity Global Menu)\n'
+    printf '  3) Only on top-panel hover or Alt key (Unity Global Menu)\n'
+    printf '  4) Maximized windows only + hover or Alt key (Unity Global Menu)\n'
+    read -r -p "Global Menu visibility [1]: " ans
+    case "${ans:-1}" in
+      2) w_gm_vis="maximized" ;;
+      3) w_gm_vis="hover" ;;
+      4) w_gm_vis="maximized-hover" ;;
+      *) w_gm_vis="always" ;;
+    esac
+  fi
+
   local w_lim_vis="hover"
-  if [[ "$w_menu" == "both" || "$w_menu" == "lim" ]]; then
+  if [[ "$w_menu" == "unity-lim" ]]; then
+    w_lim_vis="always"
+  fi
+  if [[ "$w_menu" == "both" || "$w_menu" == "unity-lim" || "$w_menu" == "lim" ]]; then
+    local lim_def="1"
+    [[ "$w_menu" == "unity-lim" ]] && lim_def="2"
     printf '\nLIM titlebar visibility:\n'
-    printf '  1) On hover / Alt key (authentic Unity 7 — default)\n'
+    printf '  1) On hover / Alt key (authentic Unity 7)\n'
     printf '  2) Always visible\n'
     printf '  3) Always visible (show full window title on hover)\n'
     printf '  4) Always visible on active window only\n'
     printf '  5) On hover of active window only\n'
-    read -r -p "LIM visibility [1]: " ans
-    case "${ans:-1}" in
+    read -r -p "LIM visibility [$lim_def]: " ans
+    case "${ans:-$lim_def}" in
       2) w_lim_vis="always" ;;
       3) w_lim_vis="always-caption-hover" ;;
       4) w_lim_vis="active-only" ;;
@@ -560,6 +670,7 @@ run_interactive_wizard() {
   fi
 
   local w_args=(--apply "$w_variant" --style "$w_style" --button-style "$w_btn" --accent "$w_accent" --menu-mode "$w_menu" --lim-visibility "$w_lim_vis")
+  [[ -n "$w_gm_vis" ]] && w_args+=(--global-menu-visibility "$w_gm_vis")
   [[ "$w_no_accent" -eq 1 ]] && w_args+=(--no-button-accent)
   [[ "$w_hide_max" -eq 1 ]] && w_args+=(--hide-lim-maximized)
 
@@ -594,6 +705,11 @@ run_interactive_wizard() {
   read -r -p "Auto-install missing distro dependencies via sudo first? [Y/n]: " ans
   [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]] && w_args=(--install-deps "${w_args[@]}")
 
+  if [[ ! -d /usr/share/icons/Humanity ]]; then
+    read -r -p "Also install optional humanity-icon-theme (silences Yaru fallback log)? [y/N]: " ans
+    [[ "$ans" =~ ^[Yy]$ ]] && w_args=(--install-humanity-icons "${w_args[@]}")
+  fi
+
   printf '\nSummary command:\n  ./setup.sh %s\n\n' "${w_args[*]}"
   read -r -p "Proceed? [Y/n]: " ans
   [[ -z "$ans" || "$ans" =~ ^[Yy]$ ]] || exit 0
@@ -614,6 +730,7 @@ uninstall_all=0
 no_system_lim=0
 uninstall_system_lim=0
 build_gtk_appmenu=0
+install_humanity=0
 flatpak_gtk=0
 unflatpak_gtk=0
 restore_mode=0
@@ -635,6 +752,7 @@ while [[ $# -gt 0 ]]; do
     --no-system-lim) no_system_lim=1; shift ;;
     --uninstall-system-lim) uninstall_system_lim=1; shift ;;
     --build-gtk-appmenu) build_gtk_appmenu=1; shift ;;
+    --install-humanity-icons|--humanity-icons) install_humanity=1; shift ;;
     --flatpak-gtk) flatpak_gtk=1; shift ;;
     --unflatpak-gtk) unflatpak_gtk=1; shift ;;
     --dry-run) dry_run=1; shift ;;
@@ -669,7 +787,7 @@ if [[ "$interactive" -eq 1 ]]; then
 fi
 
 if [[ "$print_deps" -eq 1 ]]; then
-  print_cmd_for_family "$family" "$needs_lim" "$build_gtk_appmenu"
+  print_cmd_for_family "$family" "$needs_lim" "$build_gtk_appmenu" "$install_humanity"
   exit 0
 fi
 
@@ -761,6 +879,13 @@ if [[ "$install_deps" -eq 1 ]]; then
   install_deps_for_family "$family" "$needs_lim" "$build_gtk_appmenu"
 fi
 
+if [[ "$install_humanity" -eq 1 ]]; then
+  install_humanity_icons "$family"
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
+    exit 0
+  fi
+fi
+
 if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$needs_lim" -eq 1 ]]; }; then
   maybe_build_gtk_appmenu
 fi
@@ -770,7 +895,9 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
   plugin_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
   neutral_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   kcm_so="$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
-  if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" ]]; then
+  gm_qml_so="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+  gm_qmldir="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir"
+  if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" || ! -f "$gm_qml_so" ]]; then
     "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --skip-tests
     # Avoid rebuilding a second time inside install.sh.
     filtered_args=()
@@ -781,6 +908,7 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
     forward_args=("${filtered_args[@]}" "--no-build-decoration")
   fi
   sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+  sys_qt_qml="$(detect_sys_qt_qml_dir)"
   if is_atomic_os; then
     warn "Atomic OS detected: skipping write to system plugin dir ($sys_qt_plugins); using user-local plugin path only."
   elif [[ -n "$sys_qt_plugins" ]] && command -v sudo >/dev/null 2>&1; then
@@ -794,6 +922,11 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
       sudo rm -f -- "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
     fi
     sudo install -Dm644 "$kcm_so" "$sys_qt_plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+    if [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]]; then
+      say "Installing Unity Global Menu QML plugin into $sys_qt_qml/org/ambiance/unity/globalmenu"
+      sudo install -Dm644 "$gm_qml_so" "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+      sudo install -Dm644 "$gm_qmldir" "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
+    fi
   else
     warn "Could not install into system Qt6 plugin directory (missing dir or sudo); falling back to user-local plugin path only."
   fi

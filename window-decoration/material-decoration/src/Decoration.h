@@ -90,6 +90,8 @@ private slots:
     void onTabletModeChanged(bool mode);
     void closeTilingPopup();
     void cancelButtonActionsForDrag();
+    void scheduleClampBelowTopPanel();
+    void clampBelowTopPanel();
 
 protected:
     void hoverEnterEvent(QHoverEvent *event) override;

@@ -40,6 +40,7 @@ for req in \
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json" \
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json" \
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json" \
+  "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu/metadata.json" \
   "$PROJECT_ROOT/layouts/unity-classic/metadata.json" \
   "$PROJECT_ROOT/layouts/ambiance-modern/metadata.json" \
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json" \
@@ -89,6 +90,7 @@ cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" "$share
 cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" "$share/plasma/look-and-feel/"
 
 cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" "$share/plasma/plasmoids/"
+cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" "$share/plasma/plasmoids/"
 
 cp -a -- "$PROJECT_ROOT/layouts/unity-classic" "$share/plasma/layout-templates/org.ambiance.unity.classic"
 cp -a -- "$PROJECT_ROOT/layouts/ambiance-modern" "$share/plasma/layout-templates/org.ambiance.modern"

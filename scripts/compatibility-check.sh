@@ -70,6 +70,7 @@ if command -v kpackagetool6 >/dev/null 2>&1; then
     "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" \
     "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" \
+    "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/unity-classic" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ambiance-modern"; do
     ptype="${spec%%:*}"; ppath="${spec#*:}"
@@ -90,6 +91,7 @@ else
 fi
 if [[ -d /usr/share/icons/Yaru ]]; then ok "Yaru icon/cursor theme available"; else missing "Yaru icon/cursor theme not found (installer keeps current theme)"; fi
 if [[ -d /usr/share/icons/Yaru-dark ]]; then ok "Yaru-dark icon theme available"; else missing "Yaru-dark icon theme not found (dark variant keeps current icon theme)"; fi
+if [[ -d /usr/share/icons/Humanity ]]; then ok "Humanity fallback icon theme available"; else say "  [info] Optional humanity-icon-theme not installed (install via ./setup.sh --install-humanity-icons to silence Yaru fallback logs)"; fi
 if command -v fc-match >/dev/null 2>&1 && fc-match -f '%{family}' Ubuntu 2>/dev/null | grep -q 'Ubuntu'; then
   ok "Ubuntu font available"
 else

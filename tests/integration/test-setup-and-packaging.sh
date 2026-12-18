@@ -26,6 +26,10 @@ deps_lim="$("$PROJECT_ROOT/setup.sh" --print-deps --lim)"
 [[ -n "$deps_lim" ]] || fail "setup.sh --print-deps --lim returned empty output"
 pass "setup.sh --print-deps --lim"
 
+deps_hum="$("$PROJECT_ROOT/setup.sh" --print-deps --install-humanity-icons)"
+grep -qF "humanity-icon-theme" <<<"$deps_hum" || fail "setup.sh --print-deps --install-humanity-icons missing humanity-icon-theme"
+pass "setup.sh --print-deps --install-humanity-icons"
+
 "$PROJECT_ROOT/setup.sh" --doctor >/dev/null
 pass "setup.sh --doctor"
 
@@ -51,6 +55,7 @@ for expected in \
   "usr/share/plasma/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json" \
   "usr/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json" \
   "usr/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json" \
+  "usr/share/plasma/plasmoids/org.ambiance.unity.globalmenu/metadata.json" \
   "usr/share/plasma/layout-templates/org.ambiance.unity.classic/metadata.json" \
   "usr/share/plasma/layout-templates/org.ambiance.modern/metadata.json" \
   "usr/share/wallpapers/UnityAmbiance/metadata.json" \

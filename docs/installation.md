@@ -141,6 +141,9 @@ The wizard lets you choose:
 
 # 6. Include optional GTK3 Wayland AppMenu module build (for GIMP/Inkscape/etc. Global Menu & LIM)
 ./setup.sh --install-deps --build-gtk-appmenu --apply dark --layout unity-classic --lim
+
+# 7. Install optional humanity-icon-theme (silences Yaru's fallback log on Debian/Ubuntu/PikaOS)
+./setup.sh --install-humanity-icons
 ```
 
 ---
@@ -172,10 +175,20 @@ Unity Ambiance supports every combination of **top-panel Global Menu** (`org.kde
 | Mode flag | Top-panel Global Menu | Titlebar LIM | Best for |
 |---|---|---|---|
 | `--menu-mode both` *(default)* | Yes (horizontal bar) | Yes | Authentic Ubuntu Unity hybrid (especially with `BorderlessMaximizedWindows=true`) |
+| `--menu-mode unity-lim` | **Maximized / fullscreen windows only** (`org.ambiance.unity.globalmenu`) | **Always visible** (hidden when maximized) | Zero duplication: unmaximized windows use LIM in titlebar, maximized windows move menu into the top panel |
 | `--menu-mode both --hide-lim-maximized` | Yes (horizontal bar) | Unmaximized windows only | Zero menu duplication even when maximized windows keep titlebars |
 | `--menu-mode global` | Yes (horizontal bar) | Disabled (`HideApplicationMenu=true`) | Classic top-panel Global Menu only, clean window titlebars |
 | `--menu-mode lim` | Omitted from top panel | Yes | Menus strictly inside window titlebars |
 | `--menu-mode none` | Omitted from top panel | Disabled (`UBUNTU_MENUPROXY` off) | Standard in-window menubars |
+
+### Top-Panel Global Menu Visibility (`--global-menu-visibility`)
+
+| Value | Behaviour |
+|---|---|
+| `always` | Always display the active application's menu bar in the top panel |
+| `maximized` | Display in top panel **only when the active window is maximized or fullscreen** (collapses to 0 px for normal windows; automatically upgrades `org.kde.plasma.appmenu` to `org.ambiance.unity.globalmenu`) |
+| `hover` | Hidden until mouse hovers the menu zone on the top panel or `Alt` is held |
+| `maximized-hover` | Combines `maximized` + `hover` |
 
 ### LIM Titlebar Visibility Conditions (`--lim-visibility`)
 

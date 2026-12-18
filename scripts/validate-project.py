@@ -522,12 +522,25 @@ for name in ("build-decoration.sh", "gtk-lim.py", "generate-gtk-themes.py", "app
 ws_applet = ROOT / "plasmoids" / "org.ambiance.unity.workspaceswitcher"
 check((ws_applet / "metadata.json").is_file(), "missing Unity Workspace Switcher metadata.json")
 check((ws_applet / "contents" / "ui" / "main.qml").is_file(), "missing Unity Workspace Switcher main.qml")
+check((ws_applet / "contents" / "ui" / "configGeneral.qml").is_file(), "missing Unity Workspace Switcher configGeneral.qml")
+check((ws_applet / "contents" / "ui" / "configAppearance.qml").is_file(), "missing Unity Workspace Switcher configAppearance.qml")
 check((ws_applet / "contents" / "config" / "main.xml").is_file(), "missing Unity Workspace Switcher config/main.xml")
 if (ws_applet / "metadata.json").is_file():
     ws_md = json.loads((ws_applet / "metadata.json").read_text(encoding="utf-8"))
     check(ws_md.get("KPackageStructure") == "Plasma/Applet", "Workspace Switcher bad KPackageStructure")
     check(ws_md.get("KPlugin", {}).get("Id") == "org.ambiance.unity.workspaceswitcher", "Workspace Switcher bad KPlugin Id")
     check(ws_md.get("X-Plasma-API-Minimum-Version") == "6.0", "Workspace Switcher missing X-Plasma-API-Minimum-Version 6.0")
+
+gm_applet = ROOT / "plasmoids" / "org.ambiance.unity.globalmenu"
+check((gm_applet / "metadata.json").is_file(), "missing Unity Global Menu metadata.json")
+check((gm_applet / "contents" / "ui" / "main.qml").is_file(), "missing Unity Global Menu main.qml")
+check((gm_applet / "contents" / "ui" / "configGeneral.qml").is_file(), "missing Unity Global Menu configGeneral.qml")
+check((gm_applet / "contents" / "config" / "main.xml").is_file(), "missing Unity Global Menu config/main.xml")
+if (gm_applet / "metadata.json").is_file():
+    gm_md = json.loads((gm_applet / "metadata.json").read_text(encoding="utf-8"))
+    check(gm_md.get("KPackageStructure") == "Plasma/Applet", "Unity Global Menu bad KPackageStructure")
+    check(gm_md.get("KPlugin", {}).get("Id") == "org.ambiance.unity.globalmenu", "Unity Global Menu bad KPlugin Id")
+    check(gm_md.get("X-Plasma-API-Minimum-Version") == "6.0", "Unity Global Menu missing X-Plasma-API-Minimum-Version 6.0")
 install_text_lim = (ROOT / "scripts" / "install.sh").read_text(encoding="utf-8")
 check("--lim" in install_text_lim and "exit 2" not in install_text_lim, "install.sh should implement --lim (not reject it)")
 check("org.ambiance.unity.decoration" in install_text_lim, "install.sh --lim must select the user-local decoration")

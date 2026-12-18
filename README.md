@@ -13,8 +13,8 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
   - **Unity Ambiance** (`org.ambiance.unity.decoration`): classic accented Close button (follows KDE AccentColor / Ubuntu Orange), with button shape (**Classic Unity 7 Matte** or **Modern Flat Yaru**) configurable in System Settings KCM.
   - **Unity Ambiance Neutral** (`org.ambiance.unity.neutral.decoration`): accent-free monochrome/graphite window buttons (also toggleable per-setting via `CloseButtonUsesAccent=false`).
 - **Complete Global Menu + LIM flexibility**:
-  - Top-panel **Global Menu** (`org.kde.plasma.appmenu`, horizontal Ubuntu bar) + **Application Title Bar** (`com.github.antroids.application-title-bar`, matching Ubuntu's merged maximized top bar with `configs/application-title-bar.cfg`).
-  - Titlebar **LIM** (Locally Integrated Menu) with configurable conditions: **Both (Ubuntu hybrid)**, **Global Menu only**, **LIM only**, **None**, **On hover/Alt**, **Always visible**, **Reveal title on hover**, **Hide LIM on maximized windows**, and **Show LIM on active window only**.
+  - Top-panel **Unity Global Menu** (`org.ambiance.unity.globalmenu`, plus standard `org.kde.plasma.appmenu`) with **Always**, **Maximized/Fullscreen only** (`--menu-mode unity-lim`), **Hover/Alt**, and **Maximized + Hover/Alt** modes + **Application Title Bar** (`com.github.antroids.application-title-bar`, matching Ubuntu's merged maximized top bar with `configs/application-title-bar.cfg`).
+  - Titlebar **LIM** (Locally Integrated Menu) with configurable conditions: **Both (Ubuntu hybrid)**, **Unity LIM + Maximized Global Menu (`unity-lim`)**, **Global Menu only**, **LIM only**, **None**, **On hover/Alt**, **Always visible**, **Reveal title on hover**, **Hide LIM on maximized windows**, and **Show LIM on active window only**.
 - **Full GTK3 & GTK4/libadwaita visual harmonisation**:
   - Dedicated, warning-free CSS overlays for GTK3 (`gtk-3.0.css`) and GTK4/libadwaita (`gtk-4.0.css`), circular Unity CSD window buttons (accented or neutral), Light/Dark sync, GTK3 Wayland AppMenu wiring, and optional user-local Flatpak GTK override (`./setup.sh --flatpak-gtk`).
 - **Unity 2×2 Workspace Switcher** (`org.ambiance.unity.workspaceswitcher`) + KWin 2×2 grid / Expo setup.
@@ -56,10 +56,17 @@ You can freely combine top-panel **Global Menu** (`org.kde.plasma.appmenu`) and 
 | Goal | Command / Flags | Top Panel Global Menu | Titlebar LIM |
 |---|---|---|---|
 | **Ubuntu Unity hybrid (default)** | `--menu-mode both` | Enabled (horizontal) | Enabled (hover / Alt) |
+| **Always-on LIM + Global Menu only when maximized** | `--menu-mode unity-lim` | Maximized / fullscreen only (`org.ambiance.unity.globalmenu`) | Always visible (hidden when maximized) |
 | **Smart hybrid (zero duplication when maximized)** | `--menu-mode both --hide-lim-maximized` | Enabled (horizontal) | Unmaximized windows only |
 | **Global Menu only** | `--menu-mode global` | Enabled (horizontal) | Hidden |
 | **LIM only** | `--menu-mode lim` | Omitted | Enabled |
 | **Standard in-window menubars** | `--menu-mode none` | Omitted | Hidden (`UBUNTU_MENUPROXY` off) |
+
+Top-panel Global Menu visibility modifiers (`--global-menu-visibility`):
+- `always`: always show active window's menu on the top panel.
+- `maximized`: show on top panel ONLY when the active window is maximized or fullscreen (auto-upgrades `org.kde.plasma.appmenu` to `org.ambiance.unity.globalmenu`).
+- `hover`: hide on top panel until hovered or `Alt` is held.
+- `maximized-hover`: show ONLY for maximized/fullscreen windows AND reveal on hover/`Alt`.
 
 LIM titlebar visibility modifiers (`--lim-visibility`):
 - `hover` (default): authentic Unity 7 — shows window title at rest, fades in menu on hover or `Alt`.
@@ -107,6 +114,7 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 | Application Title Bar preset | Unity top-bar buttons + title preset | `configs/application-title-bar.cfg` |
 | GTK3 & GTK4/libadwaita CSS | `UnityAmbiance`, `UnityAmbiance-Dark` (+ `neutral-buttons.css`) | `gtk/themes/` |
 | Unity 2×2 Workspace Switcher | `org.ambiance.unity.workspaceswitcher` | `plasmoids/` |
+| Unity Global Menu | `org.ambiance.unity.globalmenu` (+ Qt6 QML plugin) | `plasmoids/`, `window-decoration/` |
 | Panel layout templates | `unity-classic`, `ambiance-modern` | `layouts/` |
 | Wallpapers & Splash | 1080p / 1440p / 4K original PNGs + QML splash | `wallpapers/`, `splash/` |
 | FollowsColorScheme icon wrappers | `UnityAmbiance`, `UnityAmbiance-Dark` (inheriting Yaru/Breeze) | `icons/` |

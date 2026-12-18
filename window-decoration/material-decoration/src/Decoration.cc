@@ -77,6 +77,7 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusVariant>
+#include <QQmlProperty>
 
 namespace Material
 {
@@ -526,6 +527,17 @@ bool Decoration::init()
     connect(this, &KDecoration3::Decoration::sectionUnderMouseChanged,
             this, &Decoration::onSectionUnderMouseChanged);
     updateTitleBarHoverState();
+
+    // Prevent dragged windows from getting trapped underneath the top panel
+    // (or buried horizontally behind a left dock) on Wayland/X11.
+    if (QObject *win = parent()) {
+        const auto *mo = win->metaObject();
+        const int sigIdx = mo ? mo->indexOfSignal("interactiveMoveResizeFinished()") : -1;
+        if (sigIdx >= 0) {
+            const int slotIdx = metaObject()->indexOfSlot("scheduleClampBelowTopPanel()");
+            connect(win, mo->method(sigIdx), this, metaObject()->method(slotIdx), Qt::UniqueConnection);
+        }
+    }
 
 
 #if HAVE_WAYLAND
@@ -1904,6 +1916,90 @@ void Decoration::onMaximizedChanged()
     updateBordersCornersBlurShadow();
     updateButtonsGeometry();
     updateTitleBar();
+    if (window() && !window()->isMaximized()) {
+        scheduleClampBelowTopPanel();
+    }
+}
+
+void Decoration::scheduleClampBelowTopPanel()
+{
+    QTimer::singleShot(0, this, &Decoration::clampBelowTopPanel);
+}
+
+void Decoration::clampBelowTopPanel()
+{
+    QObject *win = parent();
+    if (!win) {
+        return;
+    }
+    if (win->property("deleted").toBool()
+        || win->property("fullScreen").toBool()
+        || win->property("minimized").toBool()
+        || win->property("dock").toBool()
+        || win->property("specialWindow").toBool()
+        || win->property("move").toBool()
+        || win->property("resize").toBool()
+        || win->property("maximizeMode").toInt() != 0) {
+        return;
+    }
+    QRectF frame = win->property("frameGeometry").toRectF();
+    if (!frame.isValid()) {
+        return;
+    }
+    QObject *output = win->property("output").value<QObject *>();
+    QObject *workspace = windowStateWorkspace();
+    if (!output || !workspace) {
+        return;
+    }
+    const QRectF outRect = output->property("geometry").toRectF();
+    if (!outRect.isValid()) {
+        return;
+    }
+
+    bool hasTopPanel = false;
+    qreal minTop = outRect.top();
+    bool hasLeftDock = false;
+    qreal minLeft = outRect.left();
+
+    for (const QVariant &entry : workspace->property("stackingOrder").toList()) {
+        QObject *other = entry.value<QObject *>();
+        if (!other || other == win || other->property("deleted").toBool() || !other->property("dock").toBool()) {
+            continue;
+        }
+        if (other->property("output").value<QObject *>() != output) {
+            continue;
+        }
+        const QRectF dockRect = other->property("frameGeometry").toRectF();
+        if (!dockRect.isValid()) {
+            continue;
+        }
+        if (dockRect.width() > dockRect.height()
+            && dockRect.top() <= outRect.top() + 2.0
+            && dockRect.bottom() > outRect.top()
+            && dockRect.bottom() < outRect.top() + outRect.height() * 0.25) {
+            minTop = std::max(minTop, dockRect.bottom());
+            hasTopPanel = true;
+        } else if (dockRect.height() > dockRect.width()
+                   && dockRect.left() <= outRect.left() + 2.0
+                   && dockRect.right() > outRect.left()
+                   && dockRect.right() < outRect.left() + outRect.width() * 0.25) {
+            minLeft = std::max(minLeft, dockRect.right());
+            hasLeftDock = true;
+        }
+    }
+
+    bool changed = false;
+    if (hasTopPanel && frame.top() < minTop) {
+        frame.moveTop(minTop);
+        changed = true;
+    }
+    if (hasLeftDock && frame.right() < minLeft + 80.0) {
+        frame.moveLeft(minLeft);
+        changed = true;
+    }
+    if (changed) {
+        QQmlProperty::write(win, QStringLiteral("frameGeometry"), frame);
+    }
 }
 
 void Decoration::onShadedChanged()

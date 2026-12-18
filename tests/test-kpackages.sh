@@ -40,6 +40,7 @@ install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unitydark.desktop
 install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unityclassic.desktop
 install_pkg Plasma/LookAndFeel look-and-feel/org.ambiance.unityclassicdark.desktop
 install_pkg Plasma/Applet plasmoids/org.ambiance.unity.workspaceswitcher
+install_pkg Plasma/Applet plasmoids/org.ambiance.unity.globalmenu
 install_pkg Plasma/LayoutTemplate layouts/unity-classic
 install_pkg Plasma/LayoutTemplate layouts/ambiance-modern
 
@@ -60,6 +61,8 @@ pass "Ambiance Modern layout template installed"
 
 [[ -f "$TMP/data/plasma/plasmoids/org.ambiance.unity.workspaceswitcher/contents/ui/main.qml" ]] || fail "Unity Workspace Switcher applet not installed"
 pass "Unity Workspace Switcher applet installed in user data dir"
+[[ -f "$TMP/data/plasma/plasmoids/org.ambiance.unity.globalmenu/contents/ui/main.qml" ]] || fail "Unity Global Menu applet not installed"
+pass "Unity Global Menu applet installed in user data dir"
 
 # Confirm kpackagetool6 accepts installed packages via --show with fresh HOME.
 for spec in \
@@ -72,6 +75,7 @@ for spec in \
   "Plasma/LookAndFeel:$TMP/data/plasma/look-and-feel/org.ambiance.unityclassic.desktop" \
   "Plasma/LookAndFeel:$TMP/data/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop" \
   "Plasma/Applet:$TMP/data/plasma/plasmoids/org.ambiance.unity.workspaceswitcher" \
+  "Plasma/Applet:$TMP/data/plasma/plasmoids/org.ambiance.unity.globalmenu" \
   "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.unity.classic" \
   "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.modern"; do
   type="${spec%%:*}"; path="${spec#*:}"

@@ -5,13 +5,86 @@
       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
+    <!-- Behavior & Interaction -->
     <entry name="clickOpensExpo" type="Bool">
       <default>true</default>
     </entry>
     <entry name="expoMode" type="Int">
       <default>0</default>
     </entry>
+    <entry name="middleClickAction" type="Int">
+      <default>0</default>
+    </entry>
     <entry name="scrollSwitchesWorkspace" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="wrapAroundScroll" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="invertScrollDirection" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="showTooltip" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showWindowCountInTooltip" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="customGridRows" type="Int">
+      <default>0</default>
+      <min>0</min>
+      <max>4</max>
+    </entry>
+
+    <!-- Appearance -->
+    <entry name="tileStyle" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="customTileColor" type="Color">
+      <default>#301A2D</default>
+    </entry>
+    <entry name="activeHighlightStyle" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="customActiveColor" type="Color">
+      <default>#DD4814</default>
+    </entry>
+    <entry name="showWorkspaceNumbers" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="windowPreviewMode" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="highlightDemandingAttention" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showGlossHighlight" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showBorder" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="tileSize" type="Int">
+      <default>0</default>
+      <min>0</min>
+      <max>64</max>
+    </entry>
+    <entry name="cornerRadius" type="Int">
+      <default>-1</default>
+      <min>-1</min>
+      <max>24</max>
+    </entry>
+    <entry name="cellSpacing" type="Int">
+      <default>2</default>
+      <min>0</min>
+      <max>6</max>
+    </entry>
+    <entry name="tileOpacity" type="Int">
+      <default>100</default>
+      <min>20</min>
+      <max>100</max>
+    </entry>
+    <entry name="pressAnimation" type="Bool">
       <default>true</default>
     </entry>
   </group>

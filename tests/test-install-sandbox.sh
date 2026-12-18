@@ -39,12 +39,15 @@ make_stubs() {
   local stage="$SANDBOX/decoration-stage"
   mkdir -p "$stage/lib/plugins/org.kde.kdecoration3" \
     "$stage/lib/plugins/org.kde.kdecoration3.kcm" \
+    "$stage/lib/qml/org/ambiance/unity/globalmenu" \
     "$stage/share/kwin/scripts/unity-ambiance-tiling/contents/code" \
     "$stage/share/applications" "$stage/share/metainfo" \
     "$stage/share/locale/de/LC_MESSAGES"
   printf 'fake decoration plugin\n' >"$stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
   printf 'fake neutral decoration plugin\n' >"$stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   printf 'fake decoration kcm\n' >"$stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+  printf 'fake globalmenu qml plugin\n' >"$stage/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+  printf 'module org.ambiance.unity.globalmenu\nplugin unityglobalmenuplugin\n' >"$stage/lib/qml/org/ambiance/unity/globalmenu/qmldir"
   printf '{"KPlugin":{"Name":"Unity Ambiance Tiling"}}\n' >"$stage/share/kwin/scripts/unity-ambiance-tiling/metadata.json"
   printf '// tiling script\n' >"$stage/share/kwin/scripts/unity-ambiance-tiling/contents/code/main.js"
   printf '[Desktop Entry]\nName=Unity Ambiance Decoration\n' >"$stage/share/applications/unityambiancedecoration_kcm.desktop"
@@ -402,6 +405,9 @@ assert_dir "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic"
 assert_dir "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark"
 assert_dir "$H5/.local/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop"
 assert_dir "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher"
+assert_dir "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.globalmenu"
+assert_file "$H5/.local/share/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+assert_grep "$H5/.config/plasma-workspace/env/unity-ambiance.sh" "QML_IMPORT_PATH" "env script exports QML_IMPORT_PATH"
 assert_dir "$H5/.local/share/aurorae/themes/UnityAmbiance"
 assert_dir "$H5/.local/share/aurorae/themes/UnityAmbiance-Modern"
 assert_eq "$(ini_get "$H5/.config/plasmarc" Theme name)" "UnityAmbiance6-Classic-Dark" "--style classic selects UnityAmbiance6-Classic-Dark"
@@ -431,6 +437,8 @@ run_script "$H5" uninstall.sh >"$SANDBOX/log/options-uninst.out" 2>&1 \
   || { cat "$SANDBOX/log/options-uninst.out" >&2; fail "uninstall after --style classic/--accent/--unity-workspaces failed"; }
 assert_absent "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark"
 assert_absent "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher"
+assert_absent "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.globalmenu"
+assert_absent "$H5/.local/share/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
 assert_absent "$H5/.local/share/aurorae/themes/UnityAmbiance-Modern"
 assert_grep "$H5/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetElementsMaximized=windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle" "uninstall restores original Application Title Bar maximized order"
 assert_eq "$(ini_get "$H5/.config/kdeglobals" General AccentColor)" "" "uninstall removes AccentColor added during install"
@@ -466,6 +474,31 @@ assert_grep "$H5M/.config/gtk-4.0/gtk.css" "UnityAmbiance/gtk-4.0.css" "apply-th
 run_script "$H5M" uninstall.sh >"$SANDBOX/log/modes-uninst.out" 2>&1 || fail "uninstall after neutral/modes failed"
 assert_eq "$(ini_get "$H5M/.config/kwinrc" org.kde.kdecoration2 library)" "materialdecoration" "uninstall restores kwinrc library from neutral decoration"
 assert_not_grep "$H5M/.config/gtk-3.0/gtk.css" "neutral-buttons.css" "uninstall removes neutral GTK3 override"
+
+echo "== 5c. Unity LIM + Maximized-Only Global Menu (unity-lim) =="
+H5U="$SANDBOX/home-unity-lim"
+prepare_home "$H5U"
+cat >>"$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+
+[Containments][508][Applets][510]
+immutability=1
+plugin=org.kde.plasma.appmenu
+
+[Containments][508][Applets][510][Configuration][Appearance]
+compactView=true
+EOF
+: >"$SANDBOX/log/apply.log"
+run_install "$H5U" --apply dark --lim --menu-mode unity-lim --skip-validation >"$SANDBOX/log/unity-lim.out" 2>&1 \
+  || { cat "$SANDBOX/log/unity-lim.out" >&2; fail "install --menu-mode unity-lim failed"; }
+assert_eq "$(ini_get "$H5U/.config/kdecoration_unityambiancerc" Windeco HideApplicationMenu)" "false" "--menu-mode unity-lim keeps LIM enabled"
+assert_eq "$(ini_get "$H5U/.config/kdecoration_unityambiancerc" Windeco MenuAlwaysShow)" "true" "--menu-mode unity-lim sets LIM always visible"
+assert_eq "$(ini_get "$H5U/.config/kdecoration_unityambiancerc" Windeco HideMenuWhenMaximized)" "true" "--menu-mode unity-lim hides titlebar LIM when maximized"
+assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "plugin=org.ambiance.unity.globalmenu" "--menu-mode unity-lim upgrades appmenu slot to org.ambiance.unity.globalmenu"
+assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "visibilityMode=1" "--menu-mode unity-lim sets Global Menu visibilityMode=1 (maximized only)"
+assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "compactView=false" "--menu-mode unity-lim ensures horizontal Global Menu bar"
+run_script "$H5U" uninstall.sh >"$SANDBOX/log/unity-lim-uninst.out" 2>&1 || fail "uninstall after unity-lim failed"
+assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "plugin=org.kde.plasma.appmenu" "uninstall restores original org.kde.plasma.appmenu plugin"
+assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "compactView=true" "uninstall restores original compactView=true"
 
 echo "== 6. backup.sh custom paths =="
 H4="$SANDBOX/home-backup"

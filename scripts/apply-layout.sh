@@ -17,11 +17,15 @@ Backups are stored under kde-backups/YYYY-MM-DD_HH-MM-SS/.
 
 Options:
   --menu-mode MODE     Control top-panel Global Menu & titlebar LIM pairing:
-                         both   : Global Menu in top panel + LIM in titlebars (Ubuntu Unity hybrid; default)
-                         global : Global Menu in top panel only (hides LIM in titlebars)
-                         lim    : LIM in titlebars only (omits top-panel Global Menu)
-                         none   : Standard in-window menus (no Global Menu, hides LIM)
-                         auto   : Same as 'both' (keeps Ubuntu Global Menu on top panel)
+                         both      : Global Menu in top panel + LIM in titlebars (Ubuntu Unity hybrid; default)
+                         unity-lim : Always-on LIM in titlebars + Unity Global Menu ONLY on maximized/fullscreen windows
+                         global    : Global Menu in top panel only (hides LIM in titlebars)
+                         lim       : LIM in titlebars only (omits top-panel Global Menu)
+                         none      : Standard in-window menus (no Global Menu, hides LIM)
+                         auto      : Same as 'both' (keeps Ubuntu Global Menu on top panel)
+  --global-menu-visibility MODE
+                       Top-panel Unity Global Menu visibility:
+                         always (0), maximized (1), hover (2), maximized-hover (3).
   --unity-maximized    For unity-classic: integrate Application Title Bar (or Window
                        Buttons) in the top panel BEFORE Global Menu (matching
                        configs/application-title-bar.cfg) and enable
@@ -40,6 +44,7 @@ no_backup=0
 unity_maximized=0
 unity_workspaces=0
 menu_mode="auto"
+global_menu_visibility=""
 button_style="modern"
 no_button_accent=0
 
@@ -48,10 +53,15 @@ while [[ $# -gt 0 ]]; do
     unity-classic|classic) layout="unity-classic"; shift ;;
     ambiance-modern|modern) layout="ambiance-modern"; shift ;;
     --menu-mode)
-      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires auto, both, global, lim, or none"
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires auto, both, unity-lim, global, lim, or none"
       menu_mode="$2"; shift 2 ;;
     --menu-mode=*)
       menu_mode="${1#*=}"; shift ;;
+    --global-menu-visibility|--global-menu-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires always, maximized, hover, or maximized-hover"
+      global_menu_visibility="$2"; shift 2 ;;
+    --global-menu-visibility=*|--global-menu-mode=*)
+      global_menu_visibility="${1#*=}"; shift ;;
     --button-style|--buttons)
       [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires modern or unity7"
       button_style="$2"; shift 2 ;;
@@ -70,7 +80,21 @@ done
 
 case "$menu_mode" in
   auto|both|global|lim|none) ;;
-  *) die "--menu-mode must be auto, both, global, lim, or none (got: $menu_mode)" ;;
+  unity-lim|lim-maximized|hybrid)
+    menu_mode="unity-lim"
+    [[ -z "$global_menu_visibility" ]] && global_menu_visibility="maximized"
+    ;;
+  *) die "--menu-mode must be auto, both, unity-lim, global, lim, or none (got: $menu_mode)" ;;
+esac
+
+vis_code=""
+case "$global_menu_visibility" in
+  "") ;;
+  always) vis_code="0" ;;
+  maximized) vis_code="1" ;;
+  hover) vis_code="2" ;;
+  maximized-hover) vis_code="3" ;;
+  *) die "--global-menu-visibility must be always, maximized, hover, or maximized-hover (got: $global_menu_visibility)" ;;
 esac
 
 case "$button_style" in
@@ -116,7 +140,24 @@ if [[ "$layout" == "unity-classic" ]]; then
     script_text="$(printf '%s\n' "$script_text" | grep -v 'org.kde.plasma.appmenu' | grep -v 'appmenu\.')"
     info "Menu mode '$menu_mode': omitting top-panel Global Menu"
   else
-    info "Top-panel Global Menu enabled (org.kde.plasma.appmenu, horizontal Ubuntu bar)"
+    has_unity_gm=0
+    if [[ -d "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.globalmenu" || -d "/usr/share/plasma/plasmoids/org.ambiance.unity.globalmenu" ]]; then
+      has_unity_gm=1
+    fi
+    if [[ "$has_unity_gm" -eq 1 && ( -n "$vis_code" || "$menu_mode" == "unity-lim" ) ]]; then
+      gm_js="var appmenu = topPanel.addWidget(\"org.ambiance.unity.globalmenu\");
+appmenu.currentConfigGroup = [\"Appearance\"];
+appmenu.writeConfig(\"compactView\", \"false\");
+appmenu.writeConfig(\"visibilityMode\", \"${vis_code:-0}\");"
+      script_text="$("$PYTHON_BIN" -c 'import sys
+old = """var appmenu = topPanel.addWidget("org.kde.plasma.appmenu");
+appmenu.currentConfigGroup = ["Appearance"];
+appmenu.writeConfig("compactView", "false");"""
+print(sys.argv[1].replace(old, sys.argv[2]))' "$script_text" "$gm_js")"
+      info "Top-panel Global Menu enabled (org.ambiance.unity.globalmenu, visibility=${global_menu_visibility:-always})"
+    else
+      info "Top-panel Global Menu enabled (org.kde.plasma.appmenu, horizontal Ubuntu bar)"
+    fi
   fi
 
   # Place Application Title Bar / Window Buttons BEFORE Global Menu on the top panel

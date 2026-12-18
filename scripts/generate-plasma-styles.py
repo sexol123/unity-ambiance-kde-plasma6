@@ -964,18 +964,24 @@ def paint_tasks(p: Painter) -> None:
                     box_w=36.0,
                     box_h=36.0,
                 )
-    expander_paths = {
-        "group-expander-bottom": "M 5 6 L 8 10 L 11 6",
-        "group-expander-top": "M 5 10 L 8 6 L 11 10",
-        "group-expander-left": "M 10 5 L 6 8 L 10 11",
-        "group-expander-right": "M 6 5 L 10 8 L 6 11",
+    # Unity 7 / Ubuntu Dock style crisp dual circular pips for grouped windows
+    # instead of a sharp '<' chevron that clashes with the left dock edge.
+    expander_pips = {
+        "group-expander-bottom": ((5.5, 10.5), (10.5, 10.5)),
+        "group-expander-top": ((5.5, 5.5), (10.5, 5.5)),
+        "group-expander-left": ((5.5, 5.5), (5.5, 10.5)),
+        "group-expander-right": ((10.5, 5.5), (10.5, 10.5)),
     }
-    for eid, d in expander_paths.items():
+    for eid, coords in expander_pips.items():
         if eid in p.contract_set and eid not in p.ids:
+            dots = "".join(
+                f'<circle cx="{cx:g}" cy="{cy:g}" r="1.55" fill="{c["panelText"]}" fill-opacity="0.94" stroke="#181715" stroke-opacity="0.45" stroke-width="0.5"/>'
+                for cx, cy in coords
+            )
             p.add(
                 f'<g id="{eid}">'
                 f'<rect x="0" y="0" width="16" height="16" fill="#000000" fill-opacity="0"/>'
-                f'<path d="{d}" fill="none" stroke="{c["panelText"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                f"{dots}"
                 f"</g>",
                 eid,
             )

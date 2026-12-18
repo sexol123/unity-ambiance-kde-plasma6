@@ -194,7 +194,7 @@ def cmd_configure(args: argparse.Namespace) -> None:
         set_key_preserving(settings3, "Settings", "gtk-cursor-theme-name", args.cursor_theme)
     if args.menu_mode == "none":
         set_key_preserving(settings3, "Settings", "gtk-shell-shows-menubar", "0")
-    elif args.menu_mode in ("both", "global", "lim"):
+    elif args.menu_mode in ("both", "unity-lim", "global", "lim"):
         set_key_preserving(settings3, "Settings", "gtk-shell-shows-menubar", "1")
     if not args.keep_x11_appmenu:
         changed, before, after = resolve_gtk3_conflict(settings3)
@@ -350,7 +350,7 @@ def main() -> None:
     p_cfg.add_argument("--font", default="")
     p_cfg.add_argument("--icon-theme", default="")
     p_cfg.add_argument("--cursor-theme", default="")
-    p_cfg.add_argument("--menu-mode", default="", choices=["", "both", "global", "lim", "none"])
+    p_cfg.add_argument("--menu-mode", default="", choices=["", "both", "unity-lim", "global", "lim", "none"])
     p_cfg.add_argument("--neutral-buttons", action="store_true")
     p_cfg.add_argument("--keep-x11-appmenu", action="store_true")
     p_cfg.set_defaults(func=cmd_configure)

@@ -48,6 +48,7 @@ $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unitydark.desktop
 $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop
 $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop
 $XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.workspaceswitcher
+$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.globalmenu
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.modern
 $XDG_CONFIG_HOME/Kvantum/UnityAmbiance
@@ -103,6 +104,8 @@ lim_target_paths() {
 $STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so
 $STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so
 $STATE_DIR/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so
+$STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so
+$STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/qmldir
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
 $XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling

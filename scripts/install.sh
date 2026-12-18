@@ -18,6 +18,7 @@ Installs (user-local only):
   - Kvantum themes UnityAmbiance and UnityAmbiance-Dark
   - Global Themes org.ambiance.unity*.desktop (Flat and Classic Backlit editions)
   - Unity 2x2 Workspace Switcher applet (org.ambiance.unity.workspaceswitcher)
+  - Unity Global Menu applet (org.ambiance.unity.globalmenu)
   - layout templates org.ambiance.unity.classic and org.ambiance.modern
   - wallpaper packages UnityAmbiance and UnityAmbiance-Dark
   - FollowsColorScheme icon wrapper themes UnityAmbiance and UnityAmbiance-Dark
@@ -44,9 +45,15 @@ Options:
                            default|orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB
   --menu-mode MODE         Configure Global Menu & LIM pairing:
                            both (default: top-panel Global Menu + LIM in titlebars),
+                           unity-lim (always-on LIM in titlebars + Global Menu ONLY
+                           on maximized/fullscreen windows; alias: lim-maximized, hybrid),
                            global (top-panel Global Menu only; hides LIM),
                            lim (LIM in titlebars only; omits top-panel Global Menu),
                            none (standard in-window menubars; disables both).
+  --global-menu-visibility MODE
+                           Top-panel Unity Global Menu visibility (--global-menu-mode):
+                           always (all windows), maximized (only maximized/fullscreen),
+                           hover (on top-panel hover/Alt), maximized-hover (maximized + hover/Alt).
   --lim-visibility MODE    LIM titlebar visibility behaviour:
                            hover (default Unity 7: show on hover/Alt),
                            always (always visible),
@@ -93,6 +100,7 @@ no_button_accent=0
 accent_spec=""
 menu_mode="both"
 explicit_menu_mode=0
+global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
 layout_name=""
@@ -130,10 +138,15 @@ while [[ $# -gt 0 ]]; do
     --accent=*)
       accent_spec="${1#*=}"; shift ;;
     --menu-mode)
-      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires both, global, lim, or none"
+      [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires both, unity-lim, global, lim, or none"
       menu_mode="$2"; explicit_menu_mode=1; shift 2 ;;
     --menu-mode=*)
       menu_mode="${1#*=}"; explicit_menu_mode=1; shift ;;
+    --global-menu-visibility|--global-menu-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires always, maximized, hover, or maximized-hover"
+      global_menu_visibility="$2"; shift 2 ;;
+    --global-menu-visibility=*|--global-menu-mode=*)
+      global_menu_visibility="${1#*=}"; shift ;;
     --lim-visibility)
       [[ $# -ge 2 && "$2" != -* ]] || die "--lim-visibility requires hover, always, always-caption-hover, active-only, or active-hover"
       lim_visibility="$2"; shift 2 ;;
@@ -175,8 +188,20 @@ case "$button_style" in
 esac
 case "$menu_mode" in
   both|global|lim|none) ;;
-  *) die "--menu-mode must be 'both', 'global', 'lim', or 'none'" ;;
+  unity-lim|lim-maximized|hybrid)
+    menu_mode="unity-lim"
+    [[ -z "$lim_visibility" ]] && lim_visibility="always"
+    [[ -z "$hide_lim_maximized" ]] && hide_lim_maximized="true"
+    [[ -z "$global_menu_visibility" ]] && global_menu_visibility="maximized"
+    ;;
+  *) die "--menu-mode must be 'both', 'unity-lim', 'global', 'lim', or 'none'" ;;
 esac
+if [[ -n "$global_menu_visibility" ]]; then
+  case "$global_menu_visibility" in
+    always|maximized|hover|maximized-hover) ;;
+    *) die "--global-menu-visibility must be always, maximized, hover, or maximized-hover" ;;
+  esac
+fi
 if [[ -n "$lim_visibility" ]]; then
   case "$lim_visibility" in
     hover|always|always-caption-hover|active-only|active-hover) ;;
@@ -214,6 +239,7 @@ required_paths=(
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json"
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json"
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json"
+  "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu/metadata.json"
   "$PROJECT_ROOT/layouts/unity-classic/contents/layout.js"
   "$PROJECT_ROOT/layouts/ambiance-modern/contents/layout.js"
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json"
@@ -235,6 +261,8 @@ decoration_stage="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decora
 decoration_plugin_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
 decoration_neutral_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
 decoration_kcm_src="$decoration_stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
+globalmenu_qml_so_src="$decoration_stage/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
+globalmenu_qmldir_src="$decoration_stage/lib/qml/org/ambiance/unity/globalmenu/qmldir"
 decoration_tiling_src="$decoration_stage/share/kwin/scripts/unity-ambiance-tiling"
 decoration_desktop_src="$decoration_stage/share/applications/unityambiancedecoration_kcm.desktop"
 decoration_metainfo_src="$decoration_stage/share/metainfo/unityambiancedecoration_kcm.json"
@@ -327,8 +355,9 @@ install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop" "$XDG_D
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop" dir
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop" dir
 
-log "Installing Unity Workspace Switcher applet"
+log "Installing Unity Workspace Switcher & Unity Global Menu applets"
 install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.workspaceswitcher" dir
+install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.globalmenu" dir
 
 log "Installing layout templates"
 install_one "$PROJECT_ROOT/layouts/unity-classic" "$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic" dir
@@ -383,6 +412,10 @@ if [[ "$lim" -eq 1 ]]; then
   rm -f -- "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
 
   install_one "$decoration_kcm_src" "$STATE_DIR/qt6/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so" file
+  if [[ -f "$globalmenu_qml_so_src" && -f "$globalmenu_qmldir_src" ]]; then
+    install_one "$globalmenu_qml_so_src" "$STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so" file
+    install_one "$globalmenu_qmldir_src" "$STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/qmldir" file
+  fi
   install_one "$decoration_tiling_src" "$XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling" dir
   install_one "$decoration_desktop_src" "$XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop" file
   install_one "$decoration_metainfo_src" "$XDG_DATA_HOME/metainfo/unityambiancedecoration_kcm.json" file
@@ -416,7 +449,7 @@ if [[ "$lim" -eq 1 ]]; then
 
   case "$menu_mode" in
     global|none) set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideApplicationMenu true ;;
-    both|lim)    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideApplicationMenu false ;;
+    both|unity-lim|lim) set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideApplicationMenu false ;;
   esac
   case "$lim_visibility" in
     hover)
@@ -461,6 +494,16 @@ case ":\${QT_PLUGIN_PATH:-}:" in
   *) export QT_PLUGIN_PATH="\${unity_ambiance_qt_plugins}\${QT_PLUGIN_PATH:+:\$QT_PLUGIN_PATH}" ;;
 esac
 unset unity_ambiance_qt_plugins
+unity_ambiance_qt_qml='$STATE_DIR/qt6/qml'
+case ":\${QML_IMPORT_PATH:-}:" in
+  *":\${unity_ambiance_qt_qml}:"*) ;;
+  *) export QML_IMPORT_PATH="\${unity_ambiance_qt_qml}\${QML_IMPORT_PATH:+:\$QML_IMPORT_PATH}" ;;
+esac
+case ":\${QML2_IMPORT_PATH:-}:" in
+  *":\${unity_ambiance_qt_qml}:"*) ;;
+  *) export QML2_IMPORT_PATH="\${unity_ambiance_qt_qml}\${QML2_IMPORT_PATH:+:\$QML2_IMPORT_PATH}" ;;
+esac
+unset unity_ambiance_qt_qml
 
 # Prefer the Wayland GTK3 AppMenu module when installed; drop conflicting X11 module names.
 _unity_ambiance_has_wayland_mod=0
@@ -512,6 +555,8 @@ EOF
   cat >"$envd_tmp" <<EOF
 # Managed by Unity Ambiance for KDE Plasma 6 (--lim).
 QT_PLUGIN_PATH=$STATE_DIR/qt6/plugins:\${QT_PLUGIN_PATH}
+QML_IMPORT_PATH=$STATE_DIR/qt6/qml:\${QML_IMPORT_PATH}
+QML2_IMPORT_PATH=$STATE_DIR/qt6/qml:\${QML2_IMPORT_PATH}
 $menuproxy_envd
 EOF
   install_one "$envd_tmp" "$XDG_CONFIG_HOME/environment.d/90-unity-ambiance.conf" file
@@ -593,6 +638,9 @@ if [[ -n "$apply_variant" ]]; then
   if [[ "$explicit_menu_mode" -eq 1 || "$lim" -eq 1 ]]; then
     apply_args+=("--menu-mode" "$menu_mode")
   fi
+  if [[ -n "$global_menu_visibility" ]]; then
+    apply_args+=("--global-menu-visibility" "$global_menu_visibility")
+  fi
   if [[ -n "$lim_visibility" ]]; then
     apply_args+=("--lim-visibility" "$lim_visibility")
   fi
@@ -626,6 +674,9 @@ fi
 if [[ -n "$layout_name" ]]; then
   log "Applying explicit layout: $layout_name (menu-mode=$menu_mode)"
   layout_args=("$layout_name" "--menu-mode" "$menu_mode")
+  if [[ -n "$global_menu_visibility" ]]; then
+    layout_args+=("--global-menu-visibility" "$global_menu_visibility")
+  fi
   if [[ "$button_style" != "auto" ]]; then
     layout_args+=("--button-style" "$button_style")
   else

@@ -11,8 +11,40 @@ var unityAmbianceTiling;
             window.skipSwitcher = true;
         }
     }
-    workspace.windowAdded.connect(excludeDecorationPopup);
-    workspace.windowList().forEach(excludeDecorationPopup);
+    function keepWindowBelowTopPanel(window) {
+        if (!window || window.deleted || window.dock || window.specialWindow
+            || window.fullScreen || window.minimized || window.maximizeMode) {
+            return;
+        }
+        const output = window.output;
+        if (!output) return;
+        const area = workspace.clientArea(KWin.WorkArea, output, window.desktops[0] || workspace.currentDesktop);
+        if (!area || area.width <= 0 || area.height <= 0) return;
+        const g = window.frameGeometry;
+        if (!g) return;
+        let nx = g.x;
+        let ny = g.y;
+        if (area.y > output.geometry.y && g.y < area.y) {
+            ny = area.y;
+        }
+        if (area.x > output.geometry.x && g.x + g.width < area.x + 80) {
+            nx = area.x;
+        }
+        if (nx !== g.x || ny !== g.y) {
+            window.frameGeometry = {x: nx, y: ny, width: g.width, height: g.height};
+        }
+    }
+
+    function attachWindowGuards(window) {
+        excludeDecorationPopup(window);
+        if (window && !window.dock && !window.specialWindow && window.interactiveMoveResizeFinished) {
+            window.interactiveMoveResizeFinished.connect(function () {
+                keepWindowBelowTopPanel(window);
+            });
+        }
+    }
+    workspace.windowAdded.connect(attachWindowGuards);
+    workspace.windowList().forEach(attachWindowGuards);
     const tileActions = {
         2: "slotWindowQuickTileLeft",
         4: "slotWindowQuickTileRight",

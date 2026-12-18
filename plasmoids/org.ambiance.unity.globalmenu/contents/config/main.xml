@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="Appearance">
+    <!-- 0=Always, 1=Maximized/fullscreen only, 2=Hover/Alt only, 3=Maximized + Hover/Alt -->
+    <entry name="visibilityMode" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="compactView" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="allScreens" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="includeFullscreen" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="hideWhenEmpty" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="hoverHint" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="fontBold" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="fontSizeDelta" type="Int">
+      <default>0</default>
+    </entry>
+    <entry name="itemPadding" type="Int">
+      <default>7</default>
+    </entry>
+    <entry name="fadeAnimation" type="Bool">
+      <default>true</default>
+    </entry>
+  </group>
+</kcfg>
