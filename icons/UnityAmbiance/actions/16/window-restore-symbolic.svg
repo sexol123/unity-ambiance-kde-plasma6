@@ -2,9 +2,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
   <defs>
     <style type="text/css" id="current-color-scheme">
-      .ColorScheme-Highlight { color:#dd4814; }
+      .ColorScheme-Text { color:#333333; }
     </style>
   </defs>
-  <circle cx="8.0" cy="8.0" r="6.24" fill="#4A4944" fill-opacity="0.88"/>
-  <rect x="5.33" y="6.93" width="3.74" height="3.74" fill="none" stroke="#F2F1EF" stroke-width="1.1"/><path d="M 6.7299999999999995 5.33 H 10.870000000000001 V 9.47" fill="none" stroke="#F2F1EF" stroke-width="1.1"/>
+  <rect x="4.6" y="6.2" width="5.2" height="5.2" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.25" stroke-linejoin="miter"/><path d="M 6.2 6.2 V 4.6 H 11.4 V 9.8 H 9.8" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.25" stroke-linejoin="miter"/>
 </svg>

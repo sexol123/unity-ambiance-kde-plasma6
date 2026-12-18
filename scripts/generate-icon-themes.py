@@ -188,6 +188,65 @@ def chevron_arrow_svg(size: int, direction: str, default_fg: str) -> str:
 """
 
 
+def window_control_symbolic_svg(size: int, kind: str, default_fg: str) -> str:
+    """Pure monochrome glyph (no background circle) for GTK3/GTK4/Firefox CSD symbolic icons.
+
+    GTK recolors every opaque shape inside *-symbolic.svg to a single flat foreground color;
+    embedding a background disc would flatten the button into a solid dot inside CSS circles.
+    """
+    s = size / 16.0
+    c = size / 2.0
+    if kind == "close":
+        gh = round(3.0 * s, 2)
+        sw = round(1.45 * s, 2)
+        body = (
+            f'<path d="M {c - gh} {c - gh} L {c + gh} {c + gh} '
+            f'M {c + gh} {c - gh} L {c - gh} {c + gh}" '
+            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
+            f'stroke-width="{sw}" stroke-linecap="round"/>'
+        )
+    elif kind == "minimize":
+        hw = round(3.4 * s, 2)
+        bh = round(1.4 * s, 2)
+        rx = round(0.35 * s, 2)
+        body = (
+            f'<rect x="{round(c - hw, 2)}" y="{round(c - bh / 2.0, 2)}" '
+            f'width="{round(hw * 2.0, 2)}" height="{bh}" rx="{rx}" '
+            f'class="ColorScheme-Text" fill="currentColor"/>'
+        )
+    elif kind == "maximize":
+        hs = round(3.0 * s, 2)
+        sw = round(1.35 * s, 2)
+        body = (
+            f'<rect x="{round(c - hs, 2)}" y="{round(c - hs, 2)}" '
+            f'width="{round(hs * 2.0, 2)}" height="{round(hs * 2.0, 2)}" '
+            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
+            f'stroke-width="{sw}" stroke-linejoin="miter"/>'
+        )
+    else:  # restore
+        sw = round(1.25 * s, 2)
+        fx, fy, fw = round(4.6 * s, 2), round(6.2 * s, 2), round(5.2 * s, 2)
+        bx0, by0, bx1, by1 = round(6.2 * s, 2), round(4.6 * s, 2), round(11.4 * s, 2), round(9.8 * s, 2)
+        body = (
+            f'<rect x="{fx}" y="{fy}" width="{fw}" height="{fw}" '
+            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
+            f'stroke-width="{sw}" stroke-linejoin="miter"/>'
+            f'<path d="M {bx0} {fy} V {by0} H {bx1} V {by1} H {round(fx + fw, 2)}" '
+            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
+            f'stroke-width="{sw}" stroke-linejoin="miter"/>'
+        )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text {{ color:{default_fg}; }}
+    </style>
+  </defs>
+  {body}
+</svg>
+"""
+
+
 def window_control_icon_svg(size: int, kind: str, accent: str) -> str:
     """Crisp circular window control icon for panel titlebar applets."""
     c = size / 2.0
@@ -1328,7 +1387,9 @@ def main() -> None:
 
             for wkind in ("close", "minimize", "maximize", "restore"):
                 wsvg = window_control_icon_svg(sz, wkind, accent)
-                write_many(out, sub_dir, wsvg, (f"window-{wkind}", f"window-{wkind}-symbolic"))
+                write_many(out, sub_dir, wsvg, (f"window-{wkind}",))
+                wsym = window_control_symbolic_svg(sz, wkind, default_fg)
+                write_many(out, sub_dir, wsym, (f"window-{wkind}-symbolic",))
 
             # Popup header gear, pin, brightness, notifications, power profiles & toolbar actions
             write_many(

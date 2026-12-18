@@ -211,6 +211,7 @@
       [t("stTopMenu"), st.hasUnityGlobalMenu ? "Unity Global Menu" : (st.hasKdeAppmenu ? "KDE AppMenu" : "—"), st.hasUnityGlobalMenu || st.hasKdeAppmenu],
       [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
+      [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
       [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
     ];
     const grid = $("statusGrid");
@@ -334,6 +335,8 @@
     $("optRebuildDeco").checked = Boolean(settings.rebuildDecoration);
     $("optNoSystemLim").checked = Boolean(settings.noSystemLim);
     $("optHarmonizeGtk").checked = Boolean(settings.harmonizeGtk);
+    $("optFirefoxMode").value = settings.firefoxMode || "keep";
+    $("optChromiumMode").value = settings.chromiumMode || "keep";
     $("optInstallDeps").checked = Boolean(settings.installDeps);
     $("optBuildGtkAppmenu").checked = Boolean(settings.buildGtkAppmenu);
     $("optInstallHumanity").checked = Boolean(settings.installHumanity);
@@ -363,7 +366,7 @@
   function setBusy(busy) {
     const ids = [
       "btnInstallApply", "btnQuickApply", "btnRunDoctor", "btnUninstallDry",
-      "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff", "btnHumanityNow",
+      "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff", "btnApplyBrowsersNow", "btnHumanityNow",
     ];
     for (const id of ids) {
       const el = $(id);
@@ -488,6 +491,8 @@
     $("optRebuildDeco").addEventListener("change", (e) => { settings.rebuildDecoration = e.target.checked; onChange(); });
     $("optNoSystemLim").addEventListener("change", (e) => { settings.noSystemLim = e.target.checked; onChange(); });
     $("optHarmonizeGtk").addEventListener("change", (e) => { settings.harmonizeGtk = e.target.checked; onChange(); });
+    $("optFirefoxMode").addEventListener("change", (e) => { settings.firefoxMode = e.target.value; onChange(); });
+    $("optChromiumMode").addEventListener("change", (e) => { settings.chromiumMode = e.target.value; onChange(); });
     $("optInstallDeps").addEventListener("change", (e) => { settings.installDeps = e.target.checked; onChange(); });
     $("optBuildGtkAppmenu").addEventListener("change", (e) => { settings.buildGtkAppmenu = e.target.checked; onChange(); });
     $("optInstallHumanity").addEventListener("change", (e) => { settings.installHumanity = e.target.checked; onChange(); });
@@ -517,6 +522,7 @@
     $("btnRunDoctor").addEventListener("click", () => runAction("doctor", {}));
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
+    $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
     $("btnRestartPlasma").addEventListener("click", () => runAction("restart-plasma", {}));

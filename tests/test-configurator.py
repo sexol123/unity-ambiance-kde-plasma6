@@ -173,11 +173,26 @@ def test_http_api() -> None:
         check(restart_cmd[0].endswith("/scripts/restart-plasma.sh"), "restart-plasma uses cross-init restart-plasma.sh")
         reload_cmd = state_mod.build_command("reload-kwin", {}, ROOT)
         check(reload_cmd[1:] == ["org.kde.KWin", "/KWin", "reconfigure"], "reload-kwin targets KWin reconfigure")
+        br_cmd = state_mod.build_command("browsers", {"firefoxMode": "csd-hide-max", "chromiumMode": "ssd"}, ROOT)
+        check(
+            br_cmd[1].endswith("/scripts/configure-browsers.py")
+            and "--firefox" in br_cmd and "csd-hide-max" in br_cmd
+            and "--chromium" in br_cmd and "ssd" in br_cmd,
+            "browsers action invokes configure-browsers.py with validated modes",
+        )
 
         # 5. Preview command endpoint
         body = json.dumps({
             "action": "install",
-            "settings": {"variant": "dark", "menuMode": "unity-lim", "globalMenuVisibility": "maximized", "limVisibility": "always", "lim": True},
+            "settings": {
+                "variant": "dark",
+                "menuMode": "unity-lim",
+                "globalMenuVisibility": "maximized",
+                "limVisibility": "always",
+                "lim": True,
+                "firefoxMode": "ssd",
+                "chromiumMode": "ssd",
+            },
         }).encode("utf-8")
         req = urllib.request.Request(
             f"{base_url}/api/preview-command",
@@ -187,6 +202,7 @@ def test_http_api() -> None:
         )
         prev = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
         check("--menu-mode unity-lim" in prev["command"], "POST /api/preview-command returns expected CLI")
+        check("--firefox-mode ssd" in prev["command"] and "--chromium-mode ssd" in prev["command"], "POST /api/preview-command includes browser flags")
 
         # 6. Execute safe read-only --doctor job and stream completion
         run_body = json.dumps({"action": "doctor", "settings": {}}).encode("utf-8")

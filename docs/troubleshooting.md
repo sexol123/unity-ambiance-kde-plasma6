@@ -125,6 +125,20 @@ directly inside the KCM configuration dialog. Re-running `./setup.sh --lim` (or
    that KDE's `kde-gtk-config` sometimes re-adds). Run `./setup.sh --build-gtk-appmenu --lim`
    and re-login so `appmenu-gtk-module-wayland` is used instead.
 
+## Maximized Firefox or Chromium still shows its own Close/Min/Max buttons inside the tab bar
+
+Firefox and Chromium-based browsers enable Client-Side Decorations (CSD) by default, so KWin's `BorderlessMaximizedWindows=true` cannot hide their internal tab-bar buttons. Use the built-in reversible browser integration options (also available in `./unity-ambiance-configurator` under **Panels & System → Browsers**):
+
+```bash
+# Recommended: native Unity KWin titlebar (disappears completely when maximized)
+./setup.sh --configure --firefox-mode ssd --chromium-mode ssd
+
+# Alternative for Firefox: keep compact tabs in floating windows, hide buttons when maximized/fullscreen
+./setup.sh --configure --firefox-mode csd-hide-max
+```
+
+Restart Firefox after applying, and **close Chromium/Chrome/Brave/Edge/Vivaldi before applying** so it does not overwrite `Preferences` on exit.
+
 ## Maximized windows have no Close/Minimize/Maximize buttons
 
 If `BorderlessMaximizedWindows=true` is enabled in `~/.config/kwinrc`, maximized

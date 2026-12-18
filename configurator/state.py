@@ -8,6 +8,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -548,6 +549,18 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         or Path("/usr/share/plasma/plasmoids/com.github.antroids.application-title-bar").is_dir()
     )
 
+    browser_state_file = state_dir / "browser-state.json"
+    firefox_mode = "keep"
+    chromium_mode = "keep"
+    if browser_state_file.is_file():
+        try:
+            bst = json.loads(browser_state_file.read_text(encoding="utf-8"))
+            if isinstance(bst, dict):
+                firefox_mode = _validate_choice(bst.get("firefoxMode"), ("keep", "ssd", "csd-hide-max"), "keep")
+                chromium_mode = _validate_choice(bst.get("chromiumMode"), ("keep", "ssd"), "keep")
+        except Exception:
+            pass
+
     lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
     supported_langs = ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl")
     default_lang = "en"
@@ -584,6 +597,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "humanityInstalled": humanity_installed,
             "kvantumAvailable": kvantum_available,
             "flatpakAvailable": flatpak_available,
+            "firefoxMode": firefox_mode,
+            "chromiumMode": chromium_mode,
         },
         "currentSettings": {
             "variant": variant,
@@ -603,6 +618,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "rebuildDecoration": False,
             "noSystemLim": False,
             "harmonizeGtk": True if (not installed or gtk3_active or gtk4_active) else False,
+            "firefoxMode": firefox_mode,
+            "chromiumMode": chromium_mode,
             "installDeps": not installed,
             "buildGtkAppmenu": False,
             "installHumanity": False,
@@ -671,6 +688,18 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     if action == "reload-kwin":
         return [_detect_qdbus(), "org.kde.KWin", "/KWin", "reconfigure"]
 
+    if action == "browsers":
+        ff_mode = _validate_choice(payload.get("firefoxMode"), ("keep", "ssd", "csd-hide-max", "restore"), "keep")
+        cr_mode = _validate_choice(payload.get("chromiumMode"), ("keep", "ssd", "restore"), "keep")
+        return [
+            sys.executable,
+            str(project_root / "scripts" / "configure-browsers.py"),
+            "--firefox",
+            ff_mode,
+            "--chromium",
+            cr_mode,
+        ]
+
     if action not in ("install", "configure"):
         raise ValueError(f"Unsupported action: {action}")
 
@@ -729,6 +758,13 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if not payload.get("harmonizeGtk", True):
         cmd.append("--no-gtk")
+
+    ff_mode = _validate_choice(payload.get("firefoxMode"), ("keep", "ssd", "csd-hide-max", "restore"), "keep")
+    cr_mode = _validate_choice(payload.get("chromiumMode"), ("keep", "ssd", "restore"), "keep")
+    if ff_mode != "keep":
+        cmd.extend(["--firefox-mode", ff_mode])
+    if cr_mode != "keep":
+        cmd.extend(["--chromium-mode", cr_mode])
 
     if action == "install":
         if payload.get("lim", True):

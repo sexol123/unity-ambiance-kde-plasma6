@@ -84,6 +84,14 @@ Options:
                            and enable BorderlessMaximizedWindows=true.
   --full-topbar-preset     Sync an existing Application Title Bar applet with the full
                            Unity preset from configs/application-title-bar.cfg.
+  --firefox-mode MODE      Optional Firefox/Gecko titlebar/CSD integration:
+                           keep (default), ssd (native Unity titlebar; clean maximized
+                           under BorderlessMaximizedWindows), csd-hide-max (compact
+                           floating tabs + hide CSD buttons when maximized/fullscreen),
+                           or restore (revert overrides).
+  --chromium-mode MODE     Optional Chromium/Chrome/Brave/Edge/Vivaldi/Opera integration:
+                           keep (default), ssd (Use system Unity titlebar; clean
+                           maximized top bar), or restore (revert overrides).
   --no-gtk                 Skip GTK3/GTK4 settings/CSS harmonisation during --apply.
   --skip-validation        Skip running scripts/validate.sh --quick first.
   -h, --help               Show this help.
@@ -112,6 +120,8 @@ no_build_decoration=0
 unity_maximized=0
 unity_workspaces=0
 full_topbar_preset=0
+firefox_mode="keep"
+chromium_mode="keep"
 no_gtk=0
 
 while [[ $# -gt 0 ]]; do
@@ -167,6 +177,16 @@ while [[ $# -gt 0 ]]; do
     --unity-maximized) unity_maximized=1; shift ;;
     --unity-workspaces) unity_workspaces=1; shift ;;
     --full-topbar-preset) full_topbar_preset=1; shift ;;
+    --firefox-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
+      firefox_mode="$2"; shift 2 ;;
+    --firefox-mode=*)
+      firefox_mode="${1#*=}"; shift ;;
+    --chromium-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--chromium-mode requires keep, ssd, or restore"
+      chromium_mode="$2"; shift 2 ;;
+    --chromium-mode=*)
+      chromium_mode="${1#*=}"; shift ;;
     --no-gtk) no_gtk=1; shift ;;
     -h|--help) usage; exit 0 ;;
     --version) printf '%s\n' "$VERSION"; exit 0 ;;
@@ -214,6 +234,14 @@ case "$layout_name" in
   classic|unity-classic) layout_name="unity-classic" ;;
   modern|ambiance-modern) layout_name="ambiance-modern" ;;
   *) die "--layout must be 'unity-classic' (or classic) or 'ambiance-modern' (or modern)" ;;
+esac
+case "$firefox_mode" in
+  keep|ssd|csd-hide-max|restore) ;;
+  *) die "--firefox-mode must be keep, ssd, csd-hide-max, or restore" ;;
+esac
+case "$chromium_mode" in
+  keep|ssd|restore) ;;
+  *) die "--chromium-mode must be keep, ssd, or restore" ;;
 esac
 
 need_cmd python3
@@ -700,6 +728,12 @@ if [[ -n "$apply_variant" ]]; then
   if [[ "$no_gtk" -eq 1 ]]; then
     apply_args+=("--no-gtk")
   fi
+  if [[ "$firefox_mode" != "keep" ]]; then
+    apply_args+=("--firefox-mode" "$firefox_mode")
+  fi
+  if [[ "$chromium_mode" != "keep" ]]; then
+    apply_args+=("--chromium-mode" "$chromium_mode")
+  fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "${apply_args[@]}"
 elif [[ -n "$accent_spec" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" \
@@ -708,6 +742,13 @@ elif [[ -n "$accent_spec" ]]; then
     --config-dir "$XDG_CONFIG_HOME" \
     --state-dir "$STATE_DIR" >/dev/null
   info "Pre-tinted installed Kvantum/GTK assets with accent '$accent_spec'"
+fi
+
+if [[ -z "$apply_variant" && ( "$firefox_mode" != "keep" || "$chromium_mode" != "keep" ) ]]; then
+  log "Configuring browser titlebar integration"
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-browsers.py" \
+    --firefox "$firefox_mode" \
+    --chromium "$chromium_mode"
 fi
 
 if [[ "$unity_workspaces" -eq 1 && -z "$layout_name" ]]; then

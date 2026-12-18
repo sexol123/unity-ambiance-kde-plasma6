@@ -40,6 +40,8 @@ Options:
   --hide-lim-maximized              Hide titlebar LIM on maximized windows (ideal with top-panel Global Menu)
   --show-lim-maximized              Allow titlebar LIM on maximized windows
   --full-topbar-preset              Sync existing Application Title Bar applet with full Unity preset
+  --firefox-mode MODE               Optional Firefox/Gecko titlebar/CSD mode: keep|ssd|csd-hide-max|restore
+  --chromium-mode MODE              Optional Chromium/Chrome/Brave/Edge/Vivaldi mode: keep|ssd|restore
   --no-gtk                          Skip GTK3/GTK4 theme & CSS harmonisation
   --no-backup                       Skip creating a config backup
 
@@ -60,6 +62,8 @@ global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
 full_topbar_preset=0
+firefox_mode="keep"
+chromium_mode="keep"
 no_gtk=0
 no_backup=0
 
@@ -103,6 +107,16 @@ while [[ $# -gt 0 ]]; do
     --hide-lim-maximized) hide_lim_maximized="true"; shift ;;
     --show-lim-maximized) hide_lim_maximized="false"; shift ;;
     --full-topbar-preset) full_topbar_preset=1; shift ;;
+    --firefox-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
+      firefox_mode="$2"; shift 2 ;;
+    --firefox-mode=*)
+      firefox_mode="${1#*=}"; shift ;;
+    --chromium-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--chromium-mode requires keep, ssd, or restore"
+      chromium_mode="$2"; shift 2 ;;
+    --chromium-mode=*)
+      chromium_mode="${1#*=}"; shift ;;
     --no-gtk) no_gtk=1; shift ;;
     --no-backup) no_backup=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -539,6 +553,13 @@ if [[ "$no_gtk" -eq 0 && -d "$gtk_preset_dir" ]]; then
   [[ "$no_button_accent" -eq 1 ]] && gtk_args+=(--neutral-buttons)
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_args[@]}" >/dev/null
   info "GTK3 & GTK4/libadwaita harmonised ($variant$([[ "$no_button_accent" -eq 1 ]] && printf ', neutral buttons' || true))"
+fi
+
+# 8. Optional Firefox & Chromium-family browser titlebar/CSD integration.
+if [[ "$firefox_mode" != "keep" || "$chromium_mode" != "keep" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-browsers.py" \
+    --firefox "$firefox_mode" \
+    --chromium "$chromium_mode"
 fi
 
 info "Plasma Style selected: $plasma_style (edition=$style_edition)"

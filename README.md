@@ -18,6 +18,8 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
   - Titlebar **LIM** (Locally Integrated Menu) with configurable conditions: **Both (Ubuntu hybrid)**, **Unity LIM + Maximized Global Menu (`unity-lim`)**, **Global Menu only**, **LIM only**, **None**, **On hover/Alt**, **Always visible**, **Reveal title on hover**, **Hide LIM on maximized windows**, and **Show LIM on active window only**.
 - **Full GTK3 & GTK4/libadwaita visual harmonisation**:
   - Dedicated, warning-free CSS overlays for GTK3 (`gtk-3.0.css`) and GTK4/libadwaita (`gtk-4.0.css`), circular Unity CSD window buttons (accented or neutral), Light/Dark sync, GTK3 Wayland AppMenu wiring, and optional user-local Flatpak GTK override (`./setup.sh --flatpak-gtk`).
+- **Optional Firefox & Chromium Browser Integration (`--firefox-mode`, `--chromium-mode`)**:
+  - Cleanly integrates **Firefox / LibreWolf / Floorp / Waterfox** (`ssd` native Unity titlebar or `csd-hide-max` compact floating tabs + hidden CSD buttons when maximized/fullscreen via `userChrome.css`) and **Chromium / Google Chrome / Brave / Edge / Vivaldi / Opera** (`ssd` system titlebar via `custom_chrome_frame=false`) so maximized browser windows sit flush under the Unity top panel with zero duplicate buttons — fully reversible via `restore` or `--uninstall`.
 - **Unity 2×2 Workspace Switcher** (`org.ambiance.unity.workspaceswitcher`) + KWin 2×2 grid / Expo setup.
 - **Dynamic Accent Colours** (`--accent orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB`) across Plasma, Kvantum, GTK, icons, and KWin buttons.
 - **Safe backups, diagnostics (`--doctor`), restore, and complete uninstall (`--uninstall`)**: every operation creates a manifest-backed backup under `kde-backups/`.
@@ -152,7 +154,7 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 # Safely restart Plasma Shell (systemd user unit or kquitapp6/kstart fallback on non-systemd)
 ./scripts/restart-plasma.sh
 
-# Run the entire automated validation & sandbox test suite (10 suites)
+# Run the entire automated validation & sandbox test suite (11 suites)
 ./tests/run-all.sh
 ```
 

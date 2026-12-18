@@ -64,10 +64,11 @@ Setup options:
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
 
-All theme/layout/menu/LIM flags (--apply, --style, --button-style,
+All theme/layout/menu/LIM/browser flags (--apply, --style, --button-style,
 --no-button-accent, --accent, --menu-mode, --global-menu-visibility, --lim-visibility,
 --hide-lim-maximized, --layout, --lim, --unity-maximized, --unity-workspaces,
---full-topbar-preset, --no-gtk, --rebuild-decoration, --skip-validation)
+--full-topbar-preset, --firefox-mode, --chromium-mode, --no-gtk,
+--rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
 EOF
 }
@@ -524,6 +525,21 @@ run_doctor() {
     printf '  [ok]   GTK4/libadwaita CSS preset active\n'
   else
     printf '  [info] GTK4/libadwaita CSS preset not active\n'
+  fi
+
+  local b_summary
+  b_summary="$(python3 "$PROJECT_ROOT/scripts/configure-browsers.py" --detect 2>/dev/null || true)"
+  if [[ -n "$b_summary" ]]; then
+    python3 - "$b_summary" <<'PY'
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit(0)
+ff = d.get("firefoxApps") or []
+cr = d.get("chromiumApps") or []
+print(f"  [info] Browsers        : Firefox={', '.join(ff) if ff else 'none'} (mode={d.get('firefoxMode', 'keep')}); Chromium={', '.join(cr) if cr else 'none'} (mode={d.get('chromiumMode', 'keep')})")
+PY
   fi
   return "$rc"
 }

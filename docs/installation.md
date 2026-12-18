@@ -242,6 +242,24 @@ During `--apply light|dark`, Unity Ambiance automatically harmonises GTK3 and GT
   ```
 - **GTK3 AppMenu (Global Menu & LIM for GTK3 apps)**: pass `--build-gtk-appmenu` to build and install [appmenu-gtk-module-wayland](https://github.com/guiodic/appmenu-gtk-module-wayland). The session env script (`~/.config/plasma-workspace/env/unity-ambiance.sh`) is session-aware: on **Wayland** it drops conflicting X11 `appmenu-gtk-module` entries and enables `appmenu-gtk-module-wayland` + `UBUNTU_MENUPROXY=1`; on **X11** (`XDG_SESSION_TYPE=x11`) it drops `appmenu-gtk-module-wayland` and preserves/enables X11 `appmenu-gtk-module`.
 
+### Optional Browser Integration (Firefox & Chromium)
+
+Browsers using Client-Side Decorations (CSD) normally keep their own window buttons inside the tab bar even when maximized under `BorderlessMaximizedWindows=true`. You can opt into clean, reversible browser integration via CLI or the Visual Configurator (**Panels & System → Browsers**):
+
+```bash
+# Firefox: native Unity KWin titlebar (disappears cleanly when maximized; zero duplicate buttons)
+./setup.sh --configure --firefox-mode ssd
+
+# Firefox: keep compact tabs-in-titlebar when floating, hide CSD buttons ONLY when maximized/fullscreen (userChrome.css)
+./setup.sh --configure --firefox-mode csd-hide-max
+
+# Chromium / Chrome / Brave / Edge / Vivaldi / Opera: enable system Unity titlebar (close browser first!)
+./setup.sh --configure --chromium-mode ssd
+
+# Revert browser tweaks anytime (also reverted automatically by ./setup.sh --uninstall)
+./setup.sh --configure --firefox-mode restore --chromium-mode restore
+```
+
 ---
 
 ## 6. Reconfiguration, Diagnostics, Backup, Restore & Uninstall

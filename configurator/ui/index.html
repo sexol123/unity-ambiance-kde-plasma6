@@ -432,6 +432,31 @@
             </div>
 
             <div class="card">
+              <h3 data-i18n="browsersTitle">Browsers (Firefox &amp; Chromium)</h3>
+              <div class="field-group">
+                <label for="optFirefoxMode" data-i18n="firefoxModeLabel">Firefox / LibreWolf / Floorp</label>
+                <select id="optFirefoxMode">
+                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
+                  <option value="ssd" data-i18n="firefoxSsd">Native Unity titlebar (clean maximized top bar)</option>
+                  <option value="csd-hide-max" data-i18n="firefoxCsdHideMax">Compact tabs floating, hide CSD buttons maximized (userChrome.css)</option>
+                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="optChromiumMode" data-i18n="chromiumModeLabel">Chromium / Chrome / Brave / Edge / Vivaldi</label>
+                <select id="optChromiumMode">
+                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
+                  <option value="ssd" data-i18n="chromiumSsd">Use system Unity titlebar (clean maximized top bar)</option>
+                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                </select>
+              </div>
+              <p class="hint" data-i18n="browsersHint">Restart Firefox after applying. Close Chromium/Chrome before applying so it does not overwrite Preferences on exit.</p>
+              <div class="inline-actions">
+                <button id="btnApplyBrowsersNow" class="btn btn-secondary btn-sm" data-i18n="applyBrowsersNow">Apply Browser Settings Now</button>
+              </div>
+            </div>
+
+            <div class="card">
               <h3 data-i18n="depsTitle">Distro Dependencies &amp; Optional Extras</h3>
               <label class="toggle-row">
                 <input type="checkbox" id="optInstallDeps" />

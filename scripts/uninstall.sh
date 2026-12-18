@@ -228,6 +228,14 @@ if [[ -f "$STATE_DIR/workspaces-prev.json" ]]; then
   fi
 fi
 
+if [[ -f "$STATE_DIR/browser-state.json" ]]; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would restore browser titlebar overrides from $STATE_DIR/browser-state.json"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-browsers.py" --restore-all || warn "Browser rollback reported an error"
+  fi
+fi
+
 if [[ "$dry_run" -eq 0 ]]; then
   if [[ -d "$STATE_DIR" ]]; then
     rm -rf -- "$STATE_DIR"
