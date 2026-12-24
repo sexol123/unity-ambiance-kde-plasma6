@@ -902,7 +902,7 @@ void Decoration::updateButtonsGeometry()
                     ? minCaptionOffset
                     : QFontMetricsF(settings()->font()).boundingRect(cap).width();
                 const qreal maxCapW = availableRect.width() * 0.50;
-                const qreal clampedCapW = qBound(minCaptionOffset, rawCapW + appMenuCaptionSpacing(), maxCapW);
+                const qreal clampedCapW = qBound(minCaptionOffset, rawCapW + m_internalSettings->menuButtonHorzPadding() * 2.0, maxCapW);
                 const int align = m_internalSettings->titleAlignment();
                 if (align == InternalSettings::AlignCenter || align == InternalSettings::AlignCenterFullWidth) {
                     const qreal centeredHalfEnd = (size().width() - clampedCapW) / 2.0 - appMenuCaptionSpacing();
@@ -1363,7 +1363,7 @@ qreal Decoration::titleBarHeight() const
 
 qreal Decoration::appMenuCaptionSpacing() const
 {
-    return settings()->largeSpacing() * 3;
+    return qMax(4.0, static_cast<qreal>(settings()->largeSpacing()));
 }
 
 qreal Decoration::captionMinWidth() const
@@ -1762,7 +1762,17 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
     // 5. Final drawing geometry and alignment
     QRectF availableRect = (revealingOnHover ? centerRect() : constrainedRect);
     const qreal padding = m_internalSettings->menuButtonHorzPadding();
-    availableRect.adjust(padding, 0, -padding, 0);
+    if (appMenuVisible && m_menuButtons->alwaysShow() && !revealingOnHover) {
+        // appMenuCaptionSpacing() already separates the menu edge from the caption;
+        // avoid stacking menuButtonHorzPadding() a second time on the menu side.
+        if (isMenuOnRight()) {
+            availableRect.adjust(padding, 0, -2.0, 0);
+        } else {
+            availableRect.adjust(2.0, 0, -padding, 0);
+        }
+    } else {
+        availableRect.adjust(padding, 0, -padding, 0);
+    }
 
     QRectF drawingRect;
     Qt::Alignment alignment;

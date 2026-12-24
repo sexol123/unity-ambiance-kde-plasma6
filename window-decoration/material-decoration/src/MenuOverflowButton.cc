@@ -23,6 +23,7 @@
 
 
 // Qt
+#include <QFontMetricsF>
 #include <QPainter>
 
 
@@ -35,10 +36,27 @@ MenuOverflowButton::MenuOverflowButton(Decoration *decoration, const int buttonI
     auto *decoratedClient = decoration->window();
 
     setVisible(decoratedClient->hasApplicationMenu());
+    setHeight(decoration->titleBarHeight());
 }
 
 MenuOverflowButton::~MenuOverflowButton()
 {
+}
+
+void MenuOverflowButton::setHeight(qreal buttonHeight)
+{
+    const auto *deco = qobject_cast<const Decoration *>(decoration());
+    const bool useHamburger = !deco
+        || deco->hamburgerMenu()
+        || deco->overflowButtonStyle() == InternalSettings::OverflowHamburger;
+    if (!useHamburger) {
+        // Compact pill width matching adjacent TextButtons instead of a wide square button.
+        const qreal pad = deco->m_internalSettings ? deco->m_internalSettings->menuButtonHorzPadding() : 4.0;
+        const qreal dotsWidth = 10.0;
+        updateSize(qMax(18.0, dotsWidth + pad * 2.0), buttonHeight);
+        return;
+    }
+    AppMenuButton::setHeight(buttonHeight);
 }
 
 void MenuOverflowButton::paintIcon(QPainter *painter, const QRectF &iconRect, const PixelSnapper &snapper)
@@ -48,15 +66,17 @@ void MenuOverflowButton::paintIcon(QPainter *painter, const QRectF &iconRect, co
         || deco->hamburgerMenu()
         || deco->overflowButtonStyle() == InternalSettings::OverflowHamburger;
     if (!useHamburger) {
-        // Render crisp horizontal ellipsis ("...") when overflowing menu hits titlebar space.
+        // Render crisp horizontal ellipsis ("...") aligned to the baseline of adjacent menu labels.
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
         painter->setPen(Qt::NoPen);
         painter->setBrush(foregroundColor());
-        const qreal cy = iconRect.center().y();
+        const QFontMetricsF fm(deco->menuFont());
         const qreal cx = iconRect.center().x();
-        const qreal r = qBound(1.15, iconRect.height() * 0.11, 1.8);
-        const qreal step = qBound(3.8, iconRect.width() * 0.28, 5.2);
+        const qreal r = qBound(1.05, iconRect.height() * 0.085, 1.45);
+        const qreal step = qBound(3.0, r * 2.75, 4.0);
+        const qreal baselineY = iconRect.center().y() + (fm.ascent() - fm.descent()) * 0.5;
+        const qreal cy = qMin(iconRect.bottom() - r - 1.5, baselineY - r * 0.85);
         painter->drawEllipse(QPointF(cx - step, cy), r, r);
         painter->drawEllipse(QPointF(cx, cy), r, r);
         painter->drawEllipse(QPointF(cx + step, cy), r, r);

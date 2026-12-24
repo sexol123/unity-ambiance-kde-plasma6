@@ -278,6 +278,7 @@ private:
     friend class AppIconButton;
     friend class AppMenuButton;
     friend class TextButton;
+    friend class MenuOverflowButton;
 };
 
 } // namespace Material
