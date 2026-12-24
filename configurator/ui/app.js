@@ -160,13 +160,9 @@
       sbDesc.textContent = isReady ? t("setupReadyDesc") : t("setupNeededDesc");
     }
     const smartBtn = $("btnSmartApply");
-    const reinstallBtn = $("btnInstallApply");
     const mode = smartActionMode();
     if (smartBtn) {
       smartBtn.textContent = mode === "configure" ? t("btnApplyChanges") : t("btnInstallApply");
-    }
-    if (reinstallBtn) {
-      reinstallBtn.classList.toggle("hidden", mode === "install");
     }
     const humBtn = $("btnHumanityNow");
     if (humBtn && appState.status) {
@@ -459,18 +455,35 @@
   }
 
   function updateConditionalCards() {
-    const hasGlobal = ["both", "unity-lim", "global"].includes(settings.menuMode);
+    const isBottom = settings.layout === "ambiance-modern";
+    const hasGlobal = !isBottom && ["both", "unity-lim", "global"].includes(settings.menuMode);
     const hasLim = ["both", "unity-lim", "lim"].includes(settings.menuMode);
     $("cardGlobalMenuVis").style.opacity = hasGlobal ? "1" : "0.45";
     $("optGlobalMenuVis").disabled = !hasGlobal;
+    $("optFullTopbarPreset").disabled = isBottom;
     $("cardLimVis").style.opacity = hasLim ? "1" : "0.45";
     $("optLimVis").disabled = !hasLim;
     $("optHideLimMax").disabled = !hasLim;
     $("optLimHamburger").disabled = !hasLim;
-    $("optLimOverflowHover").disabled = !hasLim;
+    const overflowDisabled = !hasLim || Boolean(settings.limHamburger);
+    $("optLimOverflowHover").disabled = overflowDisabled;
+    $("rowLimOverflowHover")?.classList.toggle("is-disabled", overflowDisabled);
+
     const keepFont = settings.fontMode === "keep";
     $("optFontSize").disabled = keepFont;
     $("optFontWeight").disabled = keepFont;
+    $("fontMetricsRow")?.classList.toggle("is-disabled", keepFont);
+
+    const noLimBuild = !settings.lim;
+    $("optRebuildDeco").disabled = noLimBuild;
+    $("optNoSystemLim").disabled = noLimBuild;
+    $("rowRebuildDeco")?.classList.toggle("is-disabled", noLimBuild);
+    $("rowNoSystemLim")?.classList.toggle("is-disabled", noLimBuild);
+
+    $("optDockSize").disabled = isBottom;
+    $("optUnityMaximized").disabled = isBottom;
+    $("rowDockSize")?.classList.toggle("is-disabled", isBottom);
+    $("rowUnityMaximized")?.classList.toggle("is-disabled", isBottom);
   }
 
   async function updateCliPreview() {
@@ -485,7 +498,7 @@
 
   function setBusy(busy) {
     const ids = [
-      "btnSmartApply", "btnSetupInstallNow", "btnInstallApply", "btnRunDoctor",
+      "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
       "btnApplyBrowsersNow", "btnHumanityNow",
     ];
@@ -654,10 +667,6 @@
       runAction(mode);
     });
     $("btnSetupInstallNow").addEventListener("click", () => {
-      if (settings.layout !== "keep" && !confirm(t("confirmLayout"))) return;
-      runAction("install");
-    });
-    $("btnInstallApply").addEventListener("click", () => {
       if (settings.layout !== "keep" && !confirm(t("confirmLayout"))) return;
       runAction("install");
     });
