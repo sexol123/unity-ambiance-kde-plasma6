@@ -52,24 +52,35 @@ PlasmoidItem {
         if (!pluginAvailable) {
             return PlasmaCore.Types.PassiveStatus;
         }
-        if (showBar) {
-            return PlasmaCore.Types.ActiveStatus;
-        }
-        return Plasmoid.configuration.hideWhenEmpty
-            ? PlasmaCore.Types.HiddenStatus
-            : PlasmaCore.Types.PassiveStatus;
+        // Keep PassiveStatus (not HiddenStatus) when collapsed to 0 px so Plasma 6
+        // never unloads or freezes layout width updates when a window maximizes.
+        return showBar ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus;
     }
 
-    Layout.fillHeight: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+    readonly property bool isHorizontalPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+    readonly property int collapsedWidth: Plasmoid.configuration.hideWhenEmpty ? 0 : 24
+    property int initSyncTries: 0
+
+    Layout.fillHeight: isHorizontalPanel
     Layout.fillWidth: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    Layout.minimumWidth: showBar ? Math.max(24, barImplicitWidth) : 0
-    Layout.preferredWidth: showBar ? Math.max(24, barImplicitWidth) : 0
-    Layout.maximumWidth: showBar ? Math.max(24, barImplicitWidth) : 0
+    Layout.minimumWidth: isHorizontalPanel ? (showBar ? Math.min(24, barImplicitWidth) : collapsedWidth) : 0
+    Layout.preferredWidth: isHorizontalPanel ? (showBar ? Math.max(24, barImplicitWidth) : collapsedWidth) : -1
+    Layout.maximumWidth: isHorizontalPanel ? (showBar ? Math.max(24, barImplicitWidth) : collapsedWidth) : Number.POSITIVE_INFINITY
+
+    onEffectiveScreenGeometryChanged: {
+        initSyncTries = 0;
+        syncTimer.restart();
+    }
+    onVisibilityModeChanged: {
+        initSyncTries = 0;
+        syncTimer.restart();
+    }
 
     onWindowEligibleChanged: {
         if (!windowEligible && menuModel) {
             menuModel.closeMenu();
         }
+        syncTimer.restart();
     }
 
     onActiveMenuIndexChanged: {
@@ -106,7 +117,10 @@ PlasmoidItem {
         activity: activityInfo.currentActivity
         screenGeometry: root.effectiveScreenGeometry
 
-        onActiveTaskChanged: syncTimer.restart()
+        onActiveTaskChanged: {
+            root.initSyncTries = 0;
+            syncTimer.restart();
+        }
         onDataChanged: syncTimer.restart()
         onRowsInserted: syncTimer.restart()
         onRowsRemoved: syncTimer.restart()
@@ -119,6 +133,20 @@ PlasmoidItem {
         interval: 35
         repeat: false
         onTriggered: root.syncActiveWindow()
+    }
+
+    // Bounded safety poll right after panel creation or window state changes in case
+    // TasksModel misses an initial active maximized window signal (stops after 8 ticks
+    // so idle desktop / non-menu windows do not wake plasmashell indefinitely).
+    Timer {
+        id: initSyncPoller
+        interval: 800
+        repeat: true
+        running: root.pluginAvailable && !root.menuAvailable && root.initSyncTries < 8
+        onTriggered: {
+            root.initSyncTries += 1;
+            root.syncActiveWindow();
+        }
     }
 
     function findActiveTaskIndex() {
@@ -196,14 +224,14 @@ PlasmoidItem {
             ? Math.max(24, Math.round(height))
             : Math.max(24, Math.ceil(menuRow.implicitWidth))
 
-        implicitWidth: root.showBar ? measuredWidth : 0
+        implicitWidth: root.showBar ? measuredWidth : root.collapsedWidth
         implicitHeight: Kirigami.Units.gridUnit
 
-        Layout.fillHeight: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+        Layout.fillHeight: root.isHorizontalPanel
         Layout.fillWidth: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-        Layout.minimumWidth: root.showBar ? measuredWidth : 0
-        Layout.preferredWidth: root.showBar ? measuredWidth : 0
-        Layout.maximumWidth: root.showBar ? measuredWidth : 0
+        Layout.minimumWidth: root.isHorizontalPanel ? (root.showBar ? Math.min(24, measuredWidth) : root.collapsedWidth) : 0
+        Layout.preferredWidth: root.isHorizontalPanel ? (root.showBar ? measuredWidth : root.collapsedWidth) : -1
+        Layout.maximumWidth: root.isHorizontalPanel ? (root.showBar ? measuredWidth : root.collapsedWidth) : Number.POSITIVE_INFINITY
         clip: true
 
         onMeasuredWidthChanged: root.barImplicitWidth = measuredWidth
@@ -291,9 +319,13 @@ PlasmoidItem {
                     return;
                 }
                 const cur = root.activeMenuIndex >= 0 ? root.activeMenuIndex : 0;
-                const next = (cur + delta + count) % count;
-                if (next !== cur) {
-                    barRoot.openButtonMenu(next, true);
+                for (let step = 1; step < count; ++step) {
+                    const candidate = (cur + delta * step + count * step) % count;
+                    const btn = buttonRepeater.itemAt(candidate);
+                    if (btn && btn.enabled && btn.hasMenu) {
+                        barRoot.openButtonMenu(candidate, true);
+                        return;
+                    }
                 }
             }
         }
@@ -368,6 +400,7 @@ PlasmoidItem {
                     required property int index
                     required property string text
                     required property bool enabled
+                    required property bool hasMenu
 
                     readonly property bool isOpen: index === root.activeMenuIndex
                     readonly property bool isHovered: btnMouse.containsMouse
@@ -393,14 +426,15 @@ PlasmoidItem {
                     Text {
                         id: label
                         anchors.centerIn: parent
-                        text: menuBtn.text
+                        text: menuBtn.text.trim()
+                        horizontalAlignment: Text.AlignHCenter
                         color: menuBtn.isOpen ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                         opacity: menuBtn.enabled ? 1.0 : 0.45
                         font.family: Kirigami.Theme.defaultFont.family
-                        font.pixelSize: Math.max(9, (Kirigami.Theme.defaultFont.pixelSize > 0
-                            ? Kirigami.Theme.defaultFont.pixelSize
-                            : Math.round(Kirigami.Theme.defaultFont.pointSize * 1.33))
-                            + Plasmoid.configuration.fontSizeDelta)
+                        font.pointSize: Math.max(7, (Kirigami.Theme.defaultFont.pointSize > 0
+                            ? Kirigami.Theme.defaultFont.pointSize
+                            : 10)
+                            + Plasmoid.configuration.fontSizeDelta * 0.75)
                         font.bold: Plasmoid.configuration.fontBold
                         renderType: Text.NativeRendering
                     }

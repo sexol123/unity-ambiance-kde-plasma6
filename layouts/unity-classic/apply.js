@@ -6,7 +6,7 @@ while (panels().length > 0) {
 
 var dock = new Panel;
 dock.location = "left";
-dock.height = 64;
+dock.height = 52;
 dock.floating = false;
 dock.hiding = "none";
 dock.alignment = "top";

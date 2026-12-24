@@ -42,6 +42,8 @@ done
 if [[ -z "$backup_dir" ]]; then
   backup_dir="$(latest_backup_dir || true)"
   [[ -n "$backup_dir" ]] || die "No backups found under $BACKUP_ROOT"
+elif [[ ! -d "$backup_dir" && -d "$BACKUP_ROOT/$backup_dir" ]]; then
+  backup_dir="$BACKUP_ROOT/$backup_dir"
 fi
 [[ -f "$backup_dir/manifest.json" ]] || die "Backup manifest not found: $backup_dir/manifest.json"
 
@@ -56,6 +58,23 @@ PY
 
 if [[ -n "$dry_run" ]]; then
   log "Dry run — no files will be modified"
+fi
+# Before restoring files (which may remove/revert $STATE_DIR state files), revert
+# external state (dconf/gsettings button-layout and browser overrides) if present.
+if [[ -z "$dry_run" ]]; then
+  if [[ -f "$STATE_DIR/browser-state.json" && -f "$PROJECT_ROOT/scripts/configure-browsers.py" ]]; then
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-browsers.py" --restore-all >/dev/null 2>&1 || true
+  fi
+  if [[ -f "$STATE_DIR/gsettings-button-layout.prev" && -f "$PROJECT_ROOT/scripts/gtk-lim.py" ]]; then
+    "$PYTHON_BIN" - "$PROJECT_ROOT/scripts/gtk-lim.py" "$STATE_DIR" <<'PY' >/dev/null 2>&1 || true
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("gtk_lim", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+mod.restore_gsettings_button_layout(Path(sys.argv[2]))
+PY
+  fi
 fi
 restore_backup_dir "$backup_dir" "$dry_run"
 if [[ -z "$dry_run" ]]; then

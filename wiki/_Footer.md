@@ -1,0 +1,1 @@
+**Unity Ambiance for KDE Plasma 6** · [Repository](https://github.com/sexol123/unity-ambiance-kde-plasma6) · [Third-Party Credits & Licenses](https://github.com/sexol123/unity-ambiance-kde-plasma6/blob/main/THIRD_PARTY.md) · MIT / GPL-2.0+ / GPL-3.0+ / LGPL-2.0+

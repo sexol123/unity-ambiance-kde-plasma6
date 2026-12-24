@@ -153,9 +153,9 @@ inline CompositeShadowParams lookupShadowParams(int size)
         return s_shadowParams[0];
     case InternalSettings::ShadowSmall:
         return s_shadowParams[1];
+    default:
     case InternalSettings::ShadowMedium:
         return s_shadowParams[2];
-    default:
     case InternalSettings::ShadowLarge:
         return s_shadowParams[3];
     case InternalSettings::ShadowVeryLarge:
@@ -498,6 +498,9 @@ bool Decoration::init()
                     applySettings();
                 } else {
                     invalidateCaptionCache();
+                    if (m_internalSettings && m_internalSettings->menuOverflowMode() == InternalSettings::OverflowReserveTitle) {
+                        updateButtonsGeometry();
+                    }
                     update(titleBar());
                 }
             });
@@ -667,11 +670,18 @@ void Decoration::mousePressEvent(QMouseEvent *event)
     // Determine if the click occurred on any of the button groups.
     // Menu buttons always allow dragging, while 
     // left and right groups depend on the configuration.
-    const bool onMenuButtons = m_menuButtons && !shouldSuppressAppMenu() && m_menuButtons->geometry().contains(pos);
-    const bool onStandardButtons = dragFromButtonsEnabled() && (
-        (m_leftButtons && m_leftButtons->geometry().contains(pos)) ||
-        (m_rightButtons && m_rightButtons->geometry().contains(pos))
-    );
+    const bool suppressedMenu = shouldSuppressAppMenu();
+    const bool onMenuButtons = m_menuButtons && !suppressedMenu && m_menuButtons->geometry().contains(pos);
+    const bool onLeftOrRight = (m_leftButtons && m_leftButtons->geometry().contains(pos))
+        || (m_rightButtons && m_rightButtons->geometry().contains(pos));
+    const bool onStandardButtons = dragFromButtonsEnabled() && onLeftOrRight;
+
+    // When LIM is suppressed (e.g. Pure Global Menu mode), never let hidden
+    // menu buttons swallow left-clicks in the titlebar — allow KWin drag.
+    if (suppressedMenu && event->button() == Qt::LeftButton && !onLeftOrRight && titleBarRect().contains(pos)) {
+        event->setAccepted(false);
+        return;
+    }
 
     if (onMenuButtons || onStandardButtons) {
         const Qt::MouseButton button = event->button();
@@ -710,7 +720,7 @@ void Decoration::hoverMoveEvent(QHoverEvent *event)
 
     // The platform check has been removed, and the logic is now unified.
     // The event is forwarded from AppMenuButtonGroup::eventFilter on X11.
-    if (m_menuButtons && !shouldSuppressAppMenu() && m_menuButtons->geometry().contains(event->position())) {
+    if (m_menuButtons && !shouldSuppressAppMenu()) {
         m_menuButtons->handleHoverMove(event->position());
     }
 }
@@ -880,25 +890,54 @@ void Decoration::updateButtonsGeometry()
 
     // Menu
     if (m_menuButtons && !m_menuButtons->buttons().isEmpty()) {
-        const qreal captionOffset = captionMinWidth() + settings()->smallSpacing();
-        QRectF availableRect = centerRect();
-        if (isMenuOnRight()) {
-            availableRect.setLeft(availableRect.left() + captionOffset);
+        if (shouldSuppressAppMenu()) {
+            m_menuButtons->updateOverflow(QRectF());
         } else {
-            availableRect.setRight(availableRect.right() - captionOffset);
-        }
-        availableRect.translate(0, top);
-        
-        m_menuButtons->updateOverflow(availableRect);
+            const qreal minCaptionOffset = captionMinWidth() + settings()->smallSpacing();
+            QRectF availableRect = centerRect();
+            qreal captionOffset = minCaptionOffset;
+            if (m_internalSettings && m_internalSettings->menuOverflowMode() == InternalSettings::OverflowReserveTitle) {
+                const QString cap = window() ? window()->caption() : QString();
+                const qreal rawCapW = cap.isEmpty()
+                    ? minCaptionOffset
+                    : QFontMetricsF(settings()->font()).boundingRect(cap).width();
+                const qreal maxCapW = availableRect.width() * 0.50;
+                const qreal clampedCapW = qBound(minCaptionOffset, rawCapW + m_internalSettings->menuButtonHorzPadding() * 2.0, maxCapW);
+                const int align = m_internalSettings->titleAlignment();
+                if (align == InternalSettings::AlignCenter || align == InternalSettings::AlignCenterFullWidth) {
+                    const qreal centeredHalfEnd = (size().width() - clampedCapW) / 2.0 - appMenuCaptionSpacing();
+                    const qreal minMenuSpace = qMin(availableRect.width() - minCaptionOffset,
+                                                    qMax(110.0, availableRect.width() * 0.30));
+                    if (isMenuOnRight()) {
+                        const qreal desiredStart = (size().width() + clampedCapW) / 2.0 + appMenuCaptionSpacing();
+                        const qreal cappedStart = qMin(desiredStart, availableRect.right() - minMenuSpace);
+                        captionOffset = qMax(minCaptionOffset, cappedStart - availableRect.left());
+                    } else {
+                        const qreal cappedEnd = qMax(centeredHalfEnd, availableRect.left() + minMenuSpace);
+                        captionOffset = qMax(minCaptionOffset, availableRect.right() - cappedEnd);
+                    }
+                } else {
+                    captionOffset = qMax(minCaptionOffset, clampedCapW + appMenuCaptionSpacing());
+                }
+            }
+            if (isMenuOnRight()) {
+                availableRect.setLeft(availableRect.left() + captionOffset);
+            } else {
+                availableRect.setRight(availableRect.right() - captionOffset);
+            }
+            availableRect.translate(0, top);
 
-        if (isMenuOnRight()) {
-            const QPointF topRight = availableRect.topRight();
-            m_menuButtons->setPos(QPointF(topRight.x() - m_menuButtons->visibleWidth(), topRight.y()));
-        } else {
-            m_menuButtons->setPos(availableRect.topLeft());
+            m_menuButtons->updateOverflow(availableRect);
+
+            if (isMenuOnRight()) {
+                const QPointF topRight = availableRect.topRight();
+                m_menuButtons->setPos(QPointF(topRight.x() - m_menuButtons->visibleWidth(), topRight.y()));
+            } else {
+                m_menuButtons->setPos(availableRect.topLeft());
+            }
+
+            m_menuButtons->setSpacing(0);
         }
-        
-        m_menuButtons->setSpacing(0);
     }
     
     // Round only buttons that actually reach a usable titlebar edge.
@@ -1147,6 +1186,29 @@ bool Decoration::hamburgerMenu() const
     return m_internalSettings ? m_internalSettings->hamburgerMenu() : false;
 }
 
+int Decoration::menuOverflowMode() const
+{
+    return m_internalSettings ? m_internalSettings->menuOverflowMode() : InternalSettings::OverflowFullWidth;
+}
+
+int Decoration::overflowButtonStyle() const
+{
+    return m_internalSettings ? m_internalSettings->overflowButtonStyle() : InternalSettings::OverflowEllipsis;
+}
+
+bool Decoration::overflowHoverEnabled() const
+{
+    return m_internalSettings ? m_internalSettings->overflowHoverEnabled() : true;
+}
+
+bool Decoration::isLightCreamTitleBar() const
+{
+    if (!m_internalSettings) {
+        return false;
+    }
+    return m_internalSettings->titleBarStyle() == InternalSettings::TitleBarLightCream;
+}
+
 bool Decoration::searchEnabled() const
 {
     return m_internalSettings ? m_internalSettings->searchEnabled() : true;
@@ -1301,7 +1363,7 @@ qreal Decoration::titleBarHeight() const
 
 qreal Decoration::appMenuCaptionSpacing() const
 {
-    return settings()->largeSpacing() * 3;
+    return qMax(3.0, static_cast<qreal>(settings()->smallSpacing()));
 }
 
 qreal Decoration::captionMinWidth() const
@@ -1577,7 +1639,10 @@ void Decoration::updateColors()
     // match the dark header rather than a light client Window palette.
     QColor titleBg;
     QColor titleFg;
-    if (darkScheme) {
+    if (isLightCreamTitleBar()) {
+        titleBg = QColor(active ? QStringLiteral("#EFECE4") : QStringLiteral("#F5F2EB"));
+        titleFg = QColor(active ? QStringLiteral("#2F2D2A") : QStringLiteral("#6A655D"));
+    } else if (darkScheme) {
         titleBg = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
         titleFg = QColor(active ? QStringLiteral("#FFFFFF") : QStringLiteral("#AFA9A0"));
     } else {
@@ -1600,8 +1665,11 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
     // Flat matte dark graphite titlebar (no vertical gradient or bright top glow).
     const bool darkScheme = window()->palette().color(QPalette::Window).lightness() < 128;
     const bool active = window()->isActive();
+    const bool lightCream = isLightCreamTitleBar();
     QColor fill;
-    if (darkScheme) {
+    if (lightCream) {
+        fill = QColor(active ? QStringLiteral("#EFECE4") : QStringLiteral("#F5F2EB"));
+    } else if (darkScheme) {
         fill = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
     } else {
         fill = QColor(active ? QStringLiteral("#3C3B37") : QStringLiteral("#42413C"));
@@ -1631,7 +1699,8 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
         painter->setRenderHint(QPainter::Antialiasing, false);
         painter->fillRect(QRectF(titleRect.left(), titleRect.bottom() - px,
                                  titleRect.width(), px),
-                          QColor(22, 21, 19, active ? 90 : 55));
+                          lightCream ? QColor(186, 178, 165, active ? 180 : 120)
+                                     : QColor(22, 21, 19, active ? 90 : 55));
     }
 
     painter->restore();
@@ -1647,7 +1716,7 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
     const bool hasAppMenu = decoratedClient->hasApplicationMenu();
     const bool isTitleHidden = m_internalSettings->titleAlignment() == InternalSettings::TitleHidden;
 
-    if (hideTitleBar() || isTitleHidden || (!menuLoadedOnce && (isWaitingForMenu || hasAppMenu))) {
+    if (hideTitleBar() || isTitleHidden || (!shouldSuppressAppMenu() && !menuLoadedOnce && (isWaitingForMenu || hasAppMenu))) {
         m_captionLimited = false;
         m_captionRect = QRectF();
         return;
@@ -1693,7 +1762,17 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
     // 5. Final drawing geometry and alignment
     QRectF availableRect = (revealingOnHover ? centerRect() : constrainedRect);
     const qreal padding = m_internalSettings->menuButtonHorzPadding();
-    availableRect.adjust(padding, 0, -padding, 0);
+    if (appMenuVisible && m_menuButtons->alwaysShow() && !revealingOnHover) {
+        // appMenuCaptionSpacing() already separates the menu edge from the caption;
+        // do not stack extra padding on the menu side.
+        if (isMenuOnRight()) {
+            availableRect.adjust(padding, 0, 0.0, 0);
+        } else {
+            availableRect.adjust(0.0, 0, -padding, 0);
+        }
+    } else {
+        availableRect.adjust(padding, 0, -padding, 0);
+    }
 
     QRectF drawingRect;
     Qt::Alignment alignment;
@@ -2013,6 +2092,9 @@ void Decoration::updateColorAppearance()
     if (m_menuButtons) {
         m_menuButtons->setAlwaysShow(menuAlwaysShow());
         m_menuButtons->updateShowing();
+    }
+    if (m_internalSettings && m_internalSettings->menuActiveWindowOnly()) {
+        updateButtonsGeometry();
     }
     updateColors();
     updateDecorationState();

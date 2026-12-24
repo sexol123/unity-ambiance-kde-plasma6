@@ -75,6 +75,11 @@ public:
     // True when LIM should be suppressed in the titlebar (disabled globally,
     // hidden on maximized windows, or hidden on inactive windows).
     bool shouldSuppressAppMenu() const;
+    bool hamburgerMenu() const;
+    int menuOverflowMode() const;
+    int overflowButtonStyle() const;
+    bool overflowHoverEnabled() const;
+    bool isLightCreamTitleBar() const;
     qreal circleButtonDiameter() const;
 
 signals:
@@ -178,7 +183,6 @@ private:
 
     bool menuAlwaysShow() const;
     bool useSystemMenuFont() const;
-    bool hamburgerMenu() const;
     bool searchEnabled() const;
     bool showDisabledActions() const;
     bool searchIgnoreTopLevel() const;
@@ -274,6 +278,7 @@ private:
     friend class AppIconButton;
     friend class AppMenuButton;
     friend class TextButton;
+    friend class MenuOverflowButton;
 };
 
 } // namespace Material

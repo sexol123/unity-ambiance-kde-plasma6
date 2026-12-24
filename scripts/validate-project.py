@@ -265,7 +265,12 @@ for variant, style_id in plasma_style_specs:
             check("/usr/share/plasma/desktoptheme/default" not in raw, f"{p.relative_to(ROOT)}: references system Breeze path")
 
 # --- Kvantum ----------------------------------------------------------------
-for variant, name in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Dark")):
+for variant, name in (
+    ("light", "UnityAmbiance"),
+    ("dark", "UnityAmbiance-Dark"),
+    ("light", "UnityAmbiance-ClassicLight"),
+    ("light", "UnityAmbiance-Cream"),
+):
     d = ROOT / "kvantum" / name
     cfg = d / f"{name}.kvconfig"
     svg = d / f"{name}.svg"
@@ -377,7 +382,7 @@ for variant, gid, expected_plasma_id in global_theme_specs:
     lnf_layout_path = out / "contents" / "layouts" / "org.kde.plasma.desktop-layout.js"
     if lnf_layout_path.is_file():
         lnf_js = lnf_layout_path.read_text(encoding="utf-8")
-        check('dock.location = "left"' in lnf_js and "dock.height = 64" in lnf_js and "topPanel.height = 24" in lnf_js,
+        check('dock.location = "left"' in lnf_js and "dock.height = 52" in lnf_js and "topPanel.height = 24" in lnf_js,
               f"{gid}: desktop-layout.js must apply two-panel Unity layout when Desktop and window layout is checked")
     wp = out / "contents" / "wallpapers" / meta["kvantumThemeId"]
     check((wp / "metadata.json").is_file(), f"{gid}: wallpapers package missing metadata")
@@ -429,7 +434,7 @@ for folder, lid in (("unity-classic", "org.ambiance.unity.classic"), ("ambiance-
         check("org.kde.plasma.appmenu" in js, "layouts/unity-classic: global menu applet missing from layout.js")
         check("org.kde.plasma.appmenu" in apply_js, "layouts/unity-classic: global menu applet missing from apply.js")
         check("topPanel.height = 24" in js and "topPanel.height = 24" in apply_js, "layouts/unity-classic: top panel must be 24 px")
-        check("dock.height = 64" in js and "dock.height = 64" in apply_js, "layouts/unity-classic: left dock must be 64 px (Plasma uses height for vertical panel thickness)")
+        check("dock.height = 52" in js and "dock.height = 52" in apply_js, "layouts/unity-classic: left dock must be 52 px (Plasma uses height for vertical panel thickness)")
         check("dock.location = \"left\"" in js, "layouts/unity-classic: dock must be on the left")
         check("org.kde.plasma.icontasks" in js and "org.kde.plasma.icontasks" in apply_js, "layouts/unity-classic: icontasks dock applet missing")
     else:
@@ -447,7 +452,7 @@ check('location = "left"' in (ROOT / "layouts" / "unity-classic" / "contents" / 
 # --- Phase 3 geometry, decoration fork, GTK presets -------------------------
 DIMENSIONS = json.loads((ROOT / "design" / "tokens" / "dimensions.json").read_text(encoding="utf-8"))
 check(DIMENSIONS.get("panel", {}).get("topHeight") == 24, "dimensions token panel.topHeight must be 24")
-check(DIMENSIONS.get("panel", {}).get("dockWidth") == 64, "dimensions token panel.dockWidth must be 64")
+check(DIMENSIONS.get("panel", {}).get("dockWidth") == 52, "dimensions token panel.dockWidth must be 52")
 check(DIMENSIONS.get("panel", {}).get("dockIconSize") == 48, "dimensions token panel.dockIconSize must be 48")
 check(DIMENSIONS.get("panel", {}).get("taskIconSize") == 48, "dimensions token panel.taskIconSize must be 48")
 tb = DIMENSIONS.get("titlebar", {})
@@ -498,7 +503,12 @@ if lim_cfg.is_file():
     check(wd.get("ActiveBorderUsesAccent") == "false", "decoration config should not force accent border")
 
 check((ROOT / "configs" / "application-title-bar.cfg").is_file(), "missing configs/application-title-bar.cfg")
-for variant, style_id in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Dark")):
+for variant, style_id in (
+    ("light", "UnityAmbiance"),
+    ("dark", "UnityAmbiance-Dark"),
+    ("light", "UnityAmbiance-ClassicLight"),
+    ("light", "UnityAmbiance-Cream"),
+):
     gdir = ROOT / "gtk" / "themes" / style_id
     check((gdir / "neutral-buttons.css").is_file(), f"missing GTK neutral button override {gdir.relative_to(ROOT)}/neutral-buttons.css")
     for rel in ("gtk-3.0.css", "gtk-4.0.css"):

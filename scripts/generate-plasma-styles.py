@@ -384,8 +384,11 @@ class Painter:
         opacity: float = 1.0,
         indicator: tuple[str, str] | None = None,
         indicator_thickness: float | None = None,
+        indicator_opacity: float = 1.0,
         top_sheen: float = 0.0,
         pip_left: bool = False,
+        pip_left_color: str = "#FFFFFF",
+        pip_left_opacity: float = 0.94,
         arrow_right: bool = False,
         box_w: float | None = None,
         box_h: float | None = None,
@@ -467,6 +470,8 @@ class Painter:
                     ind_fill = f'class="ColorScheme-{color[4:]}" fill="currentColor"'
                 else:
                     ind_fill = f'fill="{color}"'
+                if indicator_opacity != 1.0:
+                    ind_fill += f' fill-opacity="{indicator_opacity:g}"'
                 default_th = 3.0 if edge in ("left", "right") else 2.5
                 th = min(lh if edge in ("top", "bottom") else lw, indicator_thickness if indicator_thickness is not None else default_th)
                 if edge == "bottom":
@@ -479,7 +484,9 @@ class Painter:
                     children.append(f'<rect x="{x + lw - th:g}" y="{y:g}" width="{th:g}" height="{lh:g}" {ind_fill}/>')
             if pip_left and suffix == "left":
                 py = y + lh / 2.0 - 2.5
-                children.append(f'<rect x="{x:g}" y="{py:g}" width="2.4" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.94"/>')
+                children.append(
+                    f'<rect x="{x:g}" y="{py:g}" width="2.4" height="5" rx="1" fill="{pip_left_color}" fill-opacity="{pip_left_opacity:g}"/>'
+                )
             if arrow_right and suffix == "right":
                 cy_mid = y + lh / 2.0
                 ax1 = x + lw
@@ -492,6 +499,172 @@ class Painter:
                 g_open += f' opacity="{opacity:g}"'
             g_open += ">"
             self.add(g_open + "".join(children) + "</g>", eid)
+
+    def unity7_tile_family(
+        self,
+        family: str,
+        *,
+        fill_cls: str | None = None,
+        fill_top: str = "#3E3C3B",
+        fill_bot: str = "#222120",
+        fill_opacity: float = 0.90,
+        sheen_top: float = 0.40,
+        sheen_mid: float = 0.14,
+        rim_top_op: float = 0.42,
+        rim_op: float = 0.22,
+        pip_left: bool = False,
+        pip_color: str = "#FFFFFF",
+        pip_opacity: float = 0.88,
+        arrow_right: bool = False,
+        edge_indicator: tuple[str, str, float] | None = None,
+    ) -> None:
+        """Emit authentic Unity 7 / Unity-Evolution 3D glossy backlit launcher tile (9-slice).
+
+        Uses userSpaceOnUse gradients spanning the full 40x40 inner tile so every
+        9-slice piece (top, center, bottom, left, right, corners) joins seamlessly
+        with zero horizontal/vertical seams or banding.
+        """
+        W, H = 52.0, 52.0
+        m = 8.0
+        pad = 2.0
+        rx = 5.5
+        self.hint_margins.setdefault(family, m)
+
+        y_top = self.miny + pad
+        y_bot = self.miny + H - pad
+        y_gloss_end = y_top + (H - 2.0 * pad) * 0.50
+
+        safe_fam = (family or "base").replace("+", "_").replace("-", "_")
+        bg_grad_id = f"u7bg-{safe_fam}-{len(self.defs)}"
+        if fill_cls:
+            # Continuous top-to-bottom 3D depth shading over live ColorScheme-Highlight.
+            self.defs.append(
+                f'    <linearGradient id="{bg_grad_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y_top:g}" x2="0" y2="{y_bot:g}">'
+                f'<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>'
+                f'<stop offset="48%" stop-color="#000000" stop-opacity="0.0"/>'
+                f'<stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>'
+                f"</linearGradient>"
+            )
+        else:
+            self.defs.append(
+                f'    <linearGradient id="{bg_grad_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y_top:g}" x2="0" y2="{y_bot:g}">'
+                f'<stop offset="0%" stop-color="{fill_top}" stop-opacity="{fill_opacity:.3f}"/>'
+                f'<stop offset="100%" stop-color="{fill_bot}" stop-opacity="{fill_opacity:.3f}"/>'
+                f"</linearGradient>"
+            )
+
+        gloss_id = f"u7gloss-{safe_fam}-{len(self.defs)}"
+        self.defs.append(
+            f'    <linearGradient id="{gloss_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y_top:g}" x2="0" y2="{y_gloss_end:g}">'
+            f'<stop offset="0%" stop-color="#FFFFFF" stop-opacity="{sheen_top:.3f}"/>'
+            f'<stop offset="55%" stop-color="#FFFFFF" stop-opacity="{sheen_mid:.3f}"/>'
+            f'<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>'
+            f"</linearGradient>"
+        )
+
+        # Full tile bounds inside the 44x44 9-slice with a crisp 2 px outer gap so adjacent
+        # launcher tiles never fuse together.
+        parts = {
+            "center": (m, m, W - 2 * m, H - 2 * m),
+            "top": (m, 0.0, W - 2 * m, m),
+            "bottom": (m, H - m, W - 2 * m, m),
+            "left": (0.0, m, m, H - 2 * m),
+            "right": (W - m, m, m, H - 2 * m),
+            "topleft": (0.0, 0.0, m, m),
+            "topright": (W - m, 0.0, m, m),
+            "bottomleft": (0.0, H - m, m, m),
+            "bottomright": (W - m, H - m, m, m),
+        }
+        edge_tiles = {
+            "bottom": {"bottom", "bottomleft", "bottomright"},
+            "top": {"top", "topleft", "topright"},
+            "left": {"left", "topleft", "bottomleft"},
+            "right": {"right", "topright", "bottomright"},
+        }
+
+        for suffix, (lx, ly, lw, lh) in parts.items():
+            eid = f"{family}-{suffix}" if family else suffix
+            if eid not in self.contract_set or eid in self.ids:
+                continue
+            x, y = self.minx + lx, self.miny + ly
+            # Transparent anchor rect guarantees exact 9-slice cell bounds despite outer pad.
+            children = [f'<rect x="{x:g}" y="{y:g}" width="{lw:g}" height="{lh:g}" fill="#000000" fill-opacity="0"/>']
+
+            # Inset tile rectangle inside this 9-slice cell.
+            ix = x + (pad if suffix in ("left", "topleft", "bottomleft") else 0.0)
+            iy = y + (pad if suffix in ("top", "topleft", "topright") else 0.0)
+            iw = lw - (pad if suffix in ("left", "topleft", "bottomleft") else 0.0) - (pad if suffix in ("right", "topright", "bottomright") else 0.0)
+            ih = lh - (pad if suffix in ("top", "topleft", "topright") else 0.0) - (pad if suffix in ("bottom", "bottomleft", "bottomright") else 0.0)
+
+            r = min(rx, iw, ih)
+            radii = {"tl": 0.0, "tr": 0.0, "br": 0.0, "bl": 0.0}
+            if suffix == "topleft":
+                radii["tl"] = r
+            elif suffix == "topright":
+                radii["tr"] = r
+            elif suffix == "bottomleft":
+                radii["bl"] = r
+            elif suffix == "bottomright":
+                radii["br"] = r
+
+            fpath = self._path_rect(ix, iy, iw, ih, **radii)
+            if fill_cls:
+                children.append(f'<path class="ColorScheme-{fill_cls}" fill="currentColor" fill-opacity="{fill_opacity:g}" d="{fpath}"/>')
+                children.append(f'<path fill="url(#{bg_grad_id})" d="{fpath}"/>')
+            else:
+                children.append(f'<path fill="url(#{bg_grad_id})" fill-opacity="1" d="{fpath}"/>')
+
+            # Continuous upper glossy glass reflection spanning top + upper half of middle row.
+            if suffix in ("topleft", "top", "topright"):
+                children.append(f'<path fill="url(#{gloss_id})" d="{fpath}"/>')
+            elif suffix in ("left", "center", "right"):
+                gh = max(0.0, min(ih, y_gloss_end - iy))
+                if gh > 0.0:
+                    gpath = self._path_rect(ix, iy, iw, gh)
+                    children.append(f'<path fill="url(#{gloss_id})" d="{gpath}"/>')
+
+            # Uniform 1 px glass bevel border around all outer sides (zero jump at y=8).
+            b_rim = self._filled_border_markup(suffix, ix, iy, iw, ih, 1.0, r, f'fill="#FFFFFF" fill-opacity="{rim_op:g}"')
+            if b_rim:
+                children.append(b_rim)
+
+            # Subtle bottom drop-lip shadow inside the 2 px outer pad for 3D elevation.
+            if suffix in ("bottomleft", "bottom", "bottomright"):
+                sx = ix + (r * 0.5 if suffix == "bottomleft" else 0.0)
+                sw_s = max(0.5, iw - (r * 0.5 if suffix in ("bottomleft", "bottomright") else 0.0))
+                children.append(f'<rect x="{sx:g}" y="{iy + ih:g}" width="{sw_s:g}" height="1" fill="#000000" fill-opacity="0.45"/>')
+
+            if edge_indicator and suffix in edge_tiles.get(edge_indicator[0], set()):
+                e_dir, e_col, e_op = edge_indicator
+                ind_fill = f'class="ColorScheme-{e_col[4:]}" fill="currentColor"' if e_col.startswith("cls:") else f'fill="{e_col}"'
+                if e_op != 1.0:
+                    ind_fill += f' fill-opacity="{e_op:g}"'
+                th = 2.0
+                if e_dir == "bottom":
+                    children.append(f'<rect x="{ix:g}" y="{y + lh - th:g}" width="{iw:g}" height="{th:g}" {ind_fill}/>')
+                elif e_dir == "top":
+                    children.append(f'<rect x="{ix:g}" y="{y:g}" width="{iw:g}" height="{th:g}" {ind_fill}/>')
+                elif e_dir == "right":
+                    children.append(f'<rect x="{x + lw - th:g}" y="{iy:g}" width="{th:g}" height="{ih:g}" {ind_fill}/>')
+
+            if pip_left and suffix == "left":
+                py = y + lh / 2.0 - 2.5
+                children.append(
+                    f'<rect x="{x:g}" y="{py:g}" width="2.2" height="5" rx="1" fill="{pip_color}" fill-opacity="{pip_opacity:g}"/>'
+                )
+
+            if arrow_right and suffix == "right":
+                cy_mid = y + lh / 2.0
+                ax1 = x + lw
+                ax0 = max(x + 1.5, ax1 - 5.2)
+                children.append(
+                    f'<path fill="#000000" fill-opacity="0.35" d="M {ax1:g} {cy_mid - 4.6:g} L {ax0 - 0.7:g} {cy_mid + 0.4:g} L {ax1:g} {cy_mid + 5.2:g} Z"/>'
+                )
+                children.append(
+                    f'<path fill="#FFFFFF" fill-opacity="0.96" d="M {ax1:g} {cy_mid - 4.4:g} L {ax0:g} {cy_mid:g} L {ax1:g} {cy_mid + 4.4:g} Z"/>'
+                )
+
+            self.add(f'<g id="{eid}">' + "".join(children) + "</g>", eid)
 
     def box_family(
         self,
@@ -563,13 +736,13 @@ class Painter:
                 direction = suffix.split("-", 1)[0]
                 if prefix in self.hint_axis_margins:
                     hx_m, hy_m = self.hint_axis_margins[prefix]
-                    val = max(1.0, hx_m if direction in ("left", "right") else hy_m)
+                    val = max(0.001, hx_m if direction in ("left", "right") else hy_m)
                 else:
-                    val = max(1.0, self.hint_margins.get(prefix, 5.0))
+                    val = max(0.001, self.hint_margins.get(prefix, 5.0))
                 if direction in ("left", "right"):
-                    w, h = val, 4.0
+                    w, h = val, 2.0
                 else:
-                    w, h = 4.0, val
+                    w, h = 2.0, val
             elif suffix.endswith("-inset"):
                 direction = suffix.split("-", 1)[0]
                 inset_val = self.hint_insets.get(prefix, 0.001)
@@ -709,20 +882,18 @@ def paint_background(p: Painter, *, mode: str, fill_cls: str | None = "Backgroun
     is_opaque_rel = p.rel.startswith(("opaque/", "solid/"))
     if mode == "panel":
         if is_classic:
-            # Classic Unity 7 aubergine-tinted smoky glass dock/panel with a
-            # subtle translucent inner glass highlight rim.
+            # Classic Unity 7 aubergine-tinted smoky glass dock/panel; borderless
+            # flush edges prevent a visible 1px seam where top panel and left dock meet.
             panel_fill = "#281925" if p.variant == "light" else "#20131E"
-            panel_op = 1.0 if is_opaque_rel else 0.88
+            panel_op = 1.0 if is_opaque_rel else 0.90
             p.tile_family(
                 "",
                 fill=panel_fill,
                 fill_opacity=panel_op,
-                border="#FFFFFF",
-                border_opacity=0.16,
-                sw=1.0,
+                border=None,
+                sw=0.0,
                 rx=0.0,
                 margin=4.0,
-                top_sheen=0.08,
             )
         else:
             p.tile_family("", fill=c["panel"], border=None, sw=0.0, rx=0.0, margin=4.0)
@@ -730,7 +901,7 @@ def paint_background(p: Painter, *, mode: str, fill_cls: str | None = "Backgroun
         p.hint_margins.setdefault("thick", 4.0)
         if "thick-center" in p.contract_set:
             p.rect("thick-center", p.minx, p.miny, p.w, p.h, fill=c["panelAlternate"], opacity=0.001)
-        p.shadow_family("shadow", opacity=0.24 if is_classic else 0.22, margin=6.0)
+        p.shadow_family("shadow", opacity=0.16 if is_classic else 0.15, margin=4.0)
     elif mode == "tooltip":
         p.tile_family(
             "",
@@ -793,18 +964,28 @@ def paint_button(p: Painter) -> None:
 
 
 def paint_lineedit(p: Painter) -> None:
-    p.box_family("base", fill_cls="ViewBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=4.0)
-    p.box_family("hover", fill_cls="ViewBackground", stroke="#8C877E", sw=1.0, rx=3.5, corner=4.0)
-    p.box_family("focus", fill_cls="ViewBackground", stroke_cls="Highlight", sw=1.0, rx=3.5, corner=4.0)
-    p.box_family("focusframe", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke_cls="Highlight", sw=1.5, rx=4.0, corner=4.0)
+    # Match KDE Plasma 6 TextField.qml / SearchField.qml overlay contract (Breeze):
+    # - `base` owns the 6 px inner padding around text & inline search/clear icons.
+    # - `hover` and `focus` overlay `base` with 0.001 margins and transparent centers
+    #   so TextField.qml's negative-margin anchoring never bloats the border outside
+    #   the input bounds.
+    # - `focusframe` adds a crisp 2 px outer keyboard-focus halo.
+    p.box_family("base", fill_cls="ViewBackground", stroke="#5A5852", sw=1.0, rx=4.0, corner=6.0)
+    p.box_family("hover", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke="#8C877E", sw=1.0, rx=4.0, corner=6.0)
+    p.box_family("focus", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke_cls="Highlight", sw=1.25, rx=4.0, corner=6.0)
+    p.box_family("focusframe", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke_cls="Highlight", sw=1.5, rx=5.0, corner=6.0)
+    p.hint_margins["base"] = 6.0
+    p.hint_margins["hover"] = 0.001
+    p.hint_margins["focus"] = 0.001
+    p.hint_margins["focusframe"] = 2.0
     if "hint-focus-over-base" in p.contract_set:
         p.rect("hint-focus-over-base", 0, 0, 4, 4, fill="#ff00ff", opacity=0.9)
 
 
 def paint_frame(p: Painter) -> None:
-    p.box_family("sunken", fill_cls="ViewBackground", stroke="#52504A", sw=1.0, rx=3.0, corner=4.0)
-    p.box_family("plain", fill_cls="Background", stroke="#52504A", sw=1.0, rx=3.0, corner=4.0)
-    p.box_family("raised", fill_cls="ButtonBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("sunken", fill_cls="ViewBackground", stroke="#52504A", sw=1.0, rx=3.5, corner=6.0)
+    p.box_family("plain", fill_cls="Background", stroke="#52504A", sw=1.0, rx=3.5, corner=6.0)
+    p.box_family("raised", fill_cls="ButtonBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=6.0)
 
 
 def paint_lineedit_like(p: Painter) -> None:
@@ -899,56 +1080,66 @@ def paint_tasks(p: Painter) -> None:
     c = p.c
     directions = {"": "bottom", "north-": "bottom", "west-": "left", "east-": "right"}
     if p.edition == "classic":
-        # Authentic Unity 7 backlit Launcher tiles without a milky white sheen wash:
-        # subtle smoky glass tiles for running apps, cohesive ColorScheme-Highlight
-        # backlit tint + inward right triangle arrow for active apps.
+        # Authentic Unity 7 / Unity-Evolution 3D glossy backlit Launcher tiles:
+        # unlaunched pinned icons have no tile; running apps sit inside glossy dark
+        # 3D glass tiles with crisp bevel rims; the active app lights up in full
+        # ColorScheme-Highlight 3D glass with a bold white inward triangle on the right edge.
         classic_states = {
-            # state: (fill, fill_cls, fill_op, border_op, sheen, has_ind, pip_l, arrow_r)
-            "normal": ("#FFFFFF", None, 0.06, 0.18, 0.04, False, True, False),
-            "minimized": ("#FFFFFF", None, 0.04, 0.13, 0.02, False, True, False),
-            "hover": ("#FFFFFF", None, 0.13, 0.28, 0.06, False, True, False),
-            "focus": (None, "Highlight", 0.28, 0.34, 0.05, True, True, True),
-            "attention": (None, "Highlight", 0.44, 0.44, 0.06, True, True, False),
-            "progress": (None, "Highlight", 0.22, 0.28, 0.04, True, True, False),
+            # state: (fill_cls, fill_top, fill_bot, fill_op, sheen_top, sheen_mid, rim_top, rim_op, pip_l, pip_col, pip_op, arrow_r, horiz_ind)
+            "normal": (None, "#504E4C", "#252423", 0.88, 0.34, 0.10, 0.34, 0.30, False, "#FFFFFF", 0.92, False, ("cls:Highlight", 0.72)),
+            "minimized": (None, "#363433", "#1B1A19", 0.50, 0.12, 0.04, 0.20, 0.18, False, "#B8B3AA", 0.76, False, ("#B8B3AA", 0.78)),
+            "hover": (None, "#5D5A57", "#2E2C2B", 0.92, 0.40, 0.12, 0.40, 0.38, False, "#FFFFFF", 0.94, False, ("#FFFFFF", 0.38)),
+            "focus": ("Highlight", "#DD4814", "#B5380D", 0.90, 0.42, 0.12, 0.42, 0.38, False, "#FFFFFF", 0.96, True, ("cls:Highlight", 1.0)),
+            "attention": ("Highlight", "#F06024", "#C83E0E", 0.96, 0.46, 0.14, 0.46, 0.42, False, "#FFFFFF", 0.98, False, ("cls:Highlight", 1.0)),
+            "progress": ("Highlight", "#DD4814", "#B5380D", 0.70, 0.34, 0.10, 0.36, 0.30, False, "#FFFFFF", 0.94, False, ("cls:Highlight", 0.95)),
         }
         for direction, edge in directions.items():
             is_west = direction == "west-"
-            for state, (fill, fill_cls, fill_op, b_op, sheen, has_ind, pip_l, arrow_r) in classic_states.items():
+            for state, (f_cls, f_top, f_bot, f_op, sh_t, sh_m, r_top, r_op, pip_l, pip_col, pip_op, arrow_r, h_ind) in classic_states.items():
                 fam = f"{direction}{state}"
                 if not any(eid.startswith(fam + "-") for eid in p.contract_set):
                     continue
-                indicator = (edge, "cls:Highlight") if has_ind else None
-                p.tile_family(
+                e_ind = (edge, h_ind[0], h_ind[1]) if (not is_west and h_ind) else None
+                p.unity7_tile_family(
                     fam,
-                    fill=fill,
-                    fill_cls=fill_cls,
-                    fill_opacity=fill_op,
-                    border="#FFFFFF",
-                    border_opacity=b_op,
-                    sw=1.0,
-                    rx=5.0,
-                    margin=6.0,
-                    indicator=indicator,
-                    indicator_thickness=2.5,
-                    top_sheen=sheen,
+                    fill_cls=f_cls,
+                    fill_top=f_top,
+                    fill_bot=f_bot,
+                    fill_opacity=f_op,
+                    sheen_top=sh_t,
+                    sheen_mid=sh_m,
+                    rim_top_op=r_top,
+                    rim_op=r_op,
                     pip_left=(pip_l and is_west),
+                    pip_color=pip_col,
+                    pip_opacity=pip_op,
                     arrow_right=(arrow_r and is_west),
-                    box_w=36.0,
-                    box_h=36.0,
+                    edge_indicator=e_ind,
                 )
+        # Crucial for 3D glossy 9-slice tiles: instruct KSvg::FrameSvg to stretch
+        # left/right/top/bottom border slices in lockstep with center instead of
+        # tiling them (tiling repeats the bright top gloss near bottom corners on
+        # tiles taller than the SVG's natural slice height).
+        if "hint-stretch-borders" not in p.ids:
+            p.items.append(
+                '<rect id="hint-stretch-borders" x="0" y="0" width="5" height="5" fill="#ff6600" opacity="0.9"/>'
+            )
+            p.ids.add("hint-stretch-borders")
     else:
-        # Modern Flat Unity 7.4+ style: transparent normal/minimized slots so no
-        # horizontal boxes appear on the dock, with ColorScheme-Highlight edge bar.
+        # Modern Flat Unity 7.4+ style: distinct running (normal), minimized,
+        # hover, and active (focus) indicators so minimized apps never blend
+        # into unlaunched pinned icons on the dock or bottom panel.
         states = {
-            "normal": ("#000000", None, 0.0, None),
-            "hover": ("#FFFFFF", None, 0.07, None),
-            "focus": ("#FFFFFF", None, 0.11, "cls:Highlight"),
-            "attention": (None, "Highlight", 0.26, "cls:Highlight"),
-            "minimized": ("#000000", None, 0.0, None),
-            "progress": ("#FFFFFF", None, 0.09, "cls:Highlight"),
+            # state: (fill, fill_cls, fill_opacity, indicator_color, ind_opacity, ind_thickness)
+            "normal": ("#000000", None, 0.0, "cls:Highlight", 0.72, 2.5),
+            "minimized": ("#000000", None, 0.0, "#B8B3AA", 0.85, 2.5),
+            "hover": ("#FFFFFF", None, 0.08, "#FFFFFF", 0.35, 2.0),
+            "focus": ("#FFFFFF", None, 0.11, "cls:Highlight", 1.0, 3.0),
+            "attention": (None, "Highlight", 0.26, "cls:Highlight", 1.0, 3.0),
+            "progress": ("#FFFFFF", None, 0.09, "cls:Highlight", 1.0, 3.0),
         }
         for direction, edge in directions.items():
-            for state, (fill, fill_cls, fill_opacity, indicator_color) in states.items():
+            for state, (fill, fill_cls, fill_opacity, indicator_color, ind_op, ind_th) in states.items():
                 fam = f"{direction}{state}"
                 if not any(eid.startswith(fam + "-") for eid in p.contract_set):
                     continue
@@ -961,6 +1152,8 @@ def paint_tasks(p: Painter) -> None:
                     rx=3.5,
                     margin=4.0,
                     indicator=indicator,
+                    indicator_thickness=ind_th,
+                    indicator_opacity=ind_op,
                     box_w=36.0,
                     box_h=36.0,
                 )
@@ -1465,7 +1658,7 @@ def metadata(variant: str, *, edition: str = "flat") -> dict[str, object]:
             "Id": theme_id,
             "License": "MIT",
             "Name": display_name,
-            "Version": "1.0.0",
+            "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.3.0",
         },
         "X-Plasma-API": "5.0",
     }

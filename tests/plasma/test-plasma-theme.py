@@ -58,7 +58,7 @@ def main() -> None:
         assert "BackgroundNormal" not in sel, f"{style}: must omit [Colors:Selection] BackgroundNormal for live AccentColor inheritance"
         checks += 3
 
-        _, tasks_root = read_svg(style, "widgets/tasks.svgz")
+        tasks_text, tasks_root = read_svg(style, "widgets/tasks.svgz")
         for suffix in ("bottom", "top", "left", "right"):
             gid = f"group-expander-{suffix}"
             el = next((e for e in tasks_root.iter() if e.get("id") == gid), None)
@@ -68,10 +68,23 @@ def main() -> None:
                 f"{style}: {gid} must have 16x16 bounding rect"
             )
             checks += 2
+        # Running & minimized taskbar tiles must be visibly distinct from unlaunched icons.
+        for tid in ("west-minimized-left", "west-normal-left", "minimized-bottom", "normal-bottom"):
+            tel = next((e for e in tasks_root.iter() if e.get("id") == tid), None)
+            assert tel is not None, f"{style}: missing {tid} in tasks.svgz"
+            has_visual = any(c.tag.split("}")[-1] in ("rect", "path") for c in tel)
+            assert has_visual, f"{style}: {tid} must render a visible tile/indicator"
+        checks += 4
         norm_center = next((e for e in tasks_root.iter() if e.get("id") == "normal-center"), None)
         west_focus_left = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-left"), None)
         west_focus_right = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-right"), None)
         if is_classic:
+            assert 'gradientUnits="userSpaceOnUse"' in tasks_text, (
+                f"{style}: classic 3D tasks.svgz must use userSpaceOnUse gradients to prevent 9-slice seams"
+            )
+            assert 'id="hint-stretch-borders"' in tasks_text, (
+                f"{style}: classic 3D tasks.svgz must declare hint-stretch-borders so FrameSvg stretches borders instead of tiling top gloss at bottom corners"
+            )
             assert norm_center is not None and any(
                 float(c.get("fill-opacity") or "0") > 0 for c in norm_center
             ), f"{style}: classic normal-center task tile should render 3D backlit glass"
@@ -93,7 +106,28 @@ def main() -> None:
                 and "ColorScheme-Highlight" in (c.get("class") or "")
                 for c in west_focus_left
             ), f"{style}: west-focus-left should carry outer-left 3px ColorScheme-Highlight indicator"
-        checks += 2
+        checks += 3
+
+        # lineedit.svgz: base owns 6px padding; hover/focus overlays must have ~0 margin so
+        # Plasma TextField.qml / SearchField.qml never bloats the border outside input bounds.
+        _, le_root = read_svg(style, "widgets/lineedit.svgz")
+        le_base_l = next((e for e in le_root.iter() if e.get("id") == "base-hint-left-margin"), None)
+        le_focus_l = next((e for e in le_root.iter() if e.get("id") == "focus-hint-left-margin"), None)
+        le_focus_t = next((e for e in le_root.iter() if e.get("id") == "focus-hint-top-margin"), None)
+        le_focus_c = next((e for e in le_root.iter() if e.get("id") == "focus-center"), None)
+        assert le_base_l is not None and float(le_base_l.get("width") or "0") == 6.0, (
+            f"{style}: lineedit base-hint-left-margin must be 6px"
+        )
+        assert le_focus_l is not None and float(le_focus_l.get("width") or "9") < 0.1, (
+            f"{style}: lineedit focus-hint-left-margin must be ~0 (0.001) to prevent SearchField border bloat"
+        )
+        assert le_focus_t is not None and float(le_focus_t.get("height") or "9") < 0.1, (
+            f"{style}: lineedit focus-hint-top-margin must be ~0 (0.001)"
+        )
+        assert le_focus_c is not None and any(c.get("fill-opacity") == "0" for c in le_focus_c), (
+            f"{style}: lineedit focus-center must be transparent overlay"
+        )
+        checks += 4
 
         _, heading_root = read_svg(style, "widgets/plasmoidheading.svgz")
         footer = next((e for e in heading_root.iter() if e.get("id") == "footer-center"), None)
@@ -126,8 +160,8 @@ def main() -> None:
             f"{style}: panel-background hint-top-margin should be height=2"
         )
         bottom_inset = next((e for e in panel_root.iter() if e.get("id") == "shadow-hint-bottom-inset"), None)
-        assert bottom_inset is not None and bottom_inset.get("height") == "6", (
-            f"{style}: panel-background shadow-hint-bottom-inset should be height=6"
+        assert bottom_inset is not None and bottom_inset.get("height") == "4", (
+            f"{style}: panel-background shadow-hint-bottom-inset should be height=4"
         )
         # Arrows: square 22x22 invisible bounding box prevents vertical stretching in headers.
         _, arrows_root = read_svg(style, "widgets/arrows.svgz")

@@ -54,7 +54,7 @@
 @define-color unity_header_fg_inactive #D6D2C9;
 @define-color unity_tooltip #2C2B29;
 
-window, .background {
+window, window.background {
   background-color: @window_bg_color;
   color: @window_fg_color;
 }
@@ -92,13 +92,31 @@ headerbar button:hover, .titlebar button:hover {
   background-color: rgba(255, 255, 255, 0.12);
 }
 
-/* Unity Ambiance circular GTK4/libadwaita window controls */
-windowcontrols > button {
+/* Unity Ambiance circular GTK4/libadwaita window controls.
+ * Keep the outer <button> container transparent on hover/active so libadwaita
+ * never draws a tall vertical capsule behind the circular <image> disc. */
+headerbar windowcontrols > button,
+headerbar windowcontrols > button:hover,
+headerbar windowcontrols > button:active,
+headerbar windowcontrols > button:checked,
+headerbar windowcontrols > button:backdrop,
+.titlebar windowcontrols > button,
+.titlebar windowcontrols > button:hover,
+.titlebar windowcontrols > button:active,
+.titlebar windowcontrols > button:checked,
+.titlebar windowcontrols > button:backdrop,
+windowcontrols > button,
+windowcontrols > button:hover,
+windowcontrols > button:active,
+windowcontrols > button:checked,
+windowcontrols > button:backdrop {
   min-width: 18px;
   min-height: 18px;
   padding: 0;
   margin: 0 3px;
+  border: none;
   border-radius: 9999px;
+  background-color: transparent;
   background-image: none;
   box-shadow: none;
 }
@@ -108,8 +126,10 @@ windowcontrols > button > image {
   min-height: 18px;
   padding: 0;
   border-radius: 9999px;
+  background-image: none;
   background-color: rgba(255, 255, 255, 0.12);
   color: #F4F3F1;
+  -gtk-icon-size: 16px;
 }
 
 windowcontrols > button:hover > image {
@@ -117,7 +137,8 @@ windowcontrols > button:hover > image {
   color: #FFFFFF;
 }
 
-windowcontrols > button:active > image {
+windowcontrols > button:active > image,
+windowcontrols > button:checked > image {
   background-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
@@ -128,6 +149,7 @@ windowcontrols > button:backdrop > image {
 }
 
 windowcontrols > button.close > image {
+  background-image: none;
   background-color: @unity_close_bg;
   color: @unity_close_fg;
 }
@@ -147,10 +169,80 @@ windowcontrols > button.close:backdrop:hover > image {
   color: @unity_close_fg;
 }
 
-popover > contents {
+popover, popover.background {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+popover > arrow,
+popover.background > arrow,
+popover.menu > arrow {
+  background-color: @popover_bg_color;
+  border: 1px solid #C6C1B8;
+}
+
+popover > contents,
+popover.background > contents,
+popover.menu > contents,
+popover.menu.background > contents {
   background-color: @popover_bg_color;
   color: @popover_fg_color;
-  border-color: @borders;
+  border: 1px solid #C6C1B8;
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+popover.menu > contents > stack > box,
+popover.menu > contents > scrolledwindow > viewport > stack > box,
+popover.menu box.inline-buttons {
+  padding: 0;
+  margin: 0;
+}
+
+popover.menu modelbutton {
+  color: @popover_fg_color;
+  padding: 3px 10px;
+  min-height: 18px;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+popover.menu modelbutton label {
+  padding: 0;
+  margin: 0;
+}
+
+popover.menu contents > list,
+popover.menu contents > listview,
+popover.menu scrolledwindow > viewport > list,
+popover.menu scrolledwindow > listview {
+  padding: 2px 0;
+}
+
+popover.menu contents > list > row,
+popover.menu contents > listview > row,
+popover.menu scrolledwindow > viewport > list > row,
+popover.menu scrolledwindow > listview > row {
+  margin: 0 2px;
+  padding: 4px 10px;
+  min-height: 18px;
+  border-radius: 4px;
+}
+
+popover.menu separator,
+popover.menu.background separator {
+  margin: 3px 6px;
+  background-color: #DBD7D0;
 }
 
 selection {

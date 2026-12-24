@@ -85,10 +85,45 @@ def colour_set(
     return pairs
 
 
+def _cream_meta() -> dict[str, object]:
+    light_meta = TOKENS["variants"]["light"]
+    c = dict(light_meta["colors"])
+    c.update(
+        {
+            "window": "#F7F4EE",
+            "windowAlternate": "#EFECE4",
+            "base": "#FFFFFF",
+            "baseAlternate": "#FAF8F4",
+            "button": "#F2EFE8",
+            "buttonAlternate": "#E9E4DB",
+            "header": "#EFECE4",
+            "headerAlternate": "#E6E1D7",
+            "headerInactive": "#F5F2EB",
+            "headerInactiveAlternate": "#EFECE4",
+            "textPrimary": "#2F2D2A",
+            "textSecondary": "#6A655D",
+            "textDisabled": "#9A948A",
+            "textOnHeader": "#2F2D2A",
+            "textOnHeaderSecondary": "#6A655D",
+            "border": "#D5CFC3",
+            "borderStrong": "#AFA89B",
+            "iconNormal": "#2F2D2A",
+            "iconDisabled": "#9A948A",
+        }
+    )
+    return {
+        "id": "UnityAmbiance-Cream",
+        "name": "Unity Ambiance Cream",
+        "schemeName": "UnityAmbiance-Cream",
+        "colors": c,
+    }
+
+
 def build_variant(variant: str) -> str:
-    meta = TOKENS["variants"][variant]
+    meta = _cream_meta() if variant == "cream" else TOKENS["variants"][variant]
     c = meta["colors"]
-    is_light = variant == "light"
+    is_light = variant in ("light", "cream")
+    is_cream = variant == "cream"
     out: list[str] = [
         f"# Unity Ambiance for KDE Plasma 6 - {meta['name']} colour scheme\n"
         "# Generated from design/tokens/colors.json by scripts/generate-color-schemes.py.\n"
@@ -316,6 +351,20 @@ def build_variant(variant: str) -> str:
     )
     # Explicit Active category: mirrors the active window palette for tools that
     # inspect active colours as a named set. KDE itself uses [WM] active* keys.
+    active_fg_set = (
+        None
+        if is_cream
+        else [
+            ("ForegroundActive", hx(c["accentHover"])),
+            ("ForegroundInactive", hx(c["textOnHeaderSecondary"])),
+            ("ForegroundLink", hx("#FFB38F")),
+            ("ForegroundNegative", hx("#FF9E94")),
+            ("ForegroundNeutral", hx("#FFD166")),
+            ("ForegroundNormal", hx(c["textOnHeader"])),
+            ("ForegroundPositive", hx("#7EE2A8")),
+            ("ForegroundVisited", hx("#E0C2FF")),
+        ]
+    )
     out.append(
         emit_section(
             "Colors:Active",
@@ -325,16 +374,7 @@ def build_variant(variant: str) -> str:
                 alt=c["headerAlternate"],
                 fg_normal=c["textOnHeader"],
                 fg_inactive=c["textOnHeaderSecondary"],
-                fg_set=[
-                    ("ForegroundActive", hx(c["accentHover"])),
-                    ("ForegroundInactive", hx(c["textOnHeaderSecondary"])),
-                    ("ForegroundLink", hx("#FFB38F")),
-                    ("ForegroundNegative", hx("#FF9E94")),
-                    ("ForegroundNeutral", hx("#FFD166")),
-                    ("ForegroundNormal", hx(c["textOnHeader"])),
-                    ("ForegroundPositive", hx("#7EE2A8")),
-                    ("ForegroundVisited", hx("#E0C2FF")),
-                ],
+                fg_set=active_fg_set,
                 focus=c["accentHover"],
                 hover=c["accentHover"],
             ),
@@ -375,6 +415,9 @@ def main() -> None:
         path = out_dir / f"{meta['schemeName']}.colors"
         path.write_text(build_variant(variant), encoding="utf-8")
         print(f"wrote {path.relative_to(ROOT)}")
+    cream_path = out_dir / "UnityAmbiance-Cream.colors"
+    cream_path.write_text(build_variant("cream"), encoding="utf-8")
+    print(f"wrote {cream_path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

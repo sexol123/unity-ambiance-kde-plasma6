@@ -118,7 +118,7 @@ Launch the zero-dependency GUI configurator (works out of the box with Python 3 
 ```
 
 The terminal prints a localized link (`http://127.0.0.1:<port>/`) and opens your default browser automatically (or pass `--no-open` / `--port <N>`). It provides:
-- **10 one-click presets** (including `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
+- **12 one-click presets** (split into Workflow and Visual categories, including `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
 - **Live Normal / Maximized desktop preview** that updates in real time
 - Full controls for colours, accents, buttons, Neutral mode, menus/LIM, layouts, 2×2 workspaces, GTK3/GTK4, Flatpak, dependencies, and Humanity icons
 - Live streaming console, diagnostics, timestamped backup restore, and safe complete uninstall (with dry-run preview and graphical KDE `kdialog` password prompt for system-level steps)
@@ -242,6 +242,24 @@ During `--apply light|dark`, Unity Ambiance automatically harmonises GTK3 and GT
   ```
 - **GTK3 AppMenu (Global Menu & LIM for GTK3 apps)**: pass `--build-gtk-appmenu` to build and install [appmenu-gtk-module-wayland](https://github.com/guiodic/appmenu-gtk-module-wayland). The session env script (`~/.config/plasma-workspace/env/unity-ambiance.sh`) is session-aware: on **Wayland** it drops conflicting X11 `appmenu-gtk-module` entries and enables `appmenu-gtk-module-wayland` + `UBUNTU_MENUPROXY=1`; on **X11** (`XDG_SESSION_TYPE=x11`) it drops `appmenu-gtk-module-wayland` and preserves/enables X11 `appmenu-gtk-module`.
 
+### Optional Browser Integration (Firefox & Chromium)
+
+Browsers using Client-Side Decorations (CSD) normally keep their own window buttons inside the tab bar even when maximized under `BorderlessMaximizedWindows=true`. You can opt into clean, reversible browser integration via CLI or the Visual Configurator (**Panels & System → Browsers**):
+
+```bash
+# Firefox: native Unity KWin titlebar (disappears cleanly when maximized; zero duplicate buttons)
+./setup.sh --configure --firefox-mode ssd
+
+# Firefox: keep compact tabs-in-titlebar when floating, hide CSD buttons ONLY when maximized/fullscreen (userChrome.css)
+./setup.sh --configure --firefox-mode csd-hide-max
+
+# Chromium / Chrome / Brave / Edge / Vivaldi / Opera: enable system Unity titlebar (close browser first!)
+./setup.sh --configure --chromium-mode ssd
+
+# Revert browser tweaks anytime (also reverted automatically by ./setup.sh --uninstall)
+./setup.sh --configure --firefox-mode restore --chromium-mode restore
+```
+
 ---
 
 ## 6. Reconfiguration, Diagnostics, Backup, Restore & Uninstall
@@ -288,5 +306,5 @@ If you want to reload Plasma Shell after changing panels or plugins without logg
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Produces packaging/dist/unity-ambiance-plasma6_1.0.0_all.deb
+# Produces packaging/dist/unity-ambiance-plasma6_1.3.0_all.deb
 ```

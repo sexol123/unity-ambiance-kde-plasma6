@@ -15,6 +15,66 @@ TOKENS = json.loads((ROOT / "design" / "tokens" / "colors.json").read_text(encod
 
 
 def _palette(variant: str) -> dict[str, str]:
+    if variant == "cream":
+        meta = TOKENS["variants"]["light"]
+        c = meta["colors"]
+        return {
+            **c,
+            "schemeName": "UnityAmbiance-Cream",
+            "window": "#F7F4EE",
+            "windowAlternate": "#EFECE4",
+            "base": "#FFFFFF",
+            "border": "#D7D1C5",
+            "headerBg": "#EFECE4",
+            "headerInactiveBg": "#F5F2EB",
+            "headerBorder": "#D5CFC3",
+            "textOnHeader": "#2F2D2A",
+            "textOnHeaderSecondary": "#6A655D",
+            "sidebarBg": "#F2EFE8",
+            "sidebarInactiveBg": "#ECE8E0",
+            "cardBg": "#FFFFFF",
+            "popoverBg": "#FAF8F4",
+            "popoverFg": "#2F2D2A",
+            "popoverBorder": "#D2CCC0",
+            "popoverSeparator": "#DFD9CD",
+            "preferDark": "false",
+            "btnPillBg": "rgba(45, 42, 38, 0.09)",
+            "btnPillHover": "rgba(45, 42, 38, 0.16)",
+            "btnPillActive": "rgba(45, 42, 38, 0.24)",
+            "btnBackdropBg": "rgba(45, 42, 38, 0.06)",
+            "btnGlyph": "#383530",
+            "btnGlyphHover": "#1F1D1A",
+            "btnGlyphBackdrop": "#7A756D",
+            "headerHoverBg": "rgba(45, 42, 38, 0.10)",
+            "headerActiveBg": "rgba(45, 42, 38, 0.16)",
+        }
+    if variant == "classiclight":
+        meta = TOKENS["variants"]["light"]
+        c = meta["colors"]
+        return {
+            **c,
+            "schemeName": "UnityAmbiance-ClassicLight",
+            "headerBg": "#3C3B37",
+            "headerInactiveBg": "#42413C",
+            "headerBorder": "#2E2D2A",
+            "sidebarBg": "#EBE9E4",
+            "sidebarInactiveBg": "#E6E4DE",
+            "cardBg": "#FFFFFF",
+            "popoverBg": "#3C3B37",
+            "popoverFg": "#EBEBEB",
+            "popoverBorder": "#242321",
+            "popoverSeparator": "#52504A",
+            "preferDark": "false",
+            "btnPillBg": "rgba(255, 255, 255, 0.12)",
+            "btnPillHover": "rgba(255, 255, 255, 0.21)",
+            "btnPillActive": "rgba(255, 255, 255, 0.28)",
+            "btnBackdropBg": "rgba(255, 255, 255, 0.08)",
+            "btnGlyph": "#F4F3F1",
+            "btnGlyphHover": "#FFFFFF",
+            "btnGlyphBackdrop": "#BEB9B2",
+            "headerHoverBg": "rgba(255, 255, 255, 0.12)",
+            "headerActiveBg": "rgba(255, 255, 255, 0.18)",
+        }
     meta = TOKENS["variants"][variant]
     c = meta["colors"]
     if variant == "dark":
@@ -28,11 +88,19 @@ def _palette(variant: str) -> dict[str, str]:
             "sidebarInactiveBg": "#363531",
             "cardBg": "#464540",
             "popoverBg": "#383733",
+            "popoverFg": "#EBEBEB",
+            "popoverBorder": "#242321",
+            "popoverSeparator": "#52504A",
             "preferDark": "true",
             "btnPillBg": "rgba(255, 255, 255, 0.11)",
             "btnPillHover": "rgba(255, 255, 255, 0.20)",
             "btnPillActive": "rgba(255, 255, 255, 0.28)",
             "btnBackdropBg": "rgba(255, 255, 255, 0.07)",
+            "btnGlyph": "#F4F3F1",
+            "btnGlyphHover": "#FFFFFF",
+            "btnGlyphBackdrop": "#BEB9B2",
+            "headerHoverBg": "rgba(255, 255, 255, 0.12)",
+            "headerActiveBg": "rgba(255, 255, 255, 0.18)",
         }
     return {
         **c,
@@ -44,11 +112,19 @@ def _palette(variant: str) -> dict[str, str]:
         "sidebarInactiveBg": "#E6E4DE",
         "cardBg": "#FFFFFF",
         "popoverBg": "#F7F6F4",
+        "popoverFg": "#333333",
+        "popoverBorder": "#C6C1B8",
+        "popoverSeparator": "#DBD7D0",
         "preferDark": "false",
         "btnPillBg": "rgba(255, 255, 255, 0.12)",
         "btnPillHover": "rgba(255, 255, 255, 0.21)",
         "btnPillActive": "rgba(255, 255, 255, 0.28)",
         "btnBackdropBg": "rgba(255, 255, 255, 0.08)",
+        "btnGlyph": "#F4F3F1",
+        "btnGlyphHover": "#FFFFFF",
+        "btnGlyphBackdrop": "#BEB9B2",
+        "headerHoverBg": "rgba(255, 255, 255, 0.12)",
+        "headerActiveBg": "rgba(255, 255, 255, 0.18)",
     }
 
 
@@ -132,12 +208,12 @@ headerbar button, .titlebar button {{
 }}
 
 headerbar button:hover, .titlebar button:hover {{
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: {p['headerHoverBg']};
 }}
 
 headerbar button:checked, headerbar button:active,
 .titlebar button:checked, .titlebar button:active {{
-  background-color: rgba(255, 255, 255, 0.18);
+  background-color: {p['headerActiveBg']};
 }}
 
 /* Unity Ambiance circular CSD window buttons */
@@ -152,30 +228,46 @@ headerbar button.titlebutton,
   background-image: none;
   box-shadow: none;
   background-color: {p['btnPillBg']};
-  color: #F4F3F1;
+  color: {p['btnGlyph']};
+}}
+
+/* Keep symbolic control glyphs crisp inside circular Unity buttons (no overlapping bg images). */
+headerbar button.titlebutton image,
+.titlebar button.titlebutton image {{
+  background-image: none;
+  color: {p['btnGlyph']};
+  -gtk-icon-shadow: none;
 }}
 
 headerbar button.titlebutton:hover,
 .titlebar button.titlebutton:hover {{
   background-color: {p['btnPillHover']};
-  color: #FFFFFF;
+  color: {p['btnGlyphHover']};
 }}
 
 headerbar button.titlebutton:active,
-.titlebar button.titlebutton:active {{
+.titlebar button.titlebutton:active,
+headerbar button.titlebutton:checked,
+.titlebar button.titlebutton:checked {{
   background-color: {p['btnPillActive']};
-  color: #FFFFFF;
+  color: {p['btnGlyphHover']};
 }}
 
 headerbar button.titlebutton:backdrop,
 .titlebar button.titlebutton:backdrop {{
   background-color: {p['btnBackdropBg']};
-  color: #BEB9B2;
+  color: {p['btnGlyphBackdrop']};
 }}
 
 headerbar button.titlebutton.close,
 .titlebar button.titlebutton.close {{
   background-color: @unity_close_bg;
+  color: @unity_close_fg;
+}}
+
+headerbar button.titlebutton.close image,
+.titlebar button.titlebutton.close image {{
+  background-image: none;
   color: @unity_close_fg;
 }}
 
@@ -188,7 +280,7 @@ headerbar button.titlebutton.close:hover,
 headerbar button.titlebutton.close:backdrop,
 .titlebar button.titlebutton.close:backdrop {{
   background-color: {p['btnBackdropBg']};
-  color: #BEB9B2;
+  color: {p['btnGlyphBackdrop']};
 }}
 
 headerbar button.titlebutton.close:backdrop:hover,
@@ -209,13 +301,38 @@ menubar > menuitem:hover, .menubar > menuitem:hover {{
   color: @theme_selected_fg_color;
 }}
 
-menu, .menu, popover, popover.background {{
+menu, .menu, .context-menu, popover, popover.background {{
   background-color: {p['popoverBg']};
-  color: @theme_text_color;
-  border-color: @borders;
+  color: {p['popoverFg']};
+  border: 1px solid {p['popoverBorder']};
+  border-radius: 5px;
+  padding: 4px 0;
 }}
 
-menu menuitem:hover, .menu menuitem:hover {{
+menu menuitem, .menu menuitem, .context-menu menuitem {{
+  color: {p['popoverFg']};
+  padding: 4px 10px;
+  min-height: 0;
+}}
+
+menu separator, .menu separator, .context-menu separator {{
+  margin: 3px 8px;
+  background-color: {p['popoverSeparator']};
+}}
+
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {{
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}}
+
+popover modelbutton {{
+  color: {p['popoverFg']};
+  padding: 3px 10px;
+  min-height: 18px;
+  border-radius: 4px;
+}}
+
+popover modelbutton:hover, popover modelbutton:selected {{
   background-color: @theme_selected_bg_color;
   color: @theme_selected_fg_color;
 }}
@@ -317,7 +434,7 @@ def gtk4_css_for(variant: str) -> str:
 @define-color dialog_bg_color {p['window']};
 @define-color dialog_fg_color {p['textPrimary']};
 @define-color popover_bg_color {p['popoverBg']};
-@define-color popover_fg_color {p['textPrimary']};
+@define-color popover_fg_color {p['popoverFg']};
 @define-color popover_shade_color rgba(0, 0, 0, 0.22);
 @define-color thumbnail_bg_color {p['base']};
 @define-color thumbnail_fg_color {p['textPrimary']};
@@ -343,7 +460,7 @@ def gtk4_css_for(variant: str) -> str:
 @define-color unity_header_fg_inactive {p['textOnHeaderSecondary']};
 @define-color unity_tooltip {p['tooltip']};
 
-window, .background {{
+window, window.background {{
   background-color: @window_bg_color;
   color: @window_fg_color;
 }}
@@ -378,16 +495,34 @@ headerbar button, .titlebar button {{
 }}
 
 headerbar button:hover, .titlebar button:hover {{
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: {p['headerHoverBg']};
 }}
 
-/* Unity Ambiance circular GTK4/libadwaita window controls */
-windowcontrols > button {{
+/* Unity Ambiance circular GTK4/libadwaita window controls.
+ * Keep the outer <button> container transparent on hover/active so libadwaita
+ * never draws a tall vertical capsule behind the circular <image> disc. */
+headerbar windowcontrols > button,
+headerbar windowcontrols > button:hover,
+headerbar windowcontrols > button:active,
+headerbar windowcontrols > button:checked,
+headerbar windowcontrols > button:backdrop,
+.titlebar windowcontrols > button,
+.titlebar windowcontrols > button:hover,
+.titlebar windowcontrols > button:active,
+.titlebar windowcontrols > button:checked,
+.titlebar windowcontrols > button:backdrop,
+windowcontrols > button,
+windowcontrols > button:hover,
+windowcontrols > button:active,
+windowcontrols > button:checked,
+windowcontrols > button:backdrop {{
   min-width: 18px;
   min-height: 18px;
   padding: 0;
   margin: 0 3px;
+  border: none;
   border-radius: 9999px;
+  background-color: transparent;
   background-image: none;
   box-shadow: none;
 }}
@@ -397,26 +532,30 @@ windowcontrols > button > image {{
   min-height: 18px;
   padding: 0;
   border-radius: 9999px;
+  background-image: none;
   background-color: {p['btnPillBg']};
-  color: #F4F3F1;
+  color: {p['btnGlyph']};
+  -gtk-icon-size: 16px;
 }}
 
 windowcontrols > button:hover > image {{
   background-color: {p['btnPillHover']};
-  color: #FFFFFF;
+  color: {p['btnGlyphHover']};
 }}
 
-windowcontrols > button:active > image {{
+windowcontrols > button:active > image,
+windowcontrols > button:checked > image {{
   background-color: {p['btnPillActive']};
-  color: #FFFFFF;
+  color: {p['btnGlyphHover']};
 }}
 
 windowcontrols > button:backdrop > image {{
   background-color: {p['btnBackdropBg']};
-  color: #BEB9B2;
+  color: {p['btnGlyphBackdrop']};
 }}
 
 windowcontrols > button.close > image {{
+  background-image: none;
   background-color: @unity_close_bg;
   color: @unity_close_fg;
 }}
@@ -428,7 +567,7 @@ windowcontrols > button.close:hover > image {{
 
 windowcontrols > button.close:backdrop > image {{
   background-color: {p['btnBackdropBg']};
-  color: #BEB9B2;
+  color: {p['btnGlyphBackdrop']};
 }}
 
 windowcontrols > button.close:backdrop:hover > image {{
@@ -436,10 +575,80 @@ windowcontrols > button.close:backdrop:hover > image {{
   color: @unity_close_fg;
 }}
 
-popover > contents {{
+popover, popover.background {{
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}}
+
+popover > arrow,
+popover.background > arrow,
+popover.menu > arrow {{
+  background-color: @popover_bg_color;
+  border: 1px solid {p['popoverBorder']};
+}}
+
+popover > contents,
+popover.background > contents,
+popover.menu > contents,
+popover.menu.background > contents {{
   background-color: @popover_bg_color;
   color: @popover_fg_color;
-  border-color: @borders;
+  border: 1px solid {p['popoverBorder']};
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}}
+
+popover.menu > contents > stack > box,
+popover.menu > contents > scrolledwindow > viewport > stack > box,
+popover.menu box.inline-buttons {{
+  padding: 0;
+  margin: 0;
+}}
+
+popover.menu modelbutton {{
+  color: @popover_fg_color;
+  padding: 3px 10px;
+  min-height: 18px;
+  min-width: 0;
+  border-radius: 4px;
+}}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {{
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}}
+
+popover.menu modelbutton label {{
+  padding: 0;
+  margin: 0;
+}}
+
+popover.menu contents > list,
+popover.menu contents > listview,
+popover.menu scrolledwindow > viewport > list,
+popover.menu scrolledwindow > listview {{
+  padding: 2px 0;
+}}
+
+popover.menu contents > list > row,
+popover.menu contents > listview > row,
+popover.menu scrolledwindow > viewport > list > row,
+popover.menu scrolledwindow > listview > row {{
+  margin: 0 2px;
+  padding: 4px 10px;
+  min-height: 18px;
+  border-radius: 4px;
+}}
+
+popover.menu separator,
+popover.menu.background separator {{
+  margin: 3px 6px;
+  background-color: {p['popoverSeparator']};
 }}
 
 selection {{
@@ -478,25 +687,33 @@ entry:focus-within, spinbutton:focus-within, textview:focus {{
 """
 
 
-def neutral_buttons_css() -> str:
-    return """/* Generated by scripts/generate-gtk-themes.py.
+def neutral_buttons_css(variant: str = "dark") -> str:
+    p = _palette(variant)
+    return f"""/* Generated by scripts/generate-gtk-themes.py.
  * Neutral (no accent color) Close button override for Unity Ambiance GTK3/GTK4.
  */
-@define-color unity_close_bg rgba(255, 255, 255, 0.12);
-@define-color unity_close_hover rgba(255, 255, 255, 0.22);
-@define-color unity_close_fg #F4F3F1;
+@define-color unity_close_bg {p['btnPillBg']};
+@define-color unity_close_hover {p['btnPillHover']};
+@define-color unity_close_fg {p['btnGlyph']};
 """
 
 
 def main() -> None:
-    for variant in ("light", "dark"):
-        meta = TOKENS["variants"][variant]
-        out = ROOT / "gtk" / "themes" / meta["plasmaThemeId"].replace("6", "")
+    targets = (
+        ("light", "UnityAmbiance"),
+        ("dark", "UnityAmbiance-Dark"),
+        ("classiclight", "UnityAmbiance-ClassicLight"),
+        ("cream", "UnityAmbiance-Cream"),
+    )
+    for variant, folder in targets:
+        out = ROOT / "gtk" / "themes" / folder
         out.mkdir(parents=True, exist_ok=True)
         (out / "gtk-3.0.css").write_text(gtk3_css_for(variant), encoding="utf-8")
         (out / "gtk-4.0.css").write_text(gtk4_css_for(variant), encoding="utf-8")
-        (out / "neutral-buttons.css").write_text(neutral_buttons_css(), encoding="utf-8")
-    print("generate-gtk-themes: wrote Light/Dark GTK3, GTK4/libadwaita, and neutral-buttons CSS presets")
+        (out / "neutral-buttons.css").write_text(neutral_buttons_css(variant), encoding="utf-8")
+        for obsolete_svg in ("close.svg", "maximize.svg", "restore.svg"):
+            (out / obsolete_svg).unlink(missing_ok=True)
+    print("generate-gtk-themes: wrote Light, Dark, ClassicLight, and Cream GTK3/GTK4/libadwaita CSS presets")
 
 
 if __name__ == "__main__":

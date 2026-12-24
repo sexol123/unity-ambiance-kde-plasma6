@@ -5,7 +5,7 @@
 // The layout template is never applied implicitly; use install.sh --layout unity-classic.
 var dock = new Panel;
 dock.location = "left";
-dock.height = 64;
+dock.height = 52;
 dock.floating = false;
 dock.hiding = "none";
 dock.alignment = "top";

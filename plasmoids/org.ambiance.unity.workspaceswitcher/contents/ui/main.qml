@@ -331,7 +331,6 @@ PlasmoidItem {
 
     fullRepresentation: Item {
         id: container
-        anchors.fill: parent
 
         readonly property int tileSpan: {
             const avail = Math.min(width, height);
@@ -366,9 +365,24 @@ PlasmoidItem {
                 }
                 return i18n("Workspaces — %1", root.currentDesktopName);
             }
-            subText: Plasmoid.configuration.clickOpensExpo
-                ? i18n("Click for Workspace Grid (Expo) • Scroll to switch")
-                : i18n("Click quadrant or scroll to switch workspaces")
+            subText: {
+                let clickHint = i18n("Click quadrant to switch workspaces");
+                if (Plasmoid.configuration.clickOpensExpo) {
+                    const mode = Plasmoid.configuration.expoMode;
+                    if (mode === 1) {
+                        clickHint = i18n("Click for Overview");
+                    } else if (mode === 2) {
+                        clickHint = i18n("Click for Present Windows");
+                    } else if (mode === 3) {
+                        clickHint = i18n("Click to Show Desktop");
+                    } else {
+                        clickHint = i18n("Click for Workspace Grid (Expo)");
+                    }
+                }
+                return Plasmoid.configuration.scrollSwitchesWorkspace
+                    ? i18n("%1 • Scroll to switch", clickHint)
+                    : clickHint;
+            }
 
             MouseArea {
                 id: mouseArea
@@ -600,7 +614,7 @@ PlasmoidItem {
                 anchors.top: parent.top
                 anchors.margins: 1
                 height: Math.round(parent.height * 0.42)
-                radius: Math.max(3, tile.radius - 1)
+                radius: tile.radius > 0 ? Math.max(1, tile.radius - 1) : 0
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.13) }
                     GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }

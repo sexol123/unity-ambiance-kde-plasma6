@@ -25,7 +25,12 @@
     globalMenuVisibility: "maximized",
     limVisibility: "always",
     hideLimMaximized: true,
+    limHamburger: false,
+    limOverflowMode: "full",
+    limOverflowIcon: "ellipsis",
+    limOverflowHover: true,
     layout: "keep",
+    dockSize: 52,
     unityMaximized: true,
     fullTopbarPreset: false,
     unityWorkspaces: true,
@@ -33,6 +38,13 @@
     rebuildDecoration: false,
     noSystemLim: false,
     harmonizeGtk: true,
+    menuDensity: "comfortable",
+    fontMode: "ubuntu",
+    fontSize: 10,
+    fontWeight: "regular",
+    launchAnimation: "keep",
+    firefoxMode: "keep",
+    chromiumMode: "keep",
     installDeps: false,
     buildGtkAppmenu: false,
     installHumanity: false,
@@ -119,10 +131,18 @@
     }
   }
 
+  function smartActionMode() {
+    if (!appState || !appState.installed || appState.setupHealth !== "ready") return "install";
+    if (settings.layout && settings.layout !== "keep") return "install";
+    if (settings.installDeps || settings.rebuildDecoration || settings.buildGtkAppmenu || settings.installHumanity) return "install";
+    return "configure";
+  }
+
   function renderBadges() {
     const d = appState.distro || {};
     $("distroBadge").textContent = d.pretty || "Linux";
     const ib = $("installBadge");
+    const isReady = appState.setupHealth === "ready";
     if (appState.installed) {
       ib.textContent = t("installed");
       ib.className = "pill pill-ok";
@@ -130,20 +150,142 @@
       ib.textContent = t("notInstalled");
       ib.className = "pill pill-warn";
     }
-    $("btnQuickApply").disabled = !appState.installed || Boolean(activeJobId);
+    const navSetup = $("navSetup");
+    if (navSetup) {
+      navSetup.classList.toggle("setup-ready", isReady);
+      navSetup.classList.toggle("setup-needed", !isReady);
+    }
+    const sbTitle = $("setupBannerTitle");
+    const sbDesc = $("setupBannerDesc");
+    if (sbTitle && sbDesc) {
+      sbTitle.textContent = isReady ? t("setupReadyTitle") : t("setupNeededTitle");
+      sbDesc.textContent = isReady ? t("setupReadyDesc") : t("setupNeededDesc");
+    }
+    const smartBtn = $("btnSmartApply");
+    const mode = smartActionMode();
+    if (smartBtn) {
+      smartBtn.textContent = mode === "configure" ? t("btnApplyChanges") : t("btnInstallApply");
+    }
+    const humBtn = $("btnHumanityNow");
+    if (humBtn && appState.status) {
+      humBtn.textContent = appState.status.humanityInstalled
+        ? `${t("installed")} ✓`
+        : t("installHumanityNow");
+    }
+    const brEl = $("backupRootPath");
+    if (brEl && appState.backupRoot) {
+      brEl.textContent = appState.backupRoot;
+      brEl.title = appState.backupRoot;
+    }
+    renderVersionInfo();
+  }
+
+  function renderVersionInfo() {
+    const vi = appState?.versionInfo;
+    if (!vi) return;
+    const vb = $("versionBadge");
+    if (vb) {
+      const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
+      vb.textContent = `v${vi.repoVersion || "1.3.0"}${sha}`;
+    }
+    const ub = $("updateBadge");
+    const rem = vi.remote || {};
+    if (ub) {
+      if (rem.updateAvailable) {
+        ub.textContent = `${t("updateBadgeRemote")}${rem.latestVersion ? ` v${rem.latestVersion}` : ""}`;
+        ub.classList.remove("hidden");
+      } else if (vi.needsDecorationRebuild) {
+        ub.textContent = t("updateBadgeRebuild");
+        ub.classList.remove("hidden");
+      } else if (vi.upgradeAvailable) {
+        ub.textContent = t("updateBadgeUpgrade");
+        ub.classList.remove("hidden");
+      } else {
+        ub.classList.add("hidden");
+      }
+    }
+
+    const vg = $("versionGrid");
+    if (vg) {
+      const instStr = vi.installed
+        ? `v${vi.installedVersion || "?"}${vi.installedCommit ? ` (${vi.installedCommit})` : ""}`
+        : t("notInstalled");
+      const repoStr = `v${vi.repoVersion || "?"}${vi.repoCommit ? ` (${vi.repoCommit})` : ""}`;
+      const abiStr = `Plasma ${vi.currentPlasmaVersion || "?"} / Qt ${vi.currentQtVersion || "?"}`;
+      let ghStr = t("verNotChecked");
+      let ghOk = true;
+      if (rem.remoteStatus === "ok") {
+        if (rem.updateAvailable) {
+          ghStr = `${t("verRemoteNew")}: ${rem.latestVersion ? `v${rem.latestVersion}` : (rem.latestCommit || "")}`;
+          ghOk = false;
+        } else {
+          ghStr = `${t("verUpToDate")}${rem.latestVersion ? ` (v${rem.latestVersion})` : (rem.latestCommit ? ` (${rem.latestCommit})` : "")}`;
+          ghOk = true;
+        }
+      } else if (rem.remoteStatus === "offline") {
+        ghStr = t("verOffline");
+        ghOk = false;
+      }
+      const rows = [
+        [t("verRepo"), repoStr, true],
+        [t("verInstalled"), instStr, vi.installed && !vi.upgradeAvailable],
+        [t("verAbi"), abiStr, !vi.needsDecorationRebuild],
+        [t("verGithub"), ghStr, ghOk],
+      ];
+      vg.innerHTML = "";
+      for (const [label, val, isOk] of rows) {
+        const div = document.createElement("div");
+        div.className = "status-item " + (isOk ? "ok" : "warn");
+        const sp = document.createElement("span");
+        sp.textContent = String(label ?? "");
+        const stEl = document.createElement("strong");
+        stEl.textContent = String(val ?? "");
+        div.append(sp, stEl);
+        vg.appendChild(div);
+      }
+    }
+
+    const adv = $("versionAdvice");
+    if (adv) {
+      const lines = [];
+      if (vi.needsDecorationRebuild) {
+        lines.push(escapeHtml(t("verRebuildHint")));
+      } else if (vi.upgradeAvailable) {
+        lines.push(escapeHtml(t("verUpgradeHint")));
+      }
+      if (vi.needsKwinRelogin) {
+        lines.push(escapeHtml(t("verReloginHint")));
+      }
+      if (rem.updateAvailable && rem.releaseUrl && /^https:\/\//.test(rem.releaseUrl)) {
+        lines.push(`<a href="${escapeHtml(rem.releaseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("verOpenRelease"))}</a>`);
+      }
+      if (lines.length) {
+        adv.innerHTML = lines.join("<br/>");
+        adv.classList.remove("hidden");
+      } else {
+        adv.innerHTML = "";
+        adv.classList.add("hidden");
+      }
+    }
   }
 
   function renderPresets() {
-    const grid = $("presetsGrid");
-    grid.innerHTML = "";
+    const wfGrid = $("presetsWorkflowGrid");
+    const visGrid = $("presetsVisualGrid");
+    wfGrid.innerHTML = "";
+    visGrid.innerHTML = "";
     for (const p of appState.presets || []) {
+      const isVisual = p.category === "visual";
       const card = document.createElement("div");
-      card.className = "preset-card" + (p.id === selectedPresetId ? " selected" : "");
+      card.className = "preset-card " + (isVisual ? "cat-visual" : "cat-workflow") + (p.id === selectedPresetId ? " selected" : "");
       const s = p.settings;
       const ac = accentHex(s.accent);
       const closeDot = s.noButtonAccent ? "#67655f" : ac;
-      const bgDot = s.variant === "light" ? "#f1eee8" : "#2f2e2b";
+      const bgDot = s.variant === "cream" ? "#efece4" : ((s.variant === "light" || s.variant === "light-classic") ? "#f1eee8" : "#2f2e2b");
       const [badge, name, desc] = presetText(p);
+      const tags = isVisual
+        ? [s.variant, s.style, s.noButtonAccent ? "neutral" : s.buttonStyle]
+        : [s.menuMode, s.limHamburger ? "hamburger" : (s.layout === "keep" ? "keep panels" : s.layout)];
       card.innerHTML = `
         <div class="preset-top">
           <div class="preset-dots">
@@ -156,22 +298,20 @@
         <h3>${name}</h3>
         <p>${desc}</p>
         <div class="preset-tags">
-          <span class="preset-tag">${s.variant}</span>
-          <span class="preset-tag">${s.style}</span>
-          <span class="preset-tag">${s.menuMode}</span>
-          <span class="preset-tag">${s.noButtonAccent ? "neutral" : s.buttonStyle}</span>
+          ${tags.map((tg) => `<span class="preset-tag">${tg}</span>`).join("")}
         </div>
       `;
       card.addEventListener("click", () => {
         selectedPresetId = p.id;
         Object.assign(settings, p.settings);
         syncFormFromSettings();
+        renderBadges();
         renderPresets();
         renderAccents();
         renderPreview();
         updateCliPreview();
       });
-      grid.appendChild(card);
+      (isVisual ? visGrid : wfGrid).appendChild(card);
     }
   }
 
@@ -200,6 +340,15 @@
     $("optCustomAccent").value = hex;
   }
 
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function renderStatus() {
     const st = appState.status || {};
     const rows = [
@@ -211,6 +360,7 @@
       [t("stTopMenu"), st.hasUnityGlobalMenu ? "Unity Global Menu" : (st.hasKdeAppmenu ? "KDE AppMenu" : "—"), st.hasUnityGlobalMenu || st.hasKdeAppmenu],
       [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
+      [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
       [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
     ];
     const grid = $("statusGrid");
@@ -218,8 +368,33 @@
     for (const [label, val, isOk] of rows) {
       const div = document.createElement("div");
       div.className = "status-item " + (isOk ? "ok" : "warn");
-      div.innerHTML = `<span>${label}</span><strong>${val}</strong>`;
+      const sp = document.createElement("span");
+      sp.textContent = String(label ?? "");
+      const stEl = document.createElement("strong");
+      stEl.textContent = String(val ?? "");
+      div.append(sp, stEl);
       grid.appendChild(div);
+    }
+    const setupGrid = $("setupComponentsGrid");
+    if (setupGrid) {
+      const coreRows = [
+        [t("installed"), appState.installed ? "OK" : t("notInstalled"), !!appState.installed],
+        [t("stLimPlugin"), st.limPluginInstalled ? "OK" : "—", !!st.limPluginInstalled],
+        [t("stGmPlugin"), st.globalMenuPluginInstalled ? "OK" : "—", !!st.globalMenuPluginInstalled],
+        [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, !!(st.gtk3Active && st.gtk4Active)],
+        [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", !!st.humanityInstalled],
+      ];
+      setupGrid.innerHTML = "";
+      for (const [label, val, isOk] of coreRows) {
+        const div = document.createElement("div");
+        div.className = "status-item " + (isOk ? "ok" : "warn");
+        const sp = document.createElement("span");
+        sp.textContent = String(label ?? "");
+        const stEl = document.createElement("strong");
+        stEl.textContent = String(val ?? "");
+        div.append(sp, stEl);
+        setupGrid.appendChild(div);
+      }
     }
   }
 
@@ -228,22 +403,36 @@
     list.innerHTML = "";
     const backups = appState.backups || [];
     if (!backups.length) {
-      list.innerHTML = `<p class="hint">${t("noBackups")}</p>`;
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = t("noBackups");
+      list.appendChild(p);
       return;
     }
     for (const b of backups) {
+      const fullPath = appState.backupRoot ? `${appState.backupRoot}/${b.name}` : b.name;
       const row = document.createElement("div");
       row.className = "backup-row";
       row.innerHTML = `
         <div class="backup-meta">
-          <strong>${b.name}</strong>
-          <span>${b.action} • ${b.entries} ${t("filesLabel")}</span>
+          <strong>${escapeHtml(b.name)}</strong>
+          <span>${escapeHtml(b.action)} • ${escapeHtml(b.entries)} ${escapeHtml(t("filesLabel"))}</span>
         </div>
         <div class="inline-actions">
-          <button class="btn btn-ghost btn-xs" data-act="dry">${t("previewRestore")}</button>
-          <button class="btn btn-secondary btn-xs" data-act="run">${t("restoreNow")}</button>
+          <button class="btn btn-ghost btn-xs" data-act="copy">${escapeHtml(t("copyPathShort"))}</button>
+          <button class="btn btn-ghost btn-xs" data-act="dry">${escapeHtml(t("previewRestore"))}</button>
+          <button class="btn btn-secondary btn-xs" data-act="run">${escapeHtml(t("restoreNow"))}</button>
         </div>
       `;
+      row.querySelector('[data-act="copy"]').addEventListener("click", async (ev) => {
+        try {
+          await navigator.clipboard.writeText(fullPath);
+          const btn = ev.currentTarget;
+          const old = btn.textContent;
+          btn.textContent = t("copied");
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        } catch (_) {}
+      });
       row.querySelector('[data-act="dry"]').addEventListener("click", () => {
         runAction("restore", { backupName: b.name, dryRun: true });
       });
@@ -271,15 +460,18 @@
     document.documentElement.style.setProperty("--accent", hex);
 
     const stage = $("desktopStage");
-    stage.classList.toggle("light-wall", settings.variant === "light");
+    stage.classList.toggle("light-wall", settings.variant === "light" || settings.variant === "light-classic" || settings.variant === "cream");
     stage.classList.toggle("bottom-layout", settings.layout === "ambiance-modern");
 
     const dock = $("pvDock");
     dock.classList.toggle("classic", settings.style === "classic");
+    const dockPx = Math.max(40, Math.min(64, Number(settings.dockSize) || 52));
+    stage.style.setProperty("--pv-dock-w", `${dockPx}px`);
     $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
 
     const win = $("pvWindow");
-    win.classList.toggle("light", settings.variant === "light");
+    win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic");
+    win.classList.toggle("cream", settings.variant === "cream");
     win.classList.toggle("maximized", previewMaximized);
 
     const isBottom = settings.layout === "ambiance-modern";
@@ -303,9 +495,17 @@
     const limHiddenNow = borderlessMax || (previewMaximized && settings.hideLimMaximized);
     const limHover = ["hover", "active-hover"].includes(settings.limVisibility);
     const pvLim = $("pvLimMenu");
+    if (settings.limHamburger) {
+      pvLim.innerHTML = "<span>☰</span>";
+    } else if (settings.limOverflowMode === "preserve-title") {
+      const ovGlyph = settings.limOverflowIcon === "hamburger" ? "☰" : "…";
+      pvLim.innerHTML = `<span>File</span><span>Edit</span><span>${ovGlyph}</span>`;
+    } else {
+      pvLim.innerHTML = "<span>File</span><span>Edit</span><span>View</span><span>Tools</span>";
+    }
     pvLim.classList.toggle("hidden", !(hasLim && !limHiddenNow));
     pvLim.classList.toggle("hover-faded", limHover);
-    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover);
+    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover && !settings.limHamburger && settings.limOverflowMode !== "preserve-title");
 
     $("pvInWindowMenu").classList.toggle("visible", settings.menuMode === "none");
 
@@ -327,33 +527,71 @@
     $("optGlobalMenuVis").value = settings.globalMenuVisibility;
     $("optLimVis").value = settings.limVisibility;
     $("optHideLimMax").checked = Boolean(settings.hideLimMaximized);
+    $("optLimHamburger").checked = Boolean(settings.limHamburger);
+    $("optLimOverflowMode").value = settings.limOverflowMode || "full";
+    $("optLimOverflowIcon").value = settings.limOverflowIcon || "ellipsis";
+    $("optLimOverflowHover").checked = settings.limOverflowHover !== false;
     $("optFullTopbarPreset").checked = Boolean(settings.fullTopbarPreset);
+    $("optDockSize").value = String(settings.dockSize || 52);
+    $("dockSizeVal").textContent = `${settings.dockSize || 52} px`;
     $("optUnityMaximized").checked = Boolean(settings.unityMaximized);
     $("optUnityWorkspaces").checked = Boolean(settings.unityWorkspaces);
     $("optLim").checked = Boolean(settings.lim);
     $("optRebuildDeco").checked = Boolean(settings.rebuildDecoration);
     $("optNoSystemLim").checked = Boolean(settings.noSystemLim);
     $("optHarmonizeGtk").checked = Boolean(settings.harmonizeGtk);
+    $("optMenuDensity").value = settings.menuDensity || "comfortable";
+    $("optFontMode").value = settings.fontMode || "ubuntu";
+    $("optFontSize").value = String(settings.fontSize || 10);
+    $("optFontWeight").value = settings.fontWeight || "regular";
+    $("optLaunchAnimation").value = settings.launchAnimation || "keep";
+    $("optFirefoxMode").value = settings.firefoxMode || "keep";
+    $("optChromiumMode").value = settings.chromiumMode || "keep";
     $("optInstallDeps").checked = Boolean(settings.installDeps);
     $("optBuildGtkAppmenu").checked = Boolean(settings.buildGtkAppmenu);
-    $("optInstallHumanity").checked = Boolean(settings.installHumanity);
 
     updateConditionalCards();
   }
 
   function updateConditionalCards() {
-    const hasGlobal = ["both", "unity-lim", "global"].includes(settings.menuMode);
+    const isBottom = settings.layout === "ambiance-modern";
+    const hasGlobal = !isBottom && ["both", "unity-lim", "global"].includes(settings.menuMode);
     const hasLim = ["both", "unity-lim", "lim"].includes(settings.menuMode);
     $("cardGlobalMenuVis").style.opacity = hasGlobal ? "1" : "0.45";
     $("optGlobalMenuVis").disabled = !hasGlobal;
+    $("optFullTopbarPreset").disabled = isBottom;
     $("cardLimVis").style.opacity = hasLim ? "1" : "0.45";
     $("optLimVis").disabled = !hasLim;
     $("optHideLimMax").disabled = !hasLim;
+    $("optLimHamburger").disabled = !hasLim;
+    const overflowOptsDisabled = !hasLim || Boolean(settings.limHamburger);
+    $("optLimOverflowMode").disabled = overflowOptsDisabled;
+    $("optLimOverflowIcon").disabled = overflowOptsDisabled;
+    $("rowLimOverflowOptions")?.classList.toggle("is-disabled", overflowOptsDisabled);
+    $("optLimOverflowHover").disabled = !hasLim;
+    $("rowLimOverflowHover")?.classList.toggle("is-disabled", !hasLim);
+
+    const keepFont = settings.fontMode === "keep";
+    $("optFontSize").disabled = keepFont;
+    $("optFontWeight").disabled = keepFont;
+    $("fontMetricsRow")?.classList.toggle("is-disabled", keepFont);
+
+    const noLimBuild = !settings.lim;
+    $("optRebuildDeco").disabled = noLimBuild;
+    $("optNoSystemLim").disabled = noLimBuild;
+    $("rowRebuildDeco")?.classList.toggle("is-disabled", noLimBuild);
+    $("rowNoSystemLim")?.classList.toggle("is-disabled", noLimBuild);
+
+    $("optDockSize").disabled = isBottom;
+    $("optUnityMaximized").disabled = isBottom;
+    $("rowDockSize")?.classList.toggle("is-disabled", isBottom);
+    $("rowUnityMaximized")?.classList.toggle("is-disabled", isBottom);
   }
 
   async function updateCliPreview() {
     try {
-      const data = await api("/api/preview-command", "POST", { action: "install", settings });
+      const mode = smartActionMode();
+      const data = await api("/api/preview-command", "POST", { action: mode, settings });
       $("cliPreview").textContent = data.command;
     } catch (err) {
       $("cliPreview").textContent = String(err.message || err);
@@ -362,15 +600,13 @@
 
   function setBusy(busy) {
     const ids = [
-      "btnInstallApply", "btnQuickApply", "btnRunDoctor", "btnUninstallDry",
-      "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff", "btnHumanityNow",
+      "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
+      "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
+      "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
       const el = $(id);
       if (el) el.disabled = busy;
-    }
-    if (!busy && appState) {
-      $("btnQuickApply").disabled = !appState.installed;
     }
     $("btnCancelJob").style.display = busy ? "inline-block" : "none";
   }
@@ -419,6 +655,9 @@
         if (data.exitCode === 0) {
           statusEl.textContent = t("doneOk");
           statusEl.className = "job-status ok";
+          if (data.restartRecommended) {
+            $("restartModal").classList.remove("hidden");
+          }
         } else {
           statusEl.textContent = `${t("doneErr")} ${data.exitCode}`;
           statusEl.className = "job-status err";
@@ -430,6 +669,7 @@
           renderBadges();
           renderStatus();
           renderBackups();
+          updateCliPreview();
         }
       }
     } catch (err) {
@@ -455,6 +695,7 @@
 
     const onChange = () => {
       selectedPresetId = "";
+      renderBadges();
       renderPresets();
       updateConditionalCards();
       renderPreview();
@@ -481,16 +722,31 @@
     $("optGlobalMenuVis").addEventListener("change", (e) => { settings.globalMenuVisibility = e.target.value; onChange(); });
     $("optLimVis").addEventListener("change", (e) => { settings.limVisibility = e.target.value; onChange(); });
     $("optHideLimMax").addEventListener("change", (e) => { settings.hideLimMaximized = e.target.checked; onChange(); });
+    $("optLimHamburger").addEventListener("change", (e) => { settings.limHamburger = e.target.checked; onChange(); });
+    $("optLimOverflowMode").addEventListener("change", (e) => { settings.limOverflowMode = e.target.value; onChange(); });
+    $("optLimOverflowIcon").addEventListener("change", (e) => { settings.limOverflowIcon = e.target.value; onChange(); });
+    $("optLimOverflowHover").addEventListener("change", (e) => { settings.limOverflowHover = e.target.checked; onChange(); });
     $("optFullTopbarPreset").addEventListener("change", (e) => { settings.fullTopbarPreset = e.target.checked; onChange(); });
+    $("optDockSize").addEventListener("input", (e) => {
+      settings.dockSize = Number(e.target.value);
+      $("dockSizeVal").textContent = `${settings.dockSize} px`;
+      onChange();
+    });
     $("optUnityMaximized").addEventListener("change", (e) => { settings.unityMaximized = e.target.checked; onChange(); });
     $("optUnityWorkspaces").addEventListener("change", (e) => { settings.unityWorkspaces = e.target.checked; onChange(); });
     $("optLim").addEventListener("change", (e) => { settings.lim = e.target.checked; onChange(); });
     $("optRebuildDeco").addEventListener("change", (e) => { settings.rebuildDecoration = e.target.checked; onChange(); });
     $("optNoSystemLim").addEventListener("change", (e) => { settings.noSystemLim = e.target.checked; onChange(); });
     $("optHarmonizeGtk").addEventListener("change", (e) => { settings.harmonizeGtk = e.target.checked; onChange(); });
+    $("optMenuDensity").addEventListener("change", (e) => { settings.menuDensity = e.target.value; onChange(); });
+    $("optFontMode").addEventListener("change", (e) => { settings.fontMode = e.target.value; onChange(); });
+    $("optFontSize").addEventListener("change", (e) => { settings.fontSize = Number(e.target.value); onChange(); });
+    $("optFontWeight").addEventListener("change", (e) => { settings.fontWeight = e.target.value; onChange(); });
+    $("optLaunchAnimation").addEventListener("change", (e) => { settings.launchAnimation = e.target.value; onChange(); });
+    $("optFirefoxMode").addEventListener("change", (e) => { settings.firefoxMode = e.target.value; onChange(); });
+    $("optChromiumMode").addEventListener("change", (e) => { settings.chromiumMode = e.target.value; onChange(); });
     $("optInstallDeps").addEventListener("change", (e) => { settings.installDeps = e.target.checked; onChange(); });
     $("optBuildGtkAppmenu").addEventListener("change", (e) => { settings.buildGtkAppmenu = e.target.checked; onChange(); });
-    $("optInstallHumanity").addEventListener("change", (e) => { settings.installHumanity = e.target.checked; onChange(); });
 
     $("optAccentPicker").addEventListener("input", (e) => {
       settings.accent = e.target.value.toLowerCase();
@@ -509,14 +765,68 @@
       }
     });
 
-    $("btnInstallApply").addEventListener("click", () => {
+    $("btnSmartApply").addEventListener("click", () => {
+      const mode = smartActionMode();
+      if (mode === "install" && settings.layout !== "keep" && !confirm(t("confirmLayout"))) return;
+      runAction(mode);
+    });
+    $("btnSetupInstallNow").addEventListener("click", () => {
       if (settings.layout !== "keep" && !confirm(t("confirmLayout"))) return;
       runAction("install");
     });
-    $("btnQuickApply").addEventListener("click", () => runAction("configure"));
+    $("btnModalRestartNow").addEventListener("click", () => {
+      $("restartModal").classList.add("hidden");
+      runAction("restart-plasma", {});
+    });
+    $("btnModalRestartLater").addEventListener("click", () => {
+      $("restartModal").classList.add("hidden");
+    });
+    $("btnCopyBackupRoot").addEventListener("click", async () => {
+      const fullPath = appState?.backupRoot || "kde-backups";
+      try {
+        await navigator.clipboard.writeText(fullPath);
+        const btn = $("btnCopyBackupRoot");
+        const old = btn.textContent;
+        btn.textContent = t("copied");
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      } catch (_) {}
+    });
     $("btnRunDoctor").addEventListener("click", () => runAction("doctor", {}));
+    $("btnCheckUpdates")?.addEventListener("click", async () => {
+      const btn = $("btnCheckUpdates");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t("checkingUpdates");
+      }
+      try {
+        const res = await api("/api/check-update", "POST", { force: true });
+        if (res && res.versionInfo && appState) {
+          appState.versionInfo = res.versionInfo;
+          renderVersionInfo();
+        }
+      } catch (err) {
+        openConsole();
+        $("consoleOutput").textContent += `Update check failed: ${err.message}\n`;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t("checkUpdatesBtn");
+        }
+      }
+    });
+    $("btnSmartUpgrade")?.addEventListener("click", () => {
+      runAction("upgrade", {
+        rebuildDecoration: Boolean(appState?.versionInfo?.needsDecorationRebuild),
+        noSystemLim: Boolean(settings.noSystemLim),
+      });
+    });
+    $("updateBadge")?.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "maintenance"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-maintenance"));
+    });
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
+    $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
     $("btnRestartPlasma").addEventListener("click", () => runAction("restart-plasma", {}));
@@ -556,6 +866,10 @@
       lang = (saved && UI_STRINGS[saved]) ? saved : (appState.defaultLang || "en");
       Object.assign(settings, appState.currentSettings || {});
       syncFormFromSettings();
+      if (appState.setupHealth !== "ready") {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "setup"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-setup"));
+      }
     }
     applyTranslations();
     updateCliPreview();

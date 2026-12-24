@@ -95,7 +95,6 @@ def wrap_colorscheme_svg(
       .ColorScheme-PositiveText {{ color:{pos}; }}
     </style>
   </defs>
-  <rect x="0" y="0" width="{viewbox}" height="{viewbox}" fill="none"/>
   {body}
 </svg>
 """
@@ -159,22 +158,30 @@ def open_menu_symbolic_svg(size: int, default_fg: str) -> str:
 
 
 def chevron_arrow_svg(size: int, direction: str, default_fg: str) -> str:
-    """Proportional 90-degree navigation chevron (replaces stretched 5x16 Yaru arrow)."""
-    c = size / 2.0
-    span = round(size * 0.215, 2)
-    sw = 1.5 if size <= 16 else (1.65 if size <= 22 else 1.75)
-    if direction == "left":
-        x0, x1 = round(c + span * 0.52, 2), round(c - span * 0.52, 2)
-        d = f"M {x0} {round(c - span, 2)} L {x1} {c} L {x0} {round(c + span, 2)}"
-    elif direction == "right":
-        x0, x1 = round(c - span * 0.52, 2), round(c + span * 0.52, 2)
-        d = f"M {x0} {round(c - span, 2)} L {x1} {c} L {x0} {round(c + span, 2)}"
-    elif direction == "up":
-        y0, y1 = round(c + span * 0.52, 2), round(c - span * 0.52, 2)
-        d = f"M {round(c - span, 2)} {y0} L {c} {y1} L {round(c + span, 2)} {y0}"
-    else:
-        y0, y1 = round(c - span * 0.52, 2), round(c + span * 0.52, 2)
-        d = f"M {round(c - span, 2)} {y0} L {c} {y1} L {round(c + span, 2)} {y0}"
+    """Pure filled 90-degree navigation chevron (zero strokes, no fill="none" bounding rect).
+
+    GTK4 symbolic icon recoloring forces ``fill: <fg> !important`` onto every shape;
+    pure filled geometry stays razor-sharp in GTK3, GTK4/libadwaita, and KDE Plasma 6.
+    """
+    s = size / 16.0
+    # Canonical 16x16 right-pointing filled chevron (arm thickness ~1.48 px, height 7.2 px).
+    right_pts = [
+        (6.8,  4.4),
+        (10.4, 8.0),
+        (6.8,  11.6),
+        (5.75, 10.55),
+        (8.3,  8.0),
+        (5.75, 5.45),
+    ]
+    if direction == "right":
+        pts = right_pts
+    elif direction == "left":
+        pts = [(16.0 - x, y) for x, y in right_pts]
+    elif direction == "down":
+        pts = [(y, x) for x, y in right_pts]
+    else:  # up
+        pts = [(y, 16.0 - x) for x, y in right_pts]
+    d = "M " + " L ".join(f"{round(x * s, 2):g} {round(y * s, 2):g}" for x, y in pts) + " Z"
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
   <defs>
@@ -182,8 +189,82 @@ def chevron_arrow_svg(size: int, direction: str, default_fg: str) -> str:
       .ColorScheme-Text {{ color:{default_fg}; }}
     </style>
   </defs>
-  <rect x="0" y="0" width="{size}" height="{size}" fill="none"/>
-  <path d="{d}" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="{d}" class="ColorScheme-Text" fill="currentColor"/>
+</svg>
+"""
+
+
+def window_control_symbolic_svg(size: int, kind: str, default_fg: str) -> str:
+    """Pure filled monochrome glyph (zero strokes, no background circle) for GTK3/GTK4/Firefox CSD.
+
+    GTK's symbolic icon loader injects ``fill: <fg> !important`` onto every path/rect in
+    ``*-symbolic.svg``. Stroked ``fill="none"`` paths vanish (close X) or turn into solid
+    blocks (maximize square), so every glyph here uses pure filled outline geometry.
+    """
+    s = size / 16.0
+    c = size / 2.0
+
+    def pt(x: float, y: float) -> str:
+        return f"{round(x * s, 2):g} {round(y * s, 2):g}"
+
+    if kind == "close":
+        # 12-vertex filled X polygon (arm length 8.2, arm thickness 1.44 on 16x16 grid).
+        u, v, w = 2.39, 3.41, 1.02
+        pts = [
+            (8.0 - u, 8.0 - v),
+            (8.0,     8.0 - w),
+            (8.0 + u, 8.0 - v),
+            (8.0 + v, 8.0 - u),
+            (8.0 + w, 8.0),
+            (8.0 + v, 8.0 + u),
+            (8.0 + u, 8.0 + v),
+            (8.0,     8.0 + w),
+            (8.0 - u, 8.0 + v),
+            (8.0 - v, 8.0 + u),
+            (8.0 - w, 8.0),
+            (8.0 - v, 8.0 - u),
+        ]
+        d = "M " + " L ".join(pt(x, y) for x, y in pts) + " Z"
+        body = f'<path d="{d}" class="ColorScheme-Text" fill="currentColor"/>'
+    elif kind == "minimize":
+        hw = round(3.4 * s, 2)
+        bh = round(1.4 * s, 2)
+        rx = round(0.35 * s, 2)
+        body = (
+            f'<rect x="{round(c - hw, 2)}" y="{round(c - bh / 2.0, 2)}" '
+            f'width="{round(hw * 2.0, 2)}" height="{bh}" rx="{rx}" '
+            f'class="ColorScheme-Text" fill="currentColor"/>'
+        )
+    elif kind == "maximize":
+        # Hollow square compound path (outer CW, inner CCW + evenodd) so GTK's
+        # symbolic ``fill: !important`` keeps the interior 100% hollow.
+        o0, o1 = round(4.6 * s, 2), round(11.4 * s, 2)
+        i0, i1 = round(5.95 * s, 2), round(10.05 * s, 2)
+        d = (
+            f"M {o0:g} {o0:g} H {o1:g} V {o1:g} H {o0:g} Z "
+            f"M {i0:g} {i0:g} V {i1:g} H {i1:g} V {i0:g} Z"
+        )
+        body = f'<path d="{d}" fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
+    else:  # restore
+        # Overlapping hollow front square + back L-frame, pure filled compound path.
+        f0, f1, fy0, fy1 = round(4.3 * s, 2), round(9.9 * s, 2), round(6.1 * s, 2), round(11.7 * s, 2)
+        fi0, fi1, fiy0, fiy1 = round(5.55 * s, 2), round(8.65 * s, 2), round(7.35 * s, 2), round(10.45 * s, 2)
+        b0, b1, bi0, bi1 = round(6.1 * s, 2), round(11.7 * s, 2), round(7.35 * s, 2), round(10.45 * s, 2)
+        by0, by1, byi0, byi1 = round(4.3 * s, 2), round(9.9 * s, 2), round(5.55 * s, 2), round(8.65 * s, 2)
+        d = (
+            f"M {f0:g} {fy0:g} H {f1:g} V {fy1:g} H {f0:g} Z "
+            f"M {fi0:g} {fiy0:g} V {fiy1:g} H {fi1:g} V {fiy0:g} Z "
+            f"M {b0:g} {by0:g} H {b1:g} V {by1:g} H {f1:g} V {byi1:g} H {bi1:g} V {byi0:g} H {bi0:g} V {fy0:g} H {b0:g} Z"
+        )
+        body = f'<path d="{d}" fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text {{ color:{default_fg}; }}
+    </style>
+  </defs>
+  {body}
 </svg>
 """
 
@@ -536,9 +617,15 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             '<path d="M 8.0 9.6 H 14.0 M 8.0 12.6 H 14.0 M 8.0 15.4 H 11.8" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
         )
     elif kind == "search":
+        # Full-bleed pure filled magnifying glass (~87% of 22x22 canvas) with zero
+        # strokes so it looks proportional in Plasma SearchField (16px slot) and
+        # renders cleanly under GTK4 symbolic fill recoloring.
         body = (
-            '<circle cx="9.8" cy="9.8" r="5.2" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65"/>'
-            '<path d="M 13.7 13.7 L 17.8 17.8" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
+            '<path d="M 9.2 1.5 A 7.7 7.7 0 1 1 9.2 16.9 A 7.7 7.7 0 1 1 9.2 1.5 Z '
+            'M 9.2 3.9 A 5.3 5.3 0 1 0 9.2 14.5 A 5.3 5.3 0 1 0 9.2 3.9 Z" '
+            'fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
+            '<path d="M 15.0 13.3 L 20.25 18.55 A 1.2 1.2 0 0 1 18.55 20.25 L 13.3 15.0 Z" '
+            'class="ColorScheme-Text" fill="currentColor"/>'
         )
     elif kind == "refresh":
         body = (
@@ -546,13 +633,19 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             'class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>'
         )
     elif kind == "add":
-        body = '<path d="M 11.0 5.0 V 17.0 M 5.0 11.0 H 17.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
-    elif kind == "remove":
-        body = '<path d="M 5.0 11.0 H 17.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
-    elif kind == "clear":
         body = (
-            '<circle cx="11.0" cy="11.0" r="7.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55"/>'
-            '<path d="M 8.5 8.5 L 13.5 13.5 M 13.5 8.5 L 8.5 13.5" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>'
+            '<path d="M 10.0 4.0 H 12.0 V 10.0 H 18.0 V 12.0 H 12.0 V 18.0 H 10.0 V 12.0 H 4.0 V 10.0 H 10.0 Z" '
+            'class="ColorScheme-Text" fill="currentColor"/>'
+        )
+    elif kind == "remove":
+        body = '<rect x="4.0" y="10.0" width="14.0" height="2.0" rx="0.9" class="ColorScheme-Text" fill="currentColor"/>'
+    elif kind == "clear":
+        # Full-bleed circular badge with hollow X cutout (pure filled evenodd path).
+        body = (
+            '<path d="M 11.0 2.0 A 9.0 9.0 0 1 1 11.0 20.0 A 9.0 9.0 0 1 1 11.0 2.0 Z '
+            'M 8.15 6.75 L 6.75 8.15 L 9.6 11.0 L 6.75 13.85 L 8.15 15.25 L 11.0 12.4 '
+            'L 13.85 15.25 L 15.25 13.85 L 12.4 11.0 L 15.25 8.15 L 13.85 6.75 L 11.0 9.6 Z" '
+            'fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
         )
     elif kind == "ac-adapter":
         body = (
@@ -740,7 +833,7 @@ def generate_aurorae_themes(accent: str) -> None:
                         "Name": title,
                         "Description": f"{title} circular window control buttons for top-panel applets and Aurorae",
                         "License": "MIT",
-                        "Version": "1.0.0",
+                        "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.3.0",
                     }
                 },
                 indent=2,
@@ -1328,7 +1421,9 @@ def main() -> None:
 
             for wkind in ("close", "minimize", "maximize", "restore"):
                 wsvg = window_control_icon_svg(sz, wkind, accent)
-                write_many(out, sub_dir, wsvg, (f"window-{wkind}", f"window-{wkind}-symbolic"))
+                write_many(out, sub_dir, wsvg, (f"window-{wkind}",))
+                wsym = window_control_symbolic_svg(sz, wkind, default_fg)
+                write_many(out, sub_dir, wsym, (f"window-{wkind}-symbolic",))
 
             # Popup header gear, pin, brightness, notifications, power profiles & toolbar actions
             write_many(

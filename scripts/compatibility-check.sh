@@ -89,16 +89,26 @@ if command -v kpackagetool6 >/dev/null 2>&1; then
   done
 fi
 
+_find_lib() {
+  local dirs=() d found=""
+  for d in /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64; do
+    [[ -d "$d" ]] && dirs+=("$d")
+  done
+  [[ ${#dirs[@]} -gt 0 ]] || return 1
+  found="$(find "${dirs[@]}" "$@" -print -quit 2>/dev/null || true)"
+  [[ -n "$found" ]]
+}
+
 say "Optional components (recommended)"
 if command -v kvantummanager >/dev/null 2>&1; then ok "kvantummanager"; else missing "Kvantum not installed (Kvantum themes can still be installed, but Qt apps will not use them)"; fi
-if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -path '*qt6*styles/libkvantum.so' -print -quit 2>/dev/null | grep -q .; then
+if _find_lib -path '*qt6*styles/libkvantum.so'; then
   ok "Qt6 Kvantum style plugin"
 else
   missing "Qt6 Kvantum style plugin (libkvantum.so) not found"
 fi
 if [[ -d /usr/share/icons/Yaru ]]; then ok "Yaru icon/cursor theme available"; else missing "Yaru icon/cursor theme not found (installer keeps current theme)"; fi
 if [[ -d /usr/share/icons/Yaru-dark ]]; then ok "Yaru-dark icon theme available"; else missing "Yaru-dark icon theme not found (dark variant keeps current icon theme)"; fi
-if [[ -d /usr/share/icons/Humanity ]]; then ok "Humanity fallback icon theme available"; else say "  [info] Optional humanity-icon-theme not installed (install via ./setup.sh --install-humanity-icons to silence Yaru fallback logs)"; fi
+if [[ -d /usr/share/icons/Humanity || -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity/index.theme" ]]; then ok "Humanity fallback icon theme available"; else say "  [info] Optional humanity-icon-theme not installed (install via ./setup.sh --install-humanity-icons to silence Yaru fallback logs)"; fi
 if command -v fc-match >/dev/null 2>&1 && fc-match -f '%{family}' Ubuntu 2>/dev/null | grep -q 'Ubuntu'; then
   ok "Ubuntu font available"
 else
@@ -111,12 +121,12 @@ if command -v cmake >/dev/null 2>&1 && command -v g++ >/dev/null 2>&1; then
 else
   missing "cmake/g++ not found (needed only for --lim decoration build)"
 fi
-if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -path '*cmake/KDecoration3/KDecoration3Config.cmake' -print -quit 2>/dev/null | grep -q .; then
+if _find_lib -path '*cmake/KDecoration3/KDecoration3Config.cmake'; then
   ok "KDecoration3 development CMake package available"
 else
   missing "KDecoration3 dev package not found (needed only for --lim decoration build)"
 fi
-if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null | grep -q .; then
+if _find_lib -name 'libappmenu-gtk-module-wayland.so'; then
   ok "GTK3 Wayland AppMenu module (libappmenu-gtk-module-wayland.so) available"
 else
   say "  [info] libappmenu-gtk-module-wayland.so not found (Qt/KDE LIM works; GTK3 Wayland LIM optional)"

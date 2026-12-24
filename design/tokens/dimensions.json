@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "description": "Shared geometry tokens in logical pixels at 100% scale. Unity Ambiance Dark parity targets: 24 px top panel, 64 px left dock, 48 px dock icons and a 30 px Ambiance titlebar.",
+  "description": "Shared geometry tokens in logical pixels at 100% scale. Unity Ambiance Dark parity targets: 24 px top panel, 52 px left dock (configurable 40-64 px), 40 px dock icons and a 30 px Ambiance titlebar.",
   "unit": "px",
   "spacing": {
     "xxs": 2,
@@ -66,7 +66,7 @@
   "panel": {
     "topHeight": 24,
     "bottomHeight": 40,
-    "dockWidth": 64,
+    "dockWidth": 52,
     "minThickness": 24,
     "maxThickness": 64,
     "panelPadding": 2,

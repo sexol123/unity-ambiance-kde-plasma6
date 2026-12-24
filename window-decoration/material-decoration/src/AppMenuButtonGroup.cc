@@ -114,6 +114,22 @@ AppMenuButtonGroup::AppMenuButtonGroup(Decoration *decoration)
         }
     });
 
+    m_overflowHoverTimer = new QTimer(this);
+    m_overflowHoverTimer->setInterval(120);
+    m_overflowHoverTimer->setSingleShot(true);
+    connect(m_overflowHoverTimer, &QTimer::timeout, this, [this]() {
+        const auto *deco = qobject_cast<Decoration *>(this->decoration());
+        if (!deco || deco->shouldSuppressAppMenu() || !deco->overflowHoverEnabled()) {
+            return;
+        }
+        if (m_overflowing && !isMenuOpen()
+            && m_overflowButton && m_overflowButton->isVisible()
+            && m_hoveredButton == m_overflowButton
+            && deco->window() && deco->window()->isActive()) {
+            trigger(m_overflowIndex);
+        }
+    });
+
     // Assign showing and opacity before we bind the onShowingChanged animation
     // so that new windows do not animate.
     setAlwaysShow(decoration->menuAlwaysShow());
@@ -276,6 +292,12 @@ bool AppMenuButtonGroup::hovered() const
 
 void AppMenuButtonGroup::setHovered(bool value)
 {
+    if (!value && m_overflowHoverTimer) {
+        m_overflowHoverTimer->stop();
+        if (!isMenuOpen()) {
+            m_hoveredButton = nullptr;
+        }
+    }
     if (m_hovered != value) {
         m_hovered = value;
         Q_EMIT hoveredChanged(value);
@@ -730,6 +752,31 @@ void AppMenuButtonGroup::updateOverflow(QRectF availableRect)
     // menuUpdated can synchronously trigger another geometry update.
     const QScopedValueRollback<bool> guard(m_inUpdateOverflow, true);
 
+    const auto *deco = qobject_cast<Decoration *>(decoration());
+    if (deco && deco->shouldSuppressAppMenu()) {
+        for (auto &tb : m_textButtons) {
+            if (tb && tb->isVisible()) {
+                tb->setVisible(false);
+            }
+        }
+        if (m_overflowButton && m_overflowButton->isVisible()) {
+            m_overflowButton->setVisible(false);
+        }
+        if (m_searchButton && m_searchButton->isVisible()) {
+            m_searchButton->setVisible(false);
+        }
+        setOverflowing(false);
+        if (m_visibleWidth != 0) {
+            m_visibleWidth = 0;
+            Q_EMIT menuUpdated();
+        }
+        return;
+    }
+
+    if (m_searchButton && deco && deco->searchEnabled() && !m_searchButton->isVisible()) {
+        m_searchButton->setVisible(true);
+    }
+
     const qreal availableWidth = availableRect.width();
 
     qreal fixedWidth = 0;
@@ -942,6 +989,11 @@ void AppMenuButtonGroup::handleSearchTrigger()
 
 void AppMenuButtonGroup::handleOverflowTrigger()
 {
+    if (m_currentIndex == m_overflowIndex && m_overflowMenu && m_overflowMenu->isVisible()) {
+        closeOverflowMenu();
+        return;
+    }
+
     // A latent bug would cause this to show a menu with all items if triggered
     // while the overflow button is invisible. This guard prevents that.
     if (!overflowing()) {
@@ -1081,6 +1133,12 @@ void AppMenuButtonGroup::updateShowing()
 {
     auto *deco = qobject_cast<Decoration *>(decoration());
     if (deco && deco->shouldSuppressAppMenu()) {
+        if (m_overflowHoverTimer) {
+            m_overflowHoverTimer->stop();
+        }
+        if (m_currentMenu && m_currentMenu->isVisible()) {
+            m_currentMenu->hide();
+        }
         setShowing(false);
         return;
     }
@@ -1120,6 +1178,9 @@ void AppMenuButtonGroup::onMenuAboutToHide()
 
     if (AppMenuButton *currentButton = getAppMenuButton(m_currentIndex)) {
         currentButton->setChecked(false);
+    }
+    if (menu == m_overflowMenu) {
+        m_suppressOverflowHoverUntilLeave = true;
     }
     setCurrentIndex(-1);
     m_currentMenu = nullptr;
@@ -1368,11 +1429,35 @@ int AppMenuButtonGroup::findNextVisibleButtonIndex(int currentIndex, bool forwar
 
 void AppMenuButtonGroup::handleHoverMove(const QPointF &pos)
 {
+    KDecoration3::DecorationButton *newHoveredButton = buttonAt(pos.toPoint());
+
     if (!isMenuOpen()) {
+        if (newHoveredButton != m_overflowButton) {
+            m_suppressOverflowHoverUntilLeave = false;
+        }
+        const auto *deco = qobject_cast<Decoration *>(decoration());
+        if (deco && deco->overflowHoverEnabled() && m_overflowing
+            && !m_suppressOverflowHoverUntilLeave
+            && m_overflowButton && m_overflowButton->isVisible()
+            && newHoveredButton == m_overflowButton) {
+            if (m_hoveredButton != m_overflowButton) {
+                m_hoveredButton = m_overflowButton;
+                if (m_overflowHoverTimer) {
+                    m_overflowHoverTimer->start();
+                }
+            }
+        } else {
+            if (m_overflowHoverTimer) {
+                m_overflowHoverTimer->stop();
+            }
+            m_hoveredButton = newHoveredButton;
+        }
         return;
     }
 
-    KDecoration3::DecorationButton *newHoveredButton = buttonAt(pos.toPoint());
+    if (m_overflowHoverTimer) {
+        m_overflowHoverTimer->stop();
+    }
 
     if (m_hoveredButton != newHoveredButton) {
         m_buttonIndexWaitingForPopup = -1;

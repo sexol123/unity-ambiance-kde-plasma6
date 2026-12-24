@@ -144,6 +144,7 @@ PY
   b_ksplash="$(cfg_backup_for "$XDG_CONFIG_HOME/ksplashrc")"
   b_kcminput="$(cfg_backup_for "$XDG_CONFIG_HOME/kcminputrc")"
   b_kwinrc="$(cfg_backup_for "$XDG_CONFIG_HOME/kwinrc")"
+  b_klaunch="$(cfg_backup_for "$XDG_CONFIG_HOME/klaunchrc")"
   b_gtk3="$(cfg_backup_for "$XDG_CONFIG_HOME/gtk-3.0/settings.ini")"
   b_gtk4="$(cfg_backup_for "$XDG_CONFIG_HOME/gtk-4.0/settings.ini")"
   b_def_kde="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kdeglobals")"
@@ -153,14 +154,14 @@ PY
   b_def_kwin="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kwinrc")"
   b_def_pkg="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/package")"
 
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
   restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
   restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Wallpaper Image UnityAmbiance UnityAmbiance-Dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru
-  restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-ClassicLight UnityAmbiance-Cream
   restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
 
   # Restore AccentColor and Ubuntu/Noto font keys if modified during apply.
@@ -170,6 +171,15 @@ PY
     restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General "$_fkey"
     restore_key_if_changed "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General "$_fkey"
   done
+  restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" WM activeFont
+  restore_key_if_changed "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" WM activeFont
+
+  # Restore optional launch/window animation overrides.
+  restore_key_if_changed "$XDG_CONFIG_HOME/klaunchrc" "$b_klaunch" FeedbackStyle BusyCursor
+  restore_key_if_changed "$XDG_CONFIG_HOME/klaunchrc" "$b_klaunch" BusyCursorSettings Bouncing
+  restore_key_if_changed "$XDG_CONFIG_HOME/klaunchrc" "$b_klaunch" BusyCursorSettings Blinking
+  restore_key_if_changed "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Plugins scaleEnabled
+  restore_key_if_changed "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Plugins glideEnabled
 
   # Phase 3 LIM keys (only restored when they still point at our plugin).
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration org.ambiance.unity.neutral.decoration org.ambiance.unity.flat.decoration
@@ -179,7 +189,7 @@ PY
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows BorderlessMaximizedWindows true
 
   # Sync kdedefaults rollback so System Settings Global Theme stays clean after uninstall.
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark
+  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
@@ -206,9 +216,23 @@ PY
   else
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" unconfigure \
       --config-dir "$XDG_CONFIG_HOME" \
+      --state-dir "$STATE_DIR" \
       --backup-gtk3 "$b_gtk3" --backup-gtk4 "$b_gtk4" || warn "GTK cleanup reported an error"
   fi
 fi
+
+for _hum_theme in Humanity Humanity-Dark; do
+  _hum_dir="$XDG_DATA_HOME/icons/$_hum_theme"
+  if [[ -f "$_hum_dir/.unity-ambiance-managed" ]] \
+     || { [[ -f "$_hum_dir/index.theme" ]] && grep -qF "Unity Ambiance user-local fallback shim" "$_hum_dir/index.theme" 2>/dev/null; }; then
+    if [[ "$dry_run" -eq 1 ]]; then
+      info "[dry-run] would remove user-local managed icon theme: $_hum_dir"
+    else
+      rm -rf -- "$_hum_dir"
+      info "Removed user-local managed icon theme: $_hum_dir"
+    fi
+  fi
+done
 
 if [[ -f "$STATE_DIR/topbar-prev.json" ]]; then
   if [[ "$dry_run" -eq 1 ]]; then
@@ -228,7 +252,19 @@ if [[ -f "$STATE_DIR/workspaces-prev.json" ]]; then
   fi
 fi
 
+if [[ -f "$STATE_DIR/browser-state.json" ]]; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would restore browser titlebar overrides from $STATE_DIR/browser-state.json"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-browsers.py" --restore-all || warn "Browser rollback reported an error"
+  fi
+fi
+
 if [[ "$dry_run" -eq 0 ]]; then
+  if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
+    rm -f -- "$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
+    info "Removed decoration config: $XDG_CONFIG_HOME/kdecoration_unityambiancerc"
+  fi
   if [[ -d "$STATE_DIR" ]]; then
     rm -rf -- "$STATE_DIR"
     info "Removed project state directory: $STATE_DIR"

@@ -9,6 +9,5 @@
       .ColorScheme-PositiveText { color:#3eb34f; }
     </style>
   </defs>
-  <rect x="0" y="0" width="22" height="22" fill="none"/>
   <path d="M 16.8 11.0 A 5.8 5.8 0 1 1 15.2 6.9 M 16.8 4.4 V 7.6 H 13.6" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

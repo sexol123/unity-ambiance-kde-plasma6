@@ -68,6 +68,9 @@ for expected in \
   "usr/share/aurorae/themes/UnityAmbiance-Modern-Neutral/close.svg" \
   "usr/share/unity-ambiance/gtk/UnityAmbiance/gtk-3.0.css" \
   "usr/share/unity-ambiance/gtk/UnityAmbiance-Dark/gtk-4.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityAmbiance-Cream/gtk-3.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityAmbiance-Cream/gtk-4.0.css" \
+  "usr/share/doc/unity-ambiance-plasma6/THIRD_PARTY.md" \
   "usr/share/doc/unity-ambiance-plasma6/application-title-bar.cfg" \
   "usr/share/plasma/look-and-feel/org.ambiance.unitydark.desktop/contents/colors" \
   "usr/share/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \

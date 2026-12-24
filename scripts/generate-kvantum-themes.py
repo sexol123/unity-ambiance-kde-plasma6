@@ -5,6 +5,12 @@ Upstream KvAmbiance (Kvantum themes package) is GPL-3.0+:
 Copyright 2014-2026 Pedram Pourang (Tsu Jan) <tsujan2000@gmail.com>.
 The generated files remain GPL-3.0+ and carry attribution. System files are
 only read, never modified.
+
+Theme matrix emitted:
+  - UnityAmbiance              : Light windows (#F2F1F0), light menus (#F7F6F4) + paired UnityAmbianceDark
+  - UnityAmbiance-Dark         : Dark graphite windows (#41403B), dark menus (#383733)
+  - UnityAmbiance-ClassicLight : Light windows (#F2F1F0), classic Ubuntu 16.04 dark menus (#3C3B37)
+  - UnityAmbiance-Cream        : Pure warm cream windows (#F7F4EE), light cream menus (#FAF8F4)
 """
 from __future__ import annotations
 
@@ -41,6 +47,24 @@ CFG_LIGHT = {
     "#000000be": "#000000be",
     "#fffffff0": "#fffffff0",
 }
+
+CFG_CREAM = dict(CFG_LIGHT)
+CFG_CREAM.update({
+    "#f2f1f0": "#f7f4ee",
+    "#f8f8f8": "#faf8f4",
+    "#f4f4f4": "#faf8f4",
+    "#f0f0f0": "#efece4",
+    "#e9e9e9": "#f2efe8",
+    "#ECECEC": "#f5f2eb",
+    "#BEBEBE": "#d5cfc3",
+    "#D9D9D9": "#dfdad0",
+    "#dcdbd9": "#dfdad0",
+    "#4C4C4C": "#2f2d2a",
+    "#4C4C4CD7": "#6a655dd7",
+    "#141414": "#2f2d2a",
+    "#787878": "#8a847a",
+    "#232323": "#2f2d2a",
+})
 
 CFG_DARK = {
     "#f2f1f0": "#41403b",
@@ -89,8 +113,20 @@ SVG_LIGHT = {
     "#ef703d": "#dd4814", "#bc4d20": "#c23c0e", "#d07e5c": "#d68b69",
     "#d9967b": "#dfa186", "#dc3434": "#b42318", "#3daee9": "#a5320b",
     "#b74aff": "#6b3fa0", "#973209": "#a5320b", "#d5d2cf": "#d6d2c9",
-    "#eeedea": "#f2f1f0", "#ececec": "#f0eeeb", "#e0e0e0": "#e2dfda",
+    "#eeedea": "#f2f1f0", "#ececec": "#f0eeeb",
 }
+
+SVG_CREAM = dict(SVG_LIGHT)
+SVG_CREAM.update({
+    "#f2f1f0": "#f7f4ee", "#f8f8f8": "#faf8f4", "#f4f4f4": "#faf8f4",
+    "#e8e8e8": "#efece4", "#efefef": "#f5f2eb", "#fafafa": "#fffefc",
+    "#f0f0f0": "#efece4", "#dadada": "#dfd9cd", "#dcdcdc": "#dfd9cd",
+    "#d2d2d2": "#d5cfc3", "#e0e0e0": "#e8e3d9", "#e9e9e9": "#f2efe8",
+    "#b0afae": "#cec7ba", "#b4b4b4": "#cec7ba", "#c8c8c8": "#d5cfc3",
+    "#cdcdcd": "#dad4c8", "#d0d0d0": "#d5cfc3", "#eeedea": "#f7f4ee",
+    "#ececec": "#f2efe8",
+})
+
 SVG_DARK = dict(SVG_LIGHT)
 SVG_DARK.update({
     "#f2f1f0": "#41403b", "#f8f8f8": "#3b3a36", "#f4f4f4": "#484742",
@@ -109,9 +145,52 @@ SVG_DARK.update({
     "#d07e5c": "#9c4829", "#ca613f": "#b4532b",
 })
 
-# Kvantum's generated config classes sometimes retain a light surface even in
-# dark mode; these explicit section-key overrides keep the dark palette coherent.
-DARK_CFG_KEY_OVERRIDES = {
+# Proportional context & dropdown menu geometry shared across ALL variants:
+# - Balanced 4 px top/bottom outer menu margin + crisp 1 px border (5 px total edge)
+# - Compact 4 px left / 10 px right horizontal item margin, 14 px check indicator,
+#   and 5 px icon spacing so menus with checkable items + icons avoid a huge empty
+#   left gutter while shortcuts and submenu arrows keep breathing room on the right.
+COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
+    ("[%General]", "merge_menubar_with_toolbar"): "false",
+    ("[%General]", "check_size"): "14",
+    ("[Menu]", "frame.top"): "1",
+    ("[Menu]", "frame.bottom"): "1",
+    ("[Menu]", "frame.left"): "1",
+    ("[Menu]", "frame.right"): "1",
+    ("[Menu]", "text.margin"): "1",
+    ("[Menu]", "text.margin.top"): "4",
+    ("[Menu]", "text.margin.bottom"): "4",
+    ("[Menu]", "text.margin.left"): "0",
+    ("[Menu]", "text.margin.right"): "0",
+    ("[Menu]", "text.shadow"): "false",
+    ("[MenuItem]", "frame.top"): "1",
+    ("[MenuItem]", "frame.bottom"): "1",
+    ("[MenuItem]", "frame.left"): "0",
+    ("[MenuItem]", "frame.right"): "0",
+    ("[MenuItem]", "text.margin.top"): "4",
+    ("[MenuItem]", "text.margin.bottom"): "4",
+    ("[MenuItem]", "text.margin.left"): "4",
+    ("[MenuItem]", "text.margin.right"): "10",
+    ("[MenuItem]", "text.iconspacing"): "5",
+    ("[Toolbar]", "interior"): "false",
+    ("[Toolbar]", "frame"): "false",
+    ("[ToolbarButton]", "frame.element"): "button",
+    ("[ToolbarButton]", "interior.element"): "button",
+    ("[ToolbarButton]", "indicator.element"): "arrow",
+}
+
+LIGHT_TOOLBAR_OVERRIDES: dict[tuple[str, str], str] = {
+    ("[Toolbar]", "text.normal.color"): "#333333",
+    ("[Toolbar]", "text.normal.inactive.color"): "#67635ed7",
+    ("[ToolbarButton]", "text.normal.color"): "#333333",
+    ("[ToolbarButton]", "text.normal.inactive.color"): "#67635ed7",
+    ("[ToolbarButton]", "text.focus.color"): "#333333",
+    ("[ToolbarButton]", "text.press.color"): "#333333",
+    ("[ToolbarButton]", "text.toggle.color"): "#333333",
+}
+
+DARK_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
+    **COMMON_MENU_OVERRIDES,
     ("[GeneralColors]", "button.color"): "#353430",
     ("[GeneralColors]", "highlight.color"): "#dd4814",
     ("[GeneralColors]", "inactive.highlight.color"): "#5a5852",
@@ -126,38 +205,143 @@ DARK_CFG_KEY_OVERRIDES = {
     ("[GeneralColors]", "progress.indicator.text.color"): "#ffffff",
     ("[GeneralColors]", "disabled.text.color"): "#8d8a84",
     ("[ToolTip]", "text.color"): "#ebebeb",
-    ("[%General]", "merge_menubar_with_toolbar"): "false",
     ("[Menu]", "text.normal.color"): "#ebebeb",
-    ("[Toolbar]", "interior"): "false",
-    ("[Toolbar]", "frame"): "false",
-    ("[ToolbarButton]", "frame.element"): "button",
-    ("[ToolbarButton]", "interior.element"): "button",
-    ("[ToolbarButton]", "indicator.element"): "arrow",
+    ("[MenuItem]", "text.normal.color"): "#ebebeb",
+    ("[MenuItem]", "text.normal.inactive.color"): "#c9c5bcd2",
+    ("[MenuItem]", "text.focus.color"): "#ffffff",
+    ("[MenuItem]", "text.shadow"): "false",
+    ("[MenuBar]", "text.normal.color"): "#ebebeb",
+    ("[MenuBar]", "text.normal.inactive.color"): "#c9c5bcd2",
+    ("[MenuBarItem]", "text.normal.color"): "#ebebeb",
+    ("[MenuBarItem]", "text.normal.inactive.color"): "#c9c5bcd2",
+    ("[MenuBarItem]", "text.focus.color"): "#ffffff",
 }
 
-# In Light mode, keep Qt toolbars (Dolphin, System Settings) on the warm light
-# window surface so dark symbolic icons/breadcrumbs stay legible.
-LIGHT_CFG_KEY_OVERRIDES = {
-    ("[%General]", "merge_menubar_with_toolbar"): "false",
-    ("[Menu]", "text.normal.color"): "#d6d2c9",
-    ("[Toolbar]", "interior"): "false",
-    ("[Toolbar]", "frame"): "false",
-    ("[Toolbar]", "text.normal.color"): "#333333",
-    ("[Toolbar]", "text.normal.inactive.color"): "#67635ed7",
-    ("[ToolbarButton]", "frame.element"): "button",
-    ("[ToolbarButton]", "interior.element"): "button",
-    ("[ToolbarButton]", "text.normal.color"): "#333333",
-    ("[ToolbarButton]", "text.normal.inactive.color"): "#67635ed7",
-    ("[ToolbarButton]", "text.focus.color"): "#333333",
-    ("[ToolbarButton]", "text.press.color"): "#333333",
-    ("[ToolbarButton]", "text.toggle.color"): "#333333",
-    ("[ToolbarButton]", "indicator.element"): "arrow",
+# Light (Modern Ambiance Light): dark KWin headers + warm light windows + LIGHT context menus
+# so KDE FollowsColorScheme monochrome icons keep >11:1 contrast and Qt matches GTK.
+LIGHT_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
+    **COMMON_MENU_OVERRIDES,
+    **LIGHT_TOOLBAR_OVERRIDES,
+    ("[Menu]", "text.normal.color"): "#333333",
+    ("[MenuItem]", "text.normal.color"): "#333333",
+    ("[MenuItem]", "text.normal.inactive.color"): "#67635ed7",
+    ("[MenuItem]", "text.focus.color"): "#ffffff",
+    ("[MenuItem]", "text.shadow"): "false",
+    ("[MenuBar]", "text.normal.color"): "#333333",
+    ("[MenuBar]", "text.normal.inactive.color"): "#67635ed7",
+    ("[MenuBarItem]", "text.normal.color"): "#333333",
+    ("[MenuBarItem]", "text.normal.inactive.color"): "#67635ed7",
+    ("[MenuBarItem]", "text.focus.color"): "#ffffff",
 }
 
+# ClassicLight (Ubuntu 14.04-16.04 Ambiance): dark headers + light windows + DARK menus.
+CLASSIC_LIGHT_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
+    **COMMON_MENU_OVERRIDES,
+    **LIGHT_TOOLBAR_OVERRIDES,
+    ("[Menu]", "text.normal.color"): "#ebebeb",
+    ("[MenuItem]", "text.normal.color"): "#ebebeb",
+    ("[MenuItem]", "text.normal.inactive.color"): "#d6d2c9d2",
+    ("[MenuItem]", "text.focus.color"): "#ffffff",
+    ("[MenuItem]", "text.shadow"): "false",
+    ("[MenuBar]", "text.normal.color"): "#ebebeb",
+    ("[MenuBar]", "text.normal.inactive.color"): "#d6d2c9d2",
+    ("[MenuBarItem]", "text.normal.color"): "#ebebeb",
+    ("[MenuBarItem]", "text.normal.inactive.color"): "#d6d2c9d2",
+    ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+}
 
-def adapt_svg(text: str, mapping: dict[str, str], dark: bool) -> str:
+# Cream (Pure Light Cream / Radiance): all-light cream headers, windows, and menus.
+CREAM_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
+    **COMMON_MENU_OVERRIDES,
+    ("[Toolbar]", "text.normal.color"): "#2f2d2a",
+    ("[Toolbar]", "text.normal.inactive.color"): "#6a655dd7",
+    ("[ToolbarButton]", "text.normal.color"): "#2f2d2a",
+    ("[ToolbarButton]", "text.normal.inactive.color"): "#6a655dd7",
+    ("[ToolbarButton]", "text.focus.color"): "#2f2d2a",
+    ("[ToolbarButton]", "text.press.color"): "#2f2d2a",
+    ("[ToolbarButton]", "text.toggle.color"): "#2f2d2a",
+    ("[Menu]", "text.normal.color"): "#2f2d2a",
+    ("[MenuItem]", "text.normal.color"): "#2f2d2a",
+    ("[MenuItem]", "text.normal.inactive.color"): "#6a655dd7",
+    ("[MenuItem]", "text.focus.color"): "#ffffff",
+    ("[MenuItem]", "text.shadow"): "false",
+    ("[MenuBar]", "text.normal.color"): "#2f2d2a",
+    ("[MenuBar]", "text.normal.inactive.color"): "#6a655dd7",
+    ("[MenuBarItem]", "text.normal.color"): "#2f2d2a",
+    ("[MenuBarItem]", "text.normal.inactive.color"): "#6a655dd7",
+    ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+}
+
+MENU_BORDER_IDS = (
+    "menu-normal-left",
+    "menu-normal-topleft",
+    "menu-normal-top",
+    "menu-normal-topright",
+    "menu-normal-right",
+    "menu-normal-bottomright",
+    "menu-normal-bottom",
+    "menu-normal-bottomleft",
+)
+
+MENUBAR_INACTIVE_IDS = (
+    "menubar-normal-inactive",
+    "menubar-normal-inactive-bottom",
+    "menubar-normal-inactive-bottomleft",
+    "menubar-normal-inactive-bottomright",
+    "menubar-normal-inactive-top",
+    "menubar-normal-inactive-topleft",
+    "menubar-normal-inactive-topright",
+    "menubar-normal-inactive-left",
+    "menubar-normal-inactive-right",
+)
+
+MENUBAR_BOTTOM_IDS = (
+    "menubar-normal-bottom",
+    "menubar-normal-bottomleft",
+    "menubar-normal-bottomright",
+)
+
+
+def _set_element_style_prop(svg: str, elem_id: str, prop: str, value: str) -> str:
+    """Set or replace a CSS property inside the opening tag of element id=`elem_id`."""
+    tag_re = re.compile(rf'<([a-zA-Z0-9:_-]+)\b([^>]*?\bid="{re.escape(elem_id)}"[^>]*?)(/?)>')
+
+    def _repl(match: re.Match[str]) -> str:
+        tag, attrs, self_close = match.group(1), match.group(2), match.group(3)
+        style_m = re.search(r'\bstyle="([^"]*)"', attrs)
+        if style_m:
+            style_val = style_m.group(1)
+            prop_re = re.compile(rf'(^|;)\s*{re.escape(prop)}\s*:[^;]*')
+            if prop_re.search(style_val):
+                new_style = prop_re.sub(rf'\g<1>{prop}:{value}', style_val)
+            else:
+                sep = ";" if style_val and not style_val.endswith(";") else ""
+                new_style = f"{style_val}{sep}{prop}:{value}"
+            attrs = attrs[: style_m.start(1)] + new_style + attrs[style_m.end(1) :]
+        else:
+            attrs = f' style="{prop}:{value}"' + attrs
+        return f"<{tag}{attrs}{self_close}>"
+
+    return tag_re.sub(_repl, svg, count=1)
+
+
+def _inject_menuitem_separator(svg: str, sep_color: str) -> str:
+    """Inject Kvantum's standard menuitem-separator SVG group if absent."""
+    if 'id="menuitem-separator"' in svg:
+        return svg
+    snippet = (
+        '\n<g id="menuitem-separator">\n'
+        '<path style="opacity:0;fill-rule:evenodd" d="m 226,660 h 10 v 8 h -10 z"/>\n'
+        f'<path style="fill:{sep_color};fill-rule:evenodd" d="m 226,663.5 h 10 v 1 h -10 z"/>\n'
+        '</g>\n</svg>'
+    )
+    return re.sub(r"</svg>\s*$", snippet, svg, count=1)
+
+
+def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
     svg = replace_colors(text, mapping)
-    if dark:
+    is_dark = variant == "dark"
+    if is_dark:
         # Remove glaring white inner border lines and inverted bright gradient
         # stops on dark toolbars, toolbuttons (selected folder grid), headers,
         # views, frames, and buttons while preserving white glyphs/checkmarks.
@@ -196,7 +380,7 @@ def adapt_svg(text: str, mapping: dict[str, str], dark: bool) -> str:
             )
     else:
         # Slightly strengthen Light button outer border alpha so buttons remain
-        # clearly separated from #F2F1F0 windows (e.g. KCalc keypad).
+        # clearly separated from #F2F1F0 / #F7F4EE windows (e.g. KCalc keypad).
         for pid, old_op, new_op in (
             ("path5294", "fill-opacity:.278", "fill-opacity:.38"),
             ("path5306", "fill-opacity:.235", "fill-opacity:.34"),
@@ -206,7 +390,7 @@ def adapt_svg(text: str, mapping: dict[str, str], dark: bool) -> str:
                 rf'\g<1>{new_op}\g<2>',
                 svg,
             )
-        # Soften focused scroll-view outline (Dolphin file pane) in Light mode so
+        # Soften focused scroll-view outline (Dolphin file pane) in Light/Cream mode so
         # it stays subtle rather than drawing a glaring bright orange box.
         for pid, replacement in (("rect5273", "#d68b69"), ("rect5281", "#d68b69")):
             svg = re.sub(
@@ -221,6 +405,83 @@ def adapt_svg(text: str, mapping: dict[str, str], dark: bool) -> str:
                 svg,
                 flags=re.IGNORECASE,
             )
+
+    # Variant-specific Menu, Menubar, Menu Glyph, Border, and Separator styling.
+    menu_spec = {
+        "dark": {
+            "bg": "#383733",
+            "border": "#242321",
+            "sep": "#52504a",
+            "menubar_top": "#373632",
+            "menubar_bot": "#3f3e3a",
+            "menubar_inactive": "#302f2c",
+            "menubar_border": "#262522",
+            "glyph": "#d6d2c9",
+        },
+        "classiclight": {
+            "bg": "#3c3b37",
+            "border": "#242321",
+            "sep": "#52504a",
+            "menubar_top": "#3c3b37",
+            "menubar_bot": "#4a4944",
+            "menubar_inactive": "#42413c",
+            "menubar_border": "#2c2b29",
+            "glyph": "#d6d2c9",
+        },
+        "light": {
+            "bg": "#f7f6f4",
+            "border": "#c6c1b8",
+            "sep": "#dbd7d0",
+            "menubar_top": "#edeae6",
+            "menubar_bot": "#f2f1f0",
+            "menubar_inactive": "#f2f1f0",
+            "menubar_border": "#d6d2cc",
+            "glyph": "#4a4742",
+        },
+        "cream": {
+            "bg": "#faf8f4",
+            "border": "#d2ccc0",
+            "sep": "#dfd9cd",
+            "menubar_top": "#efece4",
+            "menubar_bot": "#f5f2eb",
+            "menubar_inactive": "#f5f2eb",
+            "menubar_border": "#d5cfc3",
+            "glyph": "#383530",
+        },
+    }[variant]
+
+    svg = _set_element_style_prop(svg, "menu-normal", "fill", menu_spec["bg"])
+    for bid in MENU_BORDER_IDS:
+        svg = _set_element_style_prop(svg, bid, "fill", menu_spec["border"])
+    svg = _set_element_style_prop(svg, "stop5037", "stop-color", menu_spec["menubar_top"])
+    svg = _set_element_style_prop(svg, "stop5039", "stop-color", menu_spec["menubar_bot"])
+    for mid in MENUBAR_INACTIVE_IDS:
+        svg = _set_element_style_prop(svg, mid, "fill", menu_spec["menubar_inactive"])
+    for mid in MENUBAR_BOTTOM_IDS:
+        svg = _set_element_style_prop(svg, mid, "fill", menu_spec["menubar_border"])
+
+    # Recolor submenu arrows and active menu checkmarks/radio dots so they stay
+    # high-contrast on both light/cream and dark menus, while hiding empty
+    # unchecked checkbox/radio outlines (matching Breeze / KvYaru modern menus).
+    glyph = menu_spec["glyph"]
+    svg = _set_element_style_prop(svg, "flat-arrow-down-normal", "fill", glyph)
+    for hidden_outline_id in (
+        "menu-radio-normal",
+        "menu-radio-focused",
+        "rect2330",
+        "rect5072",
+        "ellipse2322",
+        "ellipse5060",
+        "rect2336",
+        "rect5078",
+        "rect2344",
+        "rect5092",
+    ):
+        svg = _set_element_style_prop(svg, hidden_outline_id, "opacity", "0")
+    for fill_id in ("ellipse2324", "path2338", "rect2346"):
+        svg = _set_element_style_prop(svg, fill_id, "fill", glyph)
+
+    svg = _inject_menuitem_separator(svg, menu_spec["sep"])
     return svg
 
 
@@ -231,23 +492,40 @@ def replace_colors(text: str, mapping: dict[str, str]) -> str:
     return pattern.sub(lambda m: lowered[m.group(0).lower()], text)
 
 
-def adapt_config(text: str, mapping: dict[str, str], dark: bool) -> str:
-    out_lines = []
+def adapt_config(text: str, mapping: dict[str, str], overrides: dict[tuple[str, str], str]) -> str:
+    # Group required overrides by section so keys not originally present in
+    # upstream KvAmbiance.kvconfig (e.g. [Menu] text.margin.*) are cleanly added.
+    by_section: dict[str, list[tuple[str, str]]] = {}
+    for (sec, key), val in overrides.items():
+        by_section.setdefault(sec, []).append((key, val))
+
+    out_lines: list[str] = []
     section = ""
+    seen_in_section: set[str] = set()
+
+    def _flush_missing(cur_sec: str) -> None:
+        if cur_sec in by_section:
+            for k, v in by_section[cur_sec]:
+                if k not in seen_in_section:
+                    out_lines.append(f"{k}={v}")
+
     for line in text.splitlines():
         if line.startswith("[") and line.endswith("]"):
+            _flush_missing(section)
             section = line
-        elif "=" in line and section.startswith("[General") or line.startswith("window.color") or line.startswith("base.color") or line.startswith("text.color"):
-            pass
+            seen_in_section = set()
+            out_lines.append(line)
+            continue
         if "=" in line and not line.lstrip().startswith("#"):
             key, value = line.split("=", 1)
-            if dark and (section, key) in DARK_CFG_KEY_OVERRIDES:
-                line = f"{key}={DARK_CFG_KEY_OVERRIDES[(section, key)]}"
-            elif not dark and (section, key) in LIGHT_CFG_KEY_OVERRIDES:
-                line = f"{key}={LIGHT_CFG_KEY_OVERRIDES[(section, key)]}"
+            seen_in_section.add(key)
+            if (section, key) in overrides:
+                line = f"{key}={overrides[(section, key)]}"
             else:
                 line = f"{key}={replace_colors(value, mapping)}"
         out_lines.append(line)
+    _flush_missing(section)
+
     result = "\n".join(out_lines) + "\n"
     result = result.replace(
         "comment=A fair clone of Ubuntu's Ambiance",
@@ -259,17 +537,27 @@ def adapt_config(text: str, mapping: dict[str, str], dark: bool) -> str:
 def main() -> None:
     if not (SYSTEM / "KvAmbiance.kvconfig").is_file():
         raise SystemExit("System KvAmbiance theme not found; cannot regenerate Kvantum themes")
-    for variant, name, cfg_map, svg_map in (
-        ("light", "UnityAmbiance", CFG_LIGHT, SVG_LIGHT),
-        ("dark", "UnityAmbiance-Dark", CFG_DARK, SVG_DARK),
-    ):
+
+    base_cfg = (SYSTEM / "KvAmbiance.kvconfig").read_text(encoding="utf-8")
+    base_svg = (SYSTEM / "KvAmbiance.svg").read_text(encoding="utf-8")
+
+    specs = (
+        ("light", "UnityAmbiance", CFG_LIGHT, SVG_LIGHT, LIGHT_CFG_KEY_OVERRIDES),
+        ("dark", "UnityAmbiance-Dark", CFG_DARK, SVG_DARK, DARK_CFG_KEY_OVERRIDES),
+        ("classiclight", "UnityAmbiance-ClassicLight", CFG_LIGHT, SVG_LIGHT, CLASSIC_LIGHT_CFG_KEY_OVERRIDES),
+        ("cream", "UnityAmbiance-Cream", CFG_CREAM, SVG_CREAM, CREAM_CFG_KEY_OVERRIDES),
+    )
+
+    for variant, name, cfg_map, svg_map, overrides in specs:
         out = ROOT / "kvantum" / name
         out.mkdir(parents=True, exist_ok=True)
-        cfg = adapt_config((SYSTEM / "KvAmbiance.kvconfig").read_text(encoding="utf-8"), cfg_map, variant == "dark")
-        # Ensure the generated theme is namespaced and self-describing.
-        cfg = cfg.replace("author=Tsu Jan", "author=Unity Ambiance for KDE Plasma 6 contributors (adapted from Kvantum KvAmbiance by Tsu Jan)")
+        cfg = adapt_config(base_cfg, cfg_map, overrides)
+        cfg = cfg.replace(
+            "author=Tsu Jan",
+            "author=Unity Ambiance for KDE Plasma 6 contributors (adapted from Kvantum KvAmbiance by Tsu Jan)",
+        )
         (out / f"{name}.kvconfig").write_text(cfg, encoding="utf-8")
-        svg = adapt_svg((SYSTEM / "KvAmbiance.svg").read_text(encoding="utf-8"), svg_map, variant == "dark")
+        svg = adapt_svg(base_svg, svg_map, variant)
         (out / f"{name}.svg").write_text(svg, encoding="utf-8")
         print(f"generated kvantum/{name}")
 
@@ -284,8 +572,9 @@ def main() -> None:
     notice = ROOT / "kvantum" / "NOTICE.md"
     notice.write_text(
         "# Kvantum themes — attribution and licence\n\n"
-        "`UnityAmbiance` and `UnityAmbiance-Dark` are adapted from the system\n"
-        "`KvAmbiance` Kvantum theme (see `/usr/share/doc/qt-style-kvantum-themes/copyright`).\n\n"
+        "`UnityAmbiance`, `UnityAmbiance-Dark`, `UnityAmbiance-ClassicLight`, and\n"
+        "`UnityAmbiance-Cream` are adapted from the system `KvAmbiance` Kvantum theme\n"
+        "(see `/usr/share/doc/qt-style-kvantum-themes/copyright`).\n\n"
         "- Upstream project: Kvantum — https://github.com/tsujan/Kvantum\n"
         "- Copyright: 2014–2026 Pedram Pourang (Tsu Jan) <tsujan2000@gmail.com>\n"
         "- Licence: GPL-3.0-or-later\n\n"
@@ -293,7 +582,9 @@ def main() -> None:
         "GPL-3.0-or-later. They are installed only in the user's configuration\n"
         "(`~/.config/Kvantum/`) and never overwrite the system `KvAmbiance` files.\n\n"
         "Changes from upstream: project naming, Ubuntu orange accent alignment to\n"
-        "the shared design tokens, light/dark colour mappings, and comment metadata.\n",
+        "the shared design tokens, light/classic-light/cream/dark colour & menu\n"
+        "surface variants, proportional context-menu padding & visible separators,\n"
+        "and comment metadata.\n",
         encoding="utf-8",
     )
 

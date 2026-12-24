@@ -29,6 +29,8 @@ Main workflows:
   ./setup.sh --apply dark --menu-mode both --lim-visibility hover --hide-lim-maximized --lim
   ./setup.sh --apply dark --no-button-accent --lim
   ./setup.sh --configure --apply dark --menu-mode global --accent blue
+  ./setup.sh --check-update                    Check installed vs repo & GitHub version
+  ./setup.sh --upgrade [--pull]                Smart upgrade preserving your current settings
   ./setup.sh --doctor                          Diagnose environment, plugins, GTK & menus
   ./setup.sh --uninstall [--dry-run]           Safe complete uninstall (user + system LIM)
   ./setup.sh --restore [--list | BACKUP_DIR]   Restore a timestamped backup
@@ -36,6 +38,13 @@ Main workflows:
 Setup options:
   --gui                   Launch the visual Unity Ambiance Configurator app.
   --interactive, -i       Run the interactive install / configure / uninstall wizard.
+  --version               Show repository and installed Unity Ambiance versions and exit.
+  --check-update          Compare installed version, local repo, C++/Plasma ABI, and
+                          latest GitHub release/commit (aliases: --check-updates).
+  --upgrade               Smart upgrade: preserves active theme/menu/LIM settings, runs
+                          automatic migrations, clears stale Plasma caches, and rebuilds
+                          C++ plugins automatically when C++ sources or Plasma/Qt changed.
+  --pull                  With --upgrade, run 'git pull --ff-only' first (clean tree only).
   --install-deps, --deps  Install required/recommended distro packages via sudo
                           (apt-get / dnf / pacman / zypper) before installing.
   --print-deps            Print the dependency install command for this distro and exit.
@@ -64,10 +73,14 @@ Setup options:
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
 
-All theme/layout/menu/LIM flags (--apply, --style, --button-style,
---no-button-accent, --accent, --menu-mode, --global-menu-visibility, --lim-visibility,
---hide-lim-maximized, --layout, --lim, --unity-maximized, --unity-workspaces,
---full-topbar-preset, --no-gtk, --rebuild-decoration, --skip-validation)
+All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --style,
+--button-style, --no-button-accent, --button-accent, --accent, --menu-mode,
+--global-menu-visibility, --lim-visibility, --hide-lim-maximized,
+--lim-hamburger, --no-lim-hamburger, --lim-overflow-hover, --no-lim-overflow-hover,
+--layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
+--full-topbar-preset, --menu-density, --font-mode, --keep-fonts, --font-size,
+--font-weight, --launch-animation, --firefox-mode, --chromium-mode, --no-gtk,
+--rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
 EOF
 }
@@ -258,40 +271,112 @@ EOF
   fi
 }
 
+install_humanity_shim() {
+  local shim_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity"
+  local shim_idx="$shim_dir/index.theme"
+  mkdir -p "$shim_dir/actions/16"
+  cat > "$shim_idx" <<'EOF'
+[Icon Theme]
+Name=Humanity
+Comment=Unity Ambiance user-local fallback shim for Yaru (silences missing Humanity parent warning)
+Inherits=breeze,hicolor
+Hidden=true
+Directories=actions/16
+
+[actions/16]
+Size=16
+Context=Actions
+Type=Threshold
+EOF
+  touch "$shim_dir/.unity-ambiance-managed"
+  info "Installed user-local Humanity fallback shim at $shim_idx (silences missing Humanity warnings without root)."
+}
+
+install_humanity_from_github() {
+  local icons_root="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+  local repo_url="https://github.com/kuanyui/humanity-icon-theme"
+  local tmp_dir="" src_dir="" installed_any=0
+  tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/unity-ambiance-humanity.XXXXXX")"
+
+  say "Downloading Ubuntu Humanity icon theme from $repo_url"
+  if command -v git >/dev/null 2>&1 \
+     && git clone --depth 1 "${repo_url}.git" "$tmp_dir/repo" >/dev/null 2>&1; then
+    src_dir="$tmp_dir/repo"
+  elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+    for _branch in master main; do
+      if curl -fsSL "${repo_url}/archive/refs/heads/${_branch}.tar.gz" -o "$tmp_dir/humanity.tar.gz" 2>/dev/null \
+         && tar -xzf "$tmp_dir/humanity.tar.gz" -C "$tmp_dir" 2>/dev/null; then
+        src_dir="$(find "$tmp_dir" -mindepth 1 -maxdepth 1 -type d -name 'humanity-icon-theme-*' | head -n1)"
+        [[ -n "$src_dir" ]] && break
+      fi
+    done
+  fi
+
+  if [[ -n "$src_dir" ]]; then
+    mkdir -p "$icons_root"
+    for theme_name in Humanity Humanity-Dark; do
+      if [[ -f "$src_dir/$theme_name/index.theme" ]]; then
+        local dst="$icons_root/$theme_name"
+        # Replace only if absent or previously installed/managed by Unity Ambiance.
+        if [[ ! -e "$dst" || -f "$dst/.unity-ambiance-managed" ]] \
+           || grep -qF "Unity Ambiance user-local fallback shim" "$dst/index.theme" 2>/dev/null; then
+          rm -rf -- "$dst"
+          cp -a -- "$src_dir/$theme_name" "$dst"
+          touch "$dst/.unity-ambiance-managed"
+          if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -f -t "$dst" >/dev/null 2>&1 || true
+          fi
+          installed_any=1
+          info "Installed user-local icon theme: $dst"
+        fi
+      fi
+    done
+  fi
+
+  rm -rf -- "$tmp_dir"
+  [[ "$installed_any" -eq 1 ]]
+}
+
 install_humanity_icons() {
   local fam="$1"
-  if [[ -d /usr/share/icons/Humanity ]]; then
+  local user_idx="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity/index.theme"
+  if [[ -f /usr/share/icons/Humanity/index.theme ]]; then
     info "Humanity icon theme is already installed (/usr/share/icons/Humanity)."
     return 0
   fi
-  if is_atomic_os; then
-    warn "Atomic OS detected: skipping automatic humanity-icon-theme install (layer via rpm-ostree if available)."
+  if [[ -f "$user_idx" ]] && ! grep -qF "Unity Ambiance user-local fallback shim" "$user_idx" 2>/dev/null; then
+    info "User-local Humanity icon theme is already installed ($user_idx)."
     return 0
   fi
-  command -v sudo >/dev/null 2>&1 || die "'sudo' is required for --install-humanity-icons."
-  case "$fam" in
-    debian)
-      say "Installing optional humanity-icon-theme via apt-get"
-      run_sudo apt-get update && run_sudo apt-get install -y humanity-icon-theme \
-        || warn "Could not install humanity-icon-theme from apt repositories."
-      ;;
-    fedora)
-      say "Installing optional humanity-icon-theme via dnf"
-      run_sudo dnf install -y humanity-icon-theme \
-        || warn "humanity-icon-theme is not available in configured dnf repositories."
-      ;;
-    arch)
-      warn "humanity-icon-theme is not in official Arch repos. Install from AUR if desired (e.g. yay -S humanity-icon-theme)."
-      ;;
-    opensuse)
-      say "Installing optional humanity-icon-theme via zypper"
-      run_sudo zypper --non-interactive install humanity-icon-theme \
-        || warn "humanity-icon-theme is not available in configured zypper repositories."
-      ;;
-    *)
-      warn "Unsupported distro for automatic humanity-icon-theme installation."
-      ;;
-  esac
+  local pkg_installed=0
+  if ! is_atomic_os && command -v sudo >/dev/null 2>&1; then
+    case "$fam" in
+      debian)
+        if apt-cache policy humanity-icon-theme 2>/dev/null | grep -qE 'Candidate:\s*[^(\s]'; then
+          say "Installing optional humanity-icon-theme via apt-get"
+          run_sudo apt-get update && run_sudo apt-get install -y humanity-icon-theme && pkg_installed=1 || true
+        else
+          info "Package 'humanity-icon-theme' is not available in this distro's apt repositories."
+        fi
+        ;;
+      fedora)
+        if dnf list --available humanity-icon-theme >/dev/null 2>&1; then
+          say "Installing optional humanity-icon-theme via dnf"
+          run_sudo dnf install -y humanity-icon-theme && pkg_installed=1 || true
+        fi
+        ;;
+      opensuse)
+        say "Installing optional humanity-icon-theme via zypper"
+        run_sudo zypper --non-interactive install humanity-icon-theme && pkg_installed=1 || true
+        ;;
+    esac
+  fi
+  if [[ "$pkg_installed" -eq 0 && ! -f /usr/share/icons/Humanity/index.theme ]]; then
+    if ! install_humanity_from_github; then
+      warn "Could not download Humanity icon theme from GitHub (offline or missing git/curl); installing minimal fallback shim."
+      install_humanity_shim
+    fi
+  fi
 }
 
 install_deps_for_family() {
@@ -454,6 +539,11 @@ run_doctor() {
   else
     printf '  [info] Not installed yet (no install-manifest.json)\n'
   fi
+  if [[ -f "$PROJECT_ROOT/scripts/version-check.py" ]]; then
+    printf '\n'
+    python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --offline || true
+    printf '\n'
+  fi
 
   local lib="" theme="" borderless=""
   if [[ -f "$cfg/kwinrc" ]]; then
@@ -525,11 +615,45 @@ run_doctor() {
   else
     printf '  [info] GTK4/libadwaita CSS preset not active\n'
   fi
+
+  # Verify GTK/GNOME window button-layout consistency (no duplicate left+right buttons)
+  local g3_lay="" g4_lay="" gs_lay=""
+  [[ -f "$cfg/gtk-3.0/settings.ini" ]] && g3_lay="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/gtk-3.0/settings.ini" Settings gtk-decoration-layout 2>/dev/null || true)"
+  [[ -f "$cfg/gtk-4.0/settings.ini" ]] && g4_lay="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/gtk-4.0/settings.ini" Settings gtk-decoration-layout 2>/dev/null || true)"
+  if command -v gsettings >/dev/null 2>&1; then
+    gs_lay="$(gsettings get org.gnome.desktop.wm.preferences button-layout 2>/dev/null | tr -d "'" || true)"
+  fi
+  printf '  [info] Button layouts  : gtk3=%s gtk4=%s gsettings=%s\n' "${g3_lay:-unset}" "${g4_lay:-unset}" "${gs_lay:-unset}"
+  if [[ "$gs_lay" == *close*:*close* || "$g3_lay" == *close*:*close* || "$g4_lay" == *close*:*close* ]]; then
+    printf '  [warn] Duplicate window buttons detected on both left and right sides! Re-run ./setup.sh --configure to normalize.\n'
+  fi
+
+  local b_summary
+  b_summary="$(python3 "$PROJECT_ROOT/scripts/configure-browsers.py" --detect 2>/dev/null || true)"
+  if [[ -n "$b_summary" ]]; then
+    python3 - "$b_summary" <<'PY'
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit(0)
+ff = d.get("firefoxApps") or []
+cr = d.get("chromiumApps") or []
+print(f"  [info] Browsers        : Firefox={', '.join(ff) if ff else 'none'} (mode={d.get('firefoxMode', 'keep')}); Chromium={', '.join(cr) if cr else 'none'} (mode={d.get('chromiumMode', 'keep')})")
+PY
+  fi
   return "$rc"
 }
 
 maybe_build_gtk_appmenu() {
-  if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null | grep -q .; then
+  local _lib_dirs=() _d _found=""
+  for _d in /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64; do
+    [[ -d "$_d" ]] && _lib_dirs+=("$_d")
+  done
+  if [[ ${#_lib_dirs[@]} -gt 0 ]]; then
+    _found="$(find "${_lib_dirs[@]}" -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null || true)"
+  fi
+  if [[ -n "$_found" ]]; then
     info "libappmenu-gtk-module-wayland.so is already installed."
     return 0
   fi
@@ -598,10 +722,15 @@ run_interactive_wizard() {
   [[ "$action" == "2" ]] && is_reconf=1
 
   local ans=""
-  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — default)\n  2) Light (Classic Ambiance Light with dark top bar)\n'
+  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — dark headers, windows & menus — default)\n  2) Light (Ambiance Light — dark headers, light windows & light menus)\n  3) Light Classic (Ubuntu 16.04 — dark headers, light windows & dark menus)\n  4) Pure Light Cream (Radiance — all-light cream headers, windows & light menus)\n'
   read -r -p "Variant [1]: " ans
   local w_variant="dark"
-  [[ "$ans" == "2" ]] && w_variant="light"
+  case "${ans:-1}" in
+    2) w_variant="light" ;;
+    3) w_variant="light-classic" ;;
+    4) w_variant="cream" ;;
+    *) w_variant="dark" ;;
+  esac
 
   printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
   read -r -p "Edition [1]: " ans
@@ -698,7 +827,7 @@ run_interactive_wizard() {
 
   printf '\nPanel layout:\n'
   printf '  1) Keep existing panels (safe default; syncs existing top-bar widgets)\n'
-  printf '  2) Apply Unity Classic (24 px top bar + 64 px left dock + Global Menu)\n'
+  printf '  2) Apply Unity Classic (24 px top bar + 52 px left dock + Global Menu)\n'
   printf '  3) Apply Unity Classic + Maximized top-bar merge (BorderlessMaximizedWindows)\n'
   printf '  4) Apply Ambiance Modern (40 px bottom panel)\n'
   read -r -p "Panel layout [1]: " ans
@@ -736,6 +865,10 @@ install_deps=0
 print_deps=0
 configure_only=0
 doctor=0
+show_version=0
+check_update=0
+upgrade_mode=0
+upgrade_pull=0
 uninstall_all=0
 no_system_lim=0
 uninstall_system_lim=0
@@ -756,6 +889,10 @@ while [[ $# -gt 0 ]]; do
     --gui)
       exec "$PROJECT_ROOT/unity-ambiance-configurator" ;;
     --interactive|-i) interactive=1; shift ;;
+    --version) show_version=1; shift ;;
+    --check-update|--check-updates) check_update=1; shift ;;
+    --upgrade) upgrade_mode=1; shift ;;
+    --pull) upgrade_pull=1; shift ;;
     --install-deps|--deps) install_deps=1; shift ;;
     --print-deps) print_deps=1; shift ;;
     --configure) configure_only=1; shift ;;
@@ -793,6 +930,65 @@ while [[ $# -gt 0 ]]; do
 done
 
 family="$(detect_distro_family)"
+
+if [[ "$show_version" -eq 1 ]]; then
+  exec python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --offline
+fi
+
+if [[ "$check_update" -eq 1 ]]; then
+  exec python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --remote --force
+fi
+
+if [[ "$upgrade_mode" -eq 1 ]]; then
+  check_not_root
+  if [[ "$upgrade_pull" -eq 1 ]]; then
+    if [[ -d "$PROJECT_ROOT/.git" ]] && command -v git >/dev/null 2>&1; then
+      if [[ -n "$(git -C "$PROJECT_ROOT" status --porcelain --untracked-files=no 2>/dev/null || true)" ]]; then
+        die "Working tree has local modifications; commit or stash them before running --upgrade --pull."
+      fi
+      say "Fetching latest commits via git pull --ff-only"
+      git -C "$PROJECT_ROOT" pull --ff-only || die "git pull --ff-only failed."
+    else
+      warn "--pull requested, but this directory is not a git checkout; continuing with local files."
+    fi
+  fi
+
+  say "Analyzing installed version, C++ decoration hash, and Plasma/Qt ABI"
+  python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --offline
+  mapfile -t upgrade_argv < <(python3 - "$PROJECT_ROOT" "$no_system_lim" "$rebuild_decoration" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+no_sys_lim = sys.argv[2] == "1"
+force_rebuild = sys.argv[3] == "1"
+
+sys.path.insert(0, str(root / "configurator"))
+import state as state_mod
+
+spec = importlib.util.spec_from_file_location("unity_version_check", str(root / "scripts/version-check.py"))
+vc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(vc)
+
+vinfo = vc.inspect_version_state(root, offline=True)
+st = state_mod.read_system_state(root)
+cur = dict(st.get("currentSettings") or {})
+cur["layout"] = "keep"
+cur["installDeps"] = False
+cur["buildGtkAppmenu"] = False
+cur["installHumanity"] = False
+cur["noSystemLim"] = no_sys_lim
+cur["rebuildDecoration"] = bool(force_rebuild or vinfo.get("needsDecorationRebuild"))
+argv = state_mod.build_command("install", cur, root)
+# Drop leading setup.sh path so setup.sh can re-exec cleanly with explicit flags.
+for arg in argv[1:]:
+    print(arg)
+PY
+  )
+  say "Running smart upgrade (preserving current theme, panel layout, and menu settings)"
+  info "Upgrade flags: ${upgrade_argv[*]} ${forward_args[*]}"
+  exec "$0" "${upgrade_argv[@]}" "${forward_args[@]}"
+fi
 
 if [[ "$interactive" -eq 1 ]]; then
   run_interactive_wizard
@@ -868,7 +1064,7 @@ if [[ "$configure_only" -eq 1 ]]; then
       --apply=*)
         cfg_variant="${a#*=}"
         i=$((i + 1)) ;;
-      light|dark)
+      light|light-classic|dark|cream|light-pure)
         cfg_variant="$a"
         i=$((i + 1)) ;;
       *)
@@ -878,7 +1074,17 @@ if [[ "$configure_only" -eq 1 ]]; then
   done
   if [[ -z "$cfg_variant" ]]; then
     cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
-    [[ "$cur_s" == "UnityAmbiance" ]] && cfg_variant="light" || cfg_variant="dark"
+    cur_tb="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
+    cur_kv="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum/kvantum.kvconfig" General theme 2>/dev/null || true)"
+    if [[ "$cur_s" == "UnityAmbiance-Cream" || ( "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ) ]]; then
+      cfg_variant="cream"
+    elif [[ "$cur_s" == "UnityAmbiance" && "$cur_kv" == "UnityAmbiance-ClassicLight" ]]; then
+      cfg_variant="light-classic"
+    elif [[ "$cur_s" == "UnityAmbiance" ]]; then
+      cfg_variant="light"
+    else
+      cfg_variant="dark"
+    fi
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
   qdbus_bin="$(command -v qdbus6 2>/dev/null || command -v qdbus-qt6 2>/dev/null || command -v qdbus 2>/dev/null || true)"
@@ -888,8 +1094,34 @@ if [[ "$configure_only" -eq 1 ]]; then
   exit 0
 fi
 
+# Detect Plasma < 6.3 (no KDecoration3 ABI) BEFORE installing distro deps so
+# Plasma 6.0-6.2 cleanly falls back to --globalmenu-only without failing on libkdecorations3-dev.
+plasma_ver=""
+plasma_has_kdec3=1
+for _pf in \
+  /usr/lib/*/libPlasma.so.6.* \
+  /usr/lib64/libPlasma.so.6.* \
+  /usr/lib/libPlasma.so.6.*; do
+  if [[ -f "$_pf" ]]; then
+    plasma_ver="$(basename -- "$_pf" | grep -oE '6\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+    [[ -n "$plasma_ver" ]] && break
+  fi
+done
+if [[ -n "$plasma_ver" ]]; then
+  p_maj="${plasma_ver%%.*}"
+  p_min="${plasma_ver#*.}"; p_min="${p_min%%.*}"
+  if [[ "$p_maj" -eq 6 && "$p_min" -lt 3 ]]; then
+    plasma_has_kdec3=0
+  fi
+fi
+
+effective_deps_lim="$needs_lim"
+if [[ "$needs_lim" -eq 1 && "$plasma_has_kdec3" -eq 0 ]]; then
+  effective_deps_lim=0
+fi
+
 if [[ "$install_deps" -eq 1 ]]; then
-  install_deps_for_family "$family" "$needs_lim" "$build_gtk_appmenu"
+  install_deps_for_family "$family" "$effective_deps_lim" "$build_gtk_appmenu"
 fi
 
 if [[ "$install_humanity" -eq 1 ]]; then
@@ -899,37 +1131,17 @@ if [[ "$install_humanity" -eq 1 ]]; then
   fi
 fi
 
-if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$needs_lim" -eq 1 ]]; }; then
+if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$effective_deps_lim" -eq 1 ]]; }; then
   maybe_build_gtk_appmenu
 fi
 
-if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
+if [[ "$needs_lim" -eq 1 ]]; then
   stage_dir="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
   plugin_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
   neutral_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   kcm_so="$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   gm_qml_so="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
   gm_qmldir="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir"
-
-  # Detect Plasma < 6.3 (no KDecoration3 ABI) without spawning a Qt GUI process.
-  plasma_ver=""
-  plasma_has_kdec3=1
-  for _pf in \
-    /usr/lib/*/libPlasma.so.6.* \
-    /usr/lib64/libPlasma.so.6.* \
-    /usr/lib/libPlasma.so.6.*; do
-    if [[ -f "$_pf" ]]; then
-      plasma_ver="$(basename -- "$_pf" | grep -oE '6\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
-      [[ -n "$plasma_ver" ]] && break
-    fi
-  done
-  if [[ -n "$plasma_ver" ]]; then
-    p_maj="${plasma_ver%%.*}"
-    p_min="${plasma_ver#*.}"; p_min="${p_min%%.*}"
-    if [[ "$p_maj" -eq 6 && "$p_min" -lt 3 ]]; then
-      plasma_has_kdec3=0
-    fi
-  fi
 
   if [[ "$plasma_has_kdec3" -eq 0 ]]; then
     warn "Detected KDE Plasma $plasma_ver (< 6.3): KDecoration3 LIM decoration requires Plasma 6.3+."
@@ -938,10 +1150,15 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
       "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --globalmenu-only --skip-tests || warn "Could not build Unity Global Menu QML plugin."
     fi
     sys_qt_qml="$(detect_sys_qt_qml_dir)"
-    if ! is_atomic_os && [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]] && command -v sudo >/dev/null 2>&1; then
+    if [[ "$no_system_lim" -eq 0 ]] && ! is_atomic_os && [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]] && command -v sudo >/dev/null 2>&1; then
       say "Installing Unity Global Menu QML plugin into $sys_qt_qml/org/ambiance/unity/globalmenu"
       run_sudo install -Dm644 "$gm_qml_so" "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
       run_sudo install -Dm644 "$gm_qmldir" "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
+    elif [[ -f "$gm_qml_so" && -f "$gm_qmldir" ]]; then
+      _user_qml="${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu"
+      mkdir -p "$_user_qml"
+      cp -a -- "$gm_qml_so" "$gm_qmldir" "$_user_qml/"
+      info "Installed Unity Global Menu QML plugin user-locally into $_user_qml"
     fi
     filtered_args=()
     for a in "${forward_args[@]}"; do
@@ -949,7 +1166,7 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
       filtered_args+=("$a")
     done
     forward_args=("${filtered_args[@]}")
-  else
+  elif [[ "$no_system_lim" -eq 0 ]]; then
     if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" || ! -f "$gm_qml_so" ]]; then
       "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --skip-tests
       # Avoid rebuilding a second time inside install.sh.

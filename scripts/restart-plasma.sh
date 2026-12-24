@@ -5,7 +5,7 @@ set -euo pipefail
 
 if command -v systemctl >/dev/null 2>&1 \
    && systemctl --user show-environment >/dev/null 2>&1 \
-   && systemctl --user list-unit-files plasma-plasmashell.service 2>/dev/null | grep -q 'plasma-plasmashell.service'; then
+   && systemctl --user is-active --quiet plasma-plasmashell.service; then
   echo "==> Restarting Plasma via systemd user unit (plasma-plasmashell.service)"
   exec systemctl --user restart plasma-plasmashell.service
 fi

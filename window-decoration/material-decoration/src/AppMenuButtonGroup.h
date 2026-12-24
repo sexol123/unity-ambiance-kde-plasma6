@@ -186,6 +186,7 @@ private:
     QTimer *m_delayedCacheTimer;
     QTimer *m_resetTimer;
     QTimer *m_menuLoadFallbackTimer;
+    QTimer *m_overflowHoverTimer;
 
     bool m_searchUiVisible = false;
 
@@ -193,6 +194,7 @@ private:
     bool m_pendingMenuUpdate = false;
     bool m_inUpdateOverflow = false;
     bool m_menuLoadedOnce = false;
+    bool m_suppressOverflowHoverUntilLeave = false;
 
     AppMenuSearch *m_search;
 

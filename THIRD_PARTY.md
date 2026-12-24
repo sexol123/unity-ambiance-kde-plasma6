@@ -50,7 +50,7 @@ optionally installed, built from upstream, or configured by `setup.sh` /
 | **Application Title Bar** (`com.github.antroids.application-title-bar`) | **antroids** | https://store.kde.org/p/2135509 | GPL-3.0 | Optional top-panel maximized window controls & title applet (paired with `configs/application-title-bar.cfg` and `aurorae/`) |
 | **Window Buttons Applet** (`org.kde.windowbuttons`) | **Michail Vourlakos (`psifidotos`)** / Plasma 6 community forks | https://store.kde.org/p/2151931 | GPL-2.0-or-later | Alternative optional top-panel window buttons applet detected by `apply-layout.sh` |
 | **Yaru Icon & Cursor Theme** | **Ubuntu Yaru Community / Canonical Ltd.** | https://github.com/ubuntu/yaru | CC-BY-SA-4.0 / LGPL-3.0 | Optional system icon/cursor parent referenced via `Inherits=` in `icons/UnityAmbiance*` |
-| **Humanity Icon Theme** | **Canonical Ltd. / Ubuntu Artwork Team** | Debian/Ubuntu `humanity-icon-theme` | GPL-2.0 | Optional fallback icon theme (`./setup.sh --install-humanity-icons`) |
+| **Humanity Icon Theme** | **Canonical Ltd. / Ubuntu Artwork Team** (Git mirror by `kuanyui`) | https://github.com/kuanyui/humanity-icon-theme | GPL-2.0 | Optional Ubuntu Humanity / Humanity-Dark fallback icon themes downloaded user-locally by `./setup.sh --install-humanity-icons` when distro repositories lack `humanity-icon-theme` |
 | **Ubuntu Font Family** | **Dalton Maag / Canonical Ltd.** | https://design.ubuntu.com/font | Ubuntu Font Licence 1.0 | Optional UI font selected when installed on the host |
 
 ---

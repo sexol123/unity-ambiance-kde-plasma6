@@ -34,6 +34,7 @@ public:
     MenuOverflowButton(Decoration *decoration, const int buttonIndex, QObject *parent = nullptr);
     ~MenuOverflowButton() override;
 
+    void setHeight(qreal buttonHeight) override;
     void paintIcon(QPainter *painter, const QRectF &iconRect, const PixelSnapper &snapper) override;
 };
 

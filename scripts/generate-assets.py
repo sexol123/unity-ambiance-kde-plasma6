@@ -269,7 +269,7 @@ def write_wallpaper_package(root: Path, theme_id: str, variant: str) -> None:
             "License": "MIT",
             "Name": "Unity Ambiance" if variant == "light" else "Unity Ambiance Dark",
             "Description": "Original aubergine gradient with Ubuntu orange geometry.",
-            "Version": "1.0.0",
+            "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.3.0",
         },
     }
     (pkg / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")

@@ -1,23 +1,29 @@
 # Unity Ambiance for KDE Plasma 6
 
-An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (**Plasma 6.0+** core & Unity Global Menu; **Plasma 6.3+** for the C++ KDecoration3 LIM plugin; Wayland and X11), inspired by **Ubuntu Unity 7**. It provides both **Light** and **Dark** themes from one shared design-token set:
+An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (**Plasma 6.0+** core & Unity Global Menu; **Plasma 6.3+** for the C++ KDecoration3 LIM plugin; Wayland and X11), inspired by **Ubuntu Unity 7**. It provides **4 coordinated colour & menu variants** from one shared design-token set:
 
-- **Light**: warm light windows, dark graphite headers/panels, Ubuntu orange accents (or custom/neutral).
-- **Dark**: warm graphite and aubergine surfaces, crisp light typography, Ubuntu orange accents (or custom/neutral).
+- **Dark (`--apply dark`)**: warm graphite and aubergine surfaces, dark menus, crisp light typography, Ubuntu orange accents (or custom/neutral).
+- **Light (`--apply light`)**: warm light windows (`#F2F1F0`), dark graphite headers/panels (`#3C3B37`), and clean **light** context/dropdown menus.
+- **Light Classic (`--apply light-classic`)**: authentic Ubuntu 16.04 hybrid — warm light windows paired with dark graphite headers and **dark** context/dropdown menus.
+- **Pure Light Cream (`--apply cream`)**: Radiance-inspired all-light warm cream titlebars (`#EFECE4`), light windows (`#F7F4EE`), crisp dark glyphs, and matching light GTK/Kvantum menus.
 
 ## Highlights
 
-- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with 10 ready-made presets, live interactive Normal/Maximized desktop preview, full settings tabs, live streaming console, diagnostics, one-click backup restore, and safe uninstall (also installs a **Unity Ambiance Configurator** desktop launcher in the KDE Dash).
+- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **12 ready-made presets** split into **Workflow** and **Visual** categories, live interactive Normal/Maximized desktop preview, full settings tabs (font size/weight, context menu density, dock width, Hamburger LIM, LIM overflow mode/icon/hover, launch animations, browser modes), **Version & Updates** panel (GitHub release/commit check, C++/Plasma ABI drift detection, one-click **Smart Upgrade**), Plasma Shell restart confirmation dialog, copyable backup paths, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
+- **Single-Source Versioning, ABI Drift Detection & Smart Upgrade (`VERSION`, `./setup.sh --check-update`, `./setup.sh --upgrade`)**: tracks installed version, git commit, C++ source hash, migration epoch, and KDE Plasma / Qt6 minor ABI in `install-manifest.json` (`schemaVersion: 2`); `--upgrade` preserves all active user settings, clears stale Plasma/icon caches, removes obsolete plugins, and automatically rebuilds C++ plugins whenever C++ sources or Plasma/Qt ABI changed.
 - **Cross-distro & cross-configuration support (`./setup.sh`)**: Debian KDE, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora KDE, Arch/EndeavourOS/CachyOS/Manjaro, openSUSE Tumbleweed/Slowroll/Leap, atomic/immutable OS detection (Kinoite/Bazzite/SteamOS), automatic `qdbus6`/`qdbus-qt6`/`qdbus` detection, Wayland & X11 session-aware GTK AppMenu, non-systemd `scripts/restart-plasma.sh` fallback, and graceful Plasma 6.0–6.2 fallback (`--globalmenu-only` + Aurorae).
-- **Two Plasma 6 Style editions**: **Modern Flat** (`UnityAmbiance6[-Dark]`) and **Classic Backlit** (`UnityAmbiance6-Classic[-Dark]`) with full 56-file Breeze 6 SVGZ contract.
+- **Two Plasma 6 Style editions**: **Modern Flat** (`UnityAmbiance6[-Dark]`) and **Classic Backlit** (`UnityAmbiance6-Classic[-Dark]`, 52×52 3D glossy tiles with `hint-stretch-borders` and `userSpaceOnUse` gradients) with full 56-file Breeze 6 SVGZ contract.
 - **Two distinct KDecoration3 Window Decorations** (zero duplication):
   - **Unity Ambiance** (`org.ambiance.unity.decoration`): classic accented Close button (follows KDE AccentColor / Ubuntu Orange), with button shape (**Classic Unity 7 Matte** or **Modern Flat Yaru**) configurable in System Settings KCM.
   - **Unity Ambiance Neutral** (`org.ambiance.unity.neutral.decoration`): accent-free monochrome/graphite window buttons (also toggleable per-setting via `CloseButtonUsesAccent=false`).
+  - Automatic **Minimize / Maximize button order sync** across windowed KWin titlebars (`ButtonsOnLeft`), maximized top-panel `Application Title Bar`, and GTK3/GTK4 CSD windows.
 - **Complete Global Menu + LIM flexibility**:
-  - Top-panel **Unity Global Menu** (`org.ambiance.unity.globalmenu`, plus standard `org.kde.plasma.appmenu`) with **Always**, **Maximized/Fullscreen only** (`--menu-mode unity-lim`), **Hover/Alt**, and **Maximized + Hover/Alt** modes + **Application Title Bar** (`com.github.antroids.application-title-bar`, matching Ubuntu's merged maximized top bar with `configs/application-title-bar.cfg`).
-  - Titlebar **LIM** (Locally Integrated Menu) with configurable conditions: **Both (Ubuntu hybrid)**, **Unity LIM + Maximized Global Menu (`unity-lim`)**, **Global Menu only**, **LIM only**, **None**, **On hover/Alt**, **Always visible**, **Reveal title on hover**, **Hide LIM on maximized windows**, and **Show LIM on active window only**.
+  - Top-panel **Unity Global Menu** (`org.ambiance.unity.globalmenu`, plus standard `org.kde.plasma.appmenu`) with **Always**, **Maximized/Fullscreen only** (`--menu-mode unity-lim`), **Hover/Alt**, and **Maximized + Hover/Alt** modes, symmetric trimmed labels, and **Application Title Bar** (`com.github.antroids.application-title-bar`).
+  - Titlebar **LIM** (Locally Integrated Menu) with configurable conditions: **Both (Ubuntu hybrid)**, **Unity LIM + Maximized Global Menu (`unity-lim`)**, **Global Menu only**, **LIM only**, **None**, **On hover/Alt**, **Always visible**, **Reveal title on hover**, **Hide LIM on maximized windows**, **Show LIM on active window only**, **Hamburger LIM (`--lim-hamburger`)**, and **overflow controls** (`--lim-overflow-mode full|preserve-title`, `--lim-overflow-icon ellipsis|hamburger`, `--lim-overflow-hover`).
 - **Full GTK3 & GTK4/libadwaita visual harmonisation**:
-  - Dedicated, warning-free CSS overlays for GTK3 (`gtk-3.0.css`) and GTK4/libadwaita (`gtk-4.0.css`), circular Unity CSD window buttons (accented or neutral), Light/Dark sync, GTK3 Wayland AppMenu wiring, and optional user-local Flatpak GTK override (`./setup.sh --flatpak-gtk`).
+  - Dedicated, warning-free CSS overlays across all 4 variants (`gtk-3.0.css`, `gtk-4.0.css`, `neutral-buttons.css`), transparent GTK4 `popover.background` with crisp compact context menus, pure-filled GTK/Firefox symbolic window button & search icons, circular Unity CSD buttons, Light/Dark sync, GTK3 Wayland AppMenu wiring, and optional user-local Flatpak GTK override (`./setup.sh --flatpak-gtk`).
+- **Optional Firefox & Chromium Browser Integration (`--firefox-mode`, `--chromium-mode`)**:
+  - Cleanly integrates **Firefox / LibreWolf / Floorp / Waterfox** (`ssd` native Unity titlebar or `csd-hide-max` compact floating tabs + hidden CSD buttons when maximized/fullscreen via `userChrome.css`) and **Chromium / Google Chrome / Brave / Edge / Vivaldi / Opera** (`ssd` system titlebar via `custom_chrome_frame=false`) so maximized browser windows sit flush under the Unity top panel with zero duplicate buttons — fully reversible via `restore` or `--uninstall`.
 - **Unity 2×2 Workspace Switcher** (`org.ambiance.unity.workspaceswitcher`) + KWin 2×2 grid / Expo setup.
 - **Dynamic Accent Colours** (`--accent orange|aubergine|purple|blue|teal|green|red|amber|pink|#RRGGBB`) across Plasma, Kvantum, GTK, icons, and KWin buttons.
 - **Safe backups, diagnostics (`--doctor`), restore, and complete uninstall (`--uninstall`)**: every operation creates a manifest-backed backup under `kde-backups/`.
@@ -30,7 +36,7 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 git clone <repo-url> unity-ambiance-plasma6
 cd unity-ambiance-plasma6
 
-# Option A: Visual GUI Configurator (easiest for beginners — 10 presets + 10 languages + live preview)
+# Option A: Visual GUI Configurator (easiest for beginners — 12 presets + 10 languages + live preview)
 ./unity-ambiance-configurator
 
 # Option B: Interactive terminal wizard (install, configure, doctor, restore, or uninstall)
@@ -79,11 +85,26 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 - `active-only`: menu always visible on the focused window; unfocused windows show only their title.
 - `active-hover`: menu reveals on hover of the focused window only.
 
+LIM overflow modifiers:
+- `--lim-overflow-mode full|preserve-title`: use full titlebar width (default) or reserve window title space and fold excess items into the overflow button.
+- `--lim-overflow-icon ellipsis|hamburger`: choose trailing baseline-aligned `…` dots or a `☰` hamburger icon for overflowed items.
+- `--lim-overflow-hover` / `--no-lim-overflow-hover`: open the overflow dropdown on hover + click (default) or click only.
+- `--lim-hamburger`: collapse the entire LIM menu bar into a single compact `☰` titlebar button.
+
 ---
 
-## Reconfigure, Diagnose, Restore & Uninstall
+## Update, Reconfigure, Diagnose, Restore & Uninstall
 
 ```bash
+# Check installed version, local repo, C++/Plasma ABI, and latest GitHub release/commit
+./setup.sh --version
+./setup.sh --check-update
+
+# Smart upgrade: preserves your current settings, runs migrations, clears stale caches,
+# and rebuilds C++ plugins automatically if C++ sources or Plasma/Qt ABI changed
+./setup.sh --upgrade
+./setup.sh --upgrade --pull
+
 # Reconfigure variant, accent, button style, or menu/LIM mode without reinstalling
 ./setup.sh --configure --apply light --menu-mode both --lim-visibility hover
 ./setup.sh --configure --apply dark --accent blue --no-button-accent
@@ -109,15 +130,16 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 
 | Component | Variants | Location |
 |---|---|---|
-| Visual Configurator GUI | 10 presets, 10 EU locales, live preview, `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
-| KDE colour schemes | `UnityAmbiance`, `UnityAmbiance-Dark` | `colors/` |
+| Versioning & Smart Upgrade | Single-source `VERSION`, ABI/C++ drift & GitHub update check | `VERSION`, `scripts/version-check.py`, `setup.sh` |
+| Visual Configurator GUI | 12 presets, 10 EU locales, live preview, updater, `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
+| KDE colour schemes | `UnityAmbiance`, `UnityAmbiance-Dark`, `UnityAmbiance-Cream` | `colors/` |
 | Plasma 6 Styles | `UnityAmbiance6[-Dark]`, `UnityAmbiance6-Classic[-Dark]` | `plasma/` |
-| Kvantum themes (GPL-3.0+) | `UnityAmbiance` (Light + Dark), `UnityAmbiance-Dark` | `kvantum/` |
+| Kvantum themes (GPL-3.0+) | `UnityAmbiance`, `-Dark`, `-ClassicLight`, `-Cream` | `kvantum/` |
 | Global Themes | `org.ambiance.unity[classic][dark].desktop` | `look-and-feel/` |
 | LIM Window Decorations (GPL-2.0+) | `org.ambiance.unity.decoration`, `org.ambiance.unity.neutral.decoration` | `window-decoration/` |
 | Aurorae top-panel button themes | `UnityAmbiance`, `-Modern`, `-Neutral`, `-Modern-Neutral` | `aurorae/` |
-| Application Title Bar preset | Unity top-bar buttons + title preset | `configs/application-title-bar.cfg` |
-| GTK3 & GTK4/libadwaita CSS | `UnityAmbiance`, `UnityAmbiance-Dark` (+ `neutral-buttons.css`) | `gtk/themes/` |
+| Application Title Bar preset | Unity top-bar buttons (synced with KWin) + title preset | `configs/application-title-bar.cfg` |
+| GTK3 & GTK4/libadwaita CSS | `UnityAmbiance`, `-Dark`, `-ClassicLight`, `-Cream` (+ `neutral-buttons.css`) | `gtk/themes/` |
 | Unity 2×2 Workspace Switcher | `org.ambiance.unity.workspaceswitcher` | `plasmoids/` |
 | Unity Global Menu | `org.ambiance.unity.globalmenu` (+ Qt6 QML plugin) | `plasmoids/`, `window-decoration/` |
 | Panel layout templates | `unity-classic`, `ambiance-modern` | `layouts/` |
@@ -129,6 +151,8 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 
 ## Documentation
 
+- **Full Wiki (GitHub Wiki / local markdown)**: [wiki/Home.md](wiki/Home.md)
+- **Planned Features & Roadmap**: [docs/TODO.md](docs/TODO.md), [wiki/Roadmap.md](wiki/Roadmap.md)
 - **Full Universal Cross-Distro Installation Guide**: [docs/installation.md](docs/installation.md)
 - **Troubleshooting & Common Pitfalls**: [docs/troubleshooting.md](docs/troubleshooting.md)
 - **Compatibility Matrix**: [docs/compatibility.md](docs/compatibility.md)
@@ -152,7 +176,7 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 # Safely restart Plasma Shell (systemd user unit or kquitapp6/kstart fallback on non-systemd)
 ./scripts/restart-plasma.sh
 
-# Run the entire automated validation & sandbox test suite (10 suites)
+# Run the entire automated validation & sandbox test suite (12 suites)
 ./tests/run-all.sh
 ```
 

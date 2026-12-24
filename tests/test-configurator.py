@@ -168,16 +168,43 @@ def test_http_api() -> None:
         req = urllib.request.Request(f"{base_url}/api/state", headers={"X-Unity-Token": token})
         data = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
         check("presets" in data and "currentSettings" in data, "GET /api/state returns presets and currentSettings")
+        check(data.get("setupHealth") in ("ready", "needed"), "GET /api/state reports setupHealth")
+        check(bool(data.get("backupRoot")), "GET /api/state reports backupRoot full path")
+        cats = {p.get("category") for p in data["presets"]}
+        check(cats == {"workflow", "visual"}, "presets are categorized into workflow and visual")
+        ids = {p.get("id") for p in data["presets"]}
+        check("global-menu-hamburger-lim" in ids and "pure-light-cream" in ids, "new hamburger LIM and pure cream light presets exist")
         check("plasma" in data and "version" in data["plasma"], "GET /api/state reports detected Plasma version")
         restart_cmd = state_mod.build_command("restart-plasma", {}, ROOT)
         check(restart_cmd[0].endswith("/scripts/restart-plasma.sh"), "restart-plasma uses cross-init restart-plasma.sh")
         reload_cmd = state_mod.build_command("reload-kwin", {}, ROOT)
         check(reload_cmd[1:] == ["org.kde.KWin", "/KWin", "reconfigure"], "reload-kwin targets KWin reconfigure")
+        br_cmd = state_mod.build_command("browsers", {"firefoxMode": "csd-hide-max", "chromiumMode": "ssd"}, ROOT)
+        check(
+            br_cmd[1].endswith("/scripts/configure-browsers.py")
+            and "--firefox" in br_cmd and "csd-hide-max" in br_cmd
+            and "--chromium" in br_cmd and "ssd" in br_cmd,
+            "browsers action invokes configure-browsers.py with validated modes",
+        )
 
         # 5. Preview command endpoint
         body = json.dumps({
             "action": "install",
-            "settings": {"variant": "dark", "menuMode": "unity-lim", "globalMenuVisibility": "maximized", "limVisibility": "always", "lim": True},
+            "settings": {
+                "variant": "dark",
+                "menuMode": "unity-lim",
+                "globalMenuVisibility": "maximized",
+                "limVisibility": "always",
+                "lim": True,
+                "menuDensity": "compact",
+                "fontMode": "keep",
+                "fontSize": 11,
+                "fontWeight": "medium",
+                "limHamburger": True,
+                "dockSize": 48,
+                "firefoxMode": "ssd",
+                "chromiumMode": "ssd",
+            },
         }).encode("utf-8")
         req = urllib.request.Request(
             f"{base_url}/api/preview-command",
@@ -187,6 +214,9 @@ def test_http_api() -> None:
         )
         prev = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
         check("--menu-mode unity-lim" in prev["command"], "POST /api/preview-command returns expected CLI")
+        check("--menu-density compact" in prev["command"] and "--font-mode keep" in prev["command"], "POST /api/preview-command includes menu density and font mode flags")
+        check("--lim-hamburger" in prev["command"] and "--dock-size 48" in prev["command"], "POST /api/preview-command includes hamburger LIM and dock size flags")
+        check("--firefox-mode ssd" in prev["command"] and "--chromium-mode ssd" in prev["command"], "POST /api/preview-command includes browser flags")
 
         # 6. Execute safe read-only --doctor job and stream completion
         run_body = json.dumps({"action": "doctor", "settings": {}}).encode("utf-8")
@@ -216,6 +246,31 @@ def test_http_api() -> None:
             time.sleep(0.15)
         check(final is not None and final["exitCode"] == 0, "POST /api/run doctor completes with exitCode 0")
         check("Unity Ambiance" in "".join(collected), "doctor job streamed output lines")
+
+        # 6b. Version & update check API endpoints (sandboxed -> offline cleanly)
+        check("versionInfo" in data and bool(data["versionInfo"].get("repoVersion")), "GET /api/state includes versionInfo")
+        upd_req = urllib.request.Request(
+            f"{base_url}/api/check-update",
+            data=json.dumps({"force": True}).encode("utf-8"),
+            headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+            method="POST",
+        )
+        upd = json.loads(urllib.request.urlopen(upd_req, timeout=5).read().decode("utf-8"))
+        check(
+            "versionInfo" in upd and upd["versionInfo"].get("remote", {}).get("remoteStatus") in ("offline", "ok"),
+            "POST /api/check-update returns structured versionInfo",
+        )
+
+        # 7. Security: reject cross-origin / invalid Host header (DNS rebinding guard)
+        try:
+            bad_req = urllib.request.Request(
+                f"{base_url}/api/state",
+                headers={"X-Unity-Token": token, "Origin": "https://evil.example"},
+            )
+            urllib.request.urlopen(bad_req, timeout=5)
+            check(False, "GET /api/state with foreign Origin rejected")
+        except urllib.error.HTTPError as exc:
+            check(exc.code == 403, "GET /api/state with foreign Origin returns 403")
     finally:
         httpd.shutdown()
         httpd.server_close()

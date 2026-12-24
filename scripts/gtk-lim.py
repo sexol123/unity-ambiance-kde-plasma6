@@ -16,6 +16,21 @@ CONFLICT_MODULES = {"appmenu-gtk-module", "appmenu-gtk3-module"}
 WAYLAND_MODULE = "appmenu-gtk-module-wayland"
 PRESET_MARKER = "/* unity-ambiance --lim GTK preset */"
 NEUTRAL_MARKER = "/* unity-ambiance neutral GTK buttons */"
+DENSITY_START = "/* unity-ambiance menu-density start */"
+DENSITY_END = "/* unity-ambiance menu-density end */"
+
+GTK_MENU_DENSITY_CSS = {
+    "gtk3": {
+        "compact": "menu menuitem, .menu menuitem, .context-menu menuitem, popover modelbutton { padding: 2px 8px; min-height: 0; }",
+        "comfortable": "menu menuitem, .menu menuitem, .context-menu menuitem, popover modelbutton { padding: 4px 10px; min-height: 0; }",
+        "spacious": "menu menuitem, .menu menuitem, .context-menu menuitem, popover modelbutton { padding: 6px 12px; min-height: 0; }",
+    },
+    "gtk4": {
+        "compact": "popover.menu modelbutton { padding: 2px 8px; min-height: 14px; }",
+        "comfortable": "popover.menu modelbutton { padding: 3px 10px; min-height: 18px; }",
+        "spacious": "popover.menu modelbutton { padding: 5px 12px; min-height: 20px; }",
+    },
+}
 
 
 def split_sections(lines: list[str]):
@@ -131,12 +146,27 @@ def resolve_gtk3_conflict(path: Path) -> tuple[bool, str, str]:
     return False, before, after
 
 
-def set_css_import(css_path: Path, preset_css: Path, *, neutral_css: Path | None = None) -> None:
+def set_css_import(
+    css_path: Path,
+    preset_css: Path,
+    *,
+    neutral_css: Path | None = None,
+    density_rule: str = "",
+) -> None:
     lines = read_text(css_path).splitlines()
     cleaned: list[str] = []
     skip_next_import = False
+    in_density = False
     for raw in lines:
-        if raw.strip() in (PRESET_MARKER, NEUTRAL_MARKER):
+        st = raw.strip()
+        if st == DENSITY_START:
+            in_density = True
+            continue
+        if in_density:
+            if st == DENSITY_END:
+                in_density = False
+            continue
+        if st in (PRESET_MARKER, NEUTRAL_MARKER):
             skip_next_import = True
             continue
         if skip_next_import and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw):
@@ -153,6 +183,10 @@ def set_css_import(css_path: Path, preset_css: Path, *, neutral_css: Path | None
     if neutral_css is not None and neutral_css.is_file():
         cleaned.append(NEUTRAL_MARKER)
         cleaned.append(f'@import url("{neutral_css.resolve().as_uri()}");')
+    if density_rule:
+        cleaned.append(DENSITY_START)
+        cleaned.append(density_rule)
+        cleaned.append(DENSITY_END)
     write_text(css_path, "\n".join(cleaned) + "\n")
 
 
@@ -175,19 +209,89 @@ def detect_font() -> str:
     return "Noto Sans 10"
 
 
+def sync_gsettings_button_layout(target_layout: str, state_dir: Path | None) -> None:
+    """Keep GNOME/GTK gsettings button-layout aligned with gtk-decoration-layout (no duplicate left+right buttons)."""
+    import os
+    import shutil
+    import subprocess
+
+    if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
+        return
+    gsettings = shutil.which("gsettings")
+    if not gsettings:
+        return
+    try:
+        cur = subprocess.check_output(
+            [gsettings, "get", "org.gnome.desktop.wm.preferences", "button-layout"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=3,
+        ).strip().strip("'")
+    except Exception:
+        return
+    if state_dir is not None:
+        prev_file = state_dir / "gsettings-button-layout.prev"
+        if not prev_file.exists():
+            state_dir.mkdir(parents=True, exist_ok=True)
+            prev_file.write_text(cur + "\n", encoding="utf-8")
+    if cur != target_layout:
+        try:
+            subprocess.run(
+                [gsettings, "set", "org.gnome.desktop.wm.preferences", "button-layout", target_layout],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+                check=False,
+            )
+        except Exception:
+            pass
+
+
+def restore_gsettings_button_layout(state_dir: Path | None) -> None:
+    import os
+    import shutil
+    import subprocess
+
+    if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1" or state_dir is None:
+        return
+    prev_file = state_dir / "gsettings-button-layout.prev"
+    if not prev_file.is_file():
+        return
+    gsettings = shutil.which("gsettings")
+    if not gsettings:
+        return
+    old_val = prev_file.read_text(encoding="utf-8").strip()
+    try:
+        if old_val:
+            subprocess.run(
+                [gsettings, "set", "org.gnome.desktop.wm.preferences", "button-layout", old_val],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+                check=False,
+            )
+    except Exception:
+        pass
+    prev_file.unlink(missing_ok=True)
+
+
 def cmd_configure(args: argparse.Namespace) -> None:
     config_dir = Path(args.config_dir).expanduser()
     preset_dir = Path(args.preset_dir).expanduser()
-    font = args.font or detect_font()
+    font = "" if args.keep_font else (args.font or detect_font())
     prefer_dark = "true" if args.variant == "dark" else "false"
     neutral_css = (preset_dir / "neutral-buttons.css") if args.neutral_buttons else None
+    density3 = GTK_MENU_DENSITY_CSS["gtk3"].get(args.menu_density, "") if args.menu_density else ""
+    density4 = GTK_MENU_DENSITY_CSS["gtk4"].get(args.menu_density, "") if args.menu_density else ""
+    deco_layout = args.decoration_layout or "close,minimize,maximize:"
     gtk3 = config_dir / "gtk-3.0"
     gtk4 = config_dir / "gtk-4.0"
 
     settings3 = gtk3 / "settings.ini"
     set_key_preserving(settings3, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
-    set_key_preserving(settings3, "Settings", "gtk-decoration-layout", "close,minimize,maximize:")
-    set_key_preserving(settings3, "Settings", "gtk-font-name", font)
+    set_key_preserving(settings3, "Settings", "gtk-decoration-layout", deco_layout)
+    if font:
+        set_key_preserving(settings3, "Settings", "gtk-font-name", font)
     if args.icon_theme:
         set_key_preserving(settings3, "Settings", "gtk-icon-theme-name", args.icon_theme)
     if args.cursor_theme:
@@ -199,17 +303,20 @@ def cmd_configure(args: argparse.Namespace) -> None:
     if not args.keep_x11_appmenu:
         changed, before, after = resolve_gtk3_conflict(settings3)
         print(f"gtk-3.0 gtk-modules: {'changed ' + before + ' -> ' + after if changed else (before or 'unchanged')}")
-    set_css_import(gtk3 / "gtk.css", preset_dir / "gtk-3.0.css", neutral_css=neutral_css)
+    set_css_import(gtk3 / "gtk.css", preset_dir / "gtk-3.0.css", neutral_css=neutral_css, density_rule=density3)
 
     settings4 = gtk4 / "settings.ini"
     set_key_preserving(settings4, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
-    set_key_preserving(settings4, "Settings", "gtk-decoration-layout", "close,minimize,maximize:")
-    set_key_preserving(settings4, "Settings", "gtk-font-name", font)
+    set_key_preserving(settings4, "Settings", "gtk-decoration-layout", deco_layout)
+    if font:
+        set_key_preserving(settings4, "Settings", "gtk-font-name", font)
     if args.icon_theme:
         set_key_preserving(settings4, "Settings", "gtk-icon-theme-name", args.icon_theme)
     if args.cursor_theme:
         set_key_preserving(settings4, "Settings", "gtk-cursor-theme-name", args.cursor_theme)
-    set_css_import(gtk4 / "gtk.css", preset_dir / "gtk-4.0.css", neutral_css=neutral_css)
+    set_css_import(gtk4 / "gtk.css", preset_dir / "gtk-4.0.css", neutral_css=neutral_css, density_rule=density4)
+    state_dir = Path(args.state_dir).expanduser() if args.state_dir else None
+    sync_gsettings_button_layout(deco_layout, state_dir)
     print(f"GTK preset applied for {args.variant}: {preset_dir}")
 
 
@@ -221,8 +328,18 @@ def remove_css_import(css_path: Path) -> bool:
     kept: list[str] = []
     removed = False
     skip_next = False
+    in_density = False
     for raw in lines:
-        if raw.strip() in (PRESET_MARKER, NEUTRAL_MARKER):
+        st = raw.strip()
+        if st == DENSITY_START:
+            removed = True
+            in_density = True
+            continue
+        if in_density:
+            if st == DENSITY_END:
+                in_density = False
+            continue
+        if st in (PRESET_MARKER, NEUTRAL_MARKER):
             removed = True
             skip_next = True
             continue
@@ -249,10 +366,13 @@ def restore_key_if_ours(path: Path, backup: Path | None, key: str, ours: set[str
         current = None
         for i in range(start, end):
             stripped = lines[i].strip()
-            if stripped.startswith(key + "="):
+            if "=" in stripped and stripped.split("=", 1)[0].strip() == key:
                 current = stripped.split("=", 1)[1].strip()
                 break
-        if current is None or current not in ours:
+        if current is None:
+            return False
+        matched = current in ours if isinstance(ours, set) else bool(ours(current))
+        if not matched:
             return False
         old = None
         if backup and backup.exists():
@@ -262,7 +382,7 @@ def restore_key_if_ours(path: Path, backup: Path | None, key: str, ours: set[str
                     continue
                 for i in range(bstart, bend):
                     stripped = blines[i].strip()
-                    if stripped.startswith(key + "="):
+                    if "=" in stripped and stripped.split("=", 1)[0].strip() == key:
                         old = stripped.split("=", 1)[1].strip()
                         break
                 break
@@ -294,11 +414,11 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
                 continue
             for i in range(start, end):
                 stripped = slines[i].strip()
-                if stripped.startswith("gtk-modules="):
+                if "=" in stripped and stripped.split("=", 1)[0].strip() == "gtk-modules":
                     current_mods = stripped.split("=", 1)[1].strip()
                     break
             break
-        if current_mods is not None and backup and backup.exists():
+        if backup and backup.exists():
             blines = backup.read_text(encoding="utf-8").splitlines()
             old_mods = None
             for sec, start, end in split_sections(blines):
@@ -306,20 +426,27 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
                     continue
                 for i in range(start, end):
                     stripped = blines[i].strip()
-                    if stripped.startswith("gtk-modules="):
+                    if "=" in stripped and stripped.split("=", 1)[0].strip() == "gtk-modules":
                         old_mods = stripped.split("=", 1)[1].strip()
                         break
                 break
             if old_mods is not None:
                 old_filtered = ":".join(m for m in old_mods.split(":") if m and m not in CONFLICT_MODULES)
-                if old_filtered == current_mods:
+                if old_filtered == (current_mods or ""):
                     set_key_preserving(settings, "Settings", "gtk-modules", old_mods)
         restore_key_if_ours(settings, backup, "gtk-decoration-layout", {"close,minimize,maximize:"})
-        restore_key_if_ours(settings, backup, "gtk-font-name", {"Ubuntu 10", "Noto Sans 10"})
+        restore_key_if_ours(
+            settings,
+            backup,
+            "gtk-font-name",
+            lambda v: v.startswith("Ubuntu ") or v.startswith("Noto Sans "),
+        )
         restore_key_if_ours(settings, backup, "gtk-application-prefer-dark-theme", {"true", "false"})
         restore_key_if_ours(settings, backup, "gtk-icon-theme-name", {"UnityAmbiance", "UnityAmbiance-Dark", "Yaru", "Yaru-dark"})
         restore_key_if_ours(settings, backup, "gtk-cursor-theme-name", {"Yaru"})
         restore_key_if_ours(settings, backup, "gtk-shell-shows-menubar", {"0", "1"})
+    state_dir = Path(args.state_dir).expanduser() if getattr(args, "state_dir", "") else None
+    restore_gsettings_button_layout(state_dir)
     print("GTK customisation removed")
 
 
@@ -345,9 +472,13 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p_cfg = sub.add_parser("configure")
     p_cfg.add_argument("--config-dir", required=True)
-    p_cfg.add_argument("--variant", choices=["light", "dark"], required=True)
+    p_cfg.add_argument("--variant", choices=["light", "light-classic", "dark", "cream"], required=True)
     p_cfg.add_argument("--preset-dir", required=True)
+    p_cfg.add_argument("--state-dir", default="")
+    p_cfg.add_argument("--decoration-layout", default="close,minimize,maximize:")
     p_cfg.add_argument("--font", default="")
+    p_cfg.add_argument("--keep-font", action="store_true")
+    p_cfg.add_argument("--menu-density", default="", choices=["", "compact", "comfortable", "spacious"])
     p_cfg.add_argument("--icon-theme", default="")
     p_cfg.add_argument("--cursor-theme", default="")
     p_cfg.add_argument("--menu-mode", default="", choices=["", "both", "unity-lim", "global", "lim", "none"])
@@ -361,6 +492,7 @@ def main() -> None:
 
     p_un = sub.add_parser("unconfigure")
     p_un.add_argument("--config-dir", required=True)
+    p_un.add_argument("--state-dir", default="")
     p_un.add_argument("--backup-gtk3", default="")
     p_un.add_argument("--backup-gtk4", default="")
     p_un.set_defaults(func=cmd_unconfigure)
