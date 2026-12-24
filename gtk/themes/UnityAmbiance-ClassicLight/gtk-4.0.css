@@ -176,29 +176,72 @@ popover, popover.background {
   box-shadow: none;
 }
 
-popover > arrow {
+popover > arrow,
+popover.background > arrow,
+popover.menu > arrow {
   background-color: @popover_bg_color;
   border: 1px solid #242321;
 }
 
-popover > contents {
+popover > contents,
+popover.background > contents,
+popover.menu > contents,
+popover.menu.background > contents {
   background-color: @popover_bg_color;
   color: @popover_fg_color;
   border: 1px solid #242321;
   border-radius: 6px;
-  padding: 5px 4px;
+  padding: 4px;
+  min-width: 0;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+popover.menu > contents > stack > box,
+popover.menu > contents > scrolledwindow > viewport > stack > box,
+popover.menu box.inline-buttons {
+  padding: 0;
+  margin: 0;
 }
 
 popover.menu modelbutton {
   color: @popover_fg_color;
-  padding: 5px 12px;
-  min-height: 24px;
+  padding: 3px 10px;
+  min-height: 18px;
+  min-width: 0;
   border-radius: 4px;
 }
 
-popover.menu separator {
-  margin: 4px 8px;
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+popover.menu modelbutton label {
+  padding: 0;
+  margin: 0;
+}
+
+popover.menu contents > list,
+popover.menu contents > listview,
+popover.menu scrolledwindow > viewport > list,
+popover.menu scrolledwindow > listview {
+  padding: 2px 0;
+}
+
+popover.menu contents > list > row,
+popover.menu contents > listview > row,
+popover.menu scrolledwindow > viewport > list > row,
+popover.menu scrolledwindow > listview > row {
+  margin: 0 2px;
+  padding: 4px 10px;
+  min-height: 18px;
+  border-radius: 4px;
+}
+
+popover.menu separator,
+popover.menu.background separator {
+  margin: 3px 6px;
   background-color: #52504A;
 }
 

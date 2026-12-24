@@ -169,26 +169,38 @@ menubar > menuitem:hover, .menubar > menuitem:hover {
   color: @theme_selected_fg_color;
 }
 
-menu, .menu, popover, popover.background {
+menu, .menu, .context-menu, popover, popover.background {
   background-color: #F7F6F4;
   color: #333333;
   border: 1px solid #C6C1B8;
-  border-radius: 4px;
-  padding: 5px 0;
+  border-radius: 5px;
+  padding: 4px 0;
 }
 
-menu menuitem, .menu menuitem {
+menu menuitem, .menu menuitem, .context-menu menuitem {
   color: #333333;
-  padding: 5px 12px;
-  min-height: 24px;
+  padding: 4px 10px;
+  min-height: 0;
 }
 
-menu separator, .menu separator {
-  margin: 4px 8px;
+menu separator, .menu separator, .context-menu separator {
+  margin: 3px 8px;
   background-color: #DBD7D0;
 }
 
-menu menuitem:hover, .menu menuitem:hover {
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+popover modelbutton {
+  color: #333333;
+  padding: 3px 10px;
+  min-height: 18px;
+  border-radius: 4px;
+}
+
+popover modelbutton:hover, popover modelbutton:selected {
   background-color: @theme_selected_bg_color;
   color: @theme_selected_fg_color;
 }

@@ -139,9 +139,12 @@ def main() -> int:
                 acontent = arr.read_text(encoding="utf-8")
                 check("stroke=" not in acontent and 'fill="none"' not in acontent, f"{variant_dir} {arrow}.svg uses pure filled chevron (no solid-square rect in GTK4)")
         for gtk_dir in ("UnityAmbiance", "UnityAmbiance-Dark", "UnityAmbiance-ClassicLight", "UnityAmbiance-Cream"):
+            gtk3 = (ROOT / "gtk/themes" / gtk_dir / "gtk-3.0.css").read_text(encoding="utf-8")
             gtk4 = (ROOT / "gtk/themes" / gtk_dir / "gtk-4.0.css").read_text(encoding="utf-8")
             check("headerbar windowcontrols > button:hover" in gtk4 and "background-color: transparent;" in gtk4, f"{gtk_dir} gtk-4.0.css keeps outer windowcontrols button transparent on hover")
             check("window, .background {" not in gtk4 and "popover, popover.background {" in gtk4, f"{gtk_dir} gtk-4.0.css keeps popover.background transparent (no opaque outer box)")
+            check("popover.menu.background > contents" in gtk4 and "scrolledwindow > viewport > stack > box" in gtk4, f"{gtk_dir} gtk-4.0.css overrides libadwaita/GTK4 popover.menu inner box padding and radius")
+            check("min-height: 0;" in gtk3 and "min-height: 18px;" in gtk4, f"{gtk_dir} GTK3/GTK4 context menu items use compact vertical padding")
 
     print(f"Browser integration tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1

@@ -21,14 +21,14 @@ DENSITY_END = "/* unity-ambiance menu-density end */"
 
 GTK_MENU_DENSITY_CSS = {
     "gtk3": {
-        "compact": "menu menuitem, .menu menuitem { padding: 2px 10px; min-height: 18px; }",
-        "comfortable": "menu menuitem, .menu menuitem { padding: 5px 12px; min-height: 24px; }",
-        "spacious": "menu menuitem, .menu menuitem { padding: 8px 14px; min-height: 30px; }",
+        "compact": "menu menuitem, .menu menuitem, .context-menu menuitem, popover modelbutton { padding: 2px 8px; min-height: 0; }",
+        "comfortable": "menu menuitem, .menu menuitem, .context-menu menuitem, popover modelbutton { padding: 4px 10px; min-height: 0; }",
+        "spacious": "menu menuitem, .menu menuitem, .context-menu menuitem, popover modelbutton { padding: 6px 12px; min-height: 0; }",
     },
     "gtk4": {
-        "compact": "popover.menu modelbutton { padding: 2px 10px; min-height: 18px; }",
-        "comfortable": "popover.menu modelbutton { padding: 5px 12px; min-height: 24px; }",
-        "spacious": "popover.menu modelbutton { padding: 8px 14px; min-height: 30px; }",
+        "compact": "popover.menu modelbutton { padding: 2px 8px; min-height: 14px; }",
+        "comfortable": "popover.menu modelbutton { padding: 3px 10px; min-height: 18px; }",
+        "spacious": "popover.menu modelbutton { padding: 5px 12px; min-height: 20px; }",
     },
 }
 
