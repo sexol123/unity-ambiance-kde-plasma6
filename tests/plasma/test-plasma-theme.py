@@ -68,6 +68,14 @@ def main() -> None:
                 f"{style}: {gid} must have 16x16 bounding rect"
             )
             checks += 2
+        # Running & minimized taskbar tiles must include a visible edge indicator/pip so
+        # minimized applications never look identical to unlaunched pinned icons.
+        for tid in ("west-minimized-left", "west-normal-left", "minimized-bottom", "normal-bottom"):
+            tel = next((e for e in tasks_root.iter() if e.get("id") == tid), None)
+            assert tel is not None, f"{style}: missing {tid} in tasks.svgz"
+            has_indicator_rect = any(c.tag.split("}")[-1] == "rect" for c in tel)
+            assert has_indicator_rect, f"{style}: {tid} must render a visible indicator/pip rect"
+        checks += 4
         norm_center = next((e for e in tasks_root.iter() if e.get("id") == "normal-center"), None)
         west_focus_left = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-left"), None)
         west_focus_right = next((e for e in tasks_root.iter() if e.get("id") == "west-focus-right"), None)

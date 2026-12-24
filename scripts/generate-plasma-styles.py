@@ -384,8 +384,11 @@ class Painter:
         opacity: float = 1.0,
         indicator: tuple[str, str] | None = None,
         indicator_thickness: float | None = None,
+        indicator_opacity: float = 1.0,
         top_sheen: float = 0.0,
         pip_left: bool = False,
+        pip_left_color: str = "#FFFFFF",
+        pip_left_opacity: float = 0.94,
         arrow_right: bool = False,
         box_w: float | None = None,
         box_h: float | None = None,
@@ -467,6 +470,8 @@ class Painter:
                     ind_fill = f'class="ColorScheme-{color[4:]}" fill="currentColor"'
                 else:
                     ind_fill = f'fill="{color}"'
+                if indicator_opacity != 1.0:
+                    ind_fill += f' fill-opacity="{indicator_opacity:g}"'
                 default_th = 3.0 if edge in ("left", "right") else 2.5
                 th = min(lh if edge in ("top", "bottom") else lw, indicator_thickness if indicator_thickness is not None else default_th)
                 if edge == "bottom":
@@ -479,7 +484,9 @@ class Painter:
                     children.append(f'<rect x="{x + lw - th:g}" y="{y:g}" width="{th:g}" height="{lh:g}" {ind_fill}/>')
             if pip_left and suffix == "left":
                 py = y + lh / 2.0 - 2.5
-                children.append(f'<rect x="{x:g}" y="{py:g}" width="2.4" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.94"/>')
+                children.append(
+                    f'<rect x="{x:g}" y="{py:g}" width="2.4" height="5" rx="1" fill="{pip_left_color}" fill-opacity="{pip_left_opacity:g}"/>'
+                )
             if arrow_right and suffix == "right":
                 cy_mid = y + lh / 2.0
                 ax1 = x + lw
@@ -901,21 +908,25 @@ def paint_tasks(p: Painter) -> None:
         # subtle smoky glass tiles for running apps, cohesive ColorScheme-Highlight
         # backlit tint + inward right triangle arrow for active apps.
         classic_states = {
-            # state: (fill, fill_cls, fill_op, border_op, sheen, has_ind, pip_l, arrow_r)
-            "normal": ("#FFFFFF", None, 0.06, 0.18, 0.04, False, True, False),
-            "minimized": ("#FFFFFF", None, 0.04, 0.13, 0.02, False, True, False),
-            "hover": ("#FFFFFF", None, 0.13, 0.28, 0.06, False, True, False),
-            "focus": (None, "Highlight", 0.28, 0.34, 0.05, True, True, True),
-            "attention": (None, "Highlight", 0.44, 0.44, 0.06, True, True, False),
-            "progress": (None, "Highlight", 0.22, 0.28, 0.04, True, True, False),
+            # state: (fill, fill_cls, fill_op, border_op, sheen, ind_color, ind_op, pip_l, pip_col, pip_op, arrow_r)
+            "normal": ("#FFFFFF", None, 0.06, 0.18, 0.04, "cls:Highlight", 0.68, True, "#FFFFFF", 0.94, False),
+            "minimized": ("#FFFFFF", None, 0.035, 0.13, 0.02, "#B8B3AA", 0.78, True, "#B8B3AA", 0.78, False),
+            "hover": ("#FFFFFF", None, 0.13, 0.28, 0.06, "#FFFFFF", 0.35, True, "#FFFFFF", 0.94, False),
+            "focus": (None, "Highlight", 0.28, 0.34, 0.05, "cls:Highlight", 1.0, True, "#FFFFFF", 0.98, True),
+            "attention": (None, "Highlight", 0.44, 0.44, 0.06, "cls:Highlight", 1.0, True, "#FFFFFF", 0.98, False),
+            "progress": (None, "Highlight", 0.22, 0.28, 0.04, "cls:Highlight", 1.0, True, "#FFFFFF", 0.94, False),
         }
         for direction, edge in directions.items():
             is_west = direction == "west-"
-            for state, (fill, fill_cls, fill_op, b_op, sheen, has_ind, pip_l, arrow_r) in classic_states.items():
+            for state, (fill, fill_cls, fill_op, b_op, sheen, ind_color, ind_op, pip_l, pip_col, pip_op, arrow_r) in classic_states.items():
                 fam = f"{direction}{state}"
                 if not any(eid.startswith(fam + "-") for eid in p.contract_set):
                     continue
-                indicator = (edge, "cls:Highlight") if has_ind else None
+                # On west dock, running/minimized use the Unity left pip + glass tile;
+                # active/attention/progress add the full accent bar. On non-west panels,
+                # always show the edge indicator so minimized/running apps stay clearly marked.
+                use_ind = (not is_west) or state in ("focus", "attention", "progress")
+                indicator = (edge, ind_color) if (use_ind and ind_color) else None
                 p.tile_family(
                     fam,
                     fill=fill,
@@ -927,26 +938,31 @@ def paint_tasks(p: Painter) -> None:
                     rx=5.0,
                     margin=6.0,
                     indicator=indicator,
-                    indicator_thickness=2.5,
+                    indicator_thickness=2.5 if state in ("focus", "attention", "progress") else 2.0,
+                    indicator_opacity=ind_op,
                     top_sheen=sheen,
                     pip_left=(pip_l and is_west),
+                    pip_left_color=pip_col,
+                    pip_left_opacity=pip_op,
                     arrow_right=(arrow_r and is_west),
                     box_w=36.0,
                     box_h=36.0,
                 )
     else:
-        # Modern Flat Unity 7.4+ style: transparent normal/minimized slots so no
-        # horizontal boxes appear on the dock, with ColorScheme-Highlight edge bar.
+        # Modern Flat Unity 7.4+ style: distinct running (normal), minimized,
+        # hover, and active (focus) indicators so minimized apps never blend
+        # into unlaunched pinned icons on the dock or bottom panel.
         states = {
-            "normal": ("#000000", None, 0.0, None),
-            "hover": ("#FFFFFF", None, 0.07, None),
-            "focus": ("#FFFFFF", None, 0.11, "cls:Highlight"),
-            "attention": (None, "Highlight", 0.26, "cls:Highlight"),
-            "minimized": ("#000000", None, 0.0, None),
-            "progress": ("#FFFFFF", None, 0.09, "cls:Highlight"),
+            # state: (fill, fill_cls, fill_opacity, indicator_color, ind_opacity, ind_thickness)
+            "normal": ("#000000", None, 0.0, "cls:Highlight", 0.72, 2.5),
+            "minimized": ("#000000", None, 0.0, "#B8B3AA", 0.85, 2.5),
+            "hover": ("#FFFFFF", None, 0.08, "#FFFFFF", 0.35, 2.0),
+            "focus": ("#FFFFFF", None, 0.11, "cls:Highlight", 1.0, 3.0),
+            "attention": (None, "Highlight", 0.26, "cls:Highlight", 1.0, 3.0),
+            "progress": ("#FFFFFF", None, 0.09, "cls:Highlight", 1.0, 3.0),
         }
         for direction, edge in directions.items():
-            for state, (fill, fill_cls, fill_opacity, indicator_color) in states.items():
+            for state, (fill, fill_cls, fill_opacity, indicator_color, ind_op, ind_th) in states.items():
                 fam = f"{direction}{state}"
                 if not any(eid.startswith(fam + "-") for eid in p.contract_set):
                     continue
@@ -959,6 +975,8 @@ def paint_tasks(p: Painter) -> None:
                     rx=3.5,
                     margin=4.0,
                     indicator=indicator,
+                    indicator_thickness=ind_th,
+                    indicator_opacity=ind_op,
                     box_w=36.0,
                     box_h=36.0,
                 )
