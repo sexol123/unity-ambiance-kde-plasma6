@@ -44,7 +44,10 @@ MenuOverflowButton::~MenuOverflowButton()
 void MenuOverflowButton::paintIcon(QPainter *painter, const QRectF &iconRect, const PixelSnapper &snapper)
 {
     const auto *deco = qobject_cast<const Decoration *>(decoration());
-    if (deco && !deco->hamburgerMenu()) {
+    const bool useHamburger = !deco
+        || deco->hamburgerMenu()
+        || deco->overflowButtonStyle() == InternalSettings::OverflowHamburger;
+    if (!useHamburger) {
         // Render crisp horizontal ellipsis ("...") when overflowing menu hits titlebar space.
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);

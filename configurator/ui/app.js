@@ -26,6 +26,8 @@
     limVisibility: "always",
     hideLimMaximized: true,
     limHamburger: false,
+    limOverflowMode: "full",
+    limOverflowIcon: "ellipsis",
     limOverflowHover: true,
     layout: "keep",
     dockSize: 52,
@@ -403,12 +405,17 @@
     const limHiddenNow = borderlessMax || (previewMaximized && settings.hideLimMaximized);
     const limHover = ["hover", "active-hover"].includes(settings.limVisibility);
     const pvLim = $("pvLimMenu");
-    pvLim.innerHTML = settings.limHamburger
-      ? "<span>☰</span>"
-      : "<span>File</span><span>Edit</span><span>View</span><span>Tools</span>";
+    if (settings.limHamburger) {
+      pvLim.innerHTML = "<span>☰</span>";
+    } else if (settings.limOverflowMode === "preserve-title") {
+      const ovGlyph = settings.limOverflowIcon === "hamburger" ? "☰" : "…";
+      pvLim.innerHTML = `<span>File</span><span>Edit</span><span>${ovGlyph}</span>`;
+    } else {
+      pvLim.innerHTML = "<span>File</span><span>Edit</span><span>View</span><span>Tools</span>";
+    }
     pvLim.classList.toggle("hidden", !(hasLim && !limHiddenNow));
     pvLim.classList.toggle("hover-faded", limHover);
-    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover && !settings.limHamburger);
+    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover && !settings.limHamburger && settings.limOverflowMode !== "preserve-title");
 
     $("pvInWindowMenu").classList.toggle("visible", settings.menuMode === "none");
 
@@ -431,6 +438,8 @@
     $("optLimVis").value = settings.limVisibility;
     $("optHideLimMax").checked = Boolean(settings.hideLimMaximized);
     $("optLimHamburger").checked = Boolean(settings.limHamburger);
+    $("optLimOverflowMode").value = settings.limOverflowMode || "full";
+    $("optLimOverflowIcon").value = settings.limOverflowIcon || "ellipsis";
     $("optLimOverflowHover").checked = settings.limOverflowHover !== false;
     $("optFullTopbarPreset").checked = Boolean(settings.fullTopbarPreset);
     $("optDockSize").value = String(settings.dockSize || 52);
@@ -465,9 +474,12 @@
     $("optLimVis").disabled = !hasLim;
     $("optHideLimMax").disabled = !hasLim;
     $("optLimHamburger").disabled = !hasLim;
-    const overflowDisabled = !hasLim || Boolean(settings.limHamburger);
-    $("optLimOverflowHover").disabled = overflowDisabled;
-    $("rowLimOverflowHover")?.classList.toggle("is-disabled", overflowDisabled);
+    const overflowOptsDisabled = !hasLim || Boolean(settings.limHamburger);
+    $("optLimOverflowMode").disabled = overflowOptsDisabled;
+    $("optLimOverflowIcon").disabled = overflowOptsDisabled;
+    $("rowLimOverflowOptions")?.classList.toggle("is-disabled", overflowOptsDisabled);
+    $("optLimOverflowHover").disabled = !hasLim;
+    $("rowLimOverflowHover")?.classList.toggle("is-disabled", !hasLim);
 
     const keepFont = settings.fontMode === "keep";
     $("optFontSize").disabled = keepFont;
@@ -621,6 +633,8 @@
     $("optLimVis").addEventListener("change", (e) => { settings.limVisibility = e.target.value; onChange(); });
     $("optHideLimMax").addEventListener("change", (e) => { settings.hideLimMaximized = e.target.checked; onChange(); });
     $("optLimHamburger").addEventListener("change", (e) => { settings.limHamburger = e.target.checked; onChange(); });
+    $("optLimOverflowMode").addEventListener("change", (e) => { settings.limOverflowMode = e.target.value; onChange(); });
+    $("optLimOverflowIcon").addEventListener("change", (e) => { settings.limOverflowIcon = e.target.value; onChange(); });
     $("optLimOverflowHover").addEventListener("change", (e) => { settings.limOverflowHover = e.target.checked; onChange(); });
     $("optFullTopbarPreset").addEventListener("change", (e) => { settings.fullTopbarPreset = e.target.checked; onChange(); });
     $("optDockSize").addEventListener("input", (e) => {

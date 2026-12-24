@@ -522,6 +522,10 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     active_only = _read_ini_key(kdecrc, "Windeco", "MenuActiveWindowOnly").lower() == "true"
     hide_lim_max = _read_ini_key(kdecrc, "Windeco", "HideMenuWhenMaximized").lower() == "true"
     lim_hamburger = _read_ini_key(kdecrc, "Windeco", "HamburgerMenu").lower() == "true"
+    ov_mode_raw = _read_ini_key(kdecrc, "Windeco", "MenuOverflowMode")
+    lim_overflow_mode = "preserve-title" if ov_mode_raw in ("OverflowReserveTitle", "1") else "full"
+    ov_icon_raw = _read_ini_key(kdecrc, "Windeco", "OverflowButtonStyle")
+    lim_overflow_icon = "hamburger" if ov_icon_raw in ("OverflowHamburger", "1") else "ellipsis"
     ov_hover_raw = _read_ini_key(kdecrc, "Windeco", "OverflowHoverEnabled").lower()
     lim_overflow_hover = (ov_hover_raw != "false")
     titlebar_style = _read_ini_key(kdecrc, "Windeco", "TitleBarStyle")
@@ -767,6 +771,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "limVisibility": lim_visibility,
             "hideLimMaximized": hide_lim_max,
             "limHamburger": lim_hamburger,
+            "limOverflowMode": lim_overflow_mode,
+            "limOverflowIcon": lim_overflow_icon,
             "limOverflowHover": lim_overflow_hover,
             "layout": "keep",
             "dockSize": dock_size,
@@ -920,6 +926,12 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
             cmd.append("--lim-hamburger")
         else:
             cmd.append("--no-lim-hamburger")
+        ov_mode = _validate_choice(payload.get("limOverflowMode"), ("full", "preserve-title"), "full")
+        ov_icon = _validate_choice(payload.get("limOverflowIcon"), ("ellipsis", "hamburger"), "ellipsis")
+        if ov_mode != "full" or action == "configure":
+            cmd.extend(["--lim-overflow-mode", ov_mode])
+        if ov_icon != "ellipsis" or action == "configure":
+            cmd.extend(["--lim-overflow-icon", ov_icon])
         if payload.get("limOverflowHover", True):
             cmd.append("--lim-overflow-hover")
         else:

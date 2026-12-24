@@ -127,6 +127,8 @@ global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
 lim_hamburger=""
+lim_overflow_mode=""
+lim_overflow_icon=""
 lim_overflow_hover=""
 layout_name=""
 skip_validation=0
@@ -193,6 +195,16 @@ while [[ $# -gt 0 ]]; do
     --show-lim-maximized) hide_lim_maximized="false"; shift ;;
     --lim-hamburger) lim_hamburger="true"; shift ;;
     --no-lim-hamburger) lim_hamburger="false"; shift ;;
+    --lim-overflow-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--lim-overflow-mode requires full or preserve-title"
+      lim_overflow_mode="$2"; shift 2 ;;
+    --lim-overflow-mode=*)
+      lim_overflow_mode="${1#*=}"; shift ;;
+    --lim-overflow-icon)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--lim-overflow-icon requires ellipsis or hamburger"
+      lim_overflow_icon="$2"; shift 2 ;;
+    --lim-overflow-icon=*)
+      lim_overflow_icon="${1#*=}"; shift ;;
     --lim-overflow-hover) lim_overflow_hover="true"; shift ;;
     --no-lim-overflow-hover) lim_overflow_hover="false"; shift ;;
     --layout)
@@ -594,6 +606,10 @@ if [[ "$lim" -eq 1 ]]; then
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle "$([[ "$lim_variant" == "cream" ]] && printf 'TitleBarLightCream' || printf 'TitleBarDarkGraphite')"
   [[ -n "$lim_hamburger" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HamburgerMenu "$lim_hamburger"
+  [[ "$lim_overflow_mode" == "preserve-title" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuOverflowMode OverflowReserveTitle
+  [[ "$lim_overflow_mode" == "full" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuOverflowMode OverflowFullWidth
+  [[ "$lim_overflow_icon" == "hamburger" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OverflowButtonStyle OverflowHamburger
+  [[ "$lim_overflow_icon" == "ellipsis" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OverflowButtonStyle OverflowEllipsis
   [[ -n "$lim_overflow_hover" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OverflowHoverEnabled "$lim_overflow_hover"
 
   case "$menu_mode" in
@@ -916,6 +932,12 @@ if [[ -n "$apply_variant" ]]; then
     apply_args+=("--lim-hamburger")
   elif [[ "$lim_hamburger" == "false" ]]; then
     apply_args+=("--no-lim-hamburger")
+  fi
+  if [[ -n "$lim_overflow_mode" ]]; then
+    apply_args+=("--lim-overflow-mode" "$lim_overflow_mode")
+  fi
+  if [[ -n "$lim_overflow_icon" ]]; then
+    apply_args+=("--lim-overflow-icon" "$lim_overflow_icon")
   fi
   if [[ "$lim_overflow_hover" == "true" ]]; then
     apply_args+=("--lim-overflow-hover")

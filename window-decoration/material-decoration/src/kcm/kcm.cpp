@@ -57,6 +57,12 @@ MaterialDecorationKCM::MaterialDecorationKCM(QObject *parent, const KPluginMetaD
     m_ui->kcfg_TitleBarStyle->addItems({i18n("Dark Graphite (Unity Ambiance)"),
                                         i18n("Light Cream (Pure Light)")});
 
+    m_ui->kcfg_MenuOverflowMode->addItems({i18n("Full titlebar width (overflow only if narrow)"),
+                                           i18n("Preserve window title (fold extra items at end)")});
+
+    m_ui->kcfg_OverflowButtonStyle->addItems({i18n("Ellipsis (…)"),
+                                              i18n("Hamburger (☰)")});
+
     m_ui->kcfg_ShadowSize->addItems({i18n("None"),
                                      i18n("Small"),
                                      i18n("Medium"),
@@ -99,16 +105,21 @@ void MaterialDecorationKCM::setupConnections()
     });
     const auto updateMenuConditions = [this] {
         const bool hidden = m_ui->kcfg_HideApplicationMenu->isChecked();
+        const bool fullHamburger = m_ui->kcfg_HamburgerMenu->isChecked();
         m_ui->kcfg_MenuAlwaysShow->setEnabled(!hidden);
         m_ui->kcfg_HideMenuWhenMaximized->setEnabled(!hidden);
         m_ui->kcfg_MenuActiveWindowOnly->setEnabled(!hidden);
-        m_ui->kcfg_OverflowHoverEnabled->setEnabled(!hidden && !m_ui->kcfg_HamburgerMenu->isChecked());
+        m_ui->kcfg_MenuOverflowMode->setEnabled(!hidden && !fullHamburger);
+        m_ui->kcfg_OverflowButtonStyle->setEnabled(!hidden && !fullHamburger);
+        m_ui->kcfg_OverflowHoverEnabled->setEnabled(!hidden);
         m_ui->kcfg_ShowCaptionOnHover->setEnabled(!hidden && m_ui->kcfg_MenuAlwaysShow->isChecked());
     };
     connect(m_ui->kcfg_HideApplicationMenu, &QCheckBox::toggled, this, updateMenuConditions);
     connect(m_ui->kcfg_HideApplicationMenu, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_HideMenuWhenMaximized, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_MenuActiveWindowOnly, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
+    connect(m_ui->kcfg_MenuOverflowMode, &QComboBox::currentIndexChanged, this, &MaterialDecorationKCM::updateChanged);
+    connect(m_ui->kcfg_OverflowButtonStyle, &QComboBox::currentIndexChanged, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_OverflowHoverEnabled, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_SearchEnabled, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_SearchEnabled, &QCheckBox::toggled, m_ui->kcfg_ShowDisabledActions, &QWidget::setEnabled);
@@ -225,8 +236,12 @@ void MaterialDecorationKCM::loadUIFromSettings(const Material::InternalSettings 
     m_ui->kcfg_SearchIgnoreSubMenus->setEnabled(settings.searchEnabled());
     m_ui->kcfg_SearchFuzzyMatching->setEnabled(settings.searchEnabled());
     m_ui->kcfg_HamburgerMenu->setChecked(settings.hamburgerMenu());
+    m_ui->kcfg_MenuOverflowMode->setCurrentIndex(settings.menuOverflowMode());
+    m_ui->kcfg_MenuOverflowMode->setEnabled(!settings.hideApplicationMenu() && !settings.hamburgerMenu());
+    m_ui->kcfg_OverflowButtonStyle->setCurrentIndex(settings.overflowButtonStyle());
+    m_ui->kcfg_OverflowButtonStyle->setEnabled(!settings.hideApplicationMenu() && !settings.hamburgerMenu());
     m_ui->kcfg_OverflowHoverEnabled->setChecked(settings.overflowHoverEnabled());
-    m_ui->kcfg_OverflowHoverEnabled->setEnabled(!settings.hideApplicationMenu() && !settings.hamburgerMenu());
+    m_ui->kcfg_OverflowHoverEnabled->setEnabled(!settings.hideApplicationMenu());
     m_ui->kcfg_ShowDisabledActions->setChecked(settings.showDisabledActions());
     m_ui->kcfg_SearchIgnoreTopLevel->setChecked(settings.searchIgnoreTopLevel());
     m_ui->kcfg_SearchIgnoreSubMenus->setChecked(settings.searchIgnoreSubMenus());
@@ -301,6 +316,8 @@ void MaterialDecorationKCM::save()
     m_settings->setShowCaptionOnHover(m_ui->kcfg_ShowCaptionOnHover->isChecked());
     m_settings->setSearchEnabled(m_ui->kcfg_SearchEnabled->isChecked());
     m_settings->setHamburgerMenu(m_ui->kcfg_HamburgerMenu->isChecked());
+    m_settings->setMenuOverflowMode(m_ui->kcfg_MenuOverflowMode->currentIndex());
+    m_settings->setOverflowButtonStyle(m_ui->kcfg_OverflowButtonStyle->currentIndex());
     m_settings->setOverflowHoverEnabled(m_ui->kcfg_OverflowHoverEnabled->isChecked());
     m_settings->setShowDisabledActions(m_ui->kcfg_ShowDisabledActions->isChecked());
     m_settings->setSearchIgnoreTopLevel(m_ui->kcfg_SearchIgnoreTopLevel->isChecked());
@@ -388,6 +405,8 @@ bool MaterialDecorationKCM::isChanged() const
     if (m_ui->kcfg_ShowCaptionOnHover->isChecked() != m_settings->showCaptionOnHover()) return true;
     if (m_ui->kcfg_SearchEnabled->isChecked() != m_settings->searchEnabled()) return true;
     if (m_ui->kcfg_HamburgerMenu->isChecked() != m_settings->hamburgerMenu()) return true;
+    if (m_ui->kcfg_MenuOverflowMode->currentIndex() != m_settings->menuOverflowMode()) return true;
+    if (m_ui->kcfg_OverflowButtonStyle->currentIndex() != m_settings->overflowButtonStyle()) return true;
     if (m_ui->kcfg_OverflowHoverEnabled->isChecked() != m_settings->overflowHoverEnabled()) return true;
     if (m_ui->kcfg_ShowDisabledActions->isChecked() != m_settings->showDisabledActions()) return true;
     if (m_ui->kcfg_SearchIgnoreTopLevel->isChecked() != m_settings->searchIgnoreTopLevel()) return true;

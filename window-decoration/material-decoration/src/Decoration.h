@@ -76,6 +76,8 @@ public:
     // hidden on maximized windows, or hidden on inactive windows).
     bool shouldSuppressAppMenu() const;
     bool hamburgerMenu() const;
+    int menuOverflowMode() const;
+    int overflowButtonStyle() const;
     bool overflowHoverEnabled() const;
     bool isLightCreamTitleBar() const;
     qreal circleButtonDiameter() const;

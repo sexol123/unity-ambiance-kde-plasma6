@@ -498,6 +498,9 @@ bool Decoration::init()
                     applySettings();
                 } else {
                     invalidateCaptionCache();
+                    if (m_internalSettings && m_internalSettings->menuOverflowMode() == InternalSettings::OverflowReserveTitle) {
+                        updateButtonsGeometry();
+                    }
                     update(titleBar());
                 }
             });
@@ -890,8 +893,33 @@ void Decoration::updateButtonsGeometry()
         if (shouldSuppressAppMenu()) {
             m_menuButtons->updateOverflow(QRectF());
         } else {
-            const qreal captionOffset = captionMinWidth() + settings()->smallSpacing();
+            const qreal minCaptionOffset = captionMinWidth() + settings()->smallSpacing();
             QRectF availableRect = centerRect();
+            qreal captionOffset = minCaptionOffset;
+            if (m_internalSettings && m_internalSettings->menuOverflowMode() == InternalSettings::OverflowReserveTitle) {
+                const QString cap = window() ? window()->caption() : QString();
+                const qreal rawCapW = cap.isEmpty()
+                    ? minCaptionOffset
+                    : QFontMetricsF(settings()->font()).boundingRect(cap).width();
+                const qreal maxCapW = availableRect.width() * 0.50;
+                const qreal clampedCapW = qBound(minCaptionOffset, rawCapW + appMenuCaptionSpacing(), maxCapW);
+                const int align = m_internalSettings->titleAlignment();
+                if (align == InternalSettings::AlignCenter || align == InternalSettings::AlignCenterFullWidth) {
+                    const qreal centeredHalfEnd = (size().width() - clampedCapW) / 2.0 - appMenuCaptionSpacing();
+                    const qreal minMenuSpace = qMin(availableRect.width() - minCaptionOffset,
+                                                    qMax(110.0, availableRect.width() * 0.30));
+                    if (isMenuOnRight()) {
+                        const qreal desiredStart = (size().width() + clampedCapW) / 2.0 + appMenuCaptionSpacing();
+                        const qreal cappedStart = qMin(desiredStart, availableRect.right() - minMenuSpace);
+                        captionOffset = qMax(minCaptionOffset, cappedStart - availableRect.left());
+                    } else {
+                        const qreal cappedEnd = qMax(centeredHalfEnd, availableRect.left() + minMenuSpace);
+                        captionOffset = qMax(minCaptionOffset, availableRect.right() - cappedEnd);
+                    }
+                } else {
+                    captionOffset = qMax(minCaptionOffset, clampedCapW + appMenuCaptionSpacing());
+                }
+            }
             if (isMenuOnRight()) {
                 availableRect.setLeft(availableRect.left() + captionOffset);
             } else {
@@ -1156,6 +1184,16 @@ bool Decoration::useSystemMenuFont() const
 bool Decoration::hamburgerMenu() const
 {
     return m_internalSettings ? m_internalSettings->hamburgerMenu() : false;
+}
+
+int Decoration::menuOverflowMode() const
+{
+    return m_internalSettings ? m_internalSettings->menuOverflowMode() : InternalSettings::OverflowFullWidth;
+}
+
+int Decoration::overflowButtonStyle() const
+{
+    return m_internalSettings ? m_internalSettings->overflowButtonStyle() : InternalSettings::OverflowEllipsis;
 }
 
 bool Decoration::overflowHoverEnabled() const

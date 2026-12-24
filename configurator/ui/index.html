@@ -495,11 +495,23 @@
                   <small data-i18n="limHamburgerDesc">Ideal when pairing top-panel Global Menu with a compact titlebar menu icon</small>
                 </span>
               </label>
-              <label class="toggle-row sub-option" id="rowLimOverflowHover">
+              <div class="field-group sub-option" id="rowLimOverflowOptions" style="margin-top:8px;">
+                <label data-i18n="limOverflowModeLabel">When LIM menu doesn't fit in titlebar</label>
+                <select id="optLimOverflowMode">
+                  <option value="full" data-i18n="limOvFull">Full titlebar width (as now; fold only if narrow)</option>
+                  <option value="preserve-title" data-i18n="limOvPreserveTitle">Preserve window title (fold extra items at end)</option>
+                </select>
+                <label style="margin-top:8px;" data-i18n="limOverflowIconLabel">Overflow button icon at end</label>
+                <select id="optLimOverflowIcon">
+                  <option value="ellipsis" data-i18n="limOvIconEllipsis">Ellipsis (…)</option>
+                  <option value="hamburger" data-i18n="limOvIconHamburger">Hamburger (☰)</option>
+                </select>
+              </div>
+              <label class="toggle-row" id="rowLimOverflowHover" style="margin-top:8px;">
                 <input type="checkbox" id="optLimOverflowHover" />
                 <span>
-                  <strong data-i18n="limOverflowHover">Open LIM overflow (…) menu on hover</strong>
-                  <small data-i18n="limOverflowHoverDesc">When LIM items exceed titlebar width, hovering the (…) button reveals remaining menus</small>
+                  <strong data-i18n="limOverflowHover">Open overflow / hamburger menu on hover (and click)</strong>
+                  <small data-i18n="limOverflowHoverDesc">Enabled: opens on hover or click. Disabled: opens on click only.</small>
                 </span>
               </label>
             </div>

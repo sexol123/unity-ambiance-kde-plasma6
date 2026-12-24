@@ -53,6 +53,8 @@ void copyInternalSettings(const InternalSettingsPtr &src, const InternalSettings
     dst->setMenuActiveWindowOnly(src->menuActiveWindowOnly());
     dst->setSearchEnabled(src->searchEnabled());
     dst->setHamburgerMenu(src->hamburgerMenu());
+    dst->setMenuOverflowMode(src->menuOverflowMode());
+    dst->setOverflowButtonStyle(src->overflowButtonStyle());
     dst->setOverflowHoverEnabled(src->overflowHoverEnabled());
     dst->setShowDisabledActions(src->showDisabledActions());
     dst->setSearchIgnoreTopLevel(src->searchIgnoreTopLevel());

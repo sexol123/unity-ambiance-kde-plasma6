@@ -126,6 +126,20 @@
         <entry name="HamburgerMenu" type="Bool">
             <default>false</default>
         </entry>
+        <entry name="MenuOverflowMode" type="Enum">
+            <choices>
+                <choice name="OverflowFullWidth"/>
+                <choice name="OverflowReserveTitle"/>
+            </choices>
+            <default>OverflowFullWidth</default>
+        </entry>
+        <entry name="OverflowButtonStyle" type="Enum">
+            <choices>
+                <choice name="OverflowEllipsis"/>
+                <choice name="OverflowHamburger"/>
+            </choices>
+            <default>OverflowEllipsis</default>
+        </entry>
         <entry name="OverflowHoverEnabled" type="Bool">
             <default>true</default>
         </entry>

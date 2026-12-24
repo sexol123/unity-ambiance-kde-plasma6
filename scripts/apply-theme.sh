@@ -76,6 +76,8 @@ global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
 lim_hamburger=""
+lim_overflow_mode=""
+lim_overflow_icon=""
 lim_overflow_hover=""
 full_topbar_preset=0
 menu_density="comfortable"
@@ -130,6 +132,16 @@ while [[ $# -gt 0 ]]; do
     --show-lim-maximized) hide_lim_maximized="false"; shift ;;
     --lim-hamburger) lim_hamburger="true"; shift ;;
     --no-lim-hamburger) lim_hamburger="false"; shift ;;
+    --lim-overflow-mode)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--lim-overflow-mode requires full or preserve-title"
+      lim_overflow_mode="$2"; shift 2 ;;
+    --lim-overflow-mode=*)
+      lim_overflow_mode="${1#*=}"; shift ;;
+    --lim-overflow-icon)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--lim-overflow-icon requires ellipsis or hamburger"
+      lim_overflow_icon="$2"; shift 2 ;;
+    --lim-overflow-icon=*)
+      lim_overflow_icon="${1#*=}"; shift ;;
     --lim-overflow-hover) lim_overflow_hover="true"; shift ;;
     --no-lim-overflow-hover) lim_overflow_hover="false"; shift ;;
     --full-topbar-preset) full_topbar_preset=1; shift ;;
@@ -245,6 +257,18 @@ if [[ -n "$global_menu_visibility" ]]; then
   esac
 fi
 
+if [[ -n "$lim_overflow_mode" ]]; then
+  case "$lim_overflow_mode" in
+    full|preserve-title) ;;
+    *) die "--lim-overflow-mode must be full or preserve-title (got: $lim_overflow_mode)" ;;
+  esac
+fi
+if [[ -n "$lim_overflow_icon" ]]; then
+  case "$lim_overflow_icon" in
+    ellipsis|hamburger) ;;
+    *) die "--lim-overflow-icon must be ellipsis or hamburger (got: $lim_overflow_icon)" ;;
+  esac
+fi
 if [[ -n "$lim_visibility" ]]; then
   case "$lim_visibility" in
     hover|always|always-caption-hover|active-only|active-hover) ;;
@@ -592,7 +616,7 @@ if [[ "$no_button_accent" -eq 1 ]]; then
 fi
 
 kdec_rc="$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
-if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
+if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_mode" || -n "$lim_overflow_icon" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
   if [[ -f "$kdec_rc" || -n "$explicit_button_style" ]]; then
     set_ini "$kdec_rc" Windeco UnityButtonStyle "$kdec_unity_style"
     info "Window button style: $resolved_button_style ($kdec_unity_style)"
@@ -629,6 +653,16 @@ if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" 
   fi
   if [[ -n "$lim_hamburger" ]]; then
     set_ini "$kdec_rc" Windeco HamburgerMenu "$lim_hamburger"
+  fi
+  if [[ "$lim_overflow_mode" == "preserve-title" ]]; then
+    set_ini "$kdec_rc" Windeco MenuOverflowMode OverflowReserveTitle
+  elif [[ "$lim_overflow_mode" == "full" ]]; then
+    set_ini "$kdec_rc" Windeco MenuOverflowMode OverflowFullWidth
+  fi
+  if [[ "$lim_overflow_icon" == "hamburger" ]]; then
+    set_ini "$kdec_rc" Windeco OverflowButtonStyle OverflowHamburger
+  elif [[ "$lim_overflow_icon" == "ellipsis" ]]; then
+    set_ini "$kdec_rc" Windeco OverflowButtonStyle OverflowEllipsis
   fi
   if [[ -n "$lim_overflow_hover" ]]; then
     set_ini "$kdec_rc" Windeco OverflowHoverEnabled "$lim_overflow_hover"

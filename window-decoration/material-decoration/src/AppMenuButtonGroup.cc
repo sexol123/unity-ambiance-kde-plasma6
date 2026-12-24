@@ -122,7 +122,7 @@ AppMenuButtonGroup::AppMenuButtonGroup(Decoration *decoration)
         if (!deco || deco->shouldSuppressAppMenu() || !deco->overflowHoverEnabled()) {
             return;
         }
-        if (m_overflowing && !m_hamburgerMenu && !isMenuOpen()
+        if (m_overflowing && !isMenuOpen()
             && m_overflowButton && m_overflowButton->isVisible()
             && m_hoveredButton == m_overflowButton
             && deco->window() && deco->window()->isActive()) {
@@ -1436,7 +1436,7 @@ void AppMenuButtonGroup::handleHoverMove(const QPointF &pos)
             m_suppressOverflowHoverUntilLeave = false;
         }
         const auto *deco = qobject_cast<Decoration *>(decoration());
-        if (deco && deco->overflowHoverEnabled() && m_overflowing && !m_hamburgerMenu
+        if (deco && deco->overflowHoverEnabled() && m_overflowing
             && !m_suppressOverflowHoverUntilLeave
             && m_overflowButton && m_overflowButton->isVisible()
             && newHoveredButton == m_overflowButton) {
