@@ -82,6 +82,9 @@ def main() -> None:
             assert 'gradientUnits="userSpaceOnUse"' in tasks_text, (
                 f"{style}: classic 3D tasks.svgz must use userSpaceOnUse gradients to prevent 9-slice seams"
             )
+            assert 'id="hint-stretch-borders"' in tasks_text, (
+                f"{style}: classic 3D tasks.svgz must declare hint-stretch-borders so FrameSvg stretches borders instead of tiling top gloss at bottom corners"
+            )
             assert norm_center is not None and any(
                 float(c.get("fill-opacity") or "0") > 0 for c in norm_center
             ), f"{style}: classic normal-center task tile should render 3D backlit glass"

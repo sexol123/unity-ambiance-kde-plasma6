@@ -524,7 +524,7 @@ class Painter:
         9-slice piece (top, center, bottom, left, right, corners) joins seamlessly
         with zero horizontal/vertical seams or banding.
         """
-        W, H = 44.0, 44.0
+        W, H = 52.0, 52.0
         m = 8.0
         pad = 2.0
         rx = 5.5
@@ -1116,6 +1116,15 @@ def paint_tasks(p: Painter) -> None:
                     arrow_right=(arrow_r and is_west),
                     edge_indicator=e_ind,
                 )
+        # Crucial for 3D glossy 9-slice tiles: instruct KSvg::FrameSvg to stretch
+        # left/right/top/bottom border slices in lockstep with center instead of
+        # tiling them (tiling repeats the bright top gloss near bottom corners on
+        # tiles taller than the SVG's natural slice height).
+        if "hint-stretch-borders" not in p.ids:
+            p.items.append(
+                '<rect id="hint-stretch-borders" x="0" y="0" width="5" height="5" fill="#ff6600" opacity="0.9"/>'
+            )
+            p.ids.add("hint-stretch-borders")
     else:
         # Modern Flat Unity 7.4+ style: distinct running (normal), minimized,
         # hover, and active (focus) indicators so minimized apps never blend
