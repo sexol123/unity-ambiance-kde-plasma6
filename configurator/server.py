@@ -316,7 +316,7 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                     is_dry = bool(payload.get("dryRun"))
                     needs_restart = (
                         not is_dry
-                        and action in ("install", "configure", "upgrade", "restore", "uninstall")
+                        and action in ("install", "configure", "upgrade", "restore", "uninstall", "tray-icons", "no-tray-icons")
                     )
                     res = runner.start(argv, PROJECT_ROOT, restart_recommended=needs_restart)
                 except (ValueError, RuntimeError, OSError) as exc:

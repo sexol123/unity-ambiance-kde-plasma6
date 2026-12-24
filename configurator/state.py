@@ -713,6 +713,13 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         Path("/usr/share/icons/Humanity").is_dir()
         or (data_home / "icons/Humanity/index.theme").is_file()
     )
+    tray_icons_enabled = False
+    tray_state_file = data_home / "unity-ambiance" / "tray-icons-state.json"
+    if tray_state_file.is_file():
+        try:
+            tray_icons_enabled = bool(json.loads(tray_state_file.read_text(encoding="utf-8")).get("enabled", False))
+        except Exception:
+            tray_icons_enabled = False
     backup_root_path = str(_resolve_backup_root(project_root).resolve())
 
     lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
@@ -758,6 +765,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "gtk3Active": gtk3_active,
             "gtk4Active": gtk4_active,
             "humanityInstalled": humanity_installed,
+            "trayIconsEnabled": tray_icons_enabled,
             "kvantumAvailable": kvantum_available,
             "flatpakAvailable": flatpak_available,
             "firefoxMode": firefox_mode,
@@ -901,6 +909,12 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if action == "unflatpak-gtk":
         return [setup_sh, "--unflatpak-gtk"]
+
+    if action == "tray-icons":
+        return [setup_sh, "--tray-icons"]
+
+    if action == "no-tray-icons":
+        return [setup_sh, "--no-tray-icons"]
 
     if action == "restart-plasma":
         return [str(project_root / "scripts" / "restart-plasma.sh")]

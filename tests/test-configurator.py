@@ -68,6 +68,10 @@ def test_presets_and_commands() -> None:
         bad_action = True
     check(bad_action, "rejects unsupported action")
 
+    tray_on = state_mod.build_command("tray-icons", {}, ROOT)
+    tray_off = state_mod.build_command("no-tray-icons", {}, ROOT)
+    check(tray_on[-1] == "--tray-icons" and tray_off[-1] == "--no-tray-icons", "builds tray-icons / no-tray-icons commands")
+
 
 def test_state_reader_isolated() -> None:
     with tempfile.TemporaryDirectory(prefix="unity-cfg-state-") as td:
@@ -117,6 +121,7 @@ def test_state_reader_isolated() -> None:
 
         cs = st["currentSettings"]
         check(st["installed"] is True, "detects installed manifest")
+        check(st["status"]["trayIconsEnabled"] is False, "detects trayIconsEnabled=False when opt-in state absent")
         check(cs["variant"] == "dark", "detects dark variant")
         check(cs["style"] == "classic", "detects classic style")
         check(cs["buttonStyle"] == "unity7", "detects unity7 button style")

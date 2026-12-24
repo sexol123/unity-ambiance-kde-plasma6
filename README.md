@@ -7,6 +7,13 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 - **Light Classic (`--apply light-classic`)**: authentic Ubuntu 16.04 hybrid — warm light windows paired with dark graphite headers and **dark** context/dropdown menus.
 - **Pure Light Cream (`--apply cream`)**: Radiance-inspired all-light warm cream titlebars (`#EFECE4`), light windows (`#F7F4EE`), crisp dark glyphs, and matching light GTK/Kvantum menus.
 
+## Preview
+
+| Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM) | Visual Configurator — Curated Presets Studio |
+| :---: | :---: |
+| [![Unity Ambiance Dark Desktop on KDE Plasma 6](docs/screenshots/desktop-unity-dark.png)](docs/screenshots/desktop-unity-dark.png) | [![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png) |
+| *Top panel with Unity Global Menu, left backlit dock & 2×2 Expo switcher, and Visual Configurator with Live Desktop Preview and Titlebar LIM.* | *12 one-click Workflow & Visual presets, 10 European languages, Unity 7 matte buttons, live CLI preview, and streaming output console.* |
+
 ## Highlights
 
 - **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **12 ready-made presets** split into **Workflow** and **Visual** categories, live interactive Normal/Maximized desktop preview, full settings tabs (font size/weight, context menu density, dock width, Hamburger LIM, LIM overflow mode/icon/hover, launch animations, browser modes), **Version & Updates** panel (GitHub release/commit check, C++/Plasma ABI drift detection, one-click **Smart Upgrade**), Plasma Shell restart confirmation dialog, copyable backup paths, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
@@ -114,6 +121,10 @@ LIM overflow modifiers:
 
 # Optional: allow Flatpak GTK3/GTK4 apps to adopt Unity Ambiance CSS
 ./setup.sh --flatpak-gtk
+
+# Optional: unify oversized/colourful third-party system tray icons (Steam, NVIDIA, Discord, OBS, etc.)
+./setup.sh --tray-icons
+./setup.sh --no-tray-icons
 
 # Preview or perform a complete, safe uninstall (user files + config rollback + system LIM .so)
 ./setup.sh --uninstall --dry-run

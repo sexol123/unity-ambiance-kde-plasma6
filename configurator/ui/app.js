@@ -362,6 +362,7 @@
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
       [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
+      [t("stTrayTweak"), st.trayIconsEnabled ? "ON" : "Optional", Boolean(st.trayIconsEnabled)],
     ];
     const grid = $("statusGrid");
     grid.innerHTML = "";
@@ -602,6 +603,7 @@
     const ids = [
       "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
+      "btnTrayIconsOn", "btnTrayIconsOff",
       "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
@@ -826,6 +828,8 @@
     });
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
+    $("btnTrayIconsOn").addEventListener("click", () => runAction("tray-icons", {}));
+    $("btnTrayIconsOff").addEventListener("click", () => runAction("no-tray-icons", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
