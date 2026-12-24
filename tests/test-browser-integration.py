@@ -146,6 +146,40 @@ def main() -> int:
             check("popover.menu.background > contents" in gtk4 and "scrolledwindow > viewport > stack > box" in gtk4, f"{gtk_dir} gtk-4.0.css overrides libadwaita/GTK4 popover.menu inner box padding and radius")
             check("min-height: 0;" in gtk3 and "min-height: 18px;" in gtk4, f"{gtk_dir} GTK3/GTK4 context menu items use compact vertical padding")
 
+        # 8. Top-panel maximized Minimize/Maximize button synchronization with KWin ButtonsOnLeft.
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("configure_top_bar", str(ROOT / "scripts/configure-top-bar.py"))
+        assert spec and spec.loader
+        topbar = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(topbar)
+        tb_dir = home / "topbar-sync"
+        tb_dir.mkdir()
+        kwin_xian = tb_dir / "kwinrc-xian"
+        kwin_xian.write_text("[org.kde.kdecoration2]\nButtonsOnLeft=XIAN\nButtonsOnRight=\n", encoding="utf-8")
+        kwin_xai = tb_dir / "kwinrc-xai"
+        kwin_xai.write_text("[org.kde.kdecoration2]\nButtonsOnLeft=XAI\nButtonsOnRight=\n", encoding="utf-8")
+        app_rc = tb_dir / "appletsrc"
+        app_rc.write_text(
+            "[Containments][1][Applets][2]\n"
+            "plugin=com.github.antroids.application-title-bar\n\n"
+            "[Containments][1][Applets][2][Configuration][Appearance]\n"
+            "widgetButtonsIconsTheme=0\n",
+            encoding="utf-8",
+        )
+        topbar.configure(app_rc, tb_dir / "state.json", "UnityAmbiance-Modern", kwinrc=kwin_xian)
+        rc_txt = app_rc.read_text(encoding="utf-8")
+        check(
+            "widgetElementsMaximized=windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle" in rc_txt,
+            "configure-top-bar writes synced Close,Minimize,Maximize order when applet uses reversed default",
+        )
+        topbar.configure(app_rc, tb_dir / "state.json", "UnityAmbiance-Modern", kwinrc=kwin_xai)
+        rc_txt2 = app_rc.read_text(encoding="utf-8")
+        check(
+            "widgetElementsMaximized=windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle" in rc_txt2,
+            "configure-top-bar mirrors custom KWin XAI (Maximize before Minimize) order onto maximized top bar",
+        )
+
     print(f"Browser integration tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1
 

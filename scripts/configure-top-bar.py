@@ -128,6 +128,52 @@ def apply_section_updates(
     return changed
 
 
+def detect_kwin_button_order(kwinrc: Path | None) -> tuple[str, str]:
+    """Return (first_btn, second_btn) for Minimize/Maximize matching KWin's ButtonsOnLeft/Right.
+
+    Defaults to Ubuntu Unity order: Minimize ('I') before Maximize ('A').
+    """
+    default = ("windowMinimizeButton", "windowMaximizeButton")
+    if not kwinrc or not kwinrc.is_file():
+        return default
+    in_sec = False
+    left = ""
+    right = ""
+    for raw in kwinrc.read_text(encoding="utf-8", errors="replace").splitlines():
+        st = raw.strip()
+        if st.startswith("[") and st.endswith("]"):
+            in_sec = st == "[org.kde.kdecoration2]"
+            continue
+        if in_sec and "=" in st and not st.startswith(("#", ";")):
+            k, v = st.split("=", 1)
+            ks = k.strip()
+            if ks == "ButtonsOnLeft":
+                left = v.strip()
+            elif ks == "ButtonsOnRight":
+                right = v.strip()
+    for side in (left, right):
+        idx_i = side.find("I")
+        idx_a = side.find("A")
+        if idx_i >= 0 and idx_a >= 0:
+            return (
+                ("windowMaximizeButton", "windowMinimizeButton")
+                if idx_a < idx_i
+                else ("windowMinimizeButton", "windowMaximizeButton")
+            )
+    return default
+
+
+def sync_button_pair(elements_csv: str, first_btn: str, second_btn: str) -> str:
+    """Ensure Minimize and Maximize buttons inside a comma-separated applet element list match (first_btn, second_btn)."""
+    items = [x.strip() for x in elements_csv.split(",") if x.strip()]
+    if first_btn in items and second_btn in items:
+        i1 = items.index(first_btn)
+        i2 = items.index(second_btn)
+        if i1 > i2:
+            items[i1], items[i2] = items[i2], items[i1]
+    return ",".join(items)
+
+
 def configure(
     appletsrc: Path,
     state_file: Path,
@@ -136,6 +182,7 @@ def configure(
     apply_full_preset: bool = False,
     global_menu_visibility: str = "",
     use_unity_globalmenu: bool = False,
+    kwinrc: Path | None = None,
 ) -> bool:
     if not appletsrc.is_file():
         return False
@@ -171,6 +218,9 @@ def configure(
         except Exception:
             saved_before = {}
 
+    first_btn, second_btn = detect_kwin_button_order(kwinrc)
+    synced_max_default = f"windowCloseButton,{first_btn},{second_btn},windowTitle"
+
     changed = False
     for prefix in titlebar_prefixes:
         app_sec = f"{prefix}][Configuration][Appearance"
@@ -182,6 +232,7 @@ def configure(
 
         if apply_full_preset:
             updates = dict(UNITY_TITLEBAR_DEFAULTS)
+            updates["widgetElementsMaximized"] = synced_max_default
             updates["widgetButtonsAuroraeTheme"] = aurorae_theme
         else:
             updates = {
@@ -189,13 +240,21 @@ def configure(
                 "widgetButtonsAuroraeTheme": aurorae_theme,
                 "widgetButtonsMargins": kv.get("widgetButtonsMargins", "0"),
             }
-            for list_key in ("widgetElementsMaximized", "widgetElements"):
-                val = kv.get(list_key, "")
-                if "windowCloseButton,windowMaximizeButton,windowMinimizeButton" in val:
-                    updates[list_key] = val.replace(
-                        "windowCloseButton,windowMaximizeButton,windowMinimizeButton",
-                        "windowCloseButton,windowMinimizeButton,windowMaximizeButton",
-                    )
+            max_val = kv.get("widgetElementsMaximized", "")
+            if max_val:
+                synced_max = sync_button_pair(max_val, first_btn, second_btn)
+                if synced_max != max_val:
+                    updates["widgetElementsMaximized"] = synced_max
+            else:
+                # Applet's built-in default reverses Maximize/Minimize; write the synced list explicitly.
+                updates["widgetElementsMaximized"] = synced_max_default
+                if not kv.get("overrideElementsMaximized"):
+                    updates["overrideElementsMaximized"] = "true"
+            norm_val = kv.get("widgetElements", "")
+            if norm_val:
+                synced_norm = sync_button_pair(norm_val, first_btn, second_btn)
+                if synced_norm != norm_val:
+                    updates["widgetElements"] = synced_norm
 
         if apply_section_updates(sec_order, sec_map, app_sec, updates, saved_before):
             changed = True
@@ -275,6 +334,7 @@ def main() -> int:
     p_cfg.add_argument("--appletsrc", type=Path, required=True)
     p_cfg.add_argument("--state-file", type=Path, required=True)
     p_cfg.add_argument("--aurorae-theme", default="UnityAmbiance-Modern")
+    p_cfg.add_argument("--kwinrc", type=Path, default=None, help="Read KWin ButtonsOnLeft/Right to sync Minimize/Maximize order")
     p_cfg.add_argument("--full-preset", action="store_true", help="Apply full Unity Application Title Bar preset (matching configs/application-title-bar.cfg)")
     p_cfg.add_argument(
         "--global-menu-visibility",
@@ -299,6 +359,7 @@ def main() -> int:
             apply_full_preset=args.full_preset,
             global_menu_visibility=args.global_menu_visibility,
             use_unity_globalmenu=args.use_unity_globalmenu,
+            kwinrc=args.kwinrc,
         )
     else:
         unconfigure(args.appletsrc, args.state_file)

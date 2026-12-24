@@ -747,12 +747,35 @@ fi
 if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
    && { [[ "$menu_mode" == "both" || "$menu_mode" == "unity-lim" || "$menu_mode" == "global" || "$menu_mode" == "lim" || "$menu_mode" == "none" || -n "$global_menu_visibility" || -n "$dock_size" ]] \
         || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
+  # Detect active KWin Minimize/Maximize order so top-panel maximized buttons and
+  # GTK3/GTK4 CSD buttons stay 100% synchronized with windowed KWin titlebars.
+  kwin_btn_first="windowMinimizeButton"
+  kwin_btn_second="windowMaximizeButton"
+  gtk_deco_layout="close,minimize,maximize:"
+  if [[ -f "$XDG_CONFIG_HOME/kwinrc" ]]; then
+    kwin_left_btns="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft 2>/dev/null || true)"
+    kwin_right_btns="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight 2>/dev/null || true)"
+    for _side in "$kwin_left_btns" "$kwin_right_btns"; do
+      if [[ "$_side" == *I* && "$_side" == *A* ]]; then
+        _pre_i="${_side%%I*}"
+        _pre_a="${_side%%A*}"
+        if (( ${#_pre_a} < ${#_pre_i} )); then
+          kwin_btn_first="windowMaximizeButton"
+          kwin_btn_second="windowMinimizeButton"
+          gtk_deco_layout="close,maximize,minimize:"
+        fi
+        break
+      fi
+    done
+  fi
+
   mkdir -p "$STATE_DIR"
   topbar_args=(
     configure
     --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
     --state-file "$STATE_DIR/topbar-prev.json"
     --aurorae-theme "$aurorae_btn_theme"
+    --kwinrc "$XDG_CONFIG_HOME/kwinrc"
   )
   if [[ "$full_topbar_preset" -eq 1 ]]; then
     topbar_args+=(--full-preset)
@@ -815,7 +838,30 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
         } else if (w.type === 'com.github.antroids.application-title-bar') {
           titleBarId = String(w.id);
           w.currentConfigGroup = ['Appearance'];
+          w.writeConfig('widgetButtonsIconsTheme', 2);
           w.writeConfig('widgetButtonsAuroraeTheme', '${aurorae_btn_theme}');
+          var syncBtnList = function(raw) {
+            var arr = String(raw || '').split(',').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+            var i1 = arr.indexOf('${kwin_btn_first}');
+            var i2 = arr.indexOf('${kwin_btn_second}');
+            if (i1 >= 0 && i2 >= 0 && i1 > i2) {
+              var tmp = arr[i1]; arr[i1] = arr[i2]; arr[i2] = tmp;
+            }
+            return arr.join(',');
+          };
+          var curMax = String(w.readConfig('widgetElementsMaximized', ''));
+          if (curMax.length > 0) {
+            var fixedMax = syncBtnList(curMax);
+            if (fixedMax !== curMax) { w.writeConfig('widgetElementsMaximized', fixedMax); }
+          } else {
+            w.writeConfig('overrideElementsMaximized', true);
+            w.writeConfig('widgetElementsMaximized', 'windowCloseButton,${kwin_btn_first},${kwin_btn_second},windowTitle');
+          }
+          var curNorm = String(w.readConfig('widgetElements', ''));
+          if (curNorm.length > 0) {
+            var fixedNorm = syncBtnList(curNorm);
+            if (fixedNorm !== curNorm) { w.writeConfig('widgetElements', fixedNorm); }
+          }
         } else if (w.type === 'org.kde.plasma.appmenu') {
           if ('${want_gm_action}' === 'remove') {
             w.remove();
@@ -867,6 +913,7 @@ if [[ "$no_gtk" -eq 0 && -d "$gtk_preset_dir" ]]; then
   [[ -n "$chosen_cursor" ]] && gtk_args+=(--cursor-theme "$chosen_cursor")
   [[ -n "$menu_mode" ]] && gtk_args+=(--menu-mode "$menu_mode")
   [[ -n "$menu_density" ]] && gtk_args+=(--menu-density "$menu_density")
+  [[ -n "${gtk_deco_layout:-}" ]] && gtk_args+=(--decoration-layout "$gtk_deco_layout")
   if [[ "$font_mode" == "keep" ]]; then
     gtk_args+=(--keep-font)
   elif [[ -n "$gtk_font_arg" ]]; then
