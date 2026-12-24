@@ -106,6 +106,11 @@ Options:
   --chromium-mode MODE     Optional Chromium/Chrome/Brave/Edge/Vivaldi/Opera integration:
                            keep (default), ssd (Use system Unity titlebar; clean
                            maximized top bar), or restore (revert overrides).
+  --tray-icons             Opt-in monochrome system tray icon tweak (unifies Steam,
+                           NVIDIA, Discord, OBS, Spotify, etc. at 16-24 px tray sizes;
+                           alias: --monochrome-tray).
+  --no-tray-icons          Disable and remove optional monochrome tray icon overrides
+                           (alias: --revert-tray-icons).
   --no-gtk                 Skip GTK3/GTK4 settings/CSS harmonisation during --apply.
   --skip-validation        Skip running scripts/validate.sh --quick first.
   -h, --help               Show this help.
@@ -147,6 +152,7 @@ dock_size="52"
 explicit_dock_size=""
 firefox_mode="keep"
 chromium_mode="keep"
+tray_icons_mode=""
 no_gtk=0
 explicit_button_accent=0
 
@@ -260,6 +266,8 @@ while [[ $# -gt 0 ]]; do
       chromium_mode="$2"; shift 2 ;;
     --chromium-mode=*)
       chromium_mode="${1#*=}"; shift ;;
+    --tray-icons|--monochrome-tray) tray_icons_mode="enable"; shift ;;
+    --no-tray-icons|--revert-tray-icons) tray_icons_mode="disable"; shift ;;
     --no-gtk) no_gtk=1; shift ;;
     -h|--help) usage; exit 0 ;;
     --version) printf '%s\n' "$VERSION"; exit 0 ;;
@@ -514,6 +522,16 @@ install_one "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark" "$XDG_DATA_HOME/wallpa
 log "Installing FollowsColorScheme icon wrapper themes"
 install_one "$PROJECT_ROOT/icons/UnityAmbiance" "$XDG_DATA_HOME/icons/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$XDG_DATA_HOME/icons/UnityAmbiance-Dark" dir
+if [[ "$tray_icons_mode" == "enable" ]] || { [[ -z "$tray_icons_mode" && -f "$STATE_DIR/tray-icons-state.json" ]]; }; then
+  log "Applying optional monochrome system tray icon tweak"
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+    --data-home "$XDG_DATA_HOME" \
+    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Monochrome tray icon tweak reported an error"
+elif [[ "$tray_icons_mode" == "disable" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
+    --data-home "$XDG_DATA_HOME" \
+    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Monochrome tray icon revert reported an error"
+fi
 
 log "Installing Aurorae top-panel window button themes"
 install_one "$PROJECT_ROOT/aurorae/UnityAmbiance" "$XDG_DATA_HOME/aurorae/themes/UnityAmbiance" dir

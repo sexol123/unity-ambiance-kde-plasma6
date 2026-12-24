@@ -69,6 +69,12 @@ Setup options:
                           xdg-config/gtk-3.0 and xdg-config/gtk-4.0 so Flatpak GTK
                           apps adopt Unity Ambiance styling.
   --unflatpak-gtk         Revert the user-local Flatpak GTK config override.
+  --tray-icons            Enable optional monochrome system tray icon tweak
+                          (unifies oversized/colourful third-party tray icons like
+                          Steam, NVIDIA, Discord, OBS, Spotify at 16-24 px without
+                          affecting dock/launcher icons; alias: --monochrome-tray).
+  --no-tray-icons         Revert the optional monochrome tray icon tweak
+                          (alias: --revert-tray-icons).
   --dry-run               Preview changes when paired with --uninstall or --restore.
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
@@ -876,6 +882,8 @@ build_gtk_appmenu=0
 install_humanity=0
 flatpak_gtk=0
 unflatpak_gtk=0
+tray_icons=0
+no_tray_icons=0
 restore_mode=0
 restore_arg=""
 dry_run=0
@@ -904,6 +912,8 @@ while [[ $# -gt 0 ]]; do
     --install-humanity-icons|--humanity-icons) install_humanity=1; shift ;;
     --flatpak-gtk) flatpak_gtk=1; shift ;;
     --unflatpak-gtk) unflatpak_gtk=1; shift ;;
+    --tray-icons|--monochrome-tray) tray_icons=1; shift ;;
+    --no-tray-icons|--revert-tray-icons) no_tray_icons=1; shift ;;
     --dry-run) dry_run=1; shift ;;
     --yes|-y) shift ;;
     --restore)
@@ -1048,6 +1058,40 @@ if [[ "$unflatpak_gtk" -eq 1 ]]; then
   exit 0
 fi
 
+if [[ "$tray_icons" -eq 1 && "$no_tray_icons" -eq 1 ]]; then
+  die "Cannot pass both --tray-icons and --no-tray-icons."
+fi
+
+if [[ "$tray_icons" -eq 1 ]]; then
+  check_not_root
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
+    say "Enabling optional monochrome system tray icon tweak"
+    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+      --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
+      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+    info "Done. Restart Plasma (scripts/restart-plasma.sh) if active tray icons stay cached. Revert anytime with: ./setup.sh --no-tray-icons"
+    exit 0
+  fi
+  if [[ "$configure_only" -eq 0 ]]; then
+    forward_args+=(--tray-icons)
+  fi
+fi
+
+if [[ "$no_tray_icons" -eq 1 ]]; then
+  check_not_root
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
+    say "Disabling optional monochrome system tray icon tweak"
+    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
+      --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
+      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+    info "Done. Restart Plasma (scripts/restart-plasma.sh) if active tray icons stay cached."
+    exit 0
+  fi
+  if [[ "$configure_only" -eq 0 ]]; then
+    forward_args+=(--no-tray-icons)
+  fi
+fi
+
 check_not_root
 
 if [[ "$configure_only" -eq 1 ]]; then
@@ -1087,6 +1131,15 @@ if [[ "$configure_only" -eq 1 ]]; then
     fi
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
+  if [[ "$tray_icons" -eq 1 ]]; then
+    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+      --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
+      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+  elif [[ "$no_tray_icons" -eq 1 ]]; then
+    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
+      --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
+      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+  fi
   qdbus_bin="$(command -v qdbus6 2>/dev/null || command -v qdbus-qt6 2>/dev/null || command -v qdbus 2>/dev/null || true)"
   if [[ -n "$qdbus_bin" && -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
     timeout 5 "$qdbus_bin" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true

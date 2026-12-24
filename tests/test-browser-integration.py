@@ -180,6 +180,98 @@ def main() -> int:
             "configure-top-bar mirrors custom KWin XAI (Maximize before Minimize) order onto maximized top bar",
         )
 
+        # 9. Optional Monochrome System Tray Icon Tweak (isolated sandbox)
+        import xml.etree.ElementTree as ET
+
+        tray_script = ROOT / "scripts" / "configure-tray-icons.py"
+        tray_data = home / "tray-data"
+        tray_cache = home / "tray-cache"
+        tray_cache.mkdir()
+        for tname in ("UnityAmbiance", "UnityAmbiance-Dark"):
+            (tray_data / "icons" / tname / "status" / "22").mkdir(parents=True)
+        tray_env = env.copy()
+        tray_env["UNITY_AMBIANCE_SANDBOX"] = "1"
+        st0 = json.loads(
+            subprocess.run(
+                [sys.executable, str(tray_script), "status", "--data-home", str(tray_data), "--json"],
+                env=tray_env,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+        )
+        check(st0["enabled"] is False, "monochrome tray tweak is disabled by default (opt-in)")
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(tray_script),
+                "enable",
+                "--data-home",
+                str(tray_data),
+                "--cache-home",
+                str(tray_cache),
+            ],
+            env=tray_env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        st1 = json.loads(
+            subprocess.run(
+                [sys.executable, str(tray_script), "status", "--data-home", str(tray_data), "--json"],
+                env=tray_env,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+        )
+        check(st1["enabled"] is True and st1["iconCount"] >= 35, "monochrome tray tweak enables cleanly")
+        for tname in ("UnityAmbiance", "UnityAmbiance-Dark"):
+            for sz in ("16", "22", "24"):
+                for icon_key in ("steam_tray_mono", "nvidia-settings", "discord-tray", "obs-tray"):
+                    svg_p = tray_data / "icons" / tname / "status" / sz / f"{icon_key}.svg"
+                    check(svg_p.is_file(), f"tray tweak generated {tname}/status/{sz}/{icon_key}.svg")
+                    ET.fromstring(svg_p.read_text(encoding="utf-8"))
+            check(
+                not (tray_data / "icons" / tname / "apps").exists(),
+                f"tray tweak leaves {tname} apps/dock icons untouched",
+            )
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(tray_script),
+                "disable",
+                "--data-home",
+                str(tray_data),
+                "--cache-home",
+                str(tray_cache),
+            ],
+            env=tray_env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        st2 = json.loads(
+            subprocess.run(
+                [sys.executable, str(tray_script), "status", "--data-home", str(tray_data), "--json"],
+                env=tray_env,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+        )
+        check(st2["enabled"] is False, "monochrome tray tweak disables cleanly")
+        check(
+            not (tray_data / "icons/UnityAmbiance-Dark/status/22/steam_tray_mono.svg").exists(),
+            "disable removes steam_tray_mono.svg override",
+        )
+        check(
+            not (tray_data / "unity-ambiance/tray-icons-state.json").exists(),
+            "disable removes tray-icons-state.json",
+        )
+
     print(f"Browser integration tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1
 

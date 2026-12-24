@@ -260,6 +260,16 @@ if [[ -f "$STATE_DIR/browser-state.json" ]]; then
   fi
 fi
 
+if [[ -f "$STATE_DIR/tray-icons-state.json" ]]; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would remove optional monochrome tray icon overrides from $STATE_DIR/tray-icons-state.json"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
+      --data-home "$XDG_DATA_HOME" \
+      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Monochrome tray icon cleanup reported an error"
+  fi
+fi
+
 if [[ "$dry_run" -eq 0 ]]; then
   if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
     rm -f -- "$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
