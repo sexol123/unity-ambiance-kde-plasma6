@@ -518,19 +518,28 @@ class Painter:
         arrow_right: bool = False,
         edge_indicator: tuple[str, str, float] | None = None,
     ) -> None:
-        """Emit authentic Unity 7 / Unity-Evolution 3D glossy backlit launcher tile (9-slice)."""
+        """Emit authentic Unity 7 / Unity-Evolution 3D glossy backlit launcher tile (9-slice).
+
+        Uses userSpaceOnUse gradients spanning the full 40x40 inner tile so every
+        9-slice piece (top, center, bottom, left, right, corners) joins seamlessly
+        with zero horizontal/vertical seams or banding.
+        """
         W, H = 44.0, 44.0
         m = 8.0
         pad = 2.0
         rx = 5.5
         self.hint_margins.setdefault(family, m)
 
+        y_top = self.miny + pad
+        y_bot = self.miny + H - pad
+        y_gloss_end = y_top + (H - 2.0 * pad) * 0.50
+
         safe_fam = (family or "base").replace("+", "_").replace("-", "_")
         bg_grad_id = f"u7bg-{safe_fam}-{len(self.defs)}"
         if fill_cls:
-            # Darken bottom slightly over live ColorScheme-Highlight so any accent gets 3D depth.
+            # Continuous top-to-bottom 3D depth shading over live ColorScheme-Highlight.
             self.defs.append(
-                f'    <linearGradient id="{bg_grad_id}" x1="0%" y1="0%" x2="0%" y2="100%">'
+                f'    <linearGradient id="{bg_grad_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y_top:g}" x2="0" y2="{y_bot:g}">'
                 f'<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>'
                 f'<stop offset="48%" stop-color="#000000" stop-opacity="0.0"/>'
                 f'<stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>'
@@ -538,7 +547,7 @@ class Painter:
             )
         else:
             self.defs.append(
-                f'    <linearGradient id="{bg_grad_id}" x1="0%" y1="0%" x2="0%" y2="100%">'
+                f'    <linearGradient id="{bg_grad_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y_top:g}" x2="0" y2="{y_bot:g}">'
                 f'<stop offset="0%" stop-color="{fill_top}" stop-opacity="{fill_opacity:.3f}"/>'
                 f'<stop offset="100%" stop-color="{fill_bot}" stop-opacity="{fill_opacity:.3f}"/>'
                 f"</linearGradient>"
@@ -546,9 +555,9 @@ class Painter:
 
         gloss_id = f"u7gloss-{safe_fam}-{len(self.defs)}"
         self.defs.append(
-            f'    <linearGradient id="{gloss_id}" x1="0%" y1="0%" x2="0%" y2="100%">'
+            f'    <linearGradient id="{gloss_id}" gradientUnits="userSpaceOnUse" x1="0" y1="{y_top:g}" x2="0" y2="{y_gloss_end:g}">'
             f'<stop offset="0%" stop-color="#FFFFFF" stop-opacity="{sheen_top:.3f}"/>'
-            f'<stop offset="58%" stop-color="#FFFFFF" stop-opacity="{sheen_mid:.3f}"/>'
+            f'<stop offset="55%" stop-color="#FFFFFF" stop-opacity="{sheen_mid:.3f}"/>'
             f'<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>'
             f"</linearGradient>"
         )
@@ -605,23 +614,19 @@ class Painter:
             else:
                 children.append(f'<path fill="url(#{bg_grad_id})" fill-opacity="1" d="{fpath}"/>')
 
-            # Upper glossy glass reflection across the top half of the 3D tile.
+            # Continuous upper glossy glass reflection spanning top + upper half of middle row.
             if suffix in ("topleft", "top", "topright"):
                 children.append(f'<path fill="url(#{gloss_id})" d="{fpath}"/>')
             elif suffix in ("left", "center", "right"):
-                gh = ih * 0.34
-                gpath = self._path_rect(ix, iy, iw, gh)
-                children.append(f'<path fill="url(#{gloss_id})" opacity="0.55" d="{gpath}"/>')
+                gh = max(0.0, min(ih, y_gloss_end - iy))
+                if gh > 0.0:
+                    gpath = self._path_rect(ix, iy, iw, gh)
+                    children.append(f'<path fill="url(#{gloss_id})" d="{gpath}"/>')
 
-            # Crisp 1 px glass bevel border (brighter along top edge, subtle along sides/bottom).
-            if suffix in ("topleft", "top", "topright"):
-                b_top = self._filled_border_markup(suffix, ix, iy, iw, ih, 1.0, r, f'fill="#FFFFFF" fill-opacity="{rim_top_op:g}"')
-                if b_top:
-                    children.append(b_top)
-            else:
-                b_side = self._filled_border_markup(suffix, ix, iy, iw, ih, 1.0, r, f'fill="#FFFFFF" fill-opacity="{rim_op:g}"')
-                if b_side:
-                    children.append(b_side)
+            # Uniform 1 px glass bevel border around all outer sides (zero jump at y=8).
+            b_rim = self._filled_border_markup(suffix, ix, iy, iw, ih, 1.0, r, f'fill="#FFFFFF" fill-opacity="{rim_op:g}"')
+            if b_rim:
+                children.append(b_rim)
 
             # Subtle bottom drop-lip shadow inside the 2 px outer pad for 3D elevation.
             if suffix in ("bottomleft", "bottom", "bottomright"):
@@ -651,12 +656,12 @@ class Painter:
             if arrow_right and suffix == "right":
                 cy_mid = y + lh / 2.0
                 ax1 = x + lw
-                ax0 = max(x + 1.5, ax1 - 5.5)
+                ax0 = max(x + 1.5, ax1 - 5.2)
                 children.append(
-                    f'<path fill="#000000" fill-opacity="0.35" d="M {ax1:g} {cy_mid - 4.8:g} L {ax0 - 0.8:g} {cy_mid + 0.4:g} L {ax1:g} {cy_mid + 5.6:g} Z"/>'
+                    f'<path fill="#000000" fill-opacity="0.35" d="M {ax1:g} {cy_mid - 4.6:g} L {ax0 - 0.7:g} {cy_mid + 0.4:g} L {ax1:g} {cy_mid + 5.2:g} Z"/>'
                 )
                 children.append(
-                    f'<path fill="#FFFFFF" fill-opacity="0.96" d="M {ax1:g} {cy_mid - 4.6:g} L {ax0:g} {cy_mid:g} L {ax1:g} {cy_mid + 4.6:g} Z"/>'
+                    f'<path fill="#FFFFFF" fill-opacity="0.96" d="M {ax1:g} {cy_mid - 4.4:g} L {ax0:g} {cy_mid:g} L {ax1:g} {cy_mid + 4.4:g} Z"/>'
                 )
 
             self.add(f'<g id="{eid}">' + "".join(children) + "</g>", eid)
@@ -731,13 +736,13 @@ class Painter:
                 direction = suffix.split("-", 1)[0]
                 if prefix in self.hint_axis_margins:
                     hx_m, hy_m = self.hint_axis_margins[prefix]
-                    val = max(1.0, hx_m if direction in ("left", "right") else hy_m)
+                    val = max(0.001, hx_m if direction in ("left", "right") else hy_m)
                 else:
-                    val = max(1.0, self.hint_margins.get(prefix, 5.0))
+                    val = max(0.001, self.hint_margins.get(prefix, 5.0))
                 if direction in ("left", "right"):
-                    w, h = val, 4.0
+                    w, h = val, 2.0
                 else:
-                    w, h = 4.0, val
+                    w, h = 2.0, val
             elif suffix.endswith("-inset"):
                 direction = suffix.split("-", 1)[0]
                 inset_val = self.hint_insets.get(prefix, 0.001)
@@ -959,18 +964,28 @@ def paint_button(p: Painter) -> None:
 
 
 def paint_lineedit(p: Painter) -> None:
-    p.box_family("base", fill_cls="ViewBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=4.0)
-    p.box_family("hover", fill_cls="ViewBackground", stroke="#8C877E", sw=1.0, rx=3.5, corner=4.0)
-    p.box_family("focus", fill_cls="ViewBackground", stroke_cls="Highlight", sw=1.0, rx=3.5, corner=4.0)
-    p.box_family("focusframe", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke_cls="Highlight", sw=1.5, rx=4.0, corner=4.0)
+    # Match KDE Plasma 6 TextField.qml / SearchField.qml overlay contract (Breeze):
+    # - `base` owns the 6 px inner padding around text & inline search/clear icons.
+    # - `hover` and `focus` overlay `base` with 0.001 margins and transparent centers
+    #   so TextField.qml's negative-margin anchoring never bloats the border outside
+    #   the input bounds.
+    # - `focusframe` adds a crisp 2 px outer keyboard-focus halo.
+    p.box_family("base", fill_cls="ViewBackground", stroke="#5A5852", sw=1.0, rx=4.0, corner=6.0)
+    p.box_family("hover", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke="#8C877E", sw=1.0, rx=4.0, corner=6.0)
+    p.box_family("focus", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke_cls="Highlight", sw=1.25, rx=4.0, corner=6.0)
+    p.box_family("focusframe", fill_cls=None, fill="#000000", fill_opacity=0.0, stroke_cls="Highlight", sw=1.5, rx=5.0, corner=6.0)
+    p.hint_margins["base"] = 6.0
+    p.hint_margins["hover"] = 0.001
+    p.hint_margins["focus"] = 0.001
+    p.hint_margins["focusframe"] = 2.0
     if "hint-focus-over-base" in p.contract_set:
         p.rect("hint-focus-over-base", 0, 0, 4, 4, fill="#ff00ff", opacity=0.9)
 
 
 def paint_frame(p: Painter) -> None:
-    p.box_family("sunken", fill_cls="ViewBackground", stroke="#52504A", sw=1.0, rx=3.0, corner=4.0)
-    p.box_family("plain", fill_cls="Background", stroke="#52504A", sw=1.0, rx=3.0, corner=4.0)
-    p.box_family("raised", fill_cls="ButtonBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=4.0)
+    p.box_family("sunken", fill_cls="ViewBackground", stroke="#52504A", sw=1.0, rx=3.5, corner=6.0)
+    p.box_family("plain", fill_cls="Background", stroke="#52504A", sw=1.0, rx=3.5, corner=6.0)
+    p.box_family("raised", fill_cls="ButtonBackground", stroke="#5A5852", sw=1.0, rx=3.5, corner=6.0)
 
 
 def paint_lineedit_like(p: Painter) -> None:
@@ -1071,12 +1086,12 @@ def paint_tasks(p: Painter) -> None:
         # ColorScheme-Highlight 3D glass with a bold white inward triangle on the right edge.
         classic_states = {
             # state: (fill_cls, fill_top, fill_bot, fill_op, sheen_top, sheen_mid, rim_top, rim_op, pip_l, pip_col, pip_op, arrow_r, horiz_ind)
-            "normal": (None, "#494745", "#242322", 0.90, 0.38, 0.13, 0.44, 0.24, True, "#FFFFFF", 0.92, False, ("cls:Highlight", 0.72)),
-            "minimized": (None, "#353332", "#1C1B1A", 0.70, 0.22, 0.06, 0.26, 0.15, True, "#B8B3AA", 0.76, False, ("#B8B3AA", 0.78)),
-            "hover": (None, "#575452", "#2D2B2A", 0.94, 0.46, 0.16, 0.52, 0.32, True, "#FFFFFF", 0.94, False, ("#FFFFFF", 0.38)),
-            "focus": ("Highlight", "#DD4814", "#B5380D", 0.88, 0.46, 0.15, 0.56, 0.36, False, "#FFFFFF", 0.96, True, ("cls:Highlight", 1.0)),
-            "attention": ("Highlight", "#F06024", "#C83E0E", 0.96, 0.50, 0.18, 0.62, 0.40, True, "#FFFFFF", 0.98, False, ("cls:Highlight", 1.0)),
-            "progress": ("Highlight", "#DD4814", "#B5380D", 0.68, 0.38, 0.12, 0.46, 0.28, True, "#FFFFFF", 0.94, False, ("cls:Highlight", 0.95)),
+            "normal": (None, "#504E4C", "#252423", 0.88, 0.34, 0.10, 0.34, 0.30, False, "#FFFFFF", 0.92, False, ("cls:Highlight", 0.72)),
+            "minimized": (None, "#363433", "#1B1A19", 0.50, 0.12, 0.04, 0.20, 0.18, False, "#B8B3AA", 0.76, False, ("#B8B3AA", 0.78)),
+            "hover": (None, "#5D5A57", "#2E2C2B", 0.92, 0.40, 0.12, 0.40, 0.38, False, "#FFFFFF", 0.94, False, ("#FFFFFF", 0.38)),
+            "focus": ("Highlight", "#DD4814", "#B5380D", 0.90, 0.42, 0.12, 0.42, 0.38, False, "#FFFFFF", 0.96, True, ("cls:Highlight", 1.0)),
+            "attention": ("Highlight", "#F06024", "#C83E0E", 0.96, 0.46, 0.14, 0.46, 0.42, False, "#FFFFFF", 0.98, False, ("cls:Highlight", 1.0)),
+            "progress": ("Highlight", "#DD4814", "#B5380D", 0.70, 0.34, 0.10, 0.36, 0.30, False, "#FFFFFF", 0.94, False, ("cls:Highlight", 0.95)),
         }
         for direction, edge in directions.items():
             is_west = direction == "west-"
