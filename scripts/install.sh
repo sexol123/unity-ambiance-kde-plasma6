@@ -258,8 +258,8 @@ done
 if [[ "$apply_variant" == "light-pure" ]]; then
   apply_variant="cream"
 fi
-if [[ -n "$apply_variant" && "$apply_variant" != "light" && "$apply_variant" != "dark" && "$apply_variant" != "cream" ]]; then
-  die "--apply must be 'light', 'dark', or 'cream'"
+if [[ -n "$apply_variant" && "$apply_variant" != "light" && "$apply_variant" != "light-classic" && "$apply_variant" != "dark" && "$apply_variant" != "cream" ]]; then
+  die "--apply must be 'light', 'light-classic', 'dark', or 'cream'"
 fi
 case "$style_edition" in
   flat|modern) style_edition="flat" ;;
@@ -339,12 +339,15 @@ fi
 required_paths=(
   "$PROJECT_ROOT/colors/UnityAmbiance.colors"
   "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors"
+  "$PROJECT_ROOT/colors/UnityAmbiance-Cream.colors"
   "$PROJECT_ROOT/plasma/UnityAmbiance6/metadata.json"
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark/metadata.json"
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic/metadata.json"
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark/metadata.json"
   "$PROJECT_ROOT/kvantum/UnityAmbiance/UnityAmbiance.kvconfig"
   "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig"
+  "$PROJECT_ROOT/kvantum/UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig"
+  "$PROJECT_ROOT/kvantum/UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig"
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop/metadata.json"
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop/metadata.json"
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop/metadata.json"
@@ -363,6 +366,8 @@ required_paths=(
   "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral/close.svg"
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance/gtk-3.0.css"
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark/gtk-4.0.css"
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight/gtk-3.0.css"
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-3.0.css"
 )
 for p in "${required_paths[@]}"; do
   [[ -e "$p" ]] || die "Project file missing: $p (run scripts/build.sh)"
@@ -399,10 +404,16 @@ lim_variant="$apply_variant"
 if [[ "$lim" -eq 1 && -z "$lim_variant" ]]; then
   current_scheme="$(get_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme 2>/dev/null || true)"
   current_tb_style="$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
+  current_kv="$(get_ini "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" General theme 2>/dev/null || true)"
   case "$current_scheme" in
+    UnityAmbiance-Cream)
+      lim_variant="cream"
+      ;;
     UnityAmbiance)
       if [[ "$current_tb_style" == "TitleBarLightCream" ]]; then
         lim_variant="cream"
+      elif [[ "$current_kv" == "UnityAmbiance-ClassicLight" ]]; then
+        lim_variant="light-classic"
       else
         lim_variant="light"
       fi
@@ -456,6 +467,7 @@ install_one() {
 log "Installing colour schemes"
 install_one "$PROJECT_ROOT/colors/UnityAmbiance.colors" "$XDG_DATA_HOME/color-schemes/UnityAmbiance.colors" file
 install_one "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors" "$XDG_DATA_HOME/color-schemes/UnityAmbiance-Dark.colors" file
+install_one "$PROJECT_ROOT/colors/UnityAmbiance-Cream.colors" "$XDG_DATA_HOME/color-schemes/UnityAmbiance-Cream.colors" file
 
 log "Installing Plasma 6 Styles"
 install_one "$PROJECT_ROOT/plasma/UnityAmbiance6" "$XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6" dir
@@ -466,6 +478,8 @@ install_one "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic-Dark" "$XDG_DATA_HOME/p
 log "Installing Kvantum themes"
 install_one "$PROJECT_ROOT/kvantum/UnityAmbiance" "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark" "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark" dir
+install_one "$PROJECT_ROOT/kvantum/UnityAmbiance-ClassicLight" "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-ClassicLight" dir
+install_one "$PROJECT_ROOT/kvantum/UnityAmbiance-Cream" "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Cream" dir
 
 log "Installing Global Themes"
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unity.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unity.desktop" dir
@@ -498,6 +512,9 @@ install_one "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral" "$XDG_DATA_HOME
 log "Installing GTK3 & GTK4/libadwaita CSS presets"
 install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$STATE_DIR/gtk/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$STATE_DIR/gtk/UnityAmbiance-Dark" dir
+if [[ -d "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight" ]]; then
+  install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight" "$STATE_DIR/gtk/UnityAmbiance-ClassicLight" dir
+fi
 if [[ -d "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" ]]; then
   install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" "$STATE_DIR/gtk/UnityAmbiance-Cream" dir
 fi
@@ -765,6 +782,7 @@ EOF
   if [[ "$no_gtk" -eq 0 ]]; then
     case "$lim_variant" in
       dark) lim_gtk_folder="UnityAmbiance-Dark" ;;
+      light-classic) lim_gtk_folder="UnityAmbiance-ClassicLight" ;;
       cream) lim_gtk_folder="UnityAmbiance-Cream" ;;
       *) lim_gtk_folder="UnityAmbiance" ;;
     esac

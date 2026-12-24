@@ -139,6 +139,10 @@ def main() -> int:
         "UnityAmbiance/UnityAmbianceDark.svg",
         "UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig",
         "UnityAmbiance-Dark/UnityAmbiance-Dark.svg",
+        "UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig",
+        "UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.svg",
+        "UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig",
+        "UnityAmbiance-Cream/UnityAmbiance-Cream.svg",
     ):
         if (kv_dst / rel).is_file() and (proj / "kvantum" / rel).is_file():
             retint_file(proj / "kvantum" / rel, kv_dst / rel, mapping)
@@ -149,6 +153,8 @@ def main() -> int:
         "UnityAmbiance/gtk-4.0.css",
         "UnityAmbiance-Dark/gtk-3.0.css",
         "UnityAmbiance-Dark/gtk-4.0.css",
+        "UnityAmbiance-ClassicLight/gtk-3.0.css",
+        "UnityAmbiance-ClassicLight/gtk-4.0.css",
         "UnityAmbiance-Cream/gtk-3.0.css",
         "UnityAmbiance-Cream/gtk-4.0.css",
     ):

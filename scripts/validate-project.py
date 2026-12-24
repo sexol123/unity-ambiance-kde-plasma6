@@ -265,7 +265,12 @@ for variant, style_id in plasma_style_specs:
             check("/usr/share/plasma/desktoptheme/default" not in raw, f"{p.relative_to(ROOT)}: references system Breeze path")
 
 # --- Kvantum ----------------------------------------------------------------
-for variant, name in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Dark")):
+for variant, name in (
+    ("light", "UnityAmbiance"),
+    ("dark", "UnityAmbiance-Dark"),
+    ("light", "UnityAmbiance-ClassicLight"),
+    ("light", "UnityAmbiance-Cream"),
+):
     d = ROOT / "kvantum" / name
     cfg = d / f"{name}.kvconfig"
     svg = d / f"{name}.svg"
@@ -498,7 +503,12 @@ if lim_cfg.is_file():
     check(wd.get("ActiveBorderUsesAccent") == "false", "decoration config should not force accent border")
 
 check((ROOT / "configs" / "application-title-bar.cfg").is_file(), "missing configs/application-title-bar.cfg")
-for variant, style_id in (("light", "UnityAmbiance"), ("dark", "UnityAmbiance-Dark")):
+for variant, style_id in (
+    ("light", "UnityAmbiance"),
+    ("dark", "UnityAmbiance-Dark"),
+    ("light", "UnityAmbiance-ClassicLight"),
+    ("light", "UnityAmbiance-Cream"),
+):
     gdir = ROOT / "gtk" / "themes" / style_id
     check((gdir / "neutral-buttons.css").is_file(), f"missing GTK neutral button override {gdir.relative_to(ROOT)}/neutral-buttons.css")
     for rel in ("gtk-3.0.css", "gtk-4.0.css"):

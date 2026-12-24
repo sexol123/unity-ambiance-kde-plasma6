@@ -171,20 +171,21 @@ menubar > menuitem:hover, .menubar > menuitem:hover {
 
 menu, .menu, popover, popover.background {
   background-color: #FAF8F4;
-  color: @theme_text_color;
-  border: 1px solid @borders;
+  color: #2F2D2A;
+  border: 1px solid #D2CCC0;
   border-radius: 4px;
-  padding: 4px 0;
+  padding: 5px 0;
 }
 
 menu menuitem, .menu menuitem {
-  padding: 5px 14px;
+  color: #2F2D2A;
+  padding: 5px 12px;
   min-height: 24px;
 }
 
 menu separator, .menu separator {
-  margin: 4px 6px;
-  background-color: @borders;
+  margin: 4px 8px;
+  background-color: #DFD9CD;
 }
 
 menu menuitem:hover, .menu menuitem:hover {

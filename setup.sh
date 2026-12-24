@@ -708,12 +708,13 @@ run_interactive_wizard() {
   [[ "$action" == "2" ]] && is_reconf=1
 
   local ans=""
-  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — default)\n  2) Light (Classic Ambiance Light with dark top bar)\n  3) Pure Light Cream (all-light warm cream titlebars)\n'
+  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — dark headers, windows & menus — default)\n  2) Light (Ambiance Light — dark headers, light windows & light menus)\n  3) Light Classic (Ubuntu 16.04 — dark headers, light windows & dark menus)\n  4) Pure Light Cream (Radiance — all-light cream headers, windows & light menus)\n'
   read -r -p "Variant [1]: " ans
   local w_variant="dark"
   case "${ans:-1}" in
     2) w_variant="light" ;;
-    3) w_variant="cream" ;;
+    3) w_variant="light-classic" ;;
+    4) w_variant="cream" ;;
     *) w_variant="dark" ;;
   esac
 
@@ -982,7 +983,7 @@ if [[ "$configure_only" -eq 1 ]]; then
       --apply=*)
         cfg_variant="${a#*=}"
         i=$((i + 1)) ;;
-      light|dark|cream|light-pure)
+      light|light-classic|dark|cream|light-pure)
         cfg_variant="$a"
         i=$((i + 1)) ;;
       *)
@@ -993,8 +994,11 @@ if [[ "$configure_only" -eq 1 ]]; then
   if [[ -z "$cfg_variant" ]]; then
     cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
     cur_tb="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
-    if [[ "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ]]; then
+    cur_kv="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum/kvantum.kvconfig" General theme 2>/dev/null || true)"
+    if [[ "$cur_s" == "UnityAmbiance-Cream" || ( "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ) ]]; then
       cfg_variant="cream"
+    elif [[ "$cur_s" == "UnityAmbiance" && "$cur_kv" == "UnityAmbiance-ClassicLight" ]]; then
+      cfg_variant="light-classic"
     elif [[ "$cur_s" == "UnityAmbiance" ]]; then
       cfg_variant="light"
     else

@@ -31,6 +31,7 @@ need_cmd dpkg-deb
 for req in \
   "$PROJECT_ROOT/colors/UnityAmbiance.colors" \
   "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors" \
+  "$PROJECT_ROOT/colors/UnityAmbiance-Cream.colors" \
   "$PROJECT_ROOT/plasma/UnityAmbiance6/metadata.json" \
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark/metadata.json" \
   "$PROJECT_ROOT/plasma/UnityAmbiance6-Classic/metadata.json" \
@@ -47,6 +48,8 @@ for req in \
   "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark/metadata.json" \
   "$PROJECT_ROOT/kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
   "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig" \
+  "$PROJECT_ROOT/kvantum/UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig" \
+  "$PROJECT_ROOT/kvantum/UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig" \
   "$PROJECT_ROOT/icons/UnityAmbiance/index.theme" \
   "$PROJECT_ROOT/icons/UnityAmbiance-Dark/index.theme" \
   "$PROJECT_ROOT/aurorae/UnityAmbiance/close.svg" \
@@ -55,6 +58,8 @@ for req in \
   "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral/close.svg" \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance/gtk-3.0.css" \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark/gtk-4.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight/gtk-3.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight/gtk-4.0.css" \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-3.0.css" \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-4.0.css"; do
   [[ -e "$req" ]] || die "Required build artifact missing: $req (run ./scripts/build.sh first)"
@@ -80,6 +85,7 @@ mkdir -p \
 
 cp -a -- "$PROJECT_ROOT/colors/UnityAmbiance.colors" "$share/color-schemes/"
 cp -a -- "$PROJECT_ROOT/colors/UnityAmbiance-Dark.colors" "$share/color-schemes/"
+cp -a -- "$PROJECT_ROOT/colors/UnityAmbiance-Cream.colors" "$share/color-schemes/"
 
 cp -a -- "$PROJECT_ROOT/plasma/UnityAmbiance6" "$share/plasma/desktoptheme/"
 cp -a -- "$PROJECT_ROOT/plasma/UnityAmbiance6-Dark" "$share/plasma/desktoptheme/"
@@ -102,6 +108,8 @@ cp -a -- "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark" "$share/wallpapers/"
 
 cp -a -- "$PROJECT_ROOT/kvantum/UnityAmbiance" "$share/Kvantum/"
 cp -a -- "$PROJECT_ROOT/kvantum/UnityAmbiance-Dark" "$share/Kvantum/"
+cp -a -- "$PROJECT_ROOT/kvantum/UnityAmbiance-ClassicLight" "$share/Kvantum/"
+cp -a -- "$PROJECT_ROOT/kvantum/UnityAmbiance-Cream" "$share/Kvantum/"
 
 cp -a -- "$PROJECT_ROOT/icons/UnityAmbiance" "$share/icons/"
 cp -a -- "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$share/icons/"
@@ -113,6 +121,7 @@ cp -a -- "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral" "$share/aurorae/th
 
 cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$share/unity-ambiance/gtk/"
 cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$share/unity-ambiance/gtk/"
+cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight" "$share/unity-ambiance/gtk/"
 cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" "$share/unity-ambiance/gtk/"
 
 cp -a -- "$PROJECT_ROOT/README.md" "$share/doc/unity-ambiance-plasma6/README.md"

@@ -91,7 +91,7 @@ no_backup=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    light|dark|cream|light-pure) variant="$1"; shift ;;
+    light|light-classic|dark|cream|light-pure) variant="$1"; shift ;;
     --style|--design)
       [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires flat, classic, or legacy"
       style_edition="$2"; shift 2 ;;
@@ -253,14 +253,24 @@ if [[ -n "$lim_visibility" ]]; then
 fi
 
 case "$variant" in
-  light|cream)
-    scheme="UnityAmbiance"
-    kvantum_theme="UnityAmbiance"
+  light|light-classic|cream)
+    if [[ "$variant" == "cream" ]]; then
+      scheme="UnityAmbiance-Cream"
+      kvantum_theme="UnityAmbiance-Cream"
+      gtk_preset_name="UnityAmbiance-Cream"
+    elif [[ "$variant" == "light-classic" ]]; then
+      scheme="UnityAmbiance"
+      kvantum_theme="UnityAmbiance-ClassicLight"
+      gtk_preset_name="UnityAmbiance-ClassicLight"
+    else
+      scheme="UnityAmbiance"
+      kvantum_theme="UnityAmbiance"
+      gtk_preset_name="UnityAmbiance"
+    fi
     widget_style="kvantum"
     wallpaper_id="UnityAmbiance"
     icons="UnityAmbiance"
     fallback_icons="Yaru"
-    gtk_preset_name="$([[ "$variant" == "cream" ]] && printf 'UnityAmbiance-Cream' || printf 'UnityAmbiance')"
     if [[ "$style_edition" == "flat" ]]; then
       plasma_style="UnityAmbiance6"
       lfe_id="org.ambiance.unity.desktop"
@@ -410,13 +420,15 @@ fi
 # 3a. Context & dropdown menu item density in installed Kvantum themes.
 case "$menu_density" in
   compact)     kv_mt=2; kv_ft=1 ;;
-  spacious)    kv_mt=8; kv_ft=2 ;;
-  *)           kv_mt=5; kv_ft=2 ;;
+  spacious)    kv_mt=6; kv_ft=2 ;;
+  *)           kv_mt=4; kv_ft=1 ;;
 esac
 for kv_file in \
   "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
   "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" \
-  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig"; do
+  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig" \
+  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig" \
+  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig"; do
   if [[ -f "$kv_file" ]]; then
     set_ini "$kv_file" MenuItem text.margin.top "$kv_mt"
     set_ini "$kv_file" MenuItem text.margin.bottom "$kv_mt"

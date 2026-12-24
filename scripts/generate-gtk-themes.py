@@ -34,6 +34,9 @@ def _palette(variant: str) -> dict[str, str]:
             "sidebarInactiveBg": "#ECE8E0",
             "cardBg": "#FFFFFF",
             "popoverBg": "#FAF8F4",
+            "popoverFg": "#2F2D2A",
+            "popoverBorder": "#D2CCC0",
+            "popoverSeparator": "#DFD9CD",
             "preferDark": "false",
             "btnPillBg": "rgba(45, 42, 38, 0.09)",
             "btnPillHover": "rgba(45, 42, 38, 0.16)",
@@ -44,6 +47,33 @@ def _palette(variant: str) -> dict[str, str]:
             "btnGlyphBackdrop": "#7A756D",
             "headerHoverBg": "rgba(45, 42, 38, 0.10)",
             "headerActiveBg": "rgba(45, 42, 38, 0.16)",
+        }
+    if variant == "classiclight":
+        meta = TOKENS["variants"]["light"]
+        c = meta["colors"]
+        return {
+            **c,
+            "schemeName": "UnityAmbiance-ClassicLight",
+            "headerBg": "#3C3B37",
+            "headerInactiveBg": "#42413C",
+            "headerBorder": "#2E2D2A",
+            "sidebarBg": "#EBE9E4",
+            "sidebarInactiveBg": "#E6E4DE",
+            "cardBg": "#FFFFFF",
+            "popoverBg": "#3C3B37",
+            "popoverFg": "#EBEBEB",
+            "popoverBorder": "#242321",
+            "popoverSeparator": "#52504A",
+            "preferDark": "false",
+            "btnPillBg": "rgba(255, 255, 255, 0.12)",
+            "btnPillHover": "rgba(255, 255, 255, 0.21)",
+            "btnPillActive": "rgba(255, 255, 255, 0.28)",
+            "btnBackdropBg": "rgba(255, 255, 255, 0.08)",
+            "btnGlyph": "#F4F3F1",
+            "btnGlyphHover": "#FFFFFF",
+            "btnGlyphBackdrop": "#BEB9B2",
+            "headerHoverBg": "rgba(255, 255, 255, 0.12)",
+            "headerActiveBg": "rgba(255, 255, 255, 0.18)",
         }
     meta = TOKENS["variants"][variant]
     c = meta["colors"]
@@ -58,6 +88,9 @@ def _palette(variant: str) -> dict[str, str]:
             "sidebarInactiveBg": "#363531",
             "cardBg": "#464540",
             "popoverBg": "#383733",
+            "popoverFg": "#EBEBEB",
+            "popoverBorder": "#242321",
+            "popoverSeparator": "#52504A",
             "preferDark": "true",
             "btnPillBg": "rgba(255, 255, 255, 0.11)",
             "btnPillHover": "rgba(255, 255, 255, 0.20)",
@@ -79,6 +112,9 @@ def _palette(variant: str) -> dict[str, str]:
         "sidebarInactiveBg": "#E6E4DE",
         "cardBg": "#FFFFFF",
         "popoverBg": "#F7F6F4",
+        "popoverFg": "#333333",
+        "popoverBorder": "#C6C1B8",
+        "popoverSeparator": "#DBD7D0",
         "preferDark": "false",
         "btnPillBg": "rgba(255, 255, 255, 0.12)",
         "btnPillHover": "rgba(255, 255, 255, 0.21)",
@@ -267,20 +303,21 @@ menubar > menuitem:hover, .menubar > menuitem:hover {{
 
 menu, .menu, popover, popover.background {{
   background-color: {p['popoverBg']};
-  color: @theme_text_color;
-  border: 1px solid @borders;
+  color: {p['popoverFg']};
+  border: 1px solid {p['popoverBorder']};
   border-radius: 4px;
-  padding: 4px 0;
+  padding: 5px 0;
 }}
 
 menu menuitem, .menu menuitem {{
-  padding: 5px 14px;
+  color: {p['popoverFg']};
+  padding: 5px 12px;
   min-height: 24px;
 }}
 
 menu separator, .menu separator {{
-  margin: 4px 6px;
-  background-color: @borders;
+  margin: 4px 8px;
+  background-color: {p['popoverSeparator']};
 }}
 
 menu menuitem:hover, .menu menuitem:hover {{
@@ -385,7 +422,7 @@ def gtk4_css_for(variant: str) -> str:
 @define-color dialog_bg_color {p['window']};
 @define-color dialog_fg_color {p['textPrimary']};
 @define-color popover_bg_color {p['popoverBg']};
-@define-color popover_fg_color {p['textPrimary']};
+@define-color popover_fg_color {p['popoverFg']};
 @define-color popover_shade_color rgba(0, 0, 0, 0.22);
 @define-color thumbnail_bg_color {p['base']};
 @define-color thumbnail_fg_color {p['textPrimary']};
@@ -510,19 +547,21 @@ windowcontrols > button.close:backdrop:hover > image {{
 popover > contents {{
   background-color: @popover_bg_color;
   color: @popover_fg_color;
-  border: 1px solid @borders;
+  border: 1px solid {p['popoverBorder']};
   border-radius: 4px;
-  padding: 4px;
+  padding: 5px 0;
 }}
 
 popover.menu modelbutton {{
-  padding: 5px 14px;
+  color: @popover_fg_color;
+  padding: 5px 12px;
   min-height: 24px;
   border-radius: 3px;
 }}
 
 popover.menu separator {{
-  margin: 4px 6px;
+  margin: 4px 8px;
+  background-color: {p['popoverSeparator']};
 }}
 
 selection {{
@@ -576,6 +615,7 @@ def main() -> None:
     targets = (
         ("light", "UnityAmbiance"),
         ("dark", "UnityAmbiance-Dark"),
+        ("classiclight", "UnityAmbiance-ClassicLight"),
         ("cream", "UnityAmbiance-Cream"),
     )
     for variant, folder in targets:
@@ -586,7 +626,7 @@ def main() -> None:
         (out / "neutral-buttons.css").write_text(neutral_buttons_css(variant), encoding="utf-8")
         for obsolete_svg in ("close.svg", "maximize.svg", "restore.svg"):
             (out / obsolete_svg).unlink(missing_ok=True)
-    print("generate-gtk-themes: wrote Light, Dark, and Cream GTK3/GTK4/libadwaita CSS presets")
+    print("generate-gtk-themes: wrote Light, Dark, ClassicLight, and Cream GTK3/GTK4/libadwaita CSS presets")
 
 
 if __name__ == "__main__":

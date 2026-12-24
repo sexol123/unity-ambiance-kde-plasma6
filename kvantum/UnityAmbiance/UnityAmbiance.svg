@@ -251,8 +251,8 @@
 <stop offset="1" style="stop-opacity:.627" id="stop5100"/>
 </linearGradient>
 <linearGradient id="linearGradient5035">
-<stop offset="0" style="stop-color:#3c3b37" id="stop5037"/>
-<stop offset="1" style="stop-color:#4a4944" id="stop5039"/>
+<stop offset="0" style="stop-color:#edeae6" id="stop5037"/>
+<stop offset="1" style="stop-color:#f2f1f0" id="stop5039"/>
 </linearGradient>
 <linearGradient gradientTransform="matrix(0.83333333,0,0,1,4.7916667,0)" xlink:href="#linearGradient5012-3" id="linearGradient5440" y1="48.751614" x1="21.249981" y2="48.751614" gradientUnits="userSpaceOnUse" x2="132.24998"/>
 <linearGradient id="linearGradient5116-5">
@@ -342,10 +342,10 @@
 <path id="path6572" d="m 222.9062,667.5938 -.5,.0625 .3125,2.9688 .5,-.0312 -.3125,-3 z  m 4.1875,0 -.3125,3 .5,.0312 .3125,-2.9688 -.5,-.0625 z  m -8.8125,.9375 -.4688,.1562 .9375,2.8438 .4688,-.1562 -.9375,-2.8438 z  m 13.4375,0 -.9375,2.8438 .4688,.1562 .9375,-2.8438 -.4688,-.1562 z  m -21.5938,4.5938 -.375,.3125 2.0312,2.25 .3438,-.3438 -2,-2.2188 z  m 29.75,0 -2,2.2188 .3438,.3438 2.0312,-2.25 -.375,-.3125 z  m -32.9375,3.4375 -.2812,.4062 2.4062,1.7812 .3125,-.4062 -2.4375,-1.7812 z  m 36.125,0 -2.4375,1.7812 .3125,.4062 2.4062,-1.7812 -.2812,-.4062 z  m -38.5,4.0625 -.2188,.4375 2.75,1.25 .1875,-.4688 -2.7188,-1.2188 z  m 40.875,0 -2.7188,1.2188 .1875,.4688 2.75,-1.25 -.2188,-.4375 z  m -42.4062,4.4375 -.0937,.5 2.9375,.625 .0937,-.5 -2.9375,-.625 z  m 43.9375,0 -2.9375,.625 .0937,.5 2.9375,-.625 -.0937,-.5 z  m -41.0938,8.75 -2.9375,.625 .0937,.5 2.9375,-.625 -.0937,-.5 z  m 38.25,0 -.0937,.5 2.9375,.625 .0937,-.5 -2.9375,-.625 z  m -37.0312,3.875 -2.75,1.25 .2188,.4375 2.7188,-1.2188 -.1875,-.4688 z  m 35.8125,0 -.1875,.4688 2.7188,1.2188 .2188,-.4375 -2.75,-1.25 z  m -33.8438,3.5625 -2.4062,1.7812 .2812,.4062 2.4375,-1.7812 -.3125,-.4062 z  m 31.875,0 -.3125,.4062 2.4375,1.7812 .2812,-.4062 -2.4062,-1.7812 z  m -29.1562,3.0625 -2.0312,2.25 .375,.3125 2,-2.2188 -.3438,-.3438 z  m 26.4375,0 -.3438,.3438 2,2.2188 .375,-.3125 -2.0312,-2.25 z "/>
 </g>
 </g>
-<path style="fill:#3c3b37" id="menu-normal" d="m 117,662 48,0 0,48 -48,0 z"/>
+<path style="fill:#f7f6f4" id="menu-normal" d="m 117,662 48,0 0,48 -48,0 z"/>
 <g style="fill:#333333">
-<path id="menu-normal-left" d="m 111.9989,662 5,0 0,48 -5,0 z "/>
-<path id="menu-normal-topleft" d="m 116.9989,657 -4.9989,0 -.001,5 5,0 z "/>
+<path style="fill:#c6c1b8" id="menu-normal-left" d="m 111.9989,662 5,0 0,48 -5,0 z "/>
+<path style="fill:#c6c1b8" id="menu-normal-topleft" d="m 116.9989,657 -4.9989,0 -.001,5 5,0 z "/>
 </g>
 </g>
 <g id="arrow-up-normal" transform="translate(12,-415.89287)">
@@ -427,12 +427,12 @@
 <use width="450" height="1230" xlink:href="#arrow-up-disabled" id="arrow-right-disabled" transform="matrix(0,1,-1,0,598.10276,21.505842)"/>
 <use width="450" height="1230" xlink:href="#arrow-up-disabled" id="arrow-left-disabled" transform="matrix(0,-1,1,0,238.59895,384.20177)"/>
 <g style="fill-rule:evenodd;fill:#333333">
-<path id="menu-normal-top" d="m 165,657 -0,5 -48,0 0-5 z"/>
-<path id="menu-normal-topright" d="m 169.999,662 0,-4.9989 -5,-.001 0,5 z "/>
-<path id="menu-normal-right" d="m 169.9988,662 -5,0 0,48 5,0 z"/>
-<path id="menu-normal-bottomright" d="m 164.9988,715 4.9989,0 .001,-5 -5,0 z "/>
-<path id="menu-normal-bottom" d="m 117,715 0-5 48,0 -0,5 z"/>
-<path id="menu-normal-bottomleft" d="m 112,710 0,5 5,.001 0,-5 z "/>
+<path style="fill:#c6c1b8" id="menu-normal-top" d="m 165,657 -0,5 -48,0 0-5 z"/>
+<path style="fill:#c6c1b8" id="menu-normal-topright" d="m 169.999,662 0,-4.9989 -5,-.001 0,5 z "/>
+<path style="fill:#c6c1b8" id="menu-normal-right" d="m 169.9988,662 -5,0 0,48 5,0 z"/>
+<path style="fill:#c6c1b8" id="menu-normal-bottomright" d="m 164.9988,715 4.9989,0 .001,-5 -5,0 z "/>
+<path style="fill:#c6c1b8" id="menu-normal-bottom" d="m 117,715 0-5 48,0 -0,5 z"/>
+<path style="fill:#c6c1b8" id="menu-normal-bottomleft" d="m 112,710 0,5 5,.001 0,-5 z "/>
 </g>
 <use width="450" height="1230" xlink:href="#common-normal-left" id="common-normal-top" transform="matrix(0,1,-1,0,991,775)"/>
 <use width="450" height="1230" xlink:href="#common-normal-topleft" id="common-normal-topright" transform="matrix(0,1,-1,0,991,775)"/>
@@ -516,7 +516,7 @@
 <rect width="5" x="175" y="820" rx="2.5" height="32" style="fill:url(#linearGradient4622)" id="splitter-grip-normal"/>
 <rect width="5" x="185" y="820" rx="2.5" height="32" style="fill:url(#linearGradient5968)" id="splitter-grip-focused"/>
 <use width="450" height="1380" id="splitter-grip-pressed" xlink:href="#splitter-grip-focused" transform="translate(10,0)"/>
-<g style="fill:#dfdbd2" id="flat-arrow-down-normal" transform="matrix(-1,0,0,-1,55,879.8)">
+<g style="fill:#4a4742" id="flat-arrow-down-normal" transform="matrix(-1,0,0,-1,55,879.8)">
 <rect width="24" x="-607.49298" y="8" height="24" style="opacity:0" id="rect3832" transform="matrix(0,-1,1,0,0,0)"/>
 <path id="path3834" d="M 8,602.986 20,588 32,602.986 c 0,0 -7,-3.18601 -12,-3.18601 -5,0 -12,3.18601 -12,3.18601 z"/>
 </g>
@@ -749,9 +749,9 @@
 </g>
 <rect width="5" x="265" y="640" height="30" style="fill:url(#linearGradient6037);fill-rule:evenodd" id="menubar-normal"/>
 <g style="fill-rule:evenodd;fill:#4a4944">
-<rect width="5" x="265" y="670" height="1" id="menubar-normal-bottom"/>
-<rect width="5" x="260" y="670" height="1" id="menubar-normal-bottomleft"/>
-<rect width="5" x="270" y="670" height="1" id="menubar-normal-bottomright"/>
+<rect style="fill:#d6d2cc" width="5" x="265" y="670" height="1" id="menubar-normal-bottom"/>
+<rect style="fill:#d6d2cc" width="5" x="260" y="670" height="1" id="menubar-normal-bottomleft"/>
+<rect style="fill:#d6d2cc" width="5" x="270" y="670" height="1" id="menubar-normal-bottomright"/>
 </g>
 <g style="color:#000">
 <ellipse cx="263" cy="588" rx="7.4" ry="7.4" style="stroke:#fff;fill-opacity:0;stroke-width:1.2" id="menu-radio-focused"/>
@@ -1466,23 +1466,23 @@
 <use width="100%" height="100%" xlink:href="#flat-arrow-down-normal" id="menuitem-right-normal" transform="matrix(0,-1,1,0,117.68601,722)"/>
 <use width="100%" height="100%" xlink:href="#flat-arrow-down-normal" id="menuitem-left-normal" transform="matrix(0,1,-1,0,711.3,652)"/>
 <g style="color:#000">
-<ellipse cx="243" cy="588" rx="7.4" ry="7.4" style="stroke:#dfdbd2;fill-opacity:0;stroke-width:1.2" id="menu-radio-normal"/>
+<ellipse cx="243" cy="588" rx="7.4" ry="7.4" style="stroke:#4a4742;fill-opacity:0;stroke-width:1.2" id="menu-radio-normal"/>
 <g id="menu-radio-checked-normal">
-<ellipse cx="283" cy="588" rx="7.4" ry="7.4" style="stroke:#dfdbd2;fill-opacity:0;stroke-width:1.2" id="ellipse2322"/>
-<circle cx="283" cy="588" style="fill:#dfdbd2" id="ellipse2324" r="3"/>
+<ellipse cx="283" cy="588" rx="7.4" ry="7.4" style="stroke:#4a4742;fill-opacity:0;stroke-width:1.2" id="ellipse2322"/>
+<circle cx="283" cy="588" style="fill:#4a4742" id="ellipse2324" r="3"/>
 </g>
 </g>
 <g style="fill-rule:evenodd">
 <g style="fill-opacity:0" id="menu-checkbox-normal">
 <rect width="16" x="320" y="580" height="16" id="rect2328"/>
-<rect width="13.8" x="320.6" y="581.6" rx="2" height="13.8" style="stroke:#dfdbd2;stroke-linecap:round;stroke-width:1.2" id="rect2330"/>
+<rect width="13.8" x="320.6" y="581.6" rx="2" height="13.8" style="stroke:#4a4742;stroke-linecap:round;stroke-width:1.2" id="rect2330"/>
 </g>
 <g id="menu-checkbox-checked-normal" transform="translate(-2)">
 <g style="fill-opacity:0">
 <rect width="16" x="360" y="580" height="16" id="rect2334"/>
-<rect width="13.8" x="360.6" y="581.6" rx="2" height="13.8" style="stroke:#dfdbd2;stroke-linecap:round;stroke-width:1.2" id="rect2336"/>
+<rect width="13.8" x="360.6" y="581.6" rx="2" height="13.8" style="stroke:#4a4742;stroke-linecap:round;stroke-width:1.2" id="rect2336"/>
 </g>
-<path style="fill:#dfdbd2;color:#000" id="path2338" d="m 374.3711,580.1856 a 1.50015,1.50015 0 0,0 -1.03125,0.45312 l -6.9531,6.9531 -1.7129,-1.666 a 1.50015,1.50015 0 1,0 -2.09375,2.14844 l 3.834,3.7324 9.0469,-9.0469 a 1.50015,1.50015 0 0,0 -1.08985,-2.57422 z "/>
+<path style="fill:#4a4742;color:#000" id="path2338" d="m 374.3711,580.1856 a 1.50015,1.50015 0 0,0 -1.03125,0.45312 l -6.9531,6.9531 -1.7129,-1.666 a 1.50015,1.50015 0 1,0 -2.09375,2.14844 l 3.834,3.7324 9.0469,-9.0469 a 1.50015,1.50015 0 0,0 -1.08985,-2.57422 z "/>
 </g>
 </g>
 <g id="menu-checkbox-tristate-normal">
@@ -1490,9 +1490,9 @@
 <g id="g2348">
 <g style="fill-rule:evenodd;fill-opacity:0">
 <rect width="16" x="400" y="580" height="16" id="rect2342"/>
-<rect width="13.8" x="400.6" y="581.6" rx="2" height="13.8" style="stroke:#dfdbd2;stroke-linecap:round;stroke-width:1.2" id="rect2344"/>
+<rect width="13.8" x="400.6" y="581.6" rx="2" height="13.8" style="stroke:#4a4742;stroke-linecap:round;stroke-width:1.2" id="rect2344"/>
 </g>
-<rect width="10" x="402.5" y="-590" height="3" style="fill:#dfdbd2;color:#000" id="rect2346" transform="scale(1,-1)"/>
+<rect width="10" x="402.5" y="-590" height="3" style="fill:#4a4742;color:#000" id="rect2346" transform="scale(1,-1)"/>
 </g>
 </g>
 </g>
@@ -1579,15 +1579,15 @@
 <use width="100%" height="100%" xlink:href="#button-normal-inactive-topleft" id="button-normal-inactive-topright" transform="matrix(-1,0,0,1,64.5,0)"/>
 <use width="100%" height="100%" xlink:href="#button-normal-inactive-bottomleft" id="button-normal-inactive-bottomright" transform="matrix(-1,0,0,1,64.5,0)"/>
 <g style="fill-rule:evenodd;fill:#3c3b37">
-<rect width="5" x="285" y="640" height="30" id="menubar-normal-inactive"/>
-<rect width="5" x="285" y="670" height="1" id="menubar-normal-inactive-bottom"/>
-<rect width="5" x="280" y="670" height="1" id="menubar-normal-inactive-bottomleft"/>
-<rect width="5" x="290" y="670" height="1" id="menubar-normal-inactive-bottomright"/>
-<rect width="5" x="285" y="639" height="1" id="menubar-normal-inactive-top"/>
-<rect width="5" x="280" y="639" height="1" id="menubar-normal-inactive-topleft"/>
-<rect width="5" x="290" y="639" height="1" id="menubar-normal-inactive-topright"/>
-<rect width="5" x="280" y="640" height="30" id="menubar-normal-inactive-left"/>
-<rect width="5" x="290" y="640" height="30" id="menubar-normal-inactive-right"/>
+<rect style="fill:#f2f1f0" width="5" x="285" y="640" height="30" id="menubar-normal-inactive"/>
+<rect style="fill:#f2f1f0" width="5" x="285" y="670" height="1" id="menubar-normal-inactive-bottom"/>
+<rect style="fill:#f2f1f0" width="5" x="280" y="670" height="1" id="menubar-normal-inactive-bottomleft"/>
+<rect style="fill:#f2f1f0" width="5" x="290" y="670" height="1" id="menubar-normal-inactive-bottomright"/>
+<rect style="fill:#f2f1f0" width="5" x="285" y="639" height="1" id="menubar-normal-inactive-top"/>
+<rect style="fill:#f2f1f0" width="5" x="280" y="639" height="1" id="menubar-normal-inactive-topleft"/>
+<rect style="fill:#f2f1f0" width="5" x="290" y="639" height="1" id="menubar-normal-inactive-topright"/>
+<rect style="fill:#f2f1f0" width="5" x="280" y="640" height="30" id="menubar-normal-inactive-left"/>
+<rect style="fill:#f2f1f0" width="5" x="290" y="640" height="30" id="menubar-normal-inactive-right"/>
 </g>
 <g style="color:#000" id="radio-checked-normal-inactive" transform="translate(0,18)">
 <circle cx="283" cy="608" style="fill:url(#linearGradient2243);stroke:#77736e" id="ellipse2231" r="7.5"/>
@@ -1745,5 +1745,10 @@
 <path style="opacity:0" id="path2225" d="m 202,22 h 3 v 3 h -3 z"/>
 <path style="fill:#f2f1f0" id="path2239" d="m 204,22 h 1 v 3 h -1 z"/>
 <path style="fill:url(#linearGradient2237)" id="path2227" d="m 204,22 h 1 v 3 h -1 z"/>
+</g>
+
+<g id="menuitem-separator">
+<path style="opacity:0;fill-rule:evenodd" d="m 226,660 h 10 v 8 h -10 z"/>
+<path style="fill:#dbd7d0;fill-rule:evenodd" d="m 226,663.5 h 10 v 1 h -10 z"/>
 </g>
 </svg>

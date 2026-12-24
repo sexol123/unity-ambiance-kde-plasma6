@@ -240,10 +240,10 @@ PRESETS: list[dict[str, Any]] = [
         "category": "visual",
         "badge_en": "Visual · Ambiance Light",
         "badge_ru": "Визуал · Светлая Ambiance",
-        "name_en": "Ambiance Light (Dark Header Contrast)",
-        "name_ru": "Ambiance Светлая (тёмный заголовок)",
-        "desc_en": "Bright warm light windows paired with classic Ambiance dark graphite window headers and Yaru buttons.",
-        "desc_ru": "Светлые тёплые окна в сочетании с классическими тёмными графитовыми шапками Ambiance и кнопками Yaru.",
+        "name_en": "Ambiance Light (Dark Header, Light Menus)",
+        "name_ru": "Ambiance Светлая (тёмная шапка, светлые меню)",
+        "desc_en": "Warm light windows & light context menus (high-contrast icons in Qt & GTK) with classic dark graphite window headers.",
+        "desc_ru": "Светлые окна и светлые контекстные меню (высокий контраст иконок в Qt и GTK) в сочетании с тёмной графитовой шапкой окон.",
         "settings": {
             "variant": "light",
             "style": "flat",
@@ -257,10 +257,10 @@ PRESETS: list[dict[str, Any]] = [
         "category": "visual",
         "badge_en": "Visual · Pure Cream",
         "badge_ru": "Визуал · Светлый крем",
-        "name_en": "Pure Light Cream (Light Decoration)",
-        "name_ru": "Чистая светлая кремовая (светлый декоратор)",
-        "desc_en": "All-light warm cream window titlebar (#EFECE4), crisp dark typography, light GTK headerbars, and Ubuntu orange Close button.",
-        "desc_ru": "Полностью светлая тема с тёплым кремовым заголовком окон (#EFECE4), чётким тёмным текстом и светлыми шапками GTK.",
+        "name_en": "Pure Light Cream (All-Light Radiance)",
+        "name_ru": "Чистая светлая кремовая (полностью светлая)",
+        "desc_en": "All-light warm cream titlebars (#EFECE4), warm cream windows, light cream Qt & GTK context menus, and Ubuntu orange Close button.",
+        "desc_ru": "Полностью светлая тема: кремовая шапка окон (#EFECE4), кремовые окна, светлые контекстные меню в Qt и GTK и оранжевая кнопка закрытия.",
         "settings": {
             "variant": "cream",
             "style": "flat",
@@ -272,14 +272,14 @@ PRESETS: list[dict[str, Any]] = [
     {
         "id": "unity7-classic-light",
         "category": "visual",
-        "badge_en": "Visual · Classic Backlit",
-        "badge_ru": "Визуал · Классика 3D",
-        "name_en": "Classic Backlit Light (Matte Unity 7)",
-        "name_ru": "Классическая Светлая (3D-плитки и матовые кнопки)",
-        "desc_en": "Warm light windows with aubergine-tinted 3D backlit dock tiles and classic matte bevelled Unity 7 buttons.",
-        "desc_ru": "Тёплые светлые окна, док с 3D-подсветкой плиток и классические матовые кнопки Unity 7.",
+        "badge_en": "Visual · Classic 16.04",
+        "badge_ru": "Визуал · Классика 16.04",
+        "name_en": "Classic Light Ubuntu 16.04 (Dark Menus)",
+        "name_ru": "Классическая Светлая 16.04 (тёмные меню)",
+        "desc_en": "Authentic Ubuntu 14.04–16.04 Ambiance: dark headers, light windows, dark graphite menus, 3D backlit dock tiles & matte Unity 7 buttons.",
+        "desc_ru": "Аутентичный Ubuntu 14.04–16.04 Ambiance: тёмные шапки, светлые окна, тёмные меню, 3D-плитки дока и матовые кнопки Unity 7.",
         "settings": {
-            "variant": "light",
+            "variant": "light-classic",
             "style": "classic",
             "buttonStyle": "unity7",
             "noButtonAccent": False,
@@ -482,7 +482,13 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     appletsrc = cfg_home / "plasma-org.kde.plasma.desktop-appletsrc"
 
     color_scheme = _read_ini_key(kdeglobals, "General", "ColorScheme")
-    variant = "light" if color_scheme == "UnityAmbiance" else "dark"
+    kv_active_theme = _read_ini_key(cfg_home / "Kvantum" / "kvantum.kvconfig", "General", "theme")
+    if color_scheme == "UnityAmbiance-Cream":
+        variant = "cream"
+    elif color_scheme == "UnityAmbiance":
+        variant = "light-classic" if kv_active_theme == "UnityAmbiance-ClassicLight" else "light"
+    else:
+        variant = "dark"
 
     plasma_theme = _read_ini_key(plasmarc, "Theme", "name")
     if plasma_theme.startswith("UnityAmbiance6-Classic"):
@@ -647,6 +653,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         cfg_home / "Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig",
         cfg_home / "Kvantum/UnityAmbiance/UnityAmbiance.kvconfig",
         cfg_home / "Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig",
+        cfg_home / "Kvantum/UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig",
+        cfg_home / "Kvantum/UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig",
     ):
         if kv_cand.is_file():
             mt_raw = _read_ini_key(kv_cand, "MenuItem", "text.margin.top")
@@ -654,7 +662,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                 mt_val = int(mt_raw)
                 if mt_val <= 2:
                     menu_density = "compact"
-                elif mt_val >= 7:
+                elif mt_val >= 6:
                     menu_density = "spacious"
                 else:
                     menu_density = "comfortable"
@@ -859,7 +867,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     if action not in ("install", "configure"):
         raise ValueError(f"Unsupported action: {action}")
 
-    variant = _validate_choice(payload.get("variant"), ("dark", "light", "cream"), "dark")
+    variant = _validate_choice(payload.get("variant"), ("dark", "light", "light-classic", "cream"), "dark")
     style = _validate_choice(payload.get("style"), ("flat", "classic", "legacy"), "flat")
     button_style = _validate_choice(payload.get("buttonStyle"), ("auto", "modern", "unity7"), "modern")
     accent = _validate_accent(payload.get("accent"))

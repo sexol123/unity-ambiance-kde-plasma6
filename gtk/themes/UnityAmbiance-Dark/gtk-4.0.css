@@ -153,19 +153,21 @@ windowcontrols > button.close:backdrop:hover > image {
 popover > contents {
   background-color: @popover_bg_color;
   color: @popover_fg_color;
-  border: 1px solid @borders;
+  border: 1px solid #242321;
   border-radius: 4px;
-  padding: 4px;
+  padding: 5px 0;
 }
 
 popover.menu modelbutton {
-  padding: 5px 14px;
+  color: @popover_fg_color;
+  padding: 5px 12px;
   min-height: 24px;
   border-radius: 3px;
 }
 
 popover.menu separator {
-  margin: 4px 6px;
+  margin: 4px 8px;
+  background-color: #52504A;
 }
 
 selection {

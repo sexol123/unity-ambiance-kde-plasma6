@@ -403,21 +403,22 @@ indicator.element=menuitem
 text.normal.color=#ebebeb
 text.normal.inactive.color=#c9c5bcd2
 text.focus.color=#ffffff
-text.margin.top=5
-text.margin.bottom=5
-text.margin.left=15
-text.margin.right=5
-frame.top=2
-frame.bottom=2
+text.margin.top=4
+text.margin.bottom=4
+text.margin.left=10
+text.margin.right=12
+frame.top=1
+frame.bottom=1
 frame.left=0
 frame.right=0
-text.shadow=true
+text.shadow=false
 text.shadow.color=black
 text.shadow.alpha=90
 text.shadow.yshift=-1
 text.shadow.xshift=-1
 text.shadow.depth=1
 
+text.iconspacing=6
 [MenuBar]
 inherits=PanelButtonCommand
 interior=true
@@ -476,6 +477,11 @@ interior.element=menu
 text.normal.color=#ebebeb
 text.shadow=false
 
+text.margin=1
+text.margin.top=4
+text.margin.bottom=4
+text.margin.left=0
+text.margin.right=0
 [GroupBox]
 inherits=GenericFrame
 frame=false
@@ -506,6 +512,7 @@ text.margin=0
 interior.element=tooltip
 frame.element=tooltip
 
+text.color=#ebebeb
 [StatusBar]
 inherits=GenericFrame
 frame=false

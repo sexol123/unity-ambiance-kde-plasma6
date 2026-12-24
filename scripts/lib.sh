@@ -51,6 +51,7 @@ managed_target_paths() {
   cat <<EOF
 $XDG_DATA_HOME/color-schemes/UnityAmbiance.colors
 $XDG_DATA_HOME/color-schemes/UnityAmbiance-Dark.colors
+$XDG_DATA_HOME/color-schemes/UnityAmbiance-Cream.colors
 $XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6
 $XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Dark
 $XDG_DATA_HOME/plasma/desktoptheme/UnityAmbiance6-Classic
@@ -65,6 +66,8 @@ $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.modern
 $XDG_CONFIG_HOME/Kvantum/UnityAmbiance
 $XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark
+$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-ClassicLight
+$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Cream
 $XDG_DATA_HOME/wallpapers/UnityAmbiance
 $XDG_DATA_HOME/wallpapers/UnityAmbiance-Dark
 $XDG_DATA_HOME/icons/UnityAmbiance
@@ -75,6 +78,7 @@ $XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Neutral
 $XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern-Neutral
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
+$STATE_DIR/gtk/UnityAmbiance-ClassicLight
 $STATE_DIR/gtk/UnityAmbiance-Cream
 $XDG_DATA_HOME/applications/unity-ambiance-configurator.desktop
 EOF
@@ -124,6 +128,7 @@ $STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so
 $STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/qmldir
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
+$STATE_DIR/gtk/UnityAmbiance-ClassicLight
 $STATE_DIR/gtk/UnityAmbiance-Cream
 $XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling
 $XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop

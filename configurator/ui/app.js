@@ -189,7 +189,7 @@
       const s = p.settings;
       const ac = accentHex(s.accent);
       const closeDot = s.noButtonAccent ? "#67655f" : ac;
-      const bgDot = s.variant === "cream" ? "#efece4" : (s.variant === "light" ? "#f1eee8" : "#2f2e2b");
+      const bgDot = s.variant === "cream" ? "#efece4" : ((s.variant === "light" || s.variant === "light-classic") ? "#f1eee8" : "#2f2e2b");
       const [badge, name, desc] = presetText(p);
       const tags = isVisual
         ? [s.variant, s.style, s.noButtonAccent ? "neutral" : s.buttonStyle]
@@ -368,7 +368,7 @@
     document.documentElement.style.setProperty("--accent", hex);
 
     const stage = $("desktopStage");
-    stage.classList.toggle("light-wall", settings.variant === "light" || settings.variant === "cream");
+    stage.classList.toggle("light-wall", settings.variant === "light" || settings.variant === "light-classic" || settings.variant === "cream");
     stage.classList.toggle("bottom-layout", settings.layout === "ambiance-modern");
 
     const dock = $("pvDock");
@@ -378,7 +378,7 @@
     $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
 
     const win = $("pvWindow");
-    win.classList.toggle("light", settings.variant === "light");
+    win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic");
     win.classList.toggle("cream", settings.variant === "cream");
     win.classList.toggle("maximized", previewMaximized);
 

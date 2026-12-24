@@ -472,7 +472,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p_cfg = sub.add_parser("configure")
     p_cfg.add_argument("--config-dir", required=True)
-    p_cfg.add_argument("--variant", choices=["light", "dark", "cream"], required=True)
+    p_cfg.add_argument("--variant", choices=["light", "light-classic", "dark", "cream"], required=True)
     p_cfg.add_argument("--preset-dir", required=True)
     p_cfg.add_argument("--state-dir", default="")
     p_cfg.add_argument("--decoration-layout", default="close,minimize,maximize:")

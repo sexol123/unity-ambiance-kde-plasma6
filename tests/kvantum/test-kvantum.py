@@ -50,7 +50,13 @@ def parse_general_colors(text: str) -> dict[str, str]:
 
 def main() -> None:
     checks = 0
-    for name in ("UnityAmbiance", "UnityAmbiance-Dark"):
+    menu_bg_expected = {
+        "UnityAmbiance": ("#f7f6f4", "#c6c1b8", "#333333"),
+        "UnityAmbiance-Dark": ("#383733", "#242321", "#ebebeb"),
+        "UnityAmbiance-ClassicLight": ("#3c3b37", "#242321", "#ebebeb"),
+        "UnityAmbiance-Cream": ("#faf8f4", "#d2ccc0", "#2f2d2a"),
+    }
+    for name in ("UnityAmbiance", "UnityAmbiance-Dark", "UnityAmbiance-ClassicLight", "UnityAmbiance-Cream"):
         d = ROOT / "kvantum" / name
         cfg_text = (d / f"{name}.kvconfig").read_text(encoding="utf-8")
         svg_text = (d / f"{name}.svg").read_text(encoding="utf-8")
@@ -59,7 +65,30 @@ def main() -> None:
         gc = parse_general_colors(cfg_text)
         assert contrast(gc["text.color"], gc["base.color"]) >= 4.5, f"{name}: low text/base contrast"
         assert contrast(gc["window.text.color"], gc["window.color"]) >= 4.5, f"{name}: low window text contrast"
-        checks += 3
+
+        # Context menu padding proportions, separator element, border, and contrast checks.
+        exp_bg, exp_border, exp_fg = menu_bg_expected[name]
+        menu_sec = parse_section(cfg_text, "Menu")
+        mi_sec = parse_section(cfg_text, "MenuItem")
+        assert menu_sec.get("text.margin.top") == "4" and menu_sec.get("text.margin.bottom") == "4", (
+            f"{name}: [Menu] outer top/bottom margin must be 4px"
+        )
+        assert menu_sec.get("text.margin.left") == "0" and menu_sec.get("text.margin.right") == "0", (
+            f"{name}: [Menu] outer left/right margin must be 0px"
+        )
+        assert mi_sec.get("text.margin.left") == "10" and mi_sec.get("text.margin.right") == "12", (
+            f"{name}: [MenuItem] left/right margins must be balanced 10/12 (got {mi_sec.get('text.margin.left')}/{mi_sec.get('text.margin.right')})"
+        )
+        assert mi_sec.get("text.normal.color", "").lower() == exp_fg, (
+            f"{name}: [MenuItem] text.normal.color expected {exp_fg}, got {mi_sec.get('text.normal.color')}"
+        )
+        assert contrast(exp_fg, exp_bg) >= 7.0, f"{name}: menu text/bg contrast too low"
+        assert 'id="menuitem-separator"' in svg_text, f"{name}: missing menuitem-separator SVG group"
+        m_bg = re.search(r'<path\b[^>]*\bid="menu-normal"[^>]*>', svg_text)
+        assert m_bg and f"fill:{exp_bg}" in m_bg.group(0).lower(), f"{name}: menu-normal fill expected {exp_bg}"
+        m_bd = re.search(r'<path\b[^>]*\bid="menu-normal-left"[^>]*>', svg_text)
+        assert m_bd and f"fill:{exp_border}" in m_bd.group(0).lower(), f"{name}: menu-normal-left border expected {exp_border}"
+        checks += 11
 
         if name == "UnityAmbiance-Dark":
             for pid, expected_hex in (
@@ -79,20 +108,22 @@ def main() -> None:
             tb = parse_section(cfg_text, "Toolbar")
             assert tb.get("interior") == "false", f"{name}: Toolbar interior must be false"
             assert tb.get("frame") == "false", f"{name}: Toolbar frame must be false"
-            assert tb.get("text.normal.color", "").lower() == "#333333", (
-                f"{name}: Toolbar text.normal.color must be #333333, got {tb.get('text.normal.color')}"
+            expected_tb_fg = "#2f2d2a" if name == "UnityAmbiance-Cream" else "#333333"
+            assert tb.get("text.normal.color", "").lower() == expected_tb_fg, (
+                f"{name}: Toolbar text.normal.color must be {expected_tb_fg}, got {tb.get('text.normal.color')}"
             )
             tbb = parse_section(cfg_text, "ToolbarButton")
-            assert tbb.get("text.normal.color", "").lower() == "#333333", (
-                f"{name}: ToolbarButton text.normal.color must be #333333, got {tbb.get('text.normal.color')}"
+            assert tbb.get("text.normal.color", "").lower() == expected_tb_fg, (
+                f"{name}: ToolbarButton text.normal.color must be {expected_tb_fg}, got {tbb.get('text.normal.color')}"
             )
             gen_sec = parse_section(cfg_text, "%General")
             assert gen_sec.get("merge_menubar_with_toolbar") == "false", (
                 f"{name}: %General merge_menubar_with_toolbar must be false in Light variant"
             )
-            assert (d / "UnityAmbianceDark.kvconfig").is_file() and (d / "UnityAmbianceDark.svg").is_file(), (
-                f"{name}: paired UnityAmbianceDark.{{kvconfig,svg}} must exist for widgetStyle=kvantum-dark"
-            )
+            if name == "UnityAmbiance":
+                assert (d / "UnityAmbianceDark.kvconfig").is_file() and (d / "UnityAmbianceDark.svg").is_file(), (
+                    f"{name}: paired UnityAmbianceDark.{{kvconfig,svg}} must exist for widgetStyle=kvantum-dark"
+                )
             checks += 6
 
     print(f"Kvantum theme tests: PASS ({checks} assertions)")
