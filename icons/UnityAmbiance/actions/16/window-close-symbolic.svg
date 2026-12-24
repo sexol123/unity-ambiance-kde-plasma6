@@ -5,5 +5,5 @@
       .ColorScheme-Text { color:#333333; }
     </style>
   </defs>
-  <path d="M 5.0 5.0 L 11.0 11.0 M 11.0 5.0 L 5.0 11.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+  <path d="M 5.61 4.59 L 8 6.98 L 10.39 4.59 L 11.41 5.61 L 9.02 8 L 11.41 10.39 L 10.39 11.41 L 8 9.02 L 5.61 11.41 L 4.59 10.39 L 6.98 8 L 4.59 5.61 Z" class="ColorScheme-Text" fill="currentColor"/>
 </svg>

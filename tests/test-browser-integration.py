@@ -125,12 +125,18 @@ def main() -> int:
         check(viv_after["vivaldi"]["window"]["use_native_window"] is False, "restore reverts Vivaldi use_native_window to False")
         check(not (data / "unity-ambiance/browser-state.json").exists(), "restore removes empty browser-state.json")
 
-        # 6. Verify window-*-symbolic.svg fix has no background <circle>
+        # 6. Verify window-*-symbolic.svg uses pure filled geometry (no background <circle>,
+        #    no stroke=, no fill="none") so GTK3/GTK4/Firefox symbolic recoloring never hides
+        #    the close X or turns maximize/restore into solid squares.
         for variant_dir in ("UnityAmbiance", "UnityAmbiance-Dark"):
             for kind in ("close", "minimize", "maximize", "restore"):
                 sym = ROOT / "icons" / variant_dir / "actions/16" / f"window-{kind}-symbolic.svg"
                 content = sym.read_text(encoding="utf-8")
                 check("<circle" not in content, f"{variant_dir} window-{kind}-symbolic.svg has no background <circle>")
+                check("stroke=" not in content and 'fill="none"' not in content, f"{variant_dir} window-{kind}-symbolic.svg uses pure filled paths (GTK-safe)")
+        for gtk_dir in ("UnityAmbiance", "UnityAmbiance-Dark", "UnityAmbiance-ClassicLight", "UnityAmbiance-Cream"):
+            gtk4 = (ROOT / "gtk/themes" / gtk_dir / "gtk-4.0.css").read_text(encoding="utf-8")
+            check("headerbar windowcontrols > button:hover" in gtk4 and "background-color: transparent;" in gtk4, f"{gtk_dir} gtk-4.0.css keeps outer windowcontrols button transparent on hover")
 
     print(f"Browser integration tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1

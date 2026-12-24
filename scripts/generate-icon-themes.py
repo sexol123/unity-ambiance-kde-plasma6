@@ -189,22 +189,37 @@ def chevron_arrow_svg(size: int, direction: str, default_fg: str) -> str:
 
 
 def window_control_symbolic_svg(size: int, kind: str, default_fg: str) -> str:
-    """Pure monochrome glyph (no background circle) for GTK3/GTK4/Firefox CSD symbolic icons.
+    """Pure filled monochrome glyph (zero strokes, no background circle) for GTK3/GTK4/Firefox CSD.
 
-    GTK recolors every opaque shape inside *-symbolic.svg to a single flat foreground color;
-    embedding a background disc would flatten the button into a solid dot inside CSS circles.
+    GTK's symbolic icon loader injects ``fill: <fg> !important`` onto every path/rect in
+    ``*-symbolic.svg``. Stroked ``fill="none"`` paths vanish (close X) or turn into solid
+    blocks (maximize square), so every glyph here uses pure filled outline geometry.
     """
     s = size / 16.0
     c = size / 2.0
+
+    def pt(x: float, y: float) -> str:
+        return f"{round(x * s, 2):g} {round(y * s, 2):g}"
+
     if kind == "close":
-        gh = round(3.0 * s, 2)
-        sw = round(1.45 * s, 2)
-        body = (
-            f'<path d="M {c - gh} {c - gh} L {c + gh} {c + gh} '
-            f'M {c + gh} {c - gh} L {c - gh} {c + gh}" '
-            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
-            f'stroke-width="{sw}" stroke-linecap="round"/>'
-        )
+        # 12-vertex filled X polygon (arm length 8.2, arm thickness 1.44 on 16x16 grid).
+        u, v, w = 2.39, 3.41, 1.02
+        pts = [
+            (8.0 - u, 8.0 - v),
+            (8.0,     8.0 - w),
+            (8.0 + u, 8.0 - v),
+            (8.0 + v, 8.0 - u),
+            (8.0 + w, 8.0),
+            (8.0 + v, 8.0 + u),
+            (8.0 + u, 8.0 + v),
+            (8.0,     8.0 + w),
+            (8.0 - u, 8.0 + v),
+            (8.0 - v, 8.0 + u),
+            (8.0 - w, 8.0),
+            (8.0 - v, 8.0 - u),
+        ]
+        d = "M " + " L ".join(pt(x, y) for x, y in pts) + " Z"
+        body = f'<path d="{d}" class="ColorScheme-Text" fill="currentColor"/>'
     elif kind == "minimize":
         hw = round(3.4 * s, 2)
         bh = round(1.4 * s, 2)
@@ -215,26 +230,27 @@ def window_control_symbolic_svg(size: int, kind: str, default_fg: str) -> str:
             f'class="ColorScheme-Text" fill="currentColor"/>'
         )
     elif kind == "maximize":
-        hs = round(3.0 * s, 2)
-        sw = round(1.35 * s, 2)
-        body = (
-            f'<rect x="{round(c - hs, 2)}" y="{round(c - hs, 2)}" '
-            f'width="{round(hs * 2.0, 2)}" height="{round(hs * 2.0, 2)}" '
-            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
-            f'stroke-width="{sw}" stroke-linejoin="miter"/>'
+        # Hollow square compound path (outer CW, inner CCW + evenodd) so GTK's
+        # symbolic ``fill: !important`` keeps the interior 100% hollow.
+        o0, o1 = round(4.6 * s, 2), round(11.4 * s, 2)
+        i0, i1 = round(5.95 * s, 2), round(10.05 * s, 2)
+        d = (
+            f"M {o0:g} {o0:g} H {o1:g} V {o1:g} H {o0:g} Z "
+            f"M {i0:g} {i0:g} V {i1:g} H {i1:g} V {i0:g} Z"
         )
+        body = f'<path d="{d}" fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
     else:  # restore
-        sw = round(1.25 * s, 2)
-        fx, fy, fw = round(4.6 * s, 2), round(6.2 * s, 2), round(5.2 * s, 2)
-        bx0, by0, bx1, by1 = round(6.2 * s, 2), round(4.6 * s, 2), round(11.4 * s, 2), round(9.8 * s, 2)
-        body = (
-            f'<rect x="{fx}" y="{fy}" width="{fw}" height="{fw}" '
-            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
-            f'stroke-width="{sw}" stroke-linejoin="miter"/>'
-            f'<path d="M {bx0} {fy} V {by0} H {bx1} V {by1} H {round(fx + fw, 2)}" '
-            f'fill="none" class="ColorScheme-Text" stroke="currentColor" '
-            f'stroke-width="{sw}" stroke-linejoin="miter"/>'
+        # Overlapping hollow front square + back L-frame, pure filled compound path.
+        f0, f1, fy0, fy1 = round(4.3 * s, 2), round(9.9 * s, 2), round(6.1 * s, 2), round(11.7 * s, 2)
+        fi0, fi1, fiy0, fiy1 = round(5.55 * s, 2), round(8.65 * s, 2), round(7.35 * s, 2), round(10.45 * s, 2)
+        b0, b1, bi0, bi1 = round(6.1 * s, 2), round(11.7 * s, 2), round(7.35 * s, 2), round(10.45 * s, 2)
+        by0, by1, byi0, byi1 = round(4.3 * s, 2), round(9.9 * s, 2), round(5.55 * s, 2), round(8.65 * s, 2)
+        d = (
+            f"M {f0:g} {fy0:g} H {f1:g} V {fy1:g} H {f0:g} Z "
+            f"M {fi0:g} {fiy0:g} V {fiy1:g} H {fi1:g} V {fiy0:g} Z "
+            f"M {b0:g} {by0:g} H {b1:g} V {by1:g} H {f1:g} V {byi1:g} H {bi1:g} V {byi0:g} H {bi0:g} V {fy0:g} H {b0:g} Z"
         )
+        body = f'<path d="{d}" fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
   <defs>

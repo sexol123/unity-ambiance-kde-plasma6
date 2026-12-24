@@ -486,13 +486,31 @@ headerbar button:hover, .titlebar button:hover {{
   background-color: {p['headerHoverBg']};
 }}
 
-/* Unity Ambiance circular GTK4/libadwaita window controls */
-windowcontrols > button {{
+/* Unity Ambiance circular GTK4/libadwaita window controls.
+ * Keep the outer <button> container transparent on hover/active so libadwaita
+ * never draws a tall vertical capsule behind the circular <image> disc. */
+headerbar windowcontrols > button,
+headerbar windowcontrols > button:hover,
+headerbar windowcontrols > button:active,
+headerbar windowcontrols > button:checked,
+headerbar windowcontrols > button:backdrop,
+.titlebar windowcontrols > button,
+.titlebar windowcontrols > button:hover,
+.titlebar windowcontrols > button:active,
+.titlebar windowcontrols > button:checked,
+.titlebar windowcontrols > button:backdrop,
+windowcontrols > button,
+windowcontrols > button:hover,
+windowcontrols > button:active,
+windowcontrols > button:checked,
+windowcontrols > button:backdrop {{
   min-width: 18px;
   min-height: 18px;
   padding: 0;
   margin: 0 3px;
+  border: none;
   border-radius: 9999px;
+  background-color: transparent;
   background-image: none;
   box-shadow: none;
 }}
@@ -505,6 +523,7 @@ windowcontrols > button > image {{
   background-image: none;
   background-color: {p['btnPillBg']};
   color: {p['btnGlyph']};
+  -gtk-icon-size: 16px;
 }}
 
 windowcontrols > button:hover > image {{

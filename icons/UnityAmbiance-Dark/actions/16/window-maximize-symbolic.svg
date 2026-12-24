@@ -5,5 +5,5 @@
       .ColorScheme-Text { color:#ebebeb; }
     </style>
   </defs>
-  <rect x="5.0" y="5.0" width="6.0" height="6.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter"/>
+  <path d="M 4.6 4.6 H 11.4 V 11.4 H 4.6 Z M 5.95 5.95 V 10.05 H 10.05 V 5.95 Z" fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>
 </svg>
