@@ -818,10 +818,33 @@ EOF
 fi
 
 mkdir -p "$STATE_DIR"
-"$PYTHON_BIN" - "$entries_tsv" "$INSTALL_MANIFEST" "$pre_backup" "$PROJECT_ROOT" "$VERSION" <<'PY'
-import datetime, json, sys
+# Clean up legacy obsolete user-local flat plugin from older versions if present.
+if [[ -f "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so" ]]; then
+  rm -f -- "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
+  info "Upgrade migration: removed obsolete user-local org.ambiance.unity.flat.decoration.so"
+fi
+
+upgrade_note="$("$PYTHON_BIN" - "$entries_tsv" "$INSTALL_MANIFEST" "$pre_backup" "$PROJECT_ROOT" "$VERSION" "${XDG_CACHE_HOME:-$HOME/.cache}" "$lim" <<'PY'
+import datetime, importlib.util, json, sys
 from pathlib import Path
-tsv, manifest_path, pre_backup, project_root, version = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
+
+tsv = Path(sys.argv[1])
+manifest_path = Path(sys.argv[2])
+pre_backup = sys.argv[3]
+project_root = Path(sys.argv[4])
+version = sys.argv[5]
+cache_home = Path(sys.argv[6])
+lim_enabled = sys.argv[7] == "1"
+
+# Load scripts/version-check.py for consistent metadata & migration epoch.
+vc = None
+vc_path = project_root / "scripts" / "version-check.py"
+if vc_path.is_file():
+    spec = importlib.util.spec_from_file_location("unity_version_check", str(vc_path))
+    if spec and spec.loader:
+        vc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vc)
+
 backup_manifest = json.loads((Path(pre_backup) / "manifest.json").read_text(encoding="utf-8"))
 backup_by_path = {e["path"]: e for e in backup_manifest.get("entries", [])}
 
@@ -878,18 +901,71 @@ for p, pt in prev_targets.items():
     if p not in seen_dst:
         targets.append(pt)
 
+prev_version = str(prev_manifest.get("version") or "")
+prev_epoch = int(prev_manifest.get("migrationEpoch") or (1 if prev_manifest else 0))
+prev_deco_hash = str(prev_manifest.get("decorationSourceHash") or "")
+cur_epoch = int(getattr(vc, "MIGRATION_EPOCH", 2))
+cur_schema = int(getattr(vc, "MANIFEST_SCHEMA_VERSION", 2))
+git_commit = vc._git_out(project_root, "rev-parse", "--short", "HEAD") if vc else ""
+deco_hash = vc.compute_decoration_source_hash(project_root) if vc else ""
+plasma_ver = vc.detect_plasma_version() if vc else ""
+qt_ver = vc.detect_qt_version() if vc else ""
+
+# Automatic upgrade migrations when upgrading from an older version or migration epoch.
+migrations_applied = []
+is_upgrade = bool(prev_manifest) and (
+    (prev_version and prev_version != version) or (prev_epoch < cur_epoch)
+)
+if is_upgrade and cache_home.is_dir():
+    cleared = 0
+    for pat in (
+        "plasma_theme_UnityAmbiance*.kcache",
+        "plasma-svgelements-UnityAmbiance*",
+        "icon-cache.kcache",
+    ):
+        for cf in cache_home.glob(pat):
+            try:
+                cf.unlink()
+                cleared += 1
+            except OSError:
+                pass
+    if cleared:
+        migrations_applied.append(f"cleared {cleared} stale Plasma/icon cache file(s)")
+    if prev_epoch < cur_epoch:
+        migrations_applied.append(f"schema/migration epoch {prev_epoch} -> {cur_epoch}")
+
+effective_deco_hash = deco_hash if lim_enabled else (prev_deco_hash or deco_hash)
+
 manifest = {
-    "schemaVersion": 1,
+    "schemaVersion": cur_schema,
     "project": "unity-ambiance-plasma6",
     "version": version,
+    "gitCommit": git_commit or None,
+    "migrationEpoch": cur_epoch,
+    "decorationSourceHash": effective_deco_hash or None,
+    "plasmaVersion": plasma_ver or None,
+    "qtVersion": qt_ver or None,
     "installedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "home": str(Path.home()),
     "preInstallBackup": effective_pre_backup,
     "lastInstallBackup": pre_backup,
     "targets": targets,
 }
+if prev_version and prev_version != version:
+    manifest["previousVersion"] = prev_version
+elif prev_manifest.get("previousVersion"):
+    manifest["previousVersion"] = prev_manifest["previousVersion"]
+
 manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+if is_upgrade:
+    mig_txt = f" ({'; '.join(migrations_applied)})" if migrations_applied else ""
+    print(f"Upgraded Unity Ambiance: v{prev_version or '?'} -> v{version}{mig_txt}")
 PY
+)"
+if [[ -n "$upgrade_note" ]]; then
+  log "$upgrade_note"
+fi
 log "Installed packages to user directories (no system-wide files were modified)."
 
 if [[ -n "$apply_variant" ]]; then

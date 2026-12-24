@@ -177,6 +177,96 @@
       brEl.textContent = appState.backupRoot;
       brEl.title = appState.backupRoot;
     }
+    renderVersionInfo();
+  }
+
+  function renderVersionInfo() {
+    const vi = appState?.versionInfo;
+    if (!vi) return;
+    const vb = $("versionBadge");
+    if (vb) {
+      const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
+      vb.textContent = `v${vi.repoVersion || "1.3.0"}${sha}`;
+    }
+    const ub = $("updateBadge");
+    const rem = vi.remote || {};
+    if (ub) {
+      if (rem.updateAvailable) {
+        ub.textContent = `${t("updateBadgeRemote")}${rem.latestVersion ? ` v${rem.latestVersion}` : ""}`;
+        ub.classList.remove("hidden");
+      } else if (vi.needsDecorationRebuild) {
+        ub.textContent = t("updateBadgeRebuild");
+        ub.classList.remove("hidden");
+      } else if (vi.upgradeAvailable) {
+        ub.textContent = t("updateBadgeUpgrade");
+        ub.classList.remove("hidden");
+      } else {
+        ub.classList.add("hidden");
+      }
+    }
+
+    const vg = $("versionGrid");
+    if (vg) {
+      const instStr = vi.installed
+        ? `v${vi.installedVersion || "?"}${vi.installedCommit ? ` (${vi.installedCommit})` : ""}`
+        : t("notInstalled");
+      const repoStr = `v${vi.repoVersion || "?"}${vi.repoCommit ? ` (${vi.repoCommit})` : ""}`;
+      const abiStr = `Plasma ${vi.currentPlasmaVersion || "?"} / Qt ${vi.currentQtVersion || "?"}`;
+      let ghStr = t("verNotChecked");
+      let ghOk = true;
+      if (rem.remoteStatus === "ok") {
+        if (rem.updateAvailable) {
+          ghStr = `${t("verRemoteNew")}: ${rem.latestVersion ? `v${rem.latestVersion}` : (rem.latestCommit || "")}`;
+          ghOk = false;
+        } else {
+          ghStr = `${t("verUpToDate")}${rem.latestVersion ? ` (v${rem.latestVersion})` : (rem.latestCommit ? ` (${rem.latestCommit})` : "")}`;
+          ghOk = true;
+        }
+      } else if (rem.remoteStatus === "offline") {
+        ghStr = t("verOffline");
+        ghOk = false;
+      }
+      const rows = [
+        [t("verRepo"), repoStr, true],
+        [t("verInstalled"), instStr, vi.installed && !vi.upgradeAvailable],
+        [t("verAbi"), abiStr, !vi.needsDecorationRebuild],
+        [t("verGithub"), ghStr, ghOk],
+      ];
+      vg.innerHTML = "";
+      for (const [label, val, isOk] of rows) {
+        const div = document.createElement("div");
+        div.className = "status-item " + (isOk ? "ok" : "warn");
+        const sp = document.createElement("span");
+        sp.textContent = String(label ?? "");
+        const stEl = document.createElement("strong");
+        stEl.textContent = String(val ?? "");
+        div.append(sp, stEl);
+        vg.appendChild(div);
+      }
+    }
+
+    const adv = $("versionAdvice");
+    if (adv) {
+      const lines = [];
+      if (vi.needsDecorationRebuild) {
+        lines.push(escapeHtml(t("verRebuildHint")));
+      } else if (vi.upgradeAvailable) {
+        lines.push(escapeHtml(t("verUpgradeHint")));
+      }
+      if (vi.needsKwinRelogin) {
+        lines.push(escapeHtml(t("verReloginHint")));
+      }
+      if (rem.updateAvailable && rem.releaseUrl && /^https:\/\//.test(rem.releaseUrl)) {
+        lines.push(`<a href="${escapeHtml(rem.releaseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("verOpenRelease"))}</a>`);
+      }
+      if (lines.length) {
+        adv.innerHTML = lines.join("<br/>");
+        adv.classList.remove("hidden");
+      } else {
+        adv.innerHTML = "";
+        adv.classList.add("hidden");
+      }
+    }
   }
 
   function renderPresets() {
@@ -512,7 +602,7 @@
     const ids = [
       "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
-      "btnApplyBrowsersNow", "btnHumanityNow",
+      "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
       const el = $(id);
@@ -702,6 +792,38 @@
       } catch (_) {}
     });
     $("btnRunDoctor").addEventListener("click", () => runAction("doctor", {}));
+    $("btnCheckUpdates")?.addEventListener("click", async () => {
+      const btn = $("btnCheckUpdates");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t("checkingUpdates");
+      }
+      try {
+        const res = await api("/api/check-update", "POST", { force: true });
+        if (res && res.versionInfo && appState) {
+          appState.versionInfo = res.versionInfo;
+          renderVersionInfo();
+        }
+      } catch (err) {
+        openConsole();
+        $("consoleOutput").textContent += `Update check failed: ${err.message}\n`;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t("checkUpdatesBtn");
+        }
+      }
+    });
+    $("btnSmartUpgrade")?.addEventListener("click", () => {
+      runAction("upgrade", {
+        rebuildDecoration: Boolean(appState?.versionInfo?.needsDecorationRebuild),
+        noSystemLim: Boolean(settings.noSystemLim),
+      });
+    });
+    $("updateBadge")?.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "maintenance"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-maintenance"));
+    });
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));

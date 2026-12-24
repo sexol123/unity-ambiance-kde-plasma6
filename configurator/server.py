@@ -302,6 +302,12 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                 self._send_json(HTTPStatus.OK, {"command": cmd})
                 return
 
+            if path == "/api/check-update":
+                force = bool(body.get("force", True))
+                vinfo = state_mod.read_version_info(PROJECT_ROOT, check_remote=True, force_remote=force)
+                self._send_json(HTTPStatus.OK, {"versionInfo": vinfo})
+                return
+
             if path == "/api/run":
                 action = str(body.get("action") or "")
                 payload = body.get("settings") if isinstance(body.get("settings"), dict) else body
@@ -310,7 +316,7 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                     is_dry = bool(payload.get("dryRun"))
                     needs_restart = (
                         not is_dry
-                        and action in ("install", "configure", "restore", "uninstall")
+                        and action in ("install", "configure", "upgrade", "restore", "uninstall")
                     )
                     res = runner.start(argv, PROJECT_ROOT, restart_recommended=needs_restart)
                 except (ValueError, RuntimeError, OSError) as exc:

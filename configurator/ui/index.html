@@ -18,7 +18,9 @@
           <h1 data-i18n="appTitle">Unity Ambiance Configurator</h1>
           <div class="brand-sub">
             <span id="distroBadge" class="pill pill-muted">Linux</span>
+            <span id="versionBadge" class="pill pill-muted">v1.3.0</span>
             <span id="installBadge" class="pill pill-warn">Checking…</span>
+            <button id="updateBadge" class="pill pill-update hidden" type="button"></button>
           </div>
         </div>
       </div>
@@ -625,6 +627,18 @@
           </div>
 
           <div class="card-grid">
+            <div class="card card-wide">
+              <div class="card-head-row">
+                <h3 data-i18n="versionCardTitle">Version &amp; Updates</h3>
+                <div class="inline-actions">
+                  <button id="btnCheckUpdates" class="btn btn-ghost btn-sm" data-i18n="checkUpdatesBtn">Check for Updates</button>
+                  <button id="btnSmartUpgrade" class="btn btn-primary btn-sm" data-i18n="smartUpgradeBtn">Smart Upgrade</button>
+                </div>
+              </div>
+              <div id="versionGrid" class="status-grid"></div>
+              <div id="versionAdvice" class="version-advice hidden"></div>
+            </div>
+
             <div class="card card-wide">
               <div class="card-head-row">
                 <h3 data-i18n="statusTitle">Live System Status</h3>

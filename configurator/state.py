@@ -2,6 +2,7 @@
 """State reader, curated presets, and validated CLI command builder for Unity Ambiance Configurator."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -725,6 +726,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         default_lang = "ru"
 
     plasma_info = _detect_plasma_info()
+    version_info = read_version_info(project_root, check_remote=False)
     setup_ready = bool(
         installed
         and gm_plugin_installed
@@ -733,6 +735,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     return {
         "installed": installed,
         "setupHealth": "ready" if setup_ready else "needed",
+        "versionInfo": version_info,
         "backupRoot": backup_root_path,
         "defaultLang": default_lang,
         "distro": _detect_distro(),
@@ -815,12 +818,59 @@ def _validate_accent(value: Any) -> str:
     return "default"
 
 
+def _load_version_module(project_root: Path) -> Any:
+    vc_path = project_root / "scripts" / "version-check.py"
+    if not vc_path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("unity_ambiance_version_check", str(vc_path))
+    if not spec or not spec.loader:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def read_version_info(
+    project_root: Path,
+    *,
+    check_remote: bool = False,
+    force_remote: bool = False,
+) -> dict[str, Any]:
+    mod = _load_version_module(project_root)
+    if mod is None:
+        return {
+            "repoVersion": "1.3.0",
+            "installed": False,
+            "status": "not-installed",
+            "upgradeAvailable": False,
+            "needsDecorationRebuild": False,
+            "reasons": [],
+            "migrations": [],
+            "remote": {"remoteStatus": "not-checked", "updateAvailable": False},
+        }
+    return mod.inspect_version_state(
+        project_root,
+        check_remote=check_remote,
+        force_remote=force_remote,
+    )
+
+
 def build_command(action: str, payload: dict[str, Any], project_root: Path) -> list[str]:
     """Build a strictly validated command argv list for setup.sh or Plasma helpers."""
     setup_sh = str(project_root / "setup.sh")
 
     if action == "doctor":
         return [setup_sh, "--doctor"]
+
+    if action == "upgrade":
+        cmd = [setup_sh, "--upgrade", "--yes"]
+        if payload.get("pull"):
+            cmd.append("--pull")
+        if payload.get("rebuildDecoration"):
+            cmd.append("--rebuild-decoration")
+        if payload.get("noSystemLim"):
+            cmd.append("--no-system-lim")
+        return cmd
 
     if action == "uninstall":
         cmd = [setup_sh, "--uninstall"]

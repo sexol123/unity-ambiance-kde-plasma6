@@ -13,7 +13,11 @@ BACKUP_ROOT="${UNITY_AMBIANCE_BACKUP_ROOT:-$PROJECT_ROOT/kde-backups}"
 STATE_DIR="$XDG_DATA_HOME/unity-ambiance"
 INSTALL_MANIFEST="$STATE_DIR/install-manifest.json"
 
-VERSION="1.2.0"
+if [[ -r "$PROJECT_ROOT/VERSION" ]]; then
+  VERSION="$(tr -d '[:space:]' < "$PROJECT_ROOT/VERSION")"
+else
+  VERSION="1.3.0"
+fi
 
 log() { printf '==> %s\n' "$*" >&2; }
 info() { printf '    %s\n' "$*" >&2; }

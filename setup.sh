@@ -29,6 +29,8 @@ Main workflows:
   ./setup.sh --apply dark --menu-mode both --lim-visibility hover --hide-lim-maximized --lim
   ./setup.sh --apply dark --no-button-accent --lim
   ./setup.sh --configure --apply dark --menu-mode global --accent blue
+  ./setup.sh --check-update                    Check installed vs repo & GitHub version
+  ./setup.sh --upgrade [--pull]                Smart upgrade preserving your current settings
   ./setup.sh --doctor                          Diagnose environment, plugins, GTK & menus
   ./setup.sh --uninstall [--dry-run]           Safe complete uninstall (user + system LIM)
   ./setup.sh --restore [--list | BACKUP_DIR]   Restore a timestamped backup
@@ -36,6 +38,13 @@ Main workflows:
 Setup options:
   --gui                   Launch the visual Unity Ambiance Configurator app.
   --interactive, -i       Run the interactive install / configure / uninstall wizard.
+  --version               Show repository and installed Unity Ambiance versions and exit.
+  --check-update          Compare installed version, local repo, C++/Plasma ABI, and
+                          latest GitHub release/commit (aliases: --check-updates).
+  --upgrade               Smart upgrade: preserves active theme/menu/LIM settings, runs
+                          automatic migrations, clears stale Plasma caches, and rebuilds
+                          C++ plugins automatically when C++ sources or Plasma/Qt changed.
+  --pull                  With --upgrade, run 'git pull --ff-only' first (clean tree only).
   --install-deps, --deps  Install required/recommended distro packages via sudo
                           (apt-get / dnf / pacman / zypper) before installing.
   --print-deps            Print the dependency install command for this distro and exit.
@@ -530,6 +539,11 @@ run_doctor() {
   else
     printf '  [info] Not installed yet (no install-manifest.json)\n'
   fi
+  if [[ -f "$PROJECT_ROOT/scripts/version-check.py" ]]; then
+    printf '\n'
+    python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --offline || true
+    printf '\n'
+  fi
 
   local lib="" theme="" borderless=""
   if [[ -f "$cfg/kwinrc" ]]; then
@@ -851,6 +865,10 @@ install_deps=0
 print_deps=0
 configure_only=0
 doctor=0
+show_version=0
+check_update=0
+upgrade_mode=0
+upgrade_pull=0
 uninstall_all=0
 no_system_lim=0
 uninstall_system_lim=0
@@ -871,6 +889,10 @@ while [[ $# -gt 0 ]]; do
     --gui)
       exec "$PROJECT_ROOT/unity-ambiance-configurator" ;;
     --interactive|-i) interactive=1; shift ;;
+    --version) show_version=1; shift ;;
+    --check-update|--check-updates) check_update=1; shift ;;
+    --upgrade) upgrade_mode=1; shift ;;
+    --pull) upgrade_pull=1; shift ;;
     --install-deps|--deps) install_deps=1; shift ;;
     --print-deps) print_deps=1; shift ;;
     --configure) configure_only=1; shift ;;
@@ -908,6 +930,65 @@ while [[ $# -gt 0 ]]; do
 done
 
 family="$(detect_distro_family)"
+
+if [[ "$show_version" -eq 1 ]]; then
+  exec python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --offline
+fi
+
+if [[ "$check_update" -eq 1 ]]; then
+  exec python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --remote --force
+fi
+
+if [[ "$upgrade_mode" -eq 1 ]]; then
+  check_not_root
+  if [[ "$upgrade_pull" -eq 1 ]]; then
+    if [[ -d "$PROJECT_ROOT/.git" ]] && command -v git >/dev/null 2>&1; then
+      if [[ -n "$(git -C "$PROJECT_ROOT" status --porcelain --untracked-files=no 2>/dev/null || true)" ]]; then
+        die "Working tree has local modifications; commit or stash them before running --upgrade --pull."
+      fi
+      say "Fetching latest commits via git pull --ff-only"
+      git -C "$PROJECT_ROOT" pull --ff-only || die "git pull --ff-only failed."
+    else
+      warn "--pull requested, but this directory is not a git checkout; continuing with local files."
+    fi
+  fi
+
+  say "Analyzing installed version, C++ decoration hash, and Plasma/Qt ABI"
+  python3 "$PROJECT_ROOT/scripts/version-check.py" --project-root "$PROJECT_ROOT" --offline
+  mapfile -t upgrade_argv < <(python3 - "$PROJECT_ROOT" "$no_system_lim" "$rebuild_decoration" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+no_sys_lim = sys.argv[2] == "1"
+force_rebuild = sys.argv[3] == "1"
+
+sys.path.insert(0, str(root / "configurator"))
+import state as state_mod
+
+spec = importlib.util.spec_from_file_location("unity_version_check", str(root / "scripts/version-check.py"))
+vc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(vc)
+
+vinfo = vc.inspect_version_state(root, offline=True)
+st = state_mod.read_system_state(root)
+cur = dict(st.get("currentSettings") or {})
+cur["layout"] = "keep"
+cur["installDeps"] = False
+cur["buildGtkAppmenu"] = False
+cur["installHumanity"] = False
+cur["noSystemLim"] = no_sys_lim
+cur["rebuildDecoration"] = bool(force_rebuild or vinfo.get("needsDecorationRebuild"))
+argv = state_mod.build_command("install", cur, root)
+# Drop leading setup.sh path so setup.sh can re-exec cleanly with explicit flags.
+for arg in argv[1:]:
+    print(arg)
+PY
+  )
+  say "Running smart upgrade (preserving current theme, panel layout, and menu settings)"
+  info "Upgrade flags: ${upgrade_argv[*]} ${forward_args[*]}"
+  exec "$0" "${upgrade_argv[@]}" "${forward_args[@]}"
+fi
 
 if [[ "$interactive" -eq 1 ]]; then
   run_interactive_wizard

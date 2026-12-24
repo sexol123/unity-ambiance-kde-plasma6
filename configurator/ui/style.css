@@ -1133,3 +1133,33 @@ select, input[type="text"] {
 .modal-actions {
   justify-content: flex-end;
 }
+
+/* Version & Updates badges and advice banner */
+.pill-update {
+  background: rgba(221, 72, 20, 0.22);
+  color: #ffb194;
+  border: 1px solid rgba(221, 72, 20, 0.55);
+  cursor: pointer;
+  font-weight: 600;
+}
+.pill-update:hover {
+  background: rgba(221, 72, 20, 0.36);
+}
+.pill-update.hidden,
+.version-advice.hidden {
+  display: none;
+}
+.version-advice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(221, 72, 20, 0.42);
+  background: rgba(221, 72, 20, 0.12);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fg);
+}
+.version-advice a {
+  color: #ffb194;
+  text-decoration: underline;
+}
