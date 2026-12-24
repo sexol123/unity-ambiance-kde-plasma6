@@ -1363,7 +1363,7 @@ qreal Decoration::titleBarHeight() const
 
 qreal Decoration::appMenuCaptionSpacing() const
 {
-    return qMax(4.0, static_cast<qreal>(settings()->largeSpacing()));
+    return qMax(3.0, static_cast<qreal>(settings()->smallSpacing()));
 }
 
 qreal Decoration::captionMinWidth() const
@@ -1764,11 +1764,11 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
     const qreal padding = m_internalSettings->menuButtonHorzPadding();
     if (appMenuVisible && m_menuButtons->alwaysShow() && !revealingOnHover) {
         // appMenuCaptionSpacing() already separates the menu edge from the caption;
-        // avoid stacking menuButtonHorzPadding() a second time on the menu side.
+        // do not stack extra padding on the menu side.
         if (isMenuOnRight()) {
-            availableRect.adjust(padding, 0, -2.0, 0);
+            availableRect.adjust(padding, 0, 0.0, 0);
         } else {
-            availableRect.adjust(2.0, 0, -padding, 0);
+            availableRect.adjust(0.0, 0, -padding, 0);
         }
     } else {
         availableRect.adjust(padding, 0, -padding, 0);

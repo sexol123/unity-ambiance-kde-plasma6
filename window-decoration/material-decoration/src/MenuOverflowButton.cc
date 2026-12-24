@@ -50,10 +50,10 @@ void MenuOverflowButton::setHeight(qreal buttonHeight)
         || deco->hamburgerMenu()
         || deco->overflowButtonStyle() == InternalSettings::OverflowHamburger;
     if (!useHamburger) {
-        // Compact pill width matching adjacent TextButtons instead of a wide square button.
+        // Compact pill width sized for the three ellipsis dots + matching menu padding.
         const qreal pad = deco->m_internalSettings ? deco->m_internalSettings->menuButtonHorzPadding() : 4.0;
-        const qreal dotsWidth = 10.0;
-        updateSize(qMax(18.0, dotsWidth + pad * 2.0), buttonHeight);
+        const qreal dotsWidth = 14.0;
+        updateSize(qMax(22.0, dotsWidth + pad * 2.0), buttonHeight);
         return;
     }
     AppMenuButton::setHeight(buttonHeight);
@@ -73,8 +73,8 @@ void MenuOverflowButton::paintIcon(QPainter *painter, const QRectF &iconRect, co
         painter->setBrush(foregroundColor());
         const QFontMetricsF fm(deco->menuFont());
         const qreal cx = iconRect.center().x();
-        const qreal r = qBound(1.05, iconRect.height() * 0.085, 1.45);
-        const qreal step = qBound(3.0, r * 2.75, 4.0);
+        const qreal r = qBound(1.15, iconRect.height() * 0.11, 1.8);
+        const qreal step = qBound(3.8, r * 2.9, 5.2);
         const qreal baselineY = iconRect.center().y() + (fm.ascent() - fm.descent()) * 0.5;
         const qreal cy = qMin(iconRect.bottom() - r - 1.5, baselineY - r * 0.85);
         painter->drawEllipse(QPointF(cx - step, cy), r, r);
