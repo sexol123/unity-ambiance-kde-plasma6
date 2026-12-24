@@ -459,12 +459,24 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
     for mid in MENUBAR_BOTTOM_IDS:
         svg = _set_element_style_prop(svg, mid, "fill", menu_spec["menubar_border"])
 
-    # Recolor submenu arrows, menu checkboxes, and menu radio indicators so they
-    # stay high-contrast on both light/cream and dark menus.
+    # Recolor submenu arrows and active menu checkmarks/radio dots so they stay
+    # high-contrast on both light/cream and dark menus, while hiding empty
+    # unchecked checkbox/radio outlines (matching Breeze / KvYaru modern menus).
     glyph = menu_spec["glyph"]
     svg = _set_element_style_prop(svg, "flat-arrow-down-normal", "fill", glyph)
-    for stroke_id in ("menu-radio-normal", "ellipse2322", "rect2330", "rect2336", "rect2344"):
-        svg = _set_element_style_prop(svg, stroke_id, "stroke", glyph)
+    for hidden_outline_id in (
+        "menu-radio-normal",
+        "menu-radio-focused",
+        "rect2330",
+        "rect5072",
+        "ellipse2322",
+        "ellipse5060",
+        "rect2336",
+        "rect5078",
+        "rect2344",
+        "rect5092",
+    ):
+        svg = _set_element_style_prop(svg, hidden_outline_id, "opacity", "0")
     for fill_id in ("ellipse2324", "path2338", "rect2346"):
         svg = _set_element_style_prop(svg, fill_id, "fill", glyph)
 

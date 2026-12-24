@@ -88,7 +88,10 @@ def main() -> None:
         assert m_bg and f"fill:{exp_bg}" in m_bg.group(0).lower(), f"{name}: menu-normal fill expected {exp_bg}"
         m_bd = re.search(r'<path\b[^>]*\bid="menu-normal-left"[^>]*>', svg_text)
         assert m_bd and f"fill:{exp_border}" in m_bd.group(0).lower(), f"{name}: menu-normal-left border expected {exp_border}"
-        checks += 11
+        for hidden_id in ("menu-radio-normal", "rect2330", "rect5072", "rect2336"):
+            m_hid = re.search(rf'<[^>]*\bid="{hidden_id}"[^>]*>', svg_text)
+            assert m_hid and "opacity:0" in m_hid.group(0).lower(), f"{name}: {hidden_id} must be hidden (opacity:0) to avoid cluttering menus with empty checkboxes"
+        checks += 15
 
         if name == "UnityAmbiance-Dark":
             for pid, expected_hex in (
