@@ -221,14 +221,18 @@ PY
   fi
 fi
 
-if [[ -f "$XDG_DATA_HOME/icons/Humanity/index.theme" ]] && grep -qF "Unity Ambiance user-local fallback shim" "$XDG_DATA_HOME/icons/Humanity/index.theme" 2>/dev/null; then
-  if [[ "$dry_run" -eq 1 ]]; then
-    info "[dry-run] would remove user-local Humanity fallback shim: $XDG_DATA_HOME/icons/Humanity"
-  else
-    rm -rf -- "$XDG_DATA_HOME/icons/Humanity"
-    info "Removed user-local Humanity fallback shim"
+for _hum_theme in Humanity Humanity-Dark; do
+  _hum_dir="$XDG_DATA_HOME/icons/$_hum_theme"
+  if [[ -f "$_hum_dir/.unity-ambiance-managed" ]] \
+     || { [[ -f "$_hum_dir/index.theme" ]] && grep -qF "Unity Ambiance user-local fallback shim" "$_hum_dir/index.theme" 2>/dev/null; }; then
+    if [[ "$dry_run" -eq 1 ]]; then
+      info "[dry-run] would remove user-local managed icon theme: $_hum_dir"
+    else
+      rm -rf -- "$_hum_dir"
+      info "Removed user-local managed icon theme: $_hum_dir"
+    fi
   fi
-fi
+done
 
 if [[ -f "$STATE_DIR/topbar-prev.json" ]]; then
   if [[ "$dry_run" -eq 1 ]]; then

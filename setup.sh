@@ -279,27 +279,68 @@ Size=16
 Context=Actions
 Type=Threshold
 EOF
+  touch "$shim_dir/.unity-ambiance-managed"
   info "Installed user-local Humanity fallback shim at $shim_idx (silences missing Humanity warnings without root)."
+}
+
+install_humanity_from_github() {
+  local icons_root="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+  local repo_url="https://github.com/kuanyui/humanity-icon-theme"
+  local tmp_dir="" src_dir="" installed_any=0
+  tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/unity-ambiance-humanity.XXXXXX")"
+
+  say "Downloading Ubuntu Humanity icon theme from $repo_url"
+  if command -v git >/dev/null 2>&1 \
+     && git clone --depth 1 "${repo_url}.git" "$tmp_dir/repo" >/dev/null 2>&1; then
+    src_dir="$tmp_dir/repo"
+  elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+    for _branch in master main; do
+      if curl -fsSL "${repo_url}/archive/refs/heads/${_branch}.tar.gz" -o "$tmp_dir/humanity.tar.gz" 2>/dev/null \
+         && tar -xzf "$tmp_dir/humanity.tar.gz" -C "$tmp_dir" 2>/dev/null; then
+        src_dir="$(find "$tmp_dir" -mindepth 1 -maxdepth 1 -type d -name 'humanity-icon-theme-*' | head -n1)"
+        [[ -n "$src_dir" ]] && break
+      fi
+    done
+  fi
+
+  if [[ -n "$src_dir" ]]; then
+    mkdir -p "$icons_root"
+    for theme_name in Humanity Humanity-Dark; do
+      if [[ -f "$src_dir/$theme_name/index.theme" ]]; then
+        local dst="$icons_root/$theme_name"
+        # Replace only if absent or previously installed/managed by Unity Ambiance.
+        if [[ ! -e "$dst" || -f "$dst/.unity-ambiance-managed" ]] \
+           || grep -qF "Unity Ambiance user-local fallback shim" "$dst/index.theme" 2>/dev/null; then
+          rm -rf -- "$dst"
+          cp -a -- "$src_dir/$theme_name" "$dst"
+          touch "$dst/.unity-ambiance-managed"
+          if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -f -t "$dst" >/dev/null 2>&1 || true
+          fi
+          installed_any=1
+          info "Installed user-local icon theme: $dst"
+        fi
+      fi
+    done
+  fi
+
+  rm -rf -- "$tmp_dir"
+  [[ "$installed_any" -eq 1 ]]
 }
 
 install_humanity_icons() {
   local fam="$1"
-  local user_shim="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity/index.theme"
-  if [[ -d /usr/share/icons/Humanity ]]; then
+  local user_idx="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity/index.theme"
+  if [[ -f /usr/share/icons/Humanity/index.theme ]]; then
     info "Humanity icon theme is already installed (/usr/share/icons/Humanity)."
     return 0
   fi
-  if [[ -f "$user_shim" ]]; then
-    info "User-local Humanity fallback shim is already installed ($user_shim)."
-    return 0
-  fi
-  if is_atomic_os; then
-    warn "Atomic OS detected: installing user-local Humanity fallback shim instead of system package."
-    install_humanity_shim
+  if [[ -f "$user_idx" ]] && ! grep -qF "Unity Ambiance user-local fallback shim" "$user_idx" 2>/dev/null; then
+    info "User-local Humanity icon theme is already installed ($user_idx)."
     return 0
   fi
   local pkg_installed=0
-  if command -v sudo >/dev/null 2>&1; then
+  if ! is_atomic_os && command -v sudo >/dev/null 2>&1; then
     case "$fam" in
       debian)
         if apt-cache policy humanity-icon-theme 2>/dev/null | grep -qE 'Candidate:\s*[^(\s]'; then
@@ -321,8 +362,11 @@ install_humanity_icons() {
         ;;
     esac
   fi
-  if [[ "$pkg_installed" -eq 0 && ! -d /usr/share/icons/Humanity ]]; then
-    install_humanity_shim
+  if [[ "$pkg_installed" -eq 0 && ! -f /usr/share/icons/Humanity/index.theme ]]; then
+    if ! install_humanity_from_github; then
+      warn "Could not download Humanity icon theme from GitHub (offline or missing git/curl); installing minimal fallback shim."
+      install_humanity_shim
+    fi
   fi
 }
 
