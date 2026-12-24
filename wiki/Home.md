@@ -1,6 +1,6 @@
 # Unity Ambiance for KDE Plasma 6 — Wiki
 
-Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **Light** and **Dark** themes, **Visual Configurator (10 European languages)**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, and **Firefox/Chromium** integration.
+Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** (`v1.3.0`) — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **4 coordinated theme/menu variants** (`Dark`, `Light`, `Light Classic`, `Pure Light Cream`), **Visual Configurator (12 presets, 10 European languages, built-in updater)**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, and **Firefox/Chromium** integration.
 
 ---
 
@@ -10,7 +10,7 @@ Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6
 git clone https://github.com/sexol123/unity-ambiance-kde-plasma6.git
 cd unity-ambiance-kde-plasma6
 
-# 1. Easiest for beginners — Visual GUI Configurator (10 presets, 10 languages, live preview)
+# 1. Easiest for beginners — Visual GUI Configurator (12 presets, 10 languages, live preview)
 ./unity-ambiance-configurator
 
 # 2. Interactive terminal wizard (install, reconfigure, doctor, restore, uninstall)
@@ -28,14 +28,14 @@ cd unity-ambiance-kde-plasma6
 
 | Page | Description |
 |---|---|
-| **[Visual Configurator](Visual-Configurator)** | Graphical studio (`./unity-ambiance-configurator`), 10 presets, 10 European languages, live Normal/Maximized preview, backups & uninstall |
-| **[Installation](Installation)** | Supported distros (Debian, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora, Arch, openSUSE, Atomic OS), dependencies, Debian `.deb` packaging, restore & uninstall |
-| **[Global Menu and LIM](Global-Menu-and-LIM)** | All menu modes (`both`, `unity-lim`, `global`, `lim`, `none`), Unity Global Menu visibility, LIM conditions, Application Title Bar & GTK3 AppMenu |
-| **[Appearance and Customization](Appearance-and-Customization)** | Light/Dark, Modern Flat vs Classic Backlit, Neutral buttons, dynamic accents, **Context Menu Density**, **UI Font Policy**, 2×2 Expo switcher & GTK3/GTK4 |
+| **[Visual Configurator](Visual-Configurator)** | Graphical studio (`./unity-ambiance-configurator`), 12 presets, 10 European languages, live Normal/Maximized preview, updates, backups & uninstall |
+| **[Installation](Installation)** | Supported distros (Debian, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora, Arch, openSUSE, Atomic OS), dependencies, **Smart Upgrade (`--upgrade`)**, Debian `.deb` packaging, restore & uninstall |
+| **[Global Menu and LIM](Global-Menu-and-LIM)** | All menu modes (`both`, `unity-lim`, `global`, `lim`, `none`), Unity Global Menu visibility, LIM overflow (`…`/`☰`), button sync, Application Title Bar & GTK3 AppMenu |
+| **[Appearance and Customization](Appearance-and-Customization)** | 4 colour/menu variants (`dark`, `light`, `light-classic`, `cream`), Modern Flat vs Classic Backlit 3D, Neutral buttons, dynamic accents, **Context Menu Density**, **UI Font Policy**, 2×2 Expo switcher & GTK3/GTK4 |
 | **[Browser Integration](Browser-Integration)** | Clean maximized titlebar/CSD integration for **Firefox / LibreWolf / Floorp** and **Chromium / Chrome / Brave / Edge / Vivaldi / Opera** |
 | **[Compatibility Matrix](Compatibility-Matrix)** | KDE Plasma 6.0–6.2 vs Plasma 6.3–6.8+, Wayland & X11, `qdbus-qt6`, non-systemd `restart-plasma.sh`, Atomic OS & graceful fallbacks |
 | **[Troubleshooting](Troubleshooting)** | Common pitfalls, diagnostics (`--doctor`), Wayland `cap_sys_nice`, Kvantum, Global Menu, Firefox/Chromium & recovery |
-| **[Architecture and Development](Architecture-and-Development)** | Design tokens, build pipeline, 11 automated test suites (`./tests/run-all.sh`), contributing rules & third-party credits/licenses |
+| **[Architecture and Development](Architecture-and-Development)** | Design tokens, build pipeline, 12 automated test suites (`./tests/run-all.sh`), contributing rules & third-party credits/licenses |
 
 ---
 

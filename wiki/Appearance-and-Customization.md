@@ -6,12 +6,14 @@ Every visual option can be set via `./unity-ambiance-configurator` (with live pr
 
 ## 1. Colour Variants & Plasma 6 Style Editions
 
-- **Variants (`--apply light|dark`):**
-  - **Dark (`UnityAmbiance-Dark`):** warm graphite & aubergine surfaces, light typography, Ubuntu orange accents.
-  - **Light (`UnityAmbiance`):** warm light windows (`#F2F1F0`) paired with authentic dark graphite headers & top bar (`#3C3B37`).
+- **4 Coordinated Variants (`--apply dark|light|light-classic|cream`):**
+  - **Dark (`UnityAmbiance-Dark`):** warm graphite & aubergine surfaces, dark menus, light typography, Ubuntu orange accents.
+  - **Light (`UnityAmbiance`):** warm light windows (`#F2F1F0`), authentic dark graphite headers & top bar (`#3C3B37`), and clean **light** context/dropdown menus.
+  - **Light Classic (`UnityAmbiance-ClassicLight`):** authentic Ubuntu 16.04 hybrid — warm light windows paired with dark headers and **dark** context/dropdown menus.
+  - **Pure Light Cream (`UnityAmbiance-Cream`):** Radiance-inspired all-light warm cream titlebars (`#EFECE4`), light windows (`#F7F4EE`), crisp dark glyphs, and matching light menus across KWin, Kvantum, and GTK.
 - **Plasma 6 Style Editions (`--style flat|classic|legacy`):**
   - `flat` *(default)* — `UnityAmbiance6[-Dark]`: clean flat Unity 7.4+ panels, smooth 3-stop gradient shadows, micro-pip grouped task expanders.
-  - `classic` — `UnityAmbiance6-Classic[-Dark]`: 3D backlit glossy Launcher tiles, inward white active triangle indicators, smoky aubergine glass panels.
+  - `classic` — `UnityAmbiance6-Classic[-Dark]`: native 52×52 3D backlit glossy Launcher tiles (`hint-stretch-borders` + `userSpaceOnUse` gradients), inward white active triangle indicators, smoky aubergine glass panels.
   - `legacy` — selects a pre-existing user `UnityAmbiance` Plasma Style unmodified.
 
 ---
@@ -64,7 +66,7 @@ Control both vertical padding of context/dropdown menus (across Kvantum `[MenuIt
 ./setup.sh --configure --font-mode noto
 ```
 
-Restart open Qt/GTK apps (e.g. Dolphin) after changing `--menu-density` so Kvantum reloads `.kvconfig`.
+Restart open Qt/GTK apps (e.g. Dolphin) if needed — `apply-theme.sh` also broadcasts KDE's D-Bus `KGlobalSettings::StyleChanged` signal so running Qt6 apps reload updated Kvantum SVGs/margins automatically. Kvantum context menus hide empty unchecked checkbox/radio outlines (`opacity:0`) for a clean modern look matching Breeze/KvYaru.
 
 ---
 
@@ -80,8 +82,8 @@ Enable the classic 2×2 virtual desktop grid (`--unity-workspaces`) and right-cl
 
 ## 6. GTK3, GTK4 / libadwaita & Flatpak
 
-- Dedicated, parser-clean `gtk-3.0.css`, `gtk-4.0.css`, and `neutral-buttons.css` are applied automatically during `--apply` (opt-out: `--no-gtk`).
-- Pure monochrome `window-{close,minimize,maximize,restore}-symbolic.svg` glyphs ensure crisp `× − □` icons inside circular GTK/Firefox CSD buttons.
+- Dedicated, parser-clean `gtk-3.0.css`, `gtk-4.0.css`, and `neutral-buttons.css` across all 4 variants are applied automatically during `--apply` (opt-out: `--no-gtk`), with transparent GTK4 `popover.background` and compact libadwaita context menus.
+- Pure filled monochrome `window-{close,minimize,maximize,restore}-symbolic.svg`, chevron, and search symbolic glyphs ensure crisp icons in GTK3, GTK4/libadwaita, and Firefox with zero solid-square recoloring artifacts.
 - **Flatpak GTK apps:**
   ```bash
   ./setup.sh --flatpak-gtk     # grant read-only access to ~/.config/gtk-{3.0,4.0}

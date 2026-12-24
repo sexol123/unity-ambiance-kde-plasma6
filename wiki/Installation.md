@@ -56,9 +56,18 @@ See [docs/installation.md](https://github.com/sexol123/unity-ambiance-kde-plasma
 
 ---
 
-## Reconfigure, Backup, Restore & Uninstall
+## Update, Reconfigure, Backup, Restore & Uninstall
 
 ```bash
+# Check installed vs repository version, Plasma/Qt ABI, and GitHub updates
+./setup.sh --version
+./setup.sh --check-update
+
+# Smart upgrade: keeps your active theme/menu/layout settings, runs migrations,
+# clears stale Plasma caches, and rebuilds C++ plugins automatically if needed
+./setup.sh --upgrade
+./setup.sh --upgrade --pull
+
 # Quick reconfigure without reinstalling packages
 ./setup.sh --configure --apply light --accent aubergine --menu-density comfortable
 
@@ -84,5 +93,5 @@ See [docs/installation.md](https://github.com/sexol123/unity-ambiance-kde-plasma
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Output: packaging/dist/unity-ambiance-plasma6_1.0.0_all.deb
+# Output: packaging/dist/unity-ambiance-plasma6_1.3.0_all.deb
 ```

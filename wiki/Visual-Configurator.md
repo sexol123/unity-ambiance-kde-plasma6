@@ -27,38 +27,40 @@ The UI, preset descriptions, terminal startup banner, and `.desktop` launcher sh
 
 ## Tabs & Capabilities
 
-### 1. Presets (10 One-Click Profiles)
-Click any card to load a complete configuration and inspect it immediately in the **Live Desktop Preview** (toggle **Normal Window** vs **Maximized**):
-- **Unity LIM + Maximized Global Menu** (`unity-lim` — zero menu duplication)
-- **Ubuntu Unity 7 Classic Dark** & **Classic Light** (3D backlit tiles, matte buttons)
-- **Modern Flat Dark** & **Modern Flat Light** (Yaru circular controls)
-- **Neutral Monochrome** (accent-free graphite Close button)
-- **Aubergine Studio**, **Global Menu Focus**, **Ambiance Modern (Bottom Panel)**, and **Standard Windows**
+### 1. Setup & Install (Component Health Check)
+- Green / Amber setup readiness indicator checking theme installation, C++ KDecoration3 LIM plugin, Unity Global Menu QML plugin, GTK3/GTK4 CSS, and optional Humanity icons.
+- One-click **Install / Update Suite** plus dependency, GTK3 Wayland AppMenu, and Humanity icon helpers.
 
-### 2. Appearance
-- **Colour Variant:** Dark / Light
-- **Plasma 6 Style Edition:** Modern Flat / Classic Backlit / Legacy
+### 2. Presets (12 One-Click Profiles)
+Split into **Desktop & Menu Workflows** and **Visual & Colour Themes** (visual presets preserve your active menu/panel workflow). Click any card to inspect it immediately in the **Live Desktop Preview** (toggle **Normal Window** vs **Maximized**):
+- **Workflows:** Unity LIM + Maximized Global Menu (`unity-lim`), Global Menu + Hamburger LIM (`☰`), Ubuntu Unity 7 Classic Dark, Global Menu Focus, Ambiance Modern (Bottom Panel), Standard Windows.
+- **Visual Themes:** Modern Flat Dark, Modern Flat Light, Pure Light Cream (Radiance), Ubuntu 16.04 Classic Light (dark menus), Neutral Monochrome, Aubergine Studio.
+
+### 3. Appearance
+- **Colour Variant:** Dark / Light (light menus) / Light Classic (dark menus) / Pure Light Cream (Radiance)
+- **Plasma 6 Style Edition:** Modern Flat / Classic Backlit (52×52 3D glossy tiles) / Legacy
 - **Window Control Buttons:** Modern Flat (Yaru) / Classic Unity 7 (Matte) + **Neutral Close button** toggle
 - **Accent Colour:** 9 curated presets or custom `#RRGGBB` picker
-- **Context Menu Density & UI Font:**
-  - Menu item padding: **Comfortable (5 px, Breeze-like)**, **Compact (2 px, Unity 7 / KvAmbiance)**, or **Spacious (8 px)**
-  - UI Font Policy: **Ubuntu 10 pt**, **Keep existing KDE & GTK fonts**, or **Noto Sans 10 pt**
+- **Context Menu Density, Typography & Animations:**
+  - Menu item padding: **Comfortable**, **Compact**, or **Spacious** (applied across Kvantum and GTK3/GTK4)
+  - UI Font Policy: **Ubuntu**, **Keep existing KDE & GTK fonts**, or **Noto Sans**, plus **Font Size (8–14 pt)** and **Font Weight (Light / Regular / Medium / Bold)**
+  - Native KDE app launch & window animation (`keep`, `bounce`, `glide`, `blink`, `none`)
 
-### 3. Menus & LIM
+### 4. Menus & LIM
 - Menu Architecture (`unity-lim`, `both`, `global`, `lim`, `none`)
 - Top-panel Global Menu visibility (`always`, `maximized`, `hover`, `maximized-hover`)
-- Titlebar LIM visibility (`hover`, `always`, `always-caption-hover`, `active-only`, `active-hover`)
+- Titlebar LIM visibility (`hover`, `always`, `always-caption-hover`, `active-only`, `active-hover`), **Hamburger LIM (`☰`)**, **LIM Overflow Mode (`Full width` vs `Preserve window title`)**, **Overflow Icon (`…` vs `☰`)**, and **Hover-to-open overflow dropdown**
 - Hide LIM when maximized & sync full Application Title Bar preset
 
-### 4. Panels & System
-- Panel layout (`Keep existing panels`, `Unity Classic`, `Ambiance Modern`), maximized merge & 2×2 Expo workspaces
+### 5. Panels & System
+- Panel layout (`Keep existing panels`, `Unity Classic`, `Ambiance Modern`), **Left Dock Size (40–64 px, default 52 px)**, maximized merge & 2×2 Expo workspaces
 - C++ `--lim` & Global Menu plugin options (auto-adapts on Plasma 6.0–6.2)
 - GTK3 & GTK4/libadwaita harmonisation + one-click Flatpak GTK CSS toggle
 - **Browsers (Firefox & Chromium):** per-browser titlebar/CSD mode + instant **Apply Browser Settings Now** button
-- Distro dependencies (`--install-deps`), optional GTK3 Wayland AppMenu build, and optional `humanity-icon-theme`
 
-### 5. Backups & Uninstall
+### 6. Backups, Updates & Uninstall
+- **Version & Updates card** (plus header version/update badges): displays repository version/commit, installed version, Plasma/Qt ABI health, on-demand **Check for Updates** (GitHub Releases/tags/commits), and one-click **Smart Upgrade** (preserves settings, runs migrations, auto-rebuilds C++ plugins if needed)
 - **Live System Status** grid + full `--doctor` diagnostics
-- **Timestamped Backups** with **Preview (`--dry-run`)** and **Restore** buttons
+- **Timestamped Backups** with **Copy Full Path**, **Preview (`--dry-run`)**, and **Restore** buttons
 - **Safe Complete Uninstall** with dry-run preview and graphical KDE `kdialog --password` askpass (`configurator/askpass.sh`) for system-level steps
-- Header utilities: **Reload KWin**, **Restart Plasma** (systemd & non-systemd safe), and **CLI Command Preview** with Copy button
+- Header utilities: **Reload KWin**, **Restart Plasma** (with post-apply confirmation modal), and **CLI Command Preview** with Copy button

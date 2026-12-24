@@ -4,6 +4,33 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.3.0] — 2026-12-24 — 4-Variant Menu Matrix, Smart Versioning & Upgrade, LIM Overflow Controls & Visual Polish
+
+### Added
+
+- **Single-source versioning, ABI/C++ drift detection & Smart Upgrade (`VERSION`, `scripts/version-check.py`, `setup.sh`, Visual Configurator):**
+  - Central `VERSION` file consumed by `scripts/lib.sh`, `install.sh --version`, `packaging/debian/build-deb.sh`, `setup.sh`, and the Visual Configurator.
+  - `install-manifest.json` upgraded to `schemaVersion: 2` (recording `version`, `previousVersion`, `gitCommit`, `migrationEpoch`, deterministic C++ `decorationSourceHash`, `plasmaVersion`, and `qtVersion`) with automatic stale Plasma/icon cache cleanup and obsolete plugin removal on upgrade.
+  - `./setup.sh --version`, `./setup.sh --check-update` (cached GitHub Releases/tags/commits check, safe offline/sandbox), and `./setup.sh --upgrade [--pull]` preserving all active settings and auto-rebuilding C++ plugins when C++ sources or Plasma/Qt minor ABI change.
+  - Visual Configurator topbar version/update pills, **Version & Updates** card in Maintenance tab, `POST /api/check-update`, and **Smart Upgrade** action across all 10 locales (233 keys each, 100% parity), plus `tests/test-versioning.py` (27 assertions, 12th suite in `tests/run-all.sh`).
+- **4-variant light/dark context menu matrix (`dark`, `light`, `light-classic`, `cream`):**
+  - `light` now pairs dark graphite headers with clean light menus (`UnityAmbiance`); `light-classic` preserves Ubuntu 16.04 dark menus (`UnityAmbiance-ClassicLight`); `cream` adds dedicated `UnityAmbiance-Cream.colors` and `UnityAmbiance-Cream` Kvantum/GTK presets.
+- **Configurable LIM overflow & hover controls (`Decoration.{h,cc}`, `MenuOverflowButton.{h,cc}`, `AppMenuButtonGroup.cc`, KCM, CLI, Configurator):**
+  - `--lim-overflow-mode full|preserve-title` (reserve centered window title space and fold excess items dynamically on `captionChanged`).
+  - `--lim-overflow-icon ellipsis|hamburger` (baseline-aligned `…` dots or `☰` icon) and `--lim-overflow-hover` / `--no-lim-overflow-hover`.
+
+### Fixed
+
+- **Windowed vs maximized Minimize/Maximize button synchronization (`scripts/configure-top-bar.py`, `scripts/apply-theme.sh`):** Reads KWin's `ButtonsOnLeft`/`ButtonsOnRight` order (`XIAN` default: Close, Minimize, Maximize; or custom `XAI`) and synchronizes both `plasma-org.kde.plasma.desktop-appletsrc` (overriding `application-title-bar`'s reversed built-in default), live `plasmashell` memory via `evaluateScript`, and GTK3/GTK4 `gtk-decoration-layout`.
+- **Classic Backlit 3D dock tiles (`scripts/generate-plasma-styles.py`):** Added `hint-stretch-borders` and native `52×52` 9-slice geometry with `gradientUnits="userSpaceOnUse"` to `widgets/tasks.svgz` so `KSvg::FrameSvg` stretches border gloss smoothly without repeating bright top-gloss chunks near bottom corners.
+- **Plasma 6 `SearchField` focus geometry & search icons (`scripts/generate-plasma-styles.py`, `scripts/generate-icon-themes.py`):** Fixed `widgets/lineedit.svgz` `hover`/`focus` overlay margins (`0.001` transparent centers) and enlarged `search`/`edit-find`/`edit-clear` symbolic glyphs to full-bleed filled paths.
+- **GTK3, GTK4/libadwaita & Firefox visual fixes (`scripts/generate-gtk-themes.py`, `scripts/generate-icon-themes.py`, `scripts/gtk-lim.py`):**
+  - Converted window control and chevron symbolic SVGs to pure filled paths (`fill-rule="evenodd"`, zero `stroke`, zero `fill="none"`) so GTK symbolic recoloring renders crisp `× − □ ❐` and arrows instead of solid squares.
+  - Scoped GTK4 `.background`, kept `popover.background` transparent (eliminating opaque outer grey rectangles), removed the vertical hover capsule on GTK4 headerbar `windowcontrols`, and overrode libadwaita's nested `scrolledwindow > viewport > stack > box` padding and `min-height` stacking for compact, proportional context menus.
+- **Kvantum context menus (`scripts/generate-kvantum-themes.py`, `scripts/apply-theme.sh`):** Added `menuitem-separator` SVG group, hid empty unchecked checkbox/radio outlines (`opacity:0`), tightened left menu gutter (`text.margin.left=4`, `check_size=14`, `text.iconspacing=5`), and broadcast D-Bus `KGlobalSettings::StyleChanged` on apply so running apps and `kwin_wayland` reload updated Kvantum SVGs live.
+- **Global Menu symmetric item padding (`GlobalMenuModel.cc`, `plasmoids/org.ambiance.unity.globalmenu/contents/ui/main.qml`):** Trimmed `DBusMenuImporter`'s two trailing submenu spaces (`"  "`) so active/hovered Global Menu buttons have equal left and right inner padding matching LIM.
+- **LIM overflow button polish (`MenuOverflowButton.cc`, `Decoration.cc`):** Aligned `…` dots to the menu font baseline, sized the overflow pill compactly, and halved the gap between the overflow button and window caption.
+
 ## [1.2.0] — 2026-12-24 — Polish Release: Pure Light Cream, Wayland Global Menu Hover Fix, Setup UX, Firefox XDG & Wiki
 
 ### Added

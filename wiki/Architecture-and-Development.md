@@ -7,13 +7,14 @@ Unity Ambiance is a **token-driven desktop suite**: all colour schemes, Plasma 6
 ```text
 design/tokens/*.json
   ├── scripts/contrast-check.py         ──► docs/contrast-report.md (36 pairs, 0 failures)
-  ├── scripts/generate-color-schemes.py ──► colors/UnityAmbiance{,-Dark}.colors
+  ├── scripts/generate-color-schemes.py ──► colors/UnityAmbiance{,-Dark,-Cream}.colors
   ├── scripts/generate-plasma-styles.py ──► plasma/UnityAmbiance6{,-Classic}{,-Dark}/
-  ├── scripts/generate-kvantum-themes.py──► kvantum/UnityAmbiance{,-Dark}/
-  ├── scripts/generate-gtk-themes.py    ──► gtk/themes/UnityAmbiance{,-Dark}/
+  ├── scripts/generate-kvantum-themes.py──► kvantum/UnityAmbiance{,-Dark,-ClassicLight,-Cream}/
+  ├── scripts/generate-gtk-themes.py    ──► gtk/themes/UnityAmbiance{,-Dark,-ClassicLight,-Cream}/
   ├── scripts/generate-icon-themes.py   ──► icons/UnityAmbiance{,-Dark}/ + aurorae/
   ├── scripts/generate-assets.py        ──► wallpapers/, splash/
-  └── scripts/generate-look-and-feel.py ──► look-and-feel/org.ambiance.unity*.desktop/
+  ├── scripts/generate-look-and-feel.py ──► look-and-feel/org.ambiance.unity*.desktop/
+  └── VERSION + scripts/version-check.py──► install-manifest v2, ABI/C++ drift & --upgrade
 
 window-decoration/material-decoration/ (CMake + Qt6 / KDecoration3)
   ├── BUILD_GLOBALMENU=ON (Plasma 6.0+, ECM + Qt6 only) ──► libunityglobalmenuplugin.so
@@ -38,22 +39,23 @@ window-decoration/material-decoration/ (CMake + Qt6 / KDecoration3)
 # Run full static & package validation (10,500+ checks, read-only)
 ./scripts/validate.sh
 
-# Run all 11 automated test suites (static, sandbox, CTest, packaging, configurator, browsers)
+# Run all 12 automated test suites (static, sandbox, CTest, packaging, configurator, browsers, versioning)
 ./tests/run-all.sh
 ```
 
 ### Automated Test Suites (`./tests/run-all.sh`)
 1. `scripts/validate.sh` — syntax (`bash -n`, `py_compile`), WCAG contrast, 224 SVGZ contract, `kpackagetool6 --show`, safety guards
 2. `scripts/compatibility-check.sh` — read-only environment & Plasma version check
-3. `tests/plasma/test-plasma-theme.py` — dark-shell Plasma Style & SVGZ checks
-4. `tests/kvantum/test-kvantum.py` — Kvantum contrast, SVG patches & GPL attribution
+3. `tests/plasma/test-plasma-theme.py` — dark-shell Plasma Style & SVGZ checks (including Classic 3D `hint-stretch-borders`)
+4. `tests/kvantum/test-kvantum.py` — 4-variant Kvantum contrast, menu proportions, hidden unchecked outlines & GPL attribution
 5. `tests/appmenu/test-gtk-lim.sh` — GTK3/GTK4 CSS & Wayland/X11 `GTK_MODULES` tests
 6. `tests/test-kpackages.sh` — isolated `kpackagetool6` install tests
 7. `tests/test-install-sandbox.sh` — 206-assertion isolated HOME install/apply/layout/restore/uninstall lifecycle
-8. `tests/decoration/test-decoration.sh` — CMake build + CTest (`GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, etc.)
+8. `tests/decoration/test-decoration.sh` — CMake build + CTest (21 suites: `GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, etc.)
 9. `tests/integration/test-setup-and-packaging.sh` — `setup.sh` flags & Debian `.deb` archive checks
-10. `tests/test-configurator.py` — Visual Configurator API, 10 EU locales, CLI builder & security token checks
-11. `tests/test-browser-integration.py` — isolated Firefox/Chromium/Vivaldi integration, rollback & symbolic icon checks
+10. `tests/test-configurator.py` — Visual Configurator API, 12 presets, 10 EU locales, CLI builder & security token checks
+11. `tests/test-browser-integration.py` — Firefox/Chromium/Vivaldi integration, GTK3/GTK4 menu & symbolic icon checks, top-bar button sync
+12. `tests/test-versioning.py` — SemVer, C++ source hash, Plasma/Qt ABI drift, GitHub payload parsing, `schemaVersion: 2` upgrade migrations
 
 ---
 

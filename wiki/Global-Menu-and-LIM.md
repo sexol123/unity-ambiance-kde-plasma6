@@ -42,7 +42,12 @@ Switching modes via `./setup.sh --configure --menu-mode unity-lim` automatically
 | `active-only` | Menu always visible on the focused window; unfocused windows show only their title |
 | `active-hover` | Menu reveals on hover of the focused window only |
 
-Additional flags: `--hide-lim-maximized` / `--show-lim-maximized`.
+Additional LIM flags:
+- `--hide-lim-maximized` / `--show-lim-maximized`: hide titlebar LIM on maximized windows.
+- `--lim-hamburger` / `--no-lim-hamburger`: collapse the entire LIM menu bar into a single compact `☰` button.
+- `--lim-overflow-mode full|preserve-title`: use full titlebar width (default) or reserve space for the window title and fold extra items into the trailing overflow button.
+- `--lim-overflow-icon ellipsis|hamburger`: display baseline-aligned `…` dots or a `☰` hamburger icon for overflowed items.
+- `--lim-overflow-hover` / `--no-lim-overflow-hover`: open the overflow dropdown on hover + click (default) or click only.
 
 ---
 
@@ -55,7 +60,8 @@ The Unity Classic 24 px top bar arranges widgets in classic Ubuntu order:
 
 1. Install the Plasma 6 applet [Application Title Bar](https://store.kde.org/p/2135509) (`com.github.antroids.application-title-bar`) via **Right-click Panel → Add Widgets → Get New Widgets**.
 2. Run `./setup.sh --apply dark --layout unity-classic --unity-maximized --lim` (or `--full-topbar-preset` on an existing panel).
-3. The preset `configs/application-title-bar.cfg` and matching Aurorae circular SVG buttons (`UnityAmbiance`, `-Modern`, `-Neutral`, `-Modern-Neutral`) are synced automatically.
+3. The preset `configs/application-title-bar.cfg`, matching Aurorae circular SVG buttons (`UnityAmbiance`, `-Modern`, `-Neutral`, `-Modern-Neutral`), and **Minimize / Maximize button order** (matching KWin's `ButtonsOnLeft` — `Close, Minimize, Maximize` by default, or custom `XAI` if configured in KWin) are synchronized automatically both on disk and live inside `plasmashell`.
+4. Top-panel **Unity Global Menu** labels automatically trim `DBusMenuImporter`'s trailing spaces so active/hovered menu items have symmetric left/right padding matching LIM.
 
 ---
 
