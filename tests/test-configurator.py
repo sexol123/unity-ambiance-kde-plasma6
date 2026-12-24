@@ -168,6 +168,12 @@ def test_http_api() -> None:
         req = urllib.request.Request(f"{base_url}/api/state", headers={"X-Unity-Token": token})
         data = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
         check("presets" in data and "currentSettings" in data, "GET /api/state returns presets and currentSettings")
+        check(data.get("setupHealth") in ("ready", "needed"), "GET /api/state reports setupHealth")
+        check(bool(data.get("backupRoot")), "GET /api/state reports backupRoot full path")
+        cats = {p.get("category") for p in data["presets"]}
+        check(cats == {"workflow", "visual"}, "presets are categorized into workflow and visual")
+        ids = {p.get("id") for p in data["presets"]}
+        check("global-menu-hamburger-lim" in ids and "pure-light-cream" in ids, "new hamburger LIM and pure cream light presets exist")
         check("plasma" in data and "version" in data["plasma"], "GET /api/state reports detected Plasma version")
         restart_cmd = state_mod.build_command("restart-plasma", {}, ROOT)
         check(restart_cmd[0].endswith("/scripts/restart-plasma.sh"), "restart-plasma uses cross-init restart-plasma.sh")
@@ -192,6 +198,10 @@ def test_http_api() -> None:
                 "lim": True,
                 "menuDensity": "compact",
                 "fontMode": "keep",
+                "fontSize": 11,
+                "fontWeight": "medium",
+                "limHamburger": True,
+                "dockSize": 48,
                 "firefoxMode": "ssd",
                 "chromiumMode": "ssd",
             },
@@ -205,6 +215,7 @@ def test_http_api() -> None:
         prev = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
         check("--menu-mode unity-lim" in prev["command"], "POST /api/preview-command returns expected CLI")
         check("--menu-density compact" in prev["command"] and "--font-mode keep" in prev["command"], "POST /api/preview-command includes menu density and font mode flags")
+        check("--lim-hamburger" in prev["command"] and "--dock-size 48" in prev["command"], "POST /api/preview-command includes hamburger LIM and dock size flags")
         check("--firefox-mode ssd" in prev["command"] and "--chromium-mode ssd" in prev["command"], "POST /api/preview-command includes browser flags")
 
         # 6. Execute safe read-only --doctor job and stream completion

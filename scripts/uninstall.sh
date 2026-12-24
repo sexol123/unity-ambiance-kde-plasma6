@@ -206,7 +206,17 @@ PY
   else
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" unconfigure \
       --config-dir "$XDG_CONFIG_HOME" \
+      --state-dir "$STATE_DIR" \
       --backup-gtk3 "$b_gtk3" --backup-gtk4 "$b_gtk4" || warn "GTK cleanup reported an error"
+  fi
+fi
+
+if [[ -f "$XDG_DATA_HOME/icons/Humanity/index.theme" ]] && grep -qF "Unity Ambiance user-local fallback shim" "$XDG_DATA_HOME/icons/Humanity/index.theme" 2>/dev/null; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would remove user-local Humanity fallback shim: $XDG_DATA_HOME/icons/Humanity"
+  else
+    rm -rf -- "$XDG_DATA_HOME/icons/Humanity"
+    info "Removed user-local Humanity fallback shim"
   fi
 fi
 

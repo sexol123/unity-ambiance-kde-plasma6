@@ -366,6 +366,8 @@ void GlobalMenuModel::positionAndPopup(QMenu *menu,
         break;
     }
 
+    m_currentAnchorLocal = localAnchor;
+    m_currentEdge = edge;
     QPoint globalPos = parentWindow ? parentWindow->mapToGlobal(localAnchor) : localAnchor;
 
     if (QScreen *screen = parentWindow ? parentWindow->screen() : QGuiApplication::primaryScreen()) {
@@ -409,6 +411,14 @@ void GlobalMenuModel::openMenu(int index,
         return;
     }
 
+    // Wayland dismisses an active popup on press before delivering press to the button;
+    // avoid immediately re-opening the exact same button within 180 ms of dismissal.
+    if (!switchOnly && !m_currentMenu && m_lastClosedIndex == index
+        && m_lastClosedTimer.isValid() && m_lastClosedTimer.elapsed() < 180) {
+        m_lastClosedIndex = -1;
+        return;
+    }
+
     QMenu *subMenu = action->menu();
     if (!subMenu) {
         if (!switchOnly) {
@@ -417,6 +427,9 @@ void GlobalMenuModel::openMenu(int index,
         }
         return;
     }
+
+    const quint64 gen = ++m_switchGeneration;
+    const bool hadOpenMenu = (m_currentMenu && m_currentMenu != subMenu && m_currentMenu->isVisible());
 
     m_switchingMenus = true;
     if (m_currentMenu && m_currentMenu != subMenu) {
@@ -431,8 +444,22 @@ void GlobalMenuModel::openMenu(int index,
     connect(subMenu, &QMenu::aboutToHide,
             this, &GlobalMenuModel::onCurrentMenuAboutToHide, Qt::UniqueConnection);
 
-    positionAndPopup(subMenu, parentWindow, x, y, width, height, edge);
-    m_switchingMenus = false;
+    if (hadOpenMenu) {
+        // Defer popup by one event-loop tick so Wayland flushes the previous
+        // xdg_popup grab teardown cleanly before creating the new popup grab.
+        QPointer<QMenu> targetMenu(subMenu);
+        QPointer<QWindow> targetWindow(parentWindow);
+        QTimer::singleShot(0, this, [this, gen, targetMenu, targetWindow, x, y, width, height, edge]() {
+            if (gen != m_switchGeneration || !targetMenu || m_currentMenu != targetMenu) {
+                return;
+            }
+            m_switchingMenus = false;
+            positionAndPopup(targetMenu, targetWindow, x, y, width, height, edge);
+        });
+    } else {
+        positionAndPopup(subMenu, parentWindow, x, y, width, height, edge);
+        m_switchingMenus = false;
+    }
 }
 
 void GlobalMenuModel::openFullMenu(QWindow *parentWindow,
@@ -476,6 +503,8 @@ void GlobalMenuModel::onCurrentMenuAboutToHide()
         return;
     }
     if (!hiddenMenu || m_currentMenu == hiddenMenu) {
+        m_lastClosedIndex = m_activeIndex;
+        m_lastClosedTimer.restart();
         m_currentMenu = nullptr;
         setActiveIndex(-1);
     }
@@ -483,6 +512,8 @@ void GlobalMenuModel::onCurrentMenuAboutToHide()
 
 void GlobalMenuModel::closeMenu()
 {
+    ++m_switchGeneration;
+    m_switchingMenus = false;
     if (m_currentMenu) {
         QMenu *menu = m_currentMenu;
         m_currentMenu = nullptr;
@@ -502,11 +533,15 @@ bool GlobalMenuModel::eventFilter(QObject *watched, QEvent *event)
 
     if (event->type() == QEvent::MouseMove && m_parentWindow) {
         const auto *me = static_cast<QMouseEvent *>(event);
-        const QPoint globalPos = me->globalPosition().toPoint();
-        if (!m_currentMenu->geometry().contains(globalPos)
-            && m_parentWindow->geometry().contains(globalPos)) {
-            const QPoint localPos = m_parentWindow->mapFromGlobal(globalPos);
-            Q_EMIT panelPointerMoved(localPos.x(), localPos.y());
+        // Wayland-safe: compute panel-local position relative to the exact popup anchor
+        // rather than relying on global screen coordinates (which are 0,0 on Wayland).
+        const QPoint localInPopup = me->position().toPoint();
+        if (!m_currentMenu->rect().contains(localInPopup)) {
+            const QPoint panelLocal = m_currentAnchorLocal + localInPopup;
+            if (panelLocal.x() >= 0 && panelLocal.x() <= m_parentWindow->width()
+                && panelLocal.y() >= -4 && panelLocal.y() <= m_parentWindow->height() + 4) {
+                Q_EMIT panelPointerMoved(panelLocal.x(), panelLocal.y());
+            }
         }
     } else if (event->type() == QEvent::KeyPress) {
         if (QApplication::activePopupWidget() == m_currentMenu) {

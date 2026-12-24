@@ -186,6 +186,7 @@ private:
     QTimer *m_delayedCacheTimer;
     QTimer *m_resetTimer;
     QTimer *m_menuLoadFallbackTimer;
+    QTimer *m_overflowHoverTimer;
 
     bool m_searchUiVisible = false;
 

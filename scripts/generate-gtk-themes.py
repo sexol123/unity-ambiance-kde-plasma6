@@ -15,6 +15,34 @@ TOKENS = json.loads((ROOT / "design" / "tokens" / "colors.json").read_text(encod
 
 
 def _palette(variant: str) -> dict[str, str]:
+    if variant == "cream":
+        meta = TOKENS["variants"]["light"]
+        c = meta["colors"]
+        return {
+            **c,
+            "schemeName": "UnityAmbiance-Cream",
+            "window": "#F7F4EE",
+            "windowAlternate": "#EFECE4",
+            "base": "#FFFFFF",
+            "border": "#D7D1C5",
+            "headerBg": "#EFECE4",
+            "headerInactiveBg": "#F5F2EB",
+            "headerBorder": "#D5CFC3",
+            "textOnHeader": "#2F2D2A",
+            "textOnHeaderSecondary": "#6A655D",
+            "sidebarBg": "#F2EFE8",
+            "sidebarInactiveBg": "#ECE8E0",
+            "cardBg": "#FFFFFF",
+            "popoverBg": "#FAF8F4",
+            "preferDark": "false",
+            "btnPillBg": "rgba(45, 42, 38, 0.09)",
+            "btnPillHover": "rgba(45, 42, 38, 0.16)",
+            "btnPillActive": "rgba(45, 42, 38, 0.24)",
+            "btnBackdropBg": "rgba(45, 42, 38, 0.06)",
+            "btnGlyph": "#383530",
+            "btnGlyphHover": "#1F1D1A",
+            "btnGlyphBackdrop": "#7A756D",
+        }
     meta = TOKENS["variants"][variant]
     c = meta["colors"]
     if variant == "dark":
@@ -33,6 +61,9 @@ def _palette(variant: str) -> dict[str, str]:
             "btnPillHover": "rgba(255, 255, 255, 0.20)",
             "btnPillActive": "rgba(255, 255, 255, 0.28)",
             "btnBackdropBg": "rgba(255, 255, 255, 0.07)",
+            "btnGlyph": "#F4F3F1",
+            "btnGlyphHover": "#FFFFFF",
+            "btnGlyphBackdrop": "#BEB9B2",
         }
     return {
         **c,
@@ -49,6 +80,9 @@ def _palette(variant: str) -> dict[str, str]:
         "btnPillHover": "rgba(255, 255, 255, 0.21)",
         "btnPillActive": "rgba(255, 255, 255, 0.28)",
         "btnBackdropBg": "rgba(255, 255, 255, 0.08)",
+        "btnGlyph": "#F4F3F1",
+        "btnGlyphHover": "#FFFFFF",
+        "btnGlyphBackdrop": "#BEB9B2",
     }
 
 
@@ -152,30 +186,46 @@ headerbar button.titlebutton,
   background-image: none;
   box-shadow: none;
   background-color: {p['btnPillBg']};
-  color: #F4F3F1;
+  color: {p['btnGlyph']};
+}}
+
+/* Keep symbolic control glyphs crisp inside circular Unity buttons (no overlapping bg images). */
+headerbar button.titlebutton image,
+.titlebar button.titlebutton image {{
+  background-image: none;
+  color: {p['btnGlyph']};
+  -gtk-icon-shadow: none;
 }}
 
 headerbar button.titlebutton:hover,
 .titlebar button.titlebutton:hover {{
   background-color: {p['btnPillHover']};
-  color: #FFFFFF;
+  color: {p['btnGlyphHover']};
 }}
 
 headerbar button.titlebutton:active,
-.titlebar button.titlebutton:active {{
+.titlebar button.titlebutton:active,
+headerbar button.titlebutton:checked,
+.titlebar button.titlebutton:checked {{
   background-color: {p['btnPillActive']};
-  color: #FFFFFF;
+  color: {p['btnGlyphHover']};
 }}
 
 headerbar button.titlebutton:backdrop,
 .titlebar button.titlebutton:backdrop {{
   background-color: {p['btnBackdropBg']};
-  color: #BEB9B2;
+  color: {p['btnGlyphBackdrop']};
 }}
 
 headerbar button.titlebutton.close,
 .titlebar button.titlebutton.close {{
   background-color: @unity_close_bg;
+  color: @unity_close_fg;
+}}
+
+headerbar button.titlebutton.close image,
+.titlebar button.titlebutton.close image {{
+  background-image: none;
   color: @unity_close_fg;
 }}
 
@@ -212,7 +262,19 @@ menubar > menuitem:hover, .menubar > menuitem:hover {{
 menu, .menu, popover, popover.background {{
   background-color: {p['popoverBg']};
   color: @theme_text_color;
-  border-color: @borders;
+  border: 1px solid @borders;
+  border-radius: 4px;
+  padding: 4px 0;
+}}
+
+menu menuitem, .menu menuitem {{
+  padding: 5px 14px;
+  min-height: 24px;
+}}
+
+menu separator, .menu separator {{
+  margin: 4px 6px;
+  background-color: @borders;
 }}
 
 menu menuitem:hover, .menu menuitem:hover {{
@@ -406,7 +468,8 @@ windowcontrols > button:hover > image {{
   color: #FFFFFF;
 }}
 
-windowcontrols > button:active > image {{
+windowcontrols > button:active > image,
+windowcontrols > button:checked > image {{
   background-color: {p['btnPillActive']};
   color: #FFFFFF;
 }}
@@ -419,6 +482,21 @@ windowcontrols > button:backdrop > image {{
 windowcontrols > button.close > image {{
   background-color: @unity_close_bg;
   color: @unity_close_fg;
+  background-image: url("close.svg");
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+  background-position: center;
+}}
+
+windowcontrols > button.maximize > image {{
+  background-image: url("maximize.svg");
+  background-size: 10px 10px;
+  background-repeat: no-repeat;
+  background-position: center;
+}}
+
+windowcontrols > button.maximize:checked > image {{
+  background-image: url("restore.svg");
 }}
 
 windowcontrols > button.close:hover > image {{
@@ -439,7 +517,19 @@ windowcontrols > button.close:backdrop:hover > image {{
 popover > contents {{
   background-color: @popover_bg_color;
   color: @popover_fg_color;
-  border-color: @borders;
+  border: 1px solid @borders;
+  border-radius: 4px;
+  padding: 4px;
+}}
+
+popover.menu modelbutton {{
+  padding: 5px 14px;
+  min-height: 24px;
+  border-radius: 3px;
+}}
+
+popover.menu separator {{
+  margin: 4px 6px;
 }}
 
 selection {{
@@ -489,14 +579,20 @@ def neutral_buttons_css() -> str:
 
 
 def main() -> None:
-    for variant in ("light", "dark"):
-        meta = TOKENS["variants"][variant]
-        out = ROOT / "gtk" / "themes" / meta["plasmaThemeId"].replace("6", "")
+    targets = (
+        ("light", "UnityAmbiance"),
+        ("dark", "UnityAmbiance-Dark"),
+        ("cream", "UnityAmbiance-Cream"),
+    )
+    for variant, folder in targets:
+        out = ROOT / "gtk" / "themes" / folder
         out.mkdir(parents=True, exist_ok=True)
         (out / "gtk-3.0.css").write_text(gtk3_css_for(variant), encoding="utf-8")
         (out / "gtk-4.0.css").write_text(gtk4_css_for(variant), encoding="utf-8")
         (out / "neutral-buttons.css").write_text(neutral_buttons_css(), encoding="utf-8")
-    print("generate-gtk-themes: wrote Light/Dark GTK3, GTK4/libadwaita, and neutral-buttons CSS presets")
+        for obsolete_svg in ("close.svg", "maximize.svg", "restore.svg"):
+            (out / obsolete_svg).unlink(missing_ok=True)
+    print("generate-gtk-themes: wrote Light, Dark, and Cream GTK3/GTK4/libadwaita CSS presets")
 
 
 if __name__ == "__main__":

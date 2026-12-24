@@ -667,11 +667,18 @@ void Decoration::mousePressEvent(QMouseEvent *event)
     // Determine if the click occurred on any of the button groups.
     // Menu buttons always allow dragging, while 
     // left and right groups depend on the configuration.
-    const bool onMenuButtons = m_menuButtons && !shouldSuppressAppMenu() && m_menuButtons->geometry().contains(pos);
-    const bool onStandardButtons = dragFromButtonsEnabled() && (
-        (m_leftButtons && m_leftButtons->geometry().contains(pos)) ||
-        (m_rightButtons && m_rightButtons->geometry().contains(pos))
-    );
+    const bool suppressedMenu = shouldSuppressAppMenu();
+    const bool onMenuButtons = m_menuButtons && !suppressedMenu && m_menuButtons->geometry().contains(pos);
+    const bool onLeftOrRight = (m_leftButtons && m_leftButtons->geometry().contains(pos))
+        || (m_rightButtons && m_rightButtons->geometry().contains(pos));
+    const bool onStandardButtons = dragFromButtonsEnabled() && onLeftOrRight;
+
+    // When LIM is suppressed (e.g. Pure Global Menu mode), never let hidden
+    // menu buttons swallow left-clicks in the titlebar — allow KWin drag.
+    if (suppressedMenu && event->button() == Qt::LeftButton && !onLeftOrRight && titleBarRect().contains(pos)) {
+        event->setAccepted(false);
+        return;
+    }
 
     if (onMenuButtons || onStandardButtons) {
         const Qt::MouseButton button = event->button();
@@ -710,7 +717,7 @@ void Decoration::hoverMoveEvent(QHoverEvent *event)
 
     // The platform check has been removed, and the logic is now unified.
     // The event is forwarded from AppMenuButtonGroup::eventFilter on X11.
-    if (m_menuButtons && !shouldSuppressAppMenu() && m_menuButtons->geometry().contains(event->position())) {
+    if (m_menuButtons && !shouldSuppressAppMenu()) {
         m_menuButtons->handleHoverMove(event->position());
     }
 }
@@ -880,25 +887,29 @@ void Decoration::updateButtonsGeometry()
 
     // Menu
     if (m_menuButtons && !m_menuButtons->buttons().isEmpty()) {
-        const qreal captionOffset = captionMinWidth() + settings()->smallSpacing();
-        QRectF availableRect = centerRect();
-        if (isMenuOnRight()) {
-            availableRect.setLeft(availableRect.left() + captionOffset);
+        if (shouldSuppressAppMenu()) {
+            m_menuButtons->updateOverflow(QRectF());
         } else {
-            availableRect.setRight(availableRect.right() - captionOffset);
-        }
-        availableRect.translate(0, top);
-        
-        m_menuButtons->updateOverflow(availableRect);
+            const qreal captionOffset = captionMinWidth() + settings()->smallSpacing();
+            QRectF availableRect = centerRect();
+            if (isMenuOnRight()) {
+                availableRect.setLeft(availableRect.left() + captionOffset);
+            } else {
+                availableRect.setRight(availableRect.right() - captionOffset);
+            }
+            availableRect.translate(0, top);
 
-        if (isMenuOnRight()) {
-            const QPointF topRight = availableRect.topRight();
-            m_menuButtons->setPos(QPointF(topRight.x() - m_menuButtons->visibleWidth(), topRight.y()));
-        } else {
-            m_menuButtons->setPos(availableRect.topLeft());
+            m_menuButtons->updateOverflow(availableRect);
+
+            if (isMenuOnRight()) {
+                const QPointF topRight = availableRect.topRight();
+                m_menuButtons->setPos(QPointF(topRight.x() - m_menuButtons->visibleWidth(), topRight.y()));
+            } else {
+                m_menuButtons->setPos(availableRect.topLeft());
+            }
+
+            m_menuButtons->setSpacing(0);
         }
-        
-        m_menuButtons->setSpacing(0);
     }
     
     // Round only buttons that actually reach a usable titlebar edge.
@@ -1145,6 +1156,19 @@ bool Decoration::useSystemMenuFont() const
 bool Decoration::hamburgerMenu() const
 {
     return m_internalSettings ? m_internalSettings->hamburgerMenu() : false;
+}
+
+bool Decoration::overflowHoverEnabled() const
+{
+    return m_internalSettings ? m_internalSettings->overflowHoverEnabled() : true;
+}
+
+bool Decoration::isLightCreamTitleBar() const
+{
+    if (!m_internalSettings) {
+        return false;
+    }
+    return m_internalSettings->titleBarStyle() == InternalSettings::TitleBarLightCream;
 }
 
 bool Decoration::searchEnabled() const
@@ -1577,7 +1601,10 @@ void Decoration::updateColors()
     // match the dark header rather than a light client Window palette.
     QColor titleBg;
     QColor titleFg;
-    if (darkScheme) {
+    if (isLightCreamTitleBar()) {
+        titleBg = QColor(active ? QStringLiteral("#EFECE4") : QStringLiteral("#F5F2EB"));
+        titleFg = QColor(active ? QStringLiteral("#2F2D2A") : QStringLiteral("#6A655D"));
+    } else if (darkScheme) {
         titleBg = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
         titleFg = QColor(active ? QStringLiteral("#FFFFFF") : QStringLiteral("#AFA9A0"));
     } else {
@@ -1600,8 +1627,11 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
     // Flat matte dark graphite titlebar (no vertical gradient or bright top glow).
     const bool darkScheme = window()->palette().color(QPalette::Window).lightness() < 128;
     const bool active = window()->isActive();
+    const bool lightCream = isLightCreamTitleBar();
     QColor fill;
-    if (darkScheme) {
+    if (lightCream) {
+        fill = QColor(active ? QStringLiteral("#EFECE4") : QStringLiteral("#F5F2EB"));
+    } else if (darkScheme) {
         fill = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
     } else {
         fill = QColor(active ? QStringLiteral("#3C3B37") : QStringLiteral("#42413C"));
@@ -1631,7 +1661,8 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
         painter->setRenderHint(QPainter::Antialiasing, false);
         painter->fillRect(QRectF(titleRect.left(), titleRect.bottom() - px,
                                  titleRect.width(), px),
-                          QColor(22, 21, 19, active ? 90 : 55));
+                          lightCream ? QColor(186, 178, 165, active ? 180 : 120)
+                                     : QColor(22, 21, 19, active ? 90 : 55));
     }
 
     painter->restore();

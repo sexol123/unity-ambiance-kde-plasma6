@@ -260,40 +260,68 @@ EOF
   fi
 }
 
+install_humanity_shim() {
+  local shim_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity"
+  local shim_idx="$shim_dir/index.theme"
+  mkdir -p "$shim_dir/actions/16"
+  cat > "$shim_idx" <<'EOF'
+[Icon Theme]
+Name=Humanity
+Comment=Unity Ambiance user-local fallback shim for Yaru (silences missing Humanity parent warning)
+Inherits=Yaru-dark,Yaru,breeze-dark,breeze,hicolor
+Hidden=true
+Directories=actions/16
+
+[actions/16]
+Size=16
+Context=Actions
+Type=Threshold
+EOF
+  info "Installed user-local Humanity fallback shim at $shim_idx (silences missing Humanity warnings without root)."
+}
+
 install_humanity_icons() {
   local fam="$1"
+  local user_shim="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity/index.theme"
   if [[ -d /usr/share/icons/Humanity ]]; then
     info "Humanity icon theme is already installed (/usr/share/icons/Humanity)."
     return 0
   fi
-  if is_atomic_os; then
-    warn "Atomic OS detected: skipping automatic humanity-icon-theme install (layer via rpm-ostree if available)."
+  if [[ -f "$user_shim" ]]; then
+    info "User-local Humanity fallback shim is already installed ($user_shim)."
     return 0
   fi
-  command -v sudo >/dev/null 2>&1 || die "'sudo' is required for --install-humanity-icons."
-  case "$fam" in
-    debian)
-      say "Installing optional humanity-icon-theme via apt-get"
-      run_sudo apt-get update && run_sudo apt-get install -y humanity-icon-theme \
-        || warn "Could not install humanity-icon-theme from apt repositories."
-      ;;
-    fedora)
-      say "Installing optional humanity-icon-theme via dnf"
-      run_sudo dnf install -y humanity-icon-theme \
-        || warn "humanity-icon-theme is not available in configured dnf repositories."
-      ;;
-    arch)
-      warn "humanity-icon-theme is not in official Arch repos. Install from AUR if desired (e.g. yay -S humanity-icon-theme)."
-      ;;
-    opensuse)
-      say "Installing optional humanity-icon-theme via zypper"
-      run_sudo zypper --non-interactive install humanity-icon-theme \
-        || warn "humanity-icon-theme is not available in configured zypper repositories."
-      ;;
-    *)
-      warn "Unsupported distro for automatic humanity-icon-theme installation."
-      ;;
-  esac
+  if is_atomic_os; then
+    warn "Atomic OS detected: installing user-local Humanity fallback shim instead of system package."
+    install_humanity_shim
+    return 0
+  fi
+  local pkg_installed=0
+  if command -v sudo >/dev/null 2>&1; then
+    case "$fam" in
+      debian)
+        if apt-cache policy humanity-icon-theme 2>/dev/null | grep -qE 'Candidate:\s*[^(\s]'; then
+          say "Installing optional humanity-icon-theme via apt-get"
+          run_sudo apt-get update && run_sudo apt-get install -y humanity-icon-theme && pkg_installed=1 || true
+        else
+          info "Package 'humanity-icon-theme' is not available in this distro's apt repositories."
+        fi
+        ;;
+      fedora)
+        if dnf list --available humanity-icon-theme >/dev/null 2>&1; then
+          say "Installing optional humanity-icon-theme via dnf"
+          run_sudo dnf install -y humanity-icon-theme && pkg_installed=1 || true
+        fi
+        ;;
+      opensuse)
+        say "Installing optional humanity-icon-theme via zypper"
+        run_sudo zypper --non-interactive install humanity-icon-theme && pkg_installed=1 || true
+        ;;
+    esac
+  fi
+  if [[ "$pkg_installed" -eq 0 && ! -d /usr/share/icons/Humanity ]]; then
+    install_humanity_shim
+  fi
 }
 
 install_deps_for_family() {
@@ -526,6 +554,18 @@ run_doctor() {
     printf '  [ok]   GTK4/libadwaita CSS preset active\n'
   else
     printf '  [info] GTK4/libadwaita CSS preset not active\n'
+  fi
+
+  # Verify GTK/GNOME window button-layout consistency (no duplicate left+right buttons)
+  local g3_lay="" g4_lay="" gs_lay=""
+  [[ -f "$cfg/gtk-3.0/settings.ini" ]] && g3_lay="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/gtk-3.0/settings.ini" Settings gtk-decoration-layout 2>/dev/null || true)"
+  [[ -f "$cfg/gtk-4.0/settings.ini" ]] && g4_lay="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$cfg/gtk-4.0/settings.ini" Settings gtk-decoration-layout 2>/dev/null || true)"
+  if command -v gsettings >/dev/null 2>&1; then
+    gs_lay="$(gsettings get org.gnome.desktop.wm.preferences button-layout 2>/dev/null | tr -d "'" || true)"
+  fi
+  printf '  [info] Button layouts  : gtk3=%s gtk4=%s gsettings=%s\n' "${g3_lay:-unset}" "${g4_lay:-unset}" "${gs_lay:-unset}"
+  if [[ "$gs_lay" == *close*:*close* || "$g3_lay" == *close*:*close* || "$g4_lay" == *close*:*close* ]]; then
+    printf '  [warn] Duplicate window buttons detected on both left and right sides! Re-run ./setup.sh --configure to normalize.\n'
   fi
 
   local b_summary

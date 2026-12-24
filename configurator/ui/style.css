@@ -940,3 +940,121 @@ select, input[type="text"] {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Setup tab green/amber status indicator */
+.nav-setup {
+  position: relative;
+  border: 1px solid transparent;
+}
+.nav-setup.setup-ready {
+  background: rgba(70, 185, 99, 0.14);
+  border-color: rgba(70, 185, 99, 0.38);
+  color: #8ee6a3;
+}
+.nav-setup.setup-needed {
+  background: rgba(240, 173, 78, 0.16);
+  border-color: rgba(240, 173, 78, 0.45);
+  color: #f8d28b;
+}
+.setup-dot {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.nav-setup.setup-ready .setup-dot {
+  background: var(--ok);
+  box-shadow: 0 0 8px rgba(70, 185, 99, 0.7);
+}
+.nav-setup.setup-needed .setup-dot {
+  background: var(--warn);
+  box-shadow: 0 0 8px rgba(240, 173, 78, 0.7);
+}
+
+.preset-section-title {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.preset-card.cat-visual .preset-badge {
+  background: rgba(120, 81, 169, 0.28);
+  color: #dfc9ff;
+}
+.preset-card.cat-workflow .preset-badge {
+  background: rgba(233, 84, 32, 0.24);
+  color: #ffbe9d;
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.path-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pure Light Cream window preview */
+.pv-window.cream {
+  background: #f7f4ee;
+  color: #2f2d2a;
+}
+.pv-window.cream .pv-win-header {
+  background: #efece4;
+  color: #2f2d2a;
+  border-bottom: 1px solid #d5cfc3;
+}
+.pv-window.cream .pv-btn-dot:not(.close) {
+  background: rgba(45, 42, 38, 0.14);
+  color: #383530;
+}
+
+/* Restart confirmation modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.modal-backdrop.hidden {
+  display: none;
+}
+.modal-card {
+  width: min(440px, 92vw);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+.modal-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.modal-card p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.modal-actions {
+  justify-content: flex-end;
+}

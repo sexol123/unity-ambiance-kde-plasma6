@@ -43,6 +43,23 @@ MenuOverflowButton::~MenuOverflowButton()
 
 void MenuOverflowButton::paintIcon(QPainter *painter, const QRectF &iconRect, const PixelSnapper &snapper)
 {
+    const auto *deco = qobject_cast<const Decoration *>(decoration());
+    if (deco && !deco->hamburgerMenu()) {
+        // Render crisp horizontal ellipsis ("...") when overflowing menu hits titlebar space.
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(foregroundColor());
+        const qreal cy = iconRect.center().y();
+        const qreal cx = iconRect.center().x();
+        const qreal r = qBound(1.15, iconRect.height() * 0.11, 1.8);
+        const qreal step = qBound(3.8, iconRect.width() * 0.28, 5.2);
+        painter->drawEllipse(QPointF(cx - step, cy), r, r);
+        painter->drawEllipse(QPointF(cx, cy), r, r);
+        painter->drawEllipse(QPointF(cx + step, cy), r, r);
+        painter->restore();
+        return;
+    }
     ApplicationMenuButton::paintIcon(this, painter, iconRect, snapper);
 }
 

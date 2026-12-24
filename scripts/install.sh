@@ -64,6 +64,10 @@ Options:
   --hide-lim-maximized     Hide LIM in titlebars of maximized windows (ideal with
                            top-panel Global Menu to avoid menu duplication).
   --show-lim-maximized     Keep LIM enabled on maximized windows (default).
+  --lim-hamburger          Collapse titlebar LIM into a single hamburger button.
+  --no-lim-hamburger       Show horizontal LIM menu items in titlebars (default).
+  --lim-overflow-hover     Open LIM overflow (...) dropdown on hover (default).
+  --no-lim-overflow-hover  Require clicking LIM overflow (...) button.
   --unity-workspaces       Configure KWin 2x2 virtual desktop grid (4 desktops, 2 rows)
                            with Grid View (Expo) + Slide effects (and place the Unity
                            Workspace Switcher tile when combined with --layout).
@@ -89,6 +93,11 @@ Options:
                            KvAmbiance), or spacious (relaxed).
   --font-mode MODE         UI font handling: ubuntu (default), keep (preserve existing
                            KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans).
+  --font-size PT           UI font point size (8-14, default 10).
+  --font-weight WEIGHT     UI font weight: regular (default), medium, light, or bold.
+  --launch-animation MODE  App launch & window animation: keep (default), none, bounce,
+                           blink, or glide.
+  --dock-size PX           Left dock thickness for unity-classic (40-64, default 52).
   --firefox-mode MODE      Optional Firefox/Gecko titlebar/CSD integration:
                            keep (default), ssd (native Unity titlebar; clean maximized
                            under BorderlessMaximizedWindows), csd-hide-max (compact
@@ -117,6 +126,8 @@ explicit_menu_mode=0
 global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
+lim_hamburger=""
+lim_overflow_hover=""
 layout_name=""
 skip_validation=0
 lim=0
@@ -127,6 +138,10 @@ unity_workspaces=0
 full_topbar_preset=0
 menu_density="comfortable"
 font_mode="ubuntu"
+font_size="10"
+font_weight="regular"
+launch_animation="keep"
+dock_size="52"
 firefox_mode="keep"
 chromium_mode="keep"
 no_gtk=0
@@ -172,6 +187,10 @@ while [[ $# -gt 0 ]]; do
       lim_visibility="${1#*=}"; shift ;;
     --hide-lim-maximized) hide_lim_maximized="true"; shift ;;
     --show-lim-maximized) hide_lim_maximized="false"; shift ;;
+    --lim-hamburger) lim_hamburger="true"; shift ;;
+    --no-lim-hamburger) lim_hamburger="false"; shift ;;
+    --lim-overflow-hover) lim_overflow_hover="true"; shift ;;
+    --no-lim-overflow-hover) lim_overflow_hover="false"; shift ;;
     --layout)
       [[ $# -ge 2 && "$2" != -* ]] || die "--layout requires unity-classic or ambiance-modern"
       layout_name="$2"; shift 2 ;;
@@ -195,6 +214,26 @@ while [[ $# -gt 0 ]]; do
     --font-mode=*)
       font_mode="${1#*=}"; shift ;;
     --keep-fonts) font_mode="keep"; shift ;;
+    --font-size)
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "--font-size requires an integer (8-14)"
+      font_size="$2"; shift 2 ;;
+    --font-size=*)
+      font_size="${1#*=}"; shift ;;
+    --font-weight)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--font-weight requires regular, medium, light, or bold"
+      font_weight="$2"; shift 2 ;;
+    --font-weight=*)
+      font_weight="${1#*=}"; shift ;;
+    --launch-animation)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--launch-animation requires keep, none, bounce, blink, or glide"
+      launch_animation="$2"; shift 2 ;;
+    --launch-animation=*)
+      launch_animation="${1#*=}"; shift ;;
+    --dock-size)
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "--dock-size requires an integer (40-64)"
+      dock_size="$2"; shift 2 ;;
+    --dock-size=*)
+      dock_size="${1#*=}"; shift ;;
     --firefox-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
       firefox_mode="$2"; shift 2 ;;
@@ -212,8 +251,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -n "$apply_variant" && "$apply_variant" != "light" && "$apply_variant" != "dark" ]]; then
-  die "--apply must be 'light' or 'dark'"
+if [[ "$apply_variant" == "light-pure" ]]; then
+  apply_variant="cream"
+fi
+if [[ -n "$apply_variant" && "$apply_variant" != "light" && "$apply_variant" != "dark" && "$apply_variant" != "cream" ]]; then
+  die "--apply must be 'light', 'dark', or 'cream'"
 fi
 case "$style_edition" in
   flat|modern) style_edition="flat" ;;
@@ -435,6 +477,9 @@ install_one "$PROJECT_ROOT/aurorae/UnityAmbiance-Modern-Neutral" "$XDG_DATA_HOME
 log "Installing GTK3 & GTK4/libadwaita CSS presets"
 install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$STATE_DIR/gtk/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$STATE_DIR/gtk/UnityAmbiance-Dark" dir
+if [[ -d "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" ]]; then
+  install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" "$STATE_DIR/gtk/UnityAmbiance-Cream" dir
+fi
 
 if [[ -f "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" && -x "$PROJECT_ROOT/unity-ambiance-configurator" ]]; then
   cfg_desktop_tmp="$(mktemp)"
@@ -754,7 +799,20 @@ if [[ -n "$apply_variant" ]]; then
   if [[ "$no_gtk" -eq 1 ]]; then
     apply_args+=("--no-gtk")
   fi
-  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode")
+  if [[ "$lim_hamburger" == "true" ]]; then
+    apply_args+=("--lim-hamburger")
+  elif [[ "$lim_hamburger" == "false" ]]; then
+    apply_args+=("--no-lim-hamburger")
+  fi
+  if [[ "$lim_overflow_hover" == "true" ]]; then
+    apply_args+=("--lim-overflow-hover")
+  elif [[ "$lim_overflow_hover" == "false" ]]; then
+    apply_args+=("--no-lim-overflow-hover")
+  fi
+  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation")
+  if [[ -n "$dock_size" ]]; then
+    apply_args+=("--dock-size" "$dock_size")
+  fi
   if [[ "$firefox_mode" != "keep" ]]; then
     apply_args+=("--firefox-mode" "$firefox_mode")
   fi
@@ -803,6 +861,9 @@ if [[ -n "$layout_name" ]]; then
   fi
   if [[ "$unity_workspaces" -eq 1 ]]; then
     layout_args+=("--unity-workspaces")
+  fi
+  if [[ -n "$dock_size" ]]; then
+    layout_args+=("--dock-size" "$dock_size")
   fi
   "$PROJECT_ROOT/scripts/apply-layout.sh" "${layout_args[@]}"
 fi

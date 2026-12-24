@@ -2,12 +2,13 @@
 
 An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (**Plasma 6.0+** core & Unity Global Menu; **Plasma 6.3+** for the C++ KDecoration3 LIM plugin; Wayland and X11), inspired by **Ubuntu Unity 7**. It provides both **Light** and **Dark** themes from one shared design-token set:
 
-- **Light**: warm light windows, dark graphite headers/panels, Ubuntu orange accents (or custom/neutral).
+- **Light (Classic Ambiance)**: warm light windows, dark graphite headers/panels, Ubuntu orange accents (or custom/neutral).
+- **Pure Light Cream (`--apply cream`)**: all-light warm cream titlebars (`#EFECE4`) with crisp dark glyphs and matching light GTK headers.
 - **Dark**: warm graphite and aubergine surfaces, crisp light typography, Ubuntu orange accents (or custom/neutral).
 
 ## Highlights
 
-- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with 10 ready-made presets, live interactive Normal/Maximized desktop preview, full settings tabs, live streaming console, diagnostics, one-click backup restore, and safe uninstall (also installs a **Unity Ambiance Configurator** desktop launcher in the KDE Dash).
+- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **12 ready-made presets** split into **Workflow** and **Visual** categories, live interactive Normal/Maximized desktop preview, full settings tabs (including font size/weight, context menu density, dock width, Hamburger LIM, overflow hover, launch animations, browser modes), Plasma Shell restart confirmation dialog, copyable backup paths, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
 - **Cross-distro & cross-configuration support (`./setup.sh`)**: Debian KDE, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora KDE, Arch/EndeavourOS/CachyOS/Manjaro, openSUSE Tumbleweed/Slowroll/Leap, atomic/immutable OS detection (Kinoite/Bazzite/SteamOS), automatic `qdbus6`/`qdbus-qt6`/`qdbus` detection, Wayland & X11 session-aware GTK AppMenu, non-systemd `scripts/restart-plasma.sh` fallback, and graceful Plasma 6.0–6.2 fallback (`--globalmenu-only` + Aurorae).
 - **Two Plasma 6 Style editions**: **Modern Flat** (`UnityAmbiance6[-Dark]`) and **Classic Backlit** (`UnityAmbiance6-Classic[-Dark]`) with full 56-file Breeze 6 SVGZ contract.
 - **Two distinct KDecoration3 Window Decorations** (zero duplication):
@@ -131,6 +132,8 @@ LIM titlebar visibility modifiers (`--lim-visibility`):
 
 ## Documentation
 
+- **Full Wiki (GitHub Wiki / local markdown)**: [wiki/Home.md](wiki/Home.md)
+- **Planned Features & Roadmap**: [docs/TODO.md](docs/TODO.md), [wiki/Roadmap.md](wiki/Roadmap.md)
 - **Full Universal Cross-Distro Installation Guide**: [docs/installation.md](docs/installation.md)
 - **Troubleshooting & Common Pitfalls**: [docs/troubleshooting.md](docs/troubleshooting.md)
 - **Compatibility Matrix**: [docs/compatibility.md](docs/compatibility.md)

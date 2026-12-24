@@ -52,8 +52,8 @@ def main() -> int:
         env["XDG_CONFIG_HOME"] = str(cfg)
         env["XDG_DATA_HOME"] = str(data)
 
-        # Create mock Firefox profile with existing userChrome.css & prefs.js
-        ff_root = home / ".mozilla/firefox"
+        # Create mock Firefox profile in modern XDG ~/.config/mozilla/firefox (Firefox 147+/162+)
+        ff_root = cfg / "mozilla/firefox"
         ff_prof = ff_root / "abcd1234.default-release"
         (ff_prof / "chrome").mkdir(parents=True)
         (ff_root / "profiles.ini").write_text(

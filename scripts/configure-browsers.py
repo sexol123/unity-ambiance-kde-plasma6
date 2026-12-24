@@ -75,14 +75,24 @@ def remove_state_if_empty(state: dict[str, Any], dry_run: bool) -> None:
 
 def firefox_roots() -> list[tuple[str, Path]]:
     home = Path.home()
+    cfg = xdg_config_home()
     return [
+        ("Firefox", cfg / "mozilla" / "firefox"),
         ("Firefox", home / ".mozilla" / "firefox"),
+        ("Firefox (Flatpak)", home / ".var/app/org.mozilla.firefox/config/mozilla/firefox"),
         ("Firefox (Flatpak)", home / ".var/app/org.mozilla.firefox/.mozilla/firefox"),
+        ("Firefox (Snap)", home / "snap/firefox/common/.config/mozilla/firefox"),
         ("Firefox (Snap)", home / "snap/firefox/common/.mozilla/firefox"),
+        ("LibreWolf", cfg / "librewolf"),
         ("LibreWolf", home / ".librewolf"),
+        ("LibreWolf (Flatpak)", home / ".var/app/io.gitlab.librewolf-community/config/librewolf"),
         ("LibreWolf (Flatpak)", home / ".var/app/io.gitlab.librewolf-community/.librewolf"),
+        ("Floorp", cfg / "floorp"),
         ("Floorp", home / ".floorp"),
+        ("Waterfox", cfg / "waterfox"),
         ("Waterfox", home / ".waterfox"),
+        ("Zen Browser", cfg / "zen"),
+        ("Zen Browser", home / ".zen"),
     ]
 
 
@@ -223,10 +233,36 @@ def apply_firefox(mode: str, state: dict[str, Any], dry_run: bool) -> list[str]:
         return messages
 
     css_body = (
-        "/* Hide Firefox CSD window buttons when maximized/fullscreen (Unity top panel controls them) */\n"
-        ':root[sizemode="maximized"] .titlebar-buttonbox-container,\n'
-        ':root[sizemode="fullscreen"] .titlebar-buttonbox-container {\n'
+        "/* Unity Ambiance Firefox integration: crisp circular buttons + clean maximized/fullscreen */\n"
+        ":root[sizemode=\"maximized\"] .titlebar-buttonbox-container,\n"
+        ":root[sizemode=\"fullscreen\"] .titlebar-buttonbox-container {\n"
         "  display: none !important;\n"
+        "}\n"
+        ".titlebar-button {\n"
+        "  min-width: 18px !important;\n"
+        "  min-height: 18px !important;\n"
+        "  width: 18px !important;\n"
+        "  height: 18px !important;\n"
+        "  padding: 0 !important;\n"
+        "  margin: 0 3px !important;\n"
+        "  border-radius: 9999px !important;\n"
+        "  background-color: rgba(255, 255, 255, 0.12) !important;\n"
+        "  color: #F4F3F1 !important;\n"
+        "}\n"
+        ".titlebar-button:hover {\n"
+        "  background-color: rgba(255, 255, 255, 0.22) !important;\n"
+        "  color: #FFFFFF !important;\n"
+        "}\n"
+        ".titlebar-close {\n"
+        "  background-color: #E95420 !important;\n"
+        "  color: #FFFFFF !important;\n"
+        "}\n"
+        ".titlebar-close:hover {\n"
+        "  background-color: #F07746 !important;\n"
+        "}\n"
+        ".titlebar-close:-moz-window-inactive {\n"
+        "  background-color: rgba(255, 255, 255, 0.08) !important;\n"
+        "  color: #BEB9B2 !important;\n"
         "}"
     )
 

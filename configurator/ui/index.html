@@ -33,6 +33,11 @@
 
     <div class="workspace">
       <nav class="sidebar" aria-label="Sections">
+        <button id="navSetup" class="nav-item nav-setup setup-needed" data-tab="setup">
+          <span class="nav-icon">⬇</span>
+          <span data-i18n="tabSetup">Setup &amp; Install</span>
+          <span id="navSetupDot" class="setup-dot" aria-hidden="true"></span>
+        </button>
         <button class="nav-item active" data-tab="presets">
           <span class="nav-icon">✦</span>
           <span data-i18n="tabPresets">Presets</span>
@@ -148,13 +153,36 @@
           </div>
         </section>
 
+        <!-- TAB 0: SETUP & INSTALL -->
+        <section id="tab-setup" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="setupHeading">Installation &amp; Components</h2>
+            <p data-i18n="setupSub">Install packages, C++ plugins, and optional dependencies once. After setup is green, use Apply Changes to reconfigure instantly without reinstalling.</p>
+          </div>
+          <div class="card-grid">
+            <div class="card card-wide" id="setupBannerCard">
+              <div class="card-head-row">
+                <div>
+                  <h3 id="setupBannerTitle" data-i18n="setupStatusChecking">Checking installation status…</h3>
+                  <p id="setupBannerDesc" class="hint" data-i18n="setupStatusDesc">Inspecting installed themes, KDecoration3 LIM, and Unity Global Menu plugin.</p>
+                </div>
+                <button id="btnSetupInstallNow" class="btn btn-primary" data-i18n="btnSetupInstallNow">Install / Update Suite</button>
+              </div>
+              <div id="setupComponentsGrid" class="status-grid" style="margin-top:14px;"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- TAB 1: PRESETS -->
         <section id="tab-presets" class="tab-panel active">
           <div class="section-head">
             <h2 data-i18n="presetsHeading">Choose a Ready-Made Preset</h2>
-            <p data-i18n="presetsSub">Click any card to preview it live above and populate all settings. You can fine-tune anything afterwards.</p>
+            <p data-i18n="presetsSub">Workflow presets configure menus, LIM, and panels. Visual presets change colours, styles, and buttons while keeping your active menu workflow.</p>
           </div>
-          <div id="presetsGrid" class="presets-grid"></div>
+          <h3 class="preset-section-title" data-i18n="presetsWorkflowHeading">Desktop &amp; Menu Workflows</h3>
+          <div id="presetsWorkflowGrid" class="presets-grid"></div>
+          <h3 class="preset-section-title" data-i18n="presetsVisualHeading">Visual &amp; Colour Themes (preserves menu workflow)</h3>
+          <div id="presetsVisualGrid" class="presets-grid"></div>
         </section>
 
         <!-- TAB 2: APPEARANCE -->
@@ -180,6 +208,13 @@
                   <div>
                     <strong data-i18n="variantLight">Light (Classic Ambiance)</strong>
                     <span data-i18n="variantLightDesc">Warm light windows with dark graphite headers</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="variant" value="cream" />
+                  <div>
+                    <strong data-i18n="variantCream">Pure Light Cream (Light Decoration)</strong>
+                    <span data-i18n="variantCreamDesc">All-light warm cream titlebars, dark glyphs &amp; light GTK headers</span>
                   </div>
                 </label>
               </div>
@@ -262,9 +297,42 @@
               <div class="field-group">
                 <label for="optFontMode" data-i18n="fontModeLabel">UI font policy</label>
                 <select id="optFontMode">
-                  <option value="ubuntu" data-i18n="fontUbuntu">Ubuntu 10 pt (Unity 7 default, Noto Sans fallback)</option>
+                  <option value="ubuntu" data-i18n="fontUbuntu">Ubuntu (Unity 7 default, Noto Sans fallback)</option>
                   <option value="keep" data-i18n="fontKeep">Keep my existing KDE &amp; GTK fonts untouched</option>
-                  <option value="noto" data-i18n="fontNoto">Noto Sans 10 pt (KDE Plasma default)</option>
+                  <option value="noto" data-i18n="fontNoto">Noto Sans (KDE Plasma default)</option>
+                </select>
+              </div>
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="optFontSize" data-i18n="fontSizeLabel">Font size (pt)</label>
+                  <select id="optFontSize">
+                    <option value="8">8 pt</option>
+                    <option value="9">9 pt</option>
+                    <option value="10" selected>10 pt</option>
+                    <option value="11">11 pt</option>
+                    <option value="12">12 pt</option>
+                    <option value="13">13 pt</option>
+                    <option value="14">14 pt</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="optFontWeight" data-i18n="fontWeightLabel">Font weight</label>
+                  <select id="optFontWeight">
+                    <option value="light" data-i18n="weightLight">Light</option>
+                    <option value="regular" selected data-i18n="weightRegular">Regular</option>
+                    <option value="medium" data-i18n="weightMedium">Medium</option>
+                    <option value="bold" data-i18n="weightBold">Bold</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="optLaunchAnimation" data-i18n="launchAnimLabel">App launch &amp; window animation</label>
+                <select id="optLaunchAnimation">
+                  <option value="keep" data-i18n="animKeep">Keep current KDE setting</option>
+                  <option value="bounce" data-i18n="animBounce">Bouncing cursor + Scale open (KDE native)</option>
+                  <option value="glide" data-i18n="animGlide">Bouncing cursor + Glide window effect</option>
+                  <option value="blink" data-i18n="animBlink">Blinking cursor feedback</option>
+                  <option value="none" data-i18n="animNone">Disable launch feedback</option>
                 </select>
               </div>
               <p class="hint" data-i18n="densityHint">Restart open Qt/GTK apps (e.g. Dolphin) to apply new Kvantum menu spacing.</p>
@@ -353,6 +421,20 @@
                 </span>
               </label>
               <label class="toggle-row">
+                <input type="checkbox" id="optLimHamburger" />
+                <span>
+                  <strong data-i18n="limHamburger">Collapse LIM into a single Hamburger button (☰)</strong>
+                  <small data-i18n="limHamburgerDesc">Ideal when pairing top-panel Global Menu with a compact titlebar menu icon</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optLimOverflowHover" />
+                <span>
+                  <strong data-i18n="limOverflowHover">Open LIM overflow (…) menu on hover</strong>
+                  <small data-i18n="limOverflowHoverDesc">When LIM items exceed titlebar width, hovering the (…) button reveals remaining menus</small>
+                </span>
+              </label>
+              <label class="toggle-row">
                 <input type="checkbox" id="optFullTopbarPreset" />
                 <span>
                   <strong data-i18n="fullTopbarPreset">Sync full Application Title Bar preset</strong>
@@ -384,7 +466,7 @@
                 <label class="rcard">
                   <input type="radio" name="layout" value="unity-classic" />
                   <div>
-                    <strong data-i18n="layoutUnity">Unity Classic (Top 24 px + Left Dock 64 px)</strong>
+                    <strong data-i18n="layoutUnity">Unity Classic (Top 24 px + Left Dock 52 px)</strong>
                     <span data-i18n="layoutUnityDesc">Classic Ubuntu Unity layout with Dash, Dock, Top Bar &amp; Global Menu</span>
                   </div>
                 </label>
@@ -395,6 +477,10 @@
                     <span data-i18n="layoutModernDesc">Single bottom panel with Unity Ambiance styling</span>
                   </div>
                 </label>
+              </div>
+              <div class="field-group" style="margin-top:10px">
+                <label for="optDockSize"><span data-i18n="dockSizeLabel">Left dock width</span>: <strong id="dockSizeVal">52 px</strong></label>
+                <input type="range" id="optDockSize" min="40" max="64" step="2" value="52" />
               </div>
               <label class="toggle-row">
                 <input type="checkbox" id="optUnityMaximized" />
@@ -529,7 +615,10 @@
             <div class="card card-wide">
               <div class="card-head-row">
                 <h3 data-i18n="backupsTitle">Backups &amp; One-Click Restore</h3>
-                <span class="hint" data-i18n="backupsHint">Stored under kde-backups/</span>
+                <div class="inline-actions">
+                  <code id="backupRootPath" class="path-chip">kde-backups/</code>
+                  <button id="btnCopyBackupRoot" class="btn btn-ghost btn-xs" data-i18n="copyFullPath">Copy Full Path</button>
+                </div>
               </div>
               <div id="backupsList" class="backups-list"></div>
             </div>
@@ -557,8 +646,8 @@
 
       <div class="action-row">
         <div class="action-buttons">
-          <button id="btnInstallApply" class="btn btn-primary" data-i18n="btnInstallApply">Install &amp; Apply</button>
-          <button id="btnQuickApply" class="btn btn-secondary" data-i18n="btnQuickApply">Quick Reconfigure</button>
+          <button id="btnSmartApply" class="btn btn-primary" data-i18n="btnApplyChanges">Apply Changes</button>
+          <button id="btnInstallApply" class="btn btn-secondary" data-i18n="btnFullReinstall">Full Install / Reinstall</button>
           <button id="btnToggleConsole" class="btn btn-ghost" data-i18n="btnConsole">Console</button>
         </div>
         <div id="jobStatus" class="job-status"></div>
@@ -575,6 +664,18 @@
         <pre id="consoleOutput" class="console-output"></pre>
       </div>
     </footer>
+  </div>
+
+  <!-- SMART PLASMA RESTART CONFIRMATION MODAL -->
+  <div id="restartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 data-i18n="restartModalTitle">Restart Plasma Shell?</h3>
+      <p data-i18n="restartModalBody">Changes were applied successfully. Restarting Plasma Shell is recommended so updated panels, Global Menu, and theme assets take full effect.</p>
+      <div class="inline-actions modal-actions">
+        <button id="btnModalRestartNow" class="btn btn-primary" data-i18n="restartNowBtn">Restart Plasma Now</button>
+        <button id="btnModalRestartLater" class="btn btn-ghost" data-i18n="laterBtn">Later</button>
+      </div>
+    </div>
   </div>
 
   <script src="/assets/i18n.js"></script>

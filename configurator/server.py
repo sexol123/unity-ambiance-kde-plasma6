@@ -35,7 +35,7 @@ class JobRunner:
         self._jobs: dict[str, dict[str, Any]] = {}
         self._active_job_id: str | None = None
 
-    def start(self, argv: list[str], cwd: Path) -> dict[str, Any]:
+    def start(self, argv: list[str], cwd: Path, restart_recommended: bool = False) -> dict[str, Any]:
         with self._lock:
             if self._active_job_id:
                 cur = self._jobs.get(self._active_job_id)
@@ -69,6 +69,7 @@ class JobRunner:
                 "running": True,
                 "exitCode": None,
                 "startedAt": time.time(),
+                "restartRecommended": restart_recommended,
             }
             self._jobs[job_id] = job
             self._active_job_id = job_id
@@ -106,6 +107,7 @@ class JobRunner:
                 "exitCode": job["exitCode"],
                 "offset": offset + len(lines),
                 "lines": lines,
+                "restartRecommended": bool(job.get("restartRecommended", False)),
             }
 
     def cancel(self, job_id: str) -> bool:
@@ -243,7 +245,12 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                 payload = body.get("settings") if isinstance(body.get("settings"), dict) else body
                 try:
                     argv = state_mod.build_command(action, payload, PROJECT_ROOT)
-                    res = runner.start(argv, PROJECT_ROOT)
+                    is_dry = bool(payload.get("dryRun"))
+                    needs_restart = (
+                        not is_dry
+                        and action in ("install", "configure", "restore", "uninstall")
+                    )
+                    res = runner.start(argv, PROJECT_ROOT, restart_recommended=needs_restart)
                 except (ValueError, RuntimeError, OSError) as exc:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                     return

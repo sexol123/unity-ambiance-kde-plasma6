@@ -34,6 +34,7 @@ Options:
   --no-button-accent   Use Neutral (no accent color) top-bar maximized buttons.
   --unity-workspaces   Configure KWin 2x2 workspace grid + Expo Grid View and place
                        the Unity Workspace Switcher tile on the dock/panel.
+  --dock-size PX       Left dock width for unity-classic (40-64, default 52).
   --no-backup          Skip creating a panel backup.
   -h, --help           Show this help.
 EOF
@@ -47,6 +48,7 @@ menu_mode="auto"
 global_menu_visibility=""
 button_style="modern"
 no_button_accent=0
+dock_size="52"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -72,6 +74,11 @@ while [[ $# -gt 0 ]]; do
     --no-backup) no_backup=1; shift ;;
     --unity-maximized) unity_maximized=1; shift ;;
     --unity-workspaces) unity_workspaces=1; shift ;;
+    --dock-size)
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "--dock-size requires an integer (40-64)"
+      dock_size="$2"; shift 2 ;;
+    --dock-size=*)
+      dock_size="${1#*=}"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "Unknown argument for apply-layout.sh: $1" ;;
   esac
@@ -128,10 +135,13 @@ log "Applying layout: $layout (menu-mode=$menu_mode)"
 script_text="$(cat "$script_file")"
 
 if [[ "$layout" == "unity-classic" ]]; then
+  if [[ "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )); then
+    script_text="${script_text/dock.height = 52;/dock.height = ${dock_size};}"
+  fi
   # Resolve whether top-panel Global Menu should be included.
-  # By default (auto / both / global) we include org.kde.plasma.appmenu on the
-  # top panel just like Ubuntu Unity 7 so maximized and unmaximized workflows
-  # both have the classic top-bar menu. Only 'lim' and 'none' omit it.
+  # By default (auto / both / global) we include org.ambiance.unity.globalmenu
+  # (falling back to org.kde.plasma.appmenu if not installed) so all visibility
+  # modes (always, maximized, hover, maximized-hover) work consistently.
   include_global_menu=1
   if [[ "$menu_mode" == "lim" || "$menu_mode" == "none" ]]; then
     include_global_menu=0
@@ -145,11 +155,11 @@ if [[ "$layout" == "unity-classic" ]]; then
     if [[ -d "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.globalmenu" || -d "/usr/share/plasma/plasmoids/org.ambiance.unity.globalmenu" ]]; then
       has_unity_gm=1
     fi
-    if [[ "$has_unity_gm" -eq 1 && ( -n "$vis_code" || "$menu_mode" == "unity-lim" ) ]]; then
+    if [[ "$has_unity_gm" -eq 1 ]]; then
       gm_js="var appmenu = topPanel.addWidget(\"org.ambiance.unity.globalmenu\");
 appmenu.currentConfigGroup = [\"Appearance\"];
-appmenu.writeConfig(\"compactView\", \"false\");
-appmenu.writeConfig(\"visibilityMode\", \"${vis_code:-0}\");"
+appmenu.writeConfig(\"compactView\", false);
+appmenu.writeConfig(\"visibilityMode\", ${vis_code:-0});"
       script_text="$("$PYTHON_BIN" -c 'import sys
 old = """var appmenu = topPanel.addWidget("org.kde.plasma.appmenu");
 appmenu.currentConfigGroup = ["Appearance"];

@@ -709,20 +709,18 @@ def paint_background(p: Painter, *, mode: str, fill_cls: str | None = "Backgroun
     is_opaque_rel = p.rel.startswith(("opaque/", "solid/"))
     if mode == "panel":
         if is_classic:
-            # Classic Unity 7 aubergine-tinted smoky glass dock/panel with a
-            # subtle translucent inner glass highlight rim.
+            # Classic Unity 7 aubergine-tinted smoky glass dock/panel; borderless
+            # flush edges prevent a visible 1px seam where top panel and left dock meet.
             panel_fill = "#281925" if p.variant == "light" else "#20131E"
-            panel_op = 1.0 if is_opaque_rel else 0.88
+            panel_op = 1.0 if is_opaque_rel else 0.90
             p.tile_family(
                 "",
                 fill=panel_fill,
                 fill_opacity=panel_op,
-                border="#FFFFFF",
-                border_opacity=0.16,
-                sw=1.0,
+                border=None,
+                sw=0.0,
                 rx=0.0,
                 margin=4.0,
-                top_sheen=0.08,
             )
         else:
             p.tile_family("", fill=c["panel"], border=None, sw=0.0, rx=0.0, margin=4.0)
@@ -730,7 +728,7 @@ def paint_background(p: Painter, *, mode: str, fill_cls: str | None = "Backgroun
         p.hint_margins.setdefault("thick", 4.0)
         if "thick-center" in p.contract_set:
             p.rect("thick-center", p.minx, p.miny, p.w, p.h, fill=c["panelAlternate"], opacity=0.001)
-        p.shadow_family("shadow", opacity=0.24 if is_classic else 0.22, margin=6.0)
+        p.shadow_family("shadow", opacity=0.16 if is_classic else 0.15, margin=4.0)
     elif mode == "tooltip":
         p.tile_family(
             "",

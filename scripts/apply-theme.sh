@@ -39,12 +39,21 @@ Options:
                                     hover|always|always-caption-hover|active-only|active-hover
   --hide-lim-maximized              Hide titlebar LIM on maximized windows (ideal with top-panel Global Menu)
   --show-lim-maximized              Allow titlebar LIM on maximized windows
+  --lim-hamburger                   Collapse LIM into a single hamburger button in titlebars
+  --no-lim-hamburger                Show horizontal LIM items in titlebars (default)
+  --lim-overflow-hover              Open LIM overflow (...) dropdown on hover (default)
+  --no-lim-overflow-hover           Require clicking LIM overflow (...) button
   --full-topbar-preset              Sync existing Application Title Bar applet with full Unity preset
   --menu-density MODE               Context & dropdown menu item padding:
                                     comfortable (default, Breeze-like), compact (Unity 7 / KvAmbiance),
                                     or spacious (touch/HiDPI relaxed)
   --font-mode MODE                  UI font handling: ubuntu (default), keep (preserve existing
                                     KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans)
+  --font-size PT                    UI font point size (8-14, default 10)
+  --font-weight WEIGHT              UI font weight: regular (default), medium, light, or bold
+  --launch-animation MODE           App launch & window animation: keep (default), none, bounce,
+                                    blink, or glide
+  --dock-size PX                    Sync existing left dock width (40-64 px)
   --firefox-mode MODE               Optional Firefox/Gecko titlebar/CSD mode: keep|ssd|csd-hide-max|restore
   --chromium-mode MODE              Optional Chromium/Chrome/Brave/Edge/Vivaldi mode: keep|ssd|restore
   --no-gtk                          Skip GTK3/GTK4 theme & CSS harmonisation
@@ -66,9 +75,15 @@ menu_mode=""
 global_menu_visibility=""
 lim_visibility=""
 hide_lim_maximized=""
+lim_hamburger=""
+lim_overflow_hover=""
 full_topbar_preset=0
 menu_density="comfortable"
 font_mode="ubuntu"
+font_size="10"
+font_weight="regular"
+launch_animation="keep"
+dock_size=""
 firefox_mode="keep"
 chromium_mode="keep"
 no_gtk=0
@@ -76,7 +91,7 @@ no_backup=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    light|dark) variant="$1"; shift ;;
+    light|dark|cream|light-pure) variant="$1"; shift ;;
     --style|--design)
       [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires flat, classic, or legacy"
       style_edition="$2"; shift 2 ;;
@@ -113,6 +128,10 @@ while [[ $# -gt 0 ]]; do
       lim_visibility="${1#*=}"; shift ;;
     --hide-lim-maximized) hide_lim_maximized="true"; shift ;;
     --show-lim-maximized) hide_lim_maximized="false"; shift ;;
+    --lim-hamburger) lim_hamburger="true"; shift ;;
+    --no-lim-hamburger) lim_hamburger="false"; shift ;;
+    --lim-overflow-hover) lim_overflow_hover="true"; shift ;;
+    --no-lim-overflow-hover) lim_overflow_hover="false"; shift ;;
     --full-topbar-preset) full_topbar_preset=1; shift ;;
     --menu-density)
       [[ $# -ge 2 && "$2" != -* ]] || die "--menu-density requires compact, comfortable, or spacious"
@@ -125,6 +144,26 @@ while [[ $# -gt 0 ]]; do
     --font-mode=*)
       font_mode="${1#*=}"; shift ;;
     --keep-fonts) font_mode="keep"; shift ;;
+    --font-size)
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "--font-size requires an integer (8-14)"
+      font_size="$2"; shift 2 ;;
+    --font-size=*)
+      font_size="${1#*=}"; shift ;;
+    --font-weight)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--font-weight requires regular, medium, light, or bold"
+      font_weight="$2"; shift 2 ;;
+    --font-weight=*)
+      font_weight="${1#*=}"; shift ;;
+    --launch-animation)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--launch-animation requires keep, none, bounce, blink, or glide"
+      launch_animation="$2"; shift 2 ;;
+    --launch-animation=*)
+      launch_animation="${1#*=}"; shift ;;
+    --dock-size)
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "--dock-size requires an integer (40-64)"
+      dock_size="$2"; shift 2 ;;
+    --dock-size=*)
+      dock_size="${1#*=}"; shift ;;
     --firefox-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
       firefox_mode="$2"; shift 2 ;;
@@ -157,6 +196,18 @@ case "$font_mode" in
   ubuntu|keep|noto) ;;
   *) die "--font-mode must be ubuntu, keep, or noto (got: $font_mode)" ;;
 esac
+[[ "$font_size" =~ ^[0-9]+$ ]] && (( font_size >= 8 && font_size <= 14 )) || die "--font-size must be 8..14 (got: $font_size)"
+case "$font_weight" in
+  regular|medium|light|bold) ;;
+  *) die "--font-weight must be regular, medium, light, or bold (got: $font_weight)" ;;
+esac
+case "$launch_animation" in
+  keep|none|bounce|blink|glide) ;;
+  *) die "--launch-animation must be keep, none, bounce, blink, or glide (got: $launch_animation)" ;;
+esac
+if [[ "$variant" == "light-pure" ]]; then
+  variant="cream"
+fi
 
 case "$button_style" in
   auto)
@@ -199,14 +250,14 @@ if [[ -n "$lim_visibility" ]]; then
 fi
 
 case "$variant" in
-  light)
+  light|cream)
     scheme="UnityAmbiance"
     kvantum_theme="UnityAmbiance"
     widget_style="kvantum"
     wallpaper_id="UnityAmbiance"
     icons="UnityAmbiance"
     fallback_icons="Yaru"
-    gtk_preset_name="UnityAmbiance"
+    gtk_preset_name="$([[ "$variant" == "cream" ]] && printf 'UnityAmbiance-Cream' || printf 'UnityAmbiance')"
     if [[ "$style_edition" == "flat" ]]; then
       plasma_style="UnityAmbiance6"
       lfe_id="org.ambiance.unity.desktop"
@@ -366,24 +417,71 @@ else
     font_family="Noto Sans"
     warn "Ubuntu font not detected; using Noto Sans fallback for KDE font keys"
   fi
-  gtk_font_arg="$font_family 10"
+  case "$font_weight" in
+    light)  gtk_weight_lbl="Light " ;;
+    medium) gtk_weight_lbl="Medium " ;;
+    bold)   gtk_weight_lbl="Bold " ;;
+    *)      gtk_weight_lbl="" ;;
+  esac
+  gtk_font_arg="${font_family} ${gtk_weight_lbl}${font_size}"
   mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
   while IFS=$'\t' read -r font_key font_value; do
     [[ -z "$font_key" ]] && continue
     set_ini "$XDG_CONFIG_HOME/kdeglobals" General "$font_key" "$font_value"
     set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General "$font_key" "$font_value"
-  done < <("$PYTHON_BIN" - "$PROJECT_ROOT/design/tokens/typography.json" "$font_family" <<'PY'
+  done < <("$PYTHON_BIN" - "$PROJECT_ROOT/design/tokens/typography.json" "$font_family" "$font_size" "$font_weight" <<'PY'
 import json, sys
 tokens = json.load(open(sys.argv[1], encoding="utf-8"))
 family = sys.argv[2]
+size_pt = int(sys.argv[3])
+weight_name = sys.argv[4]
+# Qt5/KDE 10-field legacy weight mapping (Qt6 auto-converts 10-field legacy weights cleanly)
+w_map = {"light": "25", "regular": "50", "medium": "57", "bold": "75"}
+w_code = w_map.get(weight_name, "50")
 for key in ("font", "fixed", "smallestReadableFont", "toolBarFont", "menuFont", "activeFont", "taskbarFont"):
     value = tokens["kdeKeys"][key]
     if family == "Noto Sans":
         value = value.replace("Ubuntu Mono", "Noto Sans Mono").replace("Ubuntu", "Noto Sans")
+    parts = value.split(",")
+    if len(parts) >= 5:
+        pt = max(7, size_pt - 2) if key == "smallestReadableFont" else size_pt
+        parts[1] = str(pt)
+        parts[4] = w_code
+        value = ",".join(parts)
     print(f"{key}\t{value}")
 PY
 )
-  info "KDE font family: $font_family"
+  info "KDE font: $font_family ${font_size}pt ($font_weight)"
+fi
+
+# 3c. Optional native KDE launch & window animation feedback.
+if [[ "$launch_animation" != "keep" ]]; then
+  case "$launch_animation" in
+    none)
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" FeedbackStyle BusyCursor false
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Bouncing false
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Blinking false
+      ;;
+    bounce)
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" FeedbackStyle BusyCursor true
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Bouncing true
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Blinking false
+      set_ini "$XDG_CONFIG_HOME/kwinrc" Plugins scaleEnabled true
+      set_ini "$XDG_CONFIG_HOME/kwinrc" Plugins glideEnabled false
+      ;;
+    blink)
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" FeedbackStyle BusyCursor true
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Bouncing false
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Blinking true
+      ;;
+    glide)
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" FeedbackStyle BusyCursor true
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Bouncing true
+      set_ini "$XDG_CONFIG_HOME/kwinrc" Plugins glideEnabled true
+      set_ini "$XDG_CONFIG_HOME/kwinrc" Plugins scaleEnabled false
+      ;;
+  esac
+  info "Launch/window animation preset: $launch_animation"
 fi
 
 # 4. Icons and cursor: prefer our FollowsColorScheme wrapper theme, falling back to Yaru.
@@ -455,14 +553,36 @@ if [[ "$no_button_accent" -eq 1 ]]; then
 fi
 
 kdec_rc="$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
-if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" ]]; then
+if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
   if [[ -f "$kdec_rc" || -n "$explicit_button_style" ]]; then
     set_ini "$kdec_rc" Windeco UnityButtonStyle "$kdec_unity_style"
     info "Window button style: $resolved_button_style ($kdec_unity_style)"
   fi
+  if [[ "$variant" == "cream" ]]; then
+    set_ini "$kdec_rc" Windeco TitleBarStyle TitleBarLightCream
+  else
+    set_ini "$kdec_rc" Windeco TitleBarStyle TitleBarDarkGraphite
+  fi
   if [[ "$explicit_button_accent" -eq 1 ]]; then
     set_ini "$kdec_rc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
     info "Close button accent: $([[ "$no_button_accent" -eq 1 ]] && printf 'neutral (no accent)' || printf 'accented')"
+    # Also keep kwinrc decoration library in sync when Unity Ambiance decoration is active.
+    cur_kwin_lib="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library 2>/dev/null || true)"
+    if [[ "$cur_kwin_lib" == "org.ambiance.unity.decoration" || "$cur_kwin_lib" == "org.ambiance.unity.neutral.decoration" ]]; then
+      if [[ "$no_button_accent" -eq 1 ]]; then
+        set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library org.ambiance.unity.neutral.decoration
+        set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance Neutral"
+      else
+        set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration
+        set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
+      fi
+    fi
+  fi
+  if [[ -n "$lim_hamburger" ]]; then
+    set_ini "$kdec_rc" Windeco HamburgerMenu "$lim_hamburger"
+  fi
+  if [[ -n "$lim_overflow_hover" ]]; then
+    set_ini "$kdec_rc" Windeco OverflowHoverEnabled "$lim_overflow_hover"
   fi
   case "$menu_mode" in
     global|none)
@@ -536,17 +656,35 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
       hover) gm_vis_num="2" ;;
       maximized-hover) gm_vis_num="3" ;;
     esac
-    want_unity_gm=0
-    if [[ "$menu_mode" == "unity-lim" || "$gm_vis_num" == "1" || "$gm_vis_num" == "2" || "$gm_vis_num" == "3" ]]; then
-      want_unity_gm=1
-    fi
+    # Full Global Menu live matrix:
+    # - both / unity-lim / global -> ensure org.ambiance.unity.globalmenu is on top panel with exact visibilityMode
+    # - lim / none                -> remove Global Menu widget from top panel so stale menus never linger
+    want_gm_action="keep"
+    case "$menu_mode" in
+      both|unity-lim|global) want_gm_action="ensure" ;;
+      lim|none) want_gm_action="remove" ;;
+      "")
+        if [[ -n "$gm_vis_num" ]]; then
+          want_gm_action="ensure"
+        fi
+        ;;
+    esac
     live_js="panels().forEach(function(p){
       var widgets = p.widgets();
       var hasUnityGm = false;
       var oldAppMenuId = '';
-      var titleBarId = '';
+      var titleBarId = '';"
+    if [[ -n "$dock_size" && "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )); then
+      live_js="${live_js}
+      if (p.location === 'left') { p.height = ${dock_size}; }"
+    fi
+    live_js="${live_js}
       widgets.forEach(function(w){
         if (w.type === 'org.ambiance.unity.globalmenu') {
+          if ('${want_gm_action}' === 'remove') {
+            w.remove();
+            return;
+          }
           hasUnityGm = true;
           w.currentConfigGroup = ['Appearance'];
           w.writeConfig('compactView', false);"
@@ -559,10 +697,14 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
           w.currentConfigGroup = ['Appearance'];
           w.writeConfig('widgetButtonsAuroraeTheme', '${aurorae_btn_theme}');
         } else if (w.type === 'org.kde.plasma.appmenu') {
+          if ('${want_gm_action}' === 'remove') {
+            w.remove();
+            return;
+          }
           oldAppMenuId = String(w.id);
         }
       });
-      if (${want_unity_gm} === 1 && p.location === 'top' && !hasUnityGm) {
+      if ('${want_gm_action}' === 'ensure' && p.location === 'top' && !hasUnityGm) {
         widgets.forEach(function(w){
           if (w.type === 'org.kde.plasma.appmenu') { w.remove(); }
         });
@@ -570,7 +712,7 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
         if (gm) {
           gm.currentConfigGroup = ['Appearance'];
           gm.writeConfig('compactView', false);
-          gm.writeConfig('visibilityMode', ${gm_vis_num:-1});
+          gm.writeConfig('visibilityMode', ${gm_vis_num:-0});
           p.currentConfigGroup = ['General'];
           var rawOrder = String(p.readConfig('AppletOrder', ''));
           if (rawOrder.length > 0) {
@@ -596,6 +738,7 @@ if [[ "$no_gtk" -eq 0 && -d "$gtk_preset_dir" ]]; then
   gtk_args=(
     configure
     --config-dir "$XDG_CONFIG_HOME"
+    --state-dir "$STATE_DIR"
     --variant "$variant"
     --preset-dir "$gtk_preset_dir"
     --keep-x11-appmenu

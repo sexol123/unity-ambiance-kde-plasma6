@@ -4,6 +4,26 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.2.0] — 2026-12-24 — Polish Release: Pure Light Cream, Wayland Global Menu Hover Fix, Setup UX, Firefox XDG & Wiki
+
+### Added
+
+- **Pure Light Cream variant (`--apply cream` / `light-pure`)**: all-light warm cream KWin titlebar (`TitleBarLightCream`, `#EFECE4`) with crisp dark glyphs and matching `UnityAmbiance-Cream` GTK3/GTK4 CSS.
+- **Hamburger LIM preset & toggle (`--lim-hamburger`, `global-menu-hamburger-lim`)** and **LIM overflow ellipsis (`•••`) with hover dropdown (`--lim-overflow-hover`)** when titlebar menu items approach the window caption.
+- **Visual Configurator UX redesign**: dedicated **Setup & Install** tab above Presets with Green/Amber health indicator and component checklist, single smart primary button (`Install & Apply` vs `Apply Changes`), **Restart Plasma Shell?** confirmation modal, separated **Desktop & Menu Workflows** vs **Visual & Colour Themes** preset sections (visual presets preserve the active menu/panel workflow), and **Copy Full Path** buttons for `kde-backups/` and individual backups.
+- **Typography, density, dock & animation controls**: `--menu-density comfortable|compact|spacious`, `--font-mode ubuntu|keep|noto`, `--font-size 8..14`, `--font-weight light|regular|medium|bold`, `--dock-size 40..64` (new sleek `52 px` default), and optional native KDE launch animation (`--launch-animation keep|none|bounce|blink|glide`).
+- **User-local Humanity icon fallback shim**: when `humanity-icon-theme` is unavailable in distro repos (e.g., Debian sid / PikaOS / atomic OS), `--install-humanity-icons` installs a zero-conflict `~/.local/share/icons/Humanity/index.theme` shim silencing `kf.iconthemes` warnings.
+- **Full GitHub Wiki (`wiki/`) & Roadmap (`docs/TODO.md`)**: 12 structured Wiki pages covering installation, Visual Configurator, Global Menu/LIM matrix, appearance, browsers, compatibility, troubleshooting, architecture, and roadmap.
+
+### Fixed
+
+- **Firefox 147+/162+ XDG profile discovery & CSD window buttons (`scripts/configure-browsers.py`, `scripts/generate-gtk-themes.py`)**: scans `$XDG_CONFIG_HOME/mozilla/firefox` (plus Flatpak/Snap and forks), eliminates double-icon overlap on GTK titlebuttons, and styles clean circular Unity CSD controls in `csd-hide-max` mode.
+- **Wayland Global Menu hover switching & multi-click bug (`GlobalMenuModel.cc`)**: anchor-relative pointer tracking, deferred 1-tick popup handoff (`m_switchGeneration`), and 180 ms close bounce guard.
+- **Window titlebar dragging in Pure Global Menu mode (`Decoration.cc`, `AppMenuButtonGroup.cc`)**: hidden LIM items no longer swallow titlebar press events when LIM is suppressed.
+- **Maximized Global Menu live visibility & mode matrix (`main.qml`, `apply-layout.sh`, `apply-theme.sh`)**: avoids Plasma 6 `HiddenStatus` 0 px freeze (`PassiveStatus`), standardizes on `org.ambiance.unity.globalmenu`, and cleanly inserts/removes top-panel Global Menu across all `--menu-mode` transitions.
+- **Top-panel / left-dock 1 px seam (`scripts/generate-plasma-styles.py`)**: borderless flush edges and tighter 4 px shadow on `panel-background.svgz`.
+- **GTK3/GTK4 vs Qt/Kvantum context menu parity & `gsettings` button-layout sync (`scripts/gtk-lim.py`, `setup.sh --doctor`)**: aligned padding/radius/separators and synchronized `org.gnome.desktop.wm.preferences button-layout` with automatic rollback.
+
 ## [1.1.0] — 2026-12-18 — Visual Configurator, Unity Global Menu (`unity-lim`), Neutral Variant & Plasma 6.0–6.8+ Compatibility
 
 ### Added

@@ -41,10 +41,12 @@ RGB_TO_ACCENT: dict[str, str] = {
 }
 
 PRESETS: list[dict[str, Any]] = [
+    # --- Desktop & Menu Workflow Presets ---
     {
         "id": "unity-lim-hybrid",
-        "badge_en": "Recommended",
-        "badge_ru": "Рекомендуемый",
+        "category": "workflow",
+        "badge_en": "Workflow · Recommended",
+        "badge_ru": "Режим · Рекомендуемый",
         "name_en": "Unity LIM + Maximized Global Menu",
         "name_ru": "LIM всегда + Global Menu только в полном экране",
         "desc_en": "Always-on LIM in normal window titlebars; top-panel Global Menu appears ONLY when a window is maximized or fullscreen (zero duplication).",
@@ -59,6 +61,36 @@ PRESETS: list[dict[str, Any]] = [
             "globalMenuVisibility": "maximized",
             "limVisibility": "always",
             "hideLimMaximized": True,
+            "limHamburger": False,
+            "limOverflowHover": True,
+            "layout": "keep",
+            "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "global-menu-hamburger-lim",
+        "category": "workflow",
+        "badge_en": "Workflow · Compact LIM",
+        "badge_ru": "Режим · Гамбургер LIM",
+        "name_en": "Global Menu + Hamburger LIM Button",
+        "name_ru": "Global Menu + LIM кнопкой-гамбургером",
+        "desc_en": "Full horizontal Global Menu in the top panel paired with a single clean hamburger menu button (☰) in window titlebars.",
+        "desc_ru": "Полноценное Global Menu в верхней панели и компактная кнопка-гамбургер (☰) LIM в заголовке окна вместо длинной строки меню.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+            "menuMode": "both",
+            "globalMenuVisibility": "always",
+            "limVisibility": "always",
+            "hideLimMaximized": True,
+            "limHamburger": True,
+            "limOverflowHover": True,
             "layout": "keep",
             "unityMaximized": True,
             "unityWorkspaces": True,
@@ -68,12 +100,13 @@ PRESETS: list[dict[str, Any]] = [
     },
     {
         "id": "unity7-classic-dark",
-        "badge_en": "Authentic",
-        "badge_ru": "Классика 16.04",
-        "name_en": "Ubuntu Unity 7 Classic (Dark)",
-        "name_ru": "Ubuntu Unity 7 Классика (Тёмная)",
-        "desc_en": "Iconic 3D backlit left dock, matte Unity 7 circular buttons, Ubuntu orange accent, hover LIM + top-panel Global Menu & 2×2 Expo grid.",
-        "desc_ru": "Фирменный док с 3D-подсветкой плиток, матовые кнопки Unity 7, оранжевый акцент, LIM по наведению, Global Menu и сетка рабочих столов 2×2.",
+        "category": "workflow",
+        "badge_en": "Workflow · Unity 7",
+        "badge_ru": "Режим · Классика 16.04",
+        "name_en": "Ubuntu Unity 7 Classic (Full Layout)",
+        "name_ru": "Ubuntu Unity 7 Классика (Полная раскладка)",
+        "desc_en": "Replaces panels with 24 px top bar + 52 px 3D backlit left dock, matte Unity 7 buttons, hover LIM + Global Menu & 2×2 Expo grid.",
+        "desc_ru": "Ставит верхнюю панель 24 px + левый док 52 px с 3D-подсветкой, матовые кнопки Unity 7, LIM по наведению, Global Menu и сетку 2×2.",
         "settings": {
             "variant": "dark",
             "style": "classic",
@@ -84,132 +117,9 @@ PRESETS: list[dict[str, Any]] = [
             "globalMenuVisibility": "always",
             "limVisibility": "hover",
             "hideLimMaximized": True,
+            "limHamburger": False,
+            "limOverflowHover": True,
             "layout": "unity-classic",
-            "unityMaximized": True,
-            "unityWorkspaces": True,
-            "lim": True,
-            "harmonizeGtk": True,
-        },
-    },
-    {
-        "id": "unity7-classic-light",
-        "badge_en": "Light Classic",
-        "badge_ru": "Светлая классика",
-        "name_en": "Ubuntu Ambiance Light (Classic)",
-        "name_ru": "Ubuntu Ambiance Светлая (Классика)",
-        "desc_en": "Warm light windows paired with dark graphite top bar and aubergine-tinted 3D backlit dock — true Ubuntu 14.04–16.04 Ambiance.",
-        "desc_ru": "Тёплые светлые окна с тёмной графитовой верхней панелью и классическим доком — настоящий Ubuntu Ambiance 14.04–16.04.",
-        "settings": {
-            "variant": "light",
-            "style": "classic",
-            "buttonStyle": "unity7",
-            "noButtonAccent": False,
-            "accent": "default",
-            "menuMode": "both",
-            "globalMenuVisibility": "always",
-            "limVisibility": "hover",
-            "hideLimMaximized": True,
-            "layout": "unity-classic",
-            "unityMaximized": True,
-            "unityWorkspaces": True,
-            "lim": True,
-            "harmonizeGtk": True,
-        },
-    },
-    {
-        "id": "modern-flat-dark",
-        "badge_en": "Modern",
-        "badge_ru": "Современный",
-        "name_en": "Modern Flat Unity (Dark)",
-        "name_ru": "Современный Flat Unity (Тёмная)",
-        "desc_en": "Clean flat Unity 7.4+ aesthetic with crisp Yaru flat buttons, Ubuntu Orange accents, and smart hybrid menus.",
-        "desc_ru": "Чистый плоский стиль Unity 7.4+ с чёткими кнопками Yaru, оранжевыми акцентами и гибридным меню.",
-        "settings": {
-            "variant": "dark",
-            "style": "flat",
-            "buttonStyle": "modern",
-            "noButtonAccent": False,
-            "accent": "default",
-            "menuMode": "both",
-            "globalMenuVisibility": "always",
-            "limVisibility": "hover",
-            "hideLimMaximized": True,
-            "layout": "keep",
-            "unityMaximized": True,
-            "unityWorkspaces": True,
-            "lim": True,
-            "harmonizeGtk": True,
-        },
-    },
-    {
-        "id": "modern-flat-light",
-        "badge_en": "Daytime",
-        "badge_ru": "Дневная",
-        "name_en": "Modern Flat Unity (Light)",
-        "name_ru": "Современный Flat Unity (Светлая)",
-        "desc_en": "Bright, crisp modern flat Light theme with dark header contrast and Yaru flat buttons.",
-        "desc_ru": "Светлая контрастная плоская тема с тёмными шапками и современными кнопками Yaru.",
-        "settings": {
-            "variant": "light",
-            "style": "flat",
-            "buttonStyle": "modern",
-            "noButtonAccent": False,
-            "accent": "default",
-            "menuMode": "unity-lim",
-            "globalMenuVisibility": "maximized",
-            "limVisibility": "hover",
-            "hideLimMaximized": True,
-            "layout": "keep",
-            "unityMaximized": True,
-            "unityWorkspaces": True,
-            "lim": True,
-            "harmonizeGtk": True,
-        },
-    },
-    {
-        "id": "neutral-minimal",
-        "badge_en": "No Accent",
-        "badge_ru": "Без акцента",
-        "name_en": "Neutral Graphite (Accent-Free Buttons)",
-        "name_ru": "Нейтральный графит (кнопки без акцента)",
-        "desc_en": "Uses the Neutral window decoration (graphite Close button with zero orange), flat modern style, and maximized-only Global Menu.",
-        "desc_ru": "Использует декорацию Neutral без оранжевой кнопки закрытия, плоский стиль и глобальное меню только при развёртывании.",
-        "settings": {
-            "variant": "dark",
-            "style": "flat",
-            "buttonStyle": "modern",
-            "noButtonAccent": True,
-            "accent": "default",
-            "menuMode": "unity-lim",
-            "globalMenuVisibility": "maximized",
-            "limVisibility": "hover",
-            "hideLimMaximized": True,
-            "layout": "keep",
-            "unityMaximized": True,
-            "unityWorkspaces": False,
-            "lim": True,
-            "harmonizeGtk": True,
-        },
-    },
-    {
-        "id": "aubergine-studio",
-        "badge_en": "Ubuntu Purple",
-        "badge_ru": "Баклажановый",
-        "name_en": "Ubuntu Aubergine Studio",
-        "name_ru": "Ubuntu Баклажановая студия",
-        "desc_en": "Deep Ubuntu Aubergine (#77216F) accent across Plasma, Kvantum, GTK3/GTK4, and Close button with 3D backlit dock.",
-        "desc_ru": "Глубокий баклажановый акцент Ubuntu (#77216F) во всём интерфейсе: Plasma, Kvantum, GTK3/GTK4 и кнопки окон.",
-        "settings": {
-            "variant": "dark",
-            "style": "classic",
-            "buttonStyle": "modern",
-            "noButtonAccent": False,
-            "accent": "aubergine",
-            "menuMode": "unity-lim",
-            "globalMenuVisibility": "maximized",
-            "limVisibility": "always",
-            "hideLimMaximized": True,
-            "layout": "keep",
             "unityMaximized": True,
             "unityWorkspaces": True,
             "lim": True,
@@ -218,12 +128,13 @@ PRESETS: list[dict[str, Any]] = [
     },
     {
         "id": "global-menu-focus",
-        "badge_en": "Clean Titles",
-        "badge_ru": "Чистые заголовки",
+        "category": "workflow",
+        "badge_en": "Workflow · Clean Titles",
+        "badge_ru": "Режим · Чистые заголовки",
         "name_en": "Pure Global Menu (macOS / Unity Bar)",
         "name_ru": "Только Global Menu (чистые заголовки)",
-        "desc_en": "All app menus live exclusively in the top bar; window titlebars stay uncluttered with LIM turned off.",
-        "desc_ru": "Все меню приложений находятся только в верхней панели; заголовки окон остаются максимально чистыми без LIM.",
+        "desc_en": "All app menus live exclusively in the top bar; window titlebars stay completely clean and draggable with LIM turned off.",
+        "desc_ru": "Все меню приложений находятся только в верхней панели; заголовки окон остаются полностью чистыми и легко перетаскиваются без LIM.",
         "settings": {
             "variant": "dark",
             "style": "flat",
@@ -234,7 +145,9 @@ PRESETS: list[dict[str, Any]] = [
             "globalMenuVisibility": "always",
             "limVisibility": "hover",
             "hideLimMaximized": False,
-            "layout": "unity-classic",
+            "limHamburger": False,
+            "limOverflowHover": True,
+            "layout": "keep",
             "unityMaximized": True,
             "unityWorkspaces": True,
             "lim": True,
@@ -243,8 +156,9 @@ PRESETS: list[dict[str, Any]] = [
     },
     {
         "id": "ambiance-modern-bottom",
-        "badge_en": "Bottom Panel",
-        "badge_ru": "Нижняя панель",
+        "category": "workflow",
+        "badge_en": "Workflow · Bottom Panel",
+        "badge_ru": "Режим · Нижняя панель",
         "name_en": "Ambiance Modern (Bottom Taskbar + LIM)",
         "name_ru": "Ambiance Modern (Нижняя панель + LIM)",
         "desc_en": "Familiar 40 px bottom panel layout with LIM inside window titlebars and calm Teal accents.",
@@ -259,6 +173,8 @@ PRESETS: list[dict[str, Any]] = [
             "globalMenuVisibility": "always",
             "limVisibility": "always",
             "hideLimMaximized": False,
+            "limHamburger": False,
+            "limOverflowHover": True,
             "layout": "ambiance-modern",
             "unityMaximized": False,
             "unityWorkspaces": True,
@@ -268,8 +184,9 @@ PRESETS: list[dict[str, Any]] = [
     },
     {
         "id": "standard-windows",
-        "badge_en": "Traditional",
-        "badge_ru": "Обычные меню",
+        "category": "workflow",
+        "badge_en": "Workflow · Traditional",
+        "badge_ru": "Режим · Обычные меню",
         "name_en": "Traditional Menus (No Global / No LIM)",
         "name_ru": "Стандартные меню внутри окон",
         "desc_en": "Full Unity Ambiance colours, Plasma Style, Kvantum, and GTK3/GTK4 look while keeping standard in-window menubars.",
@@ -284,11 +201,116 @@ PRESETS: list[dict[str, Any]] = [
             "globalMenuVisibility": "always",
             "limVisibility": "hover",
             "hideLimMaximized": False,
+            "limHamburger": False,
+            "limOverflowHover": True,
             "layout": "keep",
             "unityMaximized": False,
             "unityWorkspaces": False,
             "lim": True,
             "harmonizeGtk": True,
+        },
+    },
+    # --- Visual & Colour Theme Presets (preserve active menu/panel workflow!) ---
+    {
+        "id": "modern-flat-dark",
+        "category": "visual",
+        "badge_en": "Visual · Dark",
+        "badge_ru": "Визуал · Тёмная",
+        "name_en": "Modern Flat Unity (Dark)",
+        "name_ru": "Современный Flat Unity (Тёмная)",
+        "desc_en": "Clean flat Unity 7.4+ dark graphite aesthetic with crisp Yaru flat circular buttons and Ubuntu Orange accent.",
+        "desc_ru": "Чистый плоский тёмно-графитовый стиль Unity 7.4+ с чёткими кнопками Yaru и оранжевым акцентом Ubuntu.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "modern-flat-light",
+        "category": "visual",
+        "badge_en": "Visual · Ambiance Light",
+        "badge_ru": "Визуал · Светлая Ambiance",
+        "name_en": "Ambiance Light (Dark Header Contrast)",
+        "name_ru": "Ambiance Светлая (тёмный заголовок)",
+        "desc_en": "Bright warm light windows paired with classic Ambiance dark graphite window headers and Yaru buttons.",
+        "desc_ru": "Светлые тёплые окна в сочетании с классическими тёмными графитовыми шапками Ambiance и кнопками Yaru.",
+        "settings": {
+            "variant": "light",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "pure-light-cream",
+        "category": "visual",
+        "badge_en": "Visual · Pure Cream",
+        "badge_ru": "Визуал · Светлый крем",
+        "name_en": "Pure Light Cream (Light Decoration)",
+        "name_ru": "Чистая светлая кремовая (светлый декоратор)",
+        "desc_en": "All-light warm cream window titlebar (#EFECE4), crisp dark typography, light GTK headerbars, and Ubuntu orange Close button.",
+        "desc_ru": "Полностью светлая тема с тёплым кремовым заголовком окон (#EFECE4), чётким тёмным текстом и светлыми шапками GTK.",
+        "settings": {
+            "variant": "cream",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "unity7-classic-light",
+        "category": "visual",
+        "badge_en": "Visual · Classic Backlit",
+        "badge_ru": "Визуал · Классика 3D",
+        "name_en": "Classic Backlit Light (Matte Unity 7)",
+        "name_ru": "Классическая Светлая (3D-плитки и матовые кнопки)",
+        "desc_en": "Warm light windows with aubergine-tinted 3D backlit dock tiles and classic matte bevelled Unity 7 buttons.",
+        "desc_ru": "Тёплые светлые окна, док с 3D-подсветкой плиток и классические матовые кнопки Unity 7.",
+        "settings": {
+            "variant": "light",
+            "style": "classic",
+            "buttonStyle": "unity7",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "neutral-minimal",
+        "category": "visual",
+        "badge_en": "Visual · Neutral",
+        "badge_ru": "Визуал · Без акцента",
+        "name_en": "Neutral Graphite (Accent-Free Buttons)",
+        "name_ru": "Нейтральный графит (кнопки без акцента)",
+        "desc_en": "Uses the Neutral window decoration (monochrome graphite Close button with zero orange) and flat modern style.",
+        "desc_ru": "Декорация Neutral с монохромной графитовой кнопкой закрытия (без оранжевого цвета) и плоским стилем.",
+        "settings": {
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "noButtonAccent": True,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "aubergine-studio",
+        "category": "visual",
+        "badge_en": "Visual · Aubergine",
+        "badge_ru": "Визуал · Баклажановый",
+        "name_en": "Ubuntu Aubergine Studio",
+        "name_ru": "Ubuntu Баклажановая студия",
+        "desc_en": "Deep Ubuntu Aubergine (#77216F) accent across Plasma, Kvantum, GTK3/GTK4, and Close button with 3D backlit dock.",
+        "desc_ru": "Глубокий баклажановый акцент Ubuntu (#77216F) во всём интерфейсе: Plasma, Kvantum, GTK3/GTK4 и кнопки окон.",
+        "settings": {
+            "variant": "dark",
+            "style": "classic",
+            "buttonStyle": "modern",
+            "noButtonAccent": False,
+            "accent": "aubergine",
         },
     },
 ]
@@ -481,6 +503,12 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     caption_hover = _read_ini_key(kdecrc, "Windeco", "ShowCaptionOnHover").lower() == "true"
     active_only = _read_ini_key(kdecrc, "Windeco", "MenuActiveWindowOnly").lower() == "true"
     hide_lim_max = _read_ini_key(kdecrc, "Windeco", "HideMenuWhenMaximized").lower() == "true"
+    lim_hamburger = _read_ini_key(kdecrc, "Windeco", "HamburgerMenu").lower() == "true"
+    ov_hover_raw = _read_ini_key(kdecrc, "Windeco", "OverflowHoverEnabled").lower()
+    lim_overflow_hover = (ov_hover_raw != "false")
+    titlebar_style = _read_ini_key(kdecrc, "Windeco", "TitleBarStyle")
+    if variant == "light" and titlebar_style == "TitleBarLightCream":
+        variant = "cream"
     borderless_max = _read_ini_key(kwinrc, "Windows", "BorderlessMaximizedWindows").lower() == "true"
     ws_num = _read_ini_key(kwinrc, "Desktops", "Number")
     ws_rows = _read_ini_key(kwinrc, "Desktops", "Rows")
@@ -580,12 +608,34 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                 break
 
     cur_font = _read_ini_key(kdeglobals, "General", "font")
+    font_size = 10
+    font_weight = "regular"
     if cur_font.startswith("Ubuntu,"):
         font_mode = "ubuntu"
     elif cur_font.startswith("Noto Sans,"):
         font_mode = "noto"
     else:
         font_mode = "keep" if installed else "ubuntu"
+    if cur_font:
+        fparts = cur_font.split(",")
+        if len(fparts) >= 2 and fparts[1].isdigit():
+            font_size = max(8, min(14, int(fparts[1])))
+        if len(fparts) >= 5 and fparts[4].isdigit():
+            wc = int(fparts[4])
+            if wc <= 30:
+                font_weight = "light"
+            elif wc >= 70:
+                font_weight = "bold"
+            elif wc >= 55:
+                font_weight = "medium"
+            else:
+                font_weight = "regular"
+
+    humanity_installed = (
+        Path("/usr/share/icons/Humanity").is_dir()
+        or (data_home / "icons/Humanity/index.theme").is_file()
+    )
+    backup_root_path = str(Path(os.environ.get("UNITY_AMBIANCE_BACKUP_DIR", project_root / "kde-backups")).resolve())
 
     lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
     supported_langs = ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl")
@@ -598,8 +648,15 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         default_lang = "ru"
 
     plasma_info = _detect_plasma_info()
+    setup_ready = bool(
+        installed
+        and gm_plugin_installed
+        and (lim_plugin_installed or not plasma_info["supportsKDecoration3"])
+    )
     return {
         "installed": installed,
+        "setupHealth": "ready" if setup_ready else "needed",
+        "backupRoot": backup_root_path,
         "defaultLang": default_lang,
         "distro": _detect_distro(),
         "plasma": plasma_info,
@@ -636,7 +693,10 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "globalMenuVisibility": global_menu_visibility,
             "limVisibility": lim_visibility,
             "hideLimMaximized": hide_lim_max,
+            "limHamburger": lim_hamburger,
+            "limOverflowHover": lim_overflow_hover,
             "layout": "keep",
+            "dockSize": 52,
             "unityMaximized": borderless_max or titlebar_installed,
             "fullTopbarPreset": False,
             "unityWorkspaces": workspaces_2x2,
@@ -646,6 +706,9 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "harmonizeGtk": True if (not installed or gtk3_active or gtk4_active) else False,
             "menuDensity": menu_density,
             "fontMode": font_mode,
+            "fontSize": font_size,
+            "fontWeight": font_weight,
+            "launchAnimation": "keep",
             "firefoxMode": firefox_mode,
             "chromiumMode": chromium_mode,
             "installDeps": not installed,
@@ -731,7 +794,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     if action not in ("install", "configure"):
         raise ValueError(f"Unsupported action: {action}")
 
-    variant = _validate_choice(payload.get("variant"), ("dark", "light"), "dark")
+    variant = _validate_choice(payload.get("variant"), ("dark", "light", "cream"), "dark")
     style = _validate_choice(payload.get("style"), ("flat", "classic", "legacy"), "flat")
     button_style = _validate_choice(payload.get("buttonStyle"), ("auto", "modern", "unity7"), "modern")
     accent = _validate_accent(payload.get("accent"))
@@ -780,6 +843,14 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
             cmd.append("--hide-lim-maximized")
         else:
             cmd.append("--show-lim-maximized")
+        if payload.get("limHamburger"):
+            cmd.append("--lim-hamburger")
+        elif action == "configure":
+            cmd.append("--no-lim-hamburger")
+        if payload.get("limOverflowHover", True):
+            cmd.append("--lim-overflow-hover")
+        else:
+            cmd.append("--no-lim-overflow-hover")
 
     if payload.get("fullTopbarPreset"):
         cmd.append("--full-topbar-preset")
@@ -789,10 +860,27 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     menu_density = _validate_choice(payload.get("menuDensity"), ("comfortable", "compact", "spacious"), "comfortable")
     font_mode = _validate_choice(payload.get("fontMode"), ("ubuntu", "keep", "noto"), "ubuntu")
+    try:
+        font_size = max(8, min(14, int(payload.get("fontSize") or 10)))
+    except (TypeError, ValueError):
+        font_size = 10
+    font_weight = _validate_choice(payload.get("fontWeight"), ("regular", "medium", "light", "bold"), "regular")
+    launch_anim = _validate_choice(payload.get("launchAnimation"), ("keep", "none", "bounce", "blink", "glide"), "keep")
+    try:
+        dock_size = max(40, min(64, int(payload.get("dockSize") or 52)))
+    except (TypeError, ValueError):
+        dock_size = 52
+
     if menu_density != "comfortable" or action == "configure":
         cmd.extend(["--menu-density", menu_density])
     if font_mode != "ubuntu" or action == "configure":
         cmd.extend(["--font-mode", font_mode])
+    if font_mode != "keep" and (font_size != 10 or font_weight != "regular"):
+        cmd.extend(["--font-size", str(font_size), "--font-weight", font_weight])
+    if launch_anim != "keep":
+        cmd.extend(["--launch-animation", launch_anim])
+    if dock_size != 52:
+        cmd.extend(["--dock-size", str(dock_size)])
 
     ff_mode = _validate_choice(payload.get("firefoxMode"), ("keep", "ssd", "csd-hide-max", "restore"), "keep")
     cr_mode = _validate_choice(payload.get("chromiumMode"), ("keep", "ssd", "restore"), "keep")

@@ -99,6 +99,14 @@ headerbar button.titlebutton,
   color: #F4F3F1;
 }
 
+/* Keep symbolic control glyphs crisp inside circular Unity buttons (no overlapping bg images). */
+headerbar button.titlebutton image,
+.titlebar button.titlebutton image {
+  background-image: none;
+  color: #F4F3F1;
+  -gtk-icon-shadow: none;
+}
+
 headerbar button.titlebutton:hover,
 .titlebar button.titlebutton:hover {
   background-color: rgba(255, 255, 255, 0.21);
@@ -106,7 +114,9 @@ headerbar button.titlebutton:hover,
 }
 
 headerbar button.titlebutton:active,
-.titlebar button.titlebutton:active {
+.titlebar button.titlebutton:active,
+headerbar button.titlebutton:checked,
+.titlebar button.titlebutton:checked {
   background-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
@@ -120,6 +130,12 @@ headerbar button.titlebutton:backdrop,
 headerbar button.titlebutton.close,
 .titlebar button.titlebutton.close {
   background-color: @unity_close_bg;
+  color: @unity_close_fg;
+}
+
+headerbar button.titlebutton.close image,
+.titlebar button.titlebutton.close image {
+  background-image: none;
   color: @unity_close_fg;
 }
 
@@ -156,7 +172,19 @@ menubar > menuitem:hover, .menubar > menuitem:hover {
 menu, .menu, popover, popover.background {
   background-color: #F7F6F4;
   color: @theme_text_color;
-  border-color: @borders;
+  border: 1px solid @borders;
+  border-radius: 4px;
+  padding: 4px 0;
+}
+
+menu menuitem, .menu menuitem {
+  padding: 5px 14px;
+  min-height: 24px;
+}
+
+menu separator, .menu separator {
+  margin: 4px 6px;
+  background-color: @borders;
 }
 
 menu menuitem:hover, .menu menuitem:hover {

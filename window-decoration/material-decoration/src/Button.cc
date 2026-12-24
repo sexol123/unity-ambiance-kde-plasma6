@@ -159,6 +159,7 @@ void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
     const bool useAccentClose = (type == KDecoration3::DecorationButtonType::Close)
         && (!deco || deco->useCloseAccent())
         && (active || hovered || pressed);
+    const bool lightCream = deco && deco->isLightCreamTitleBar();
     QColor glyph;
 
     painter->save();
@@ -172,6 +173,10 @@ void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
             QColor base = resolveCloseAccent(deco, true);
             fill = pressed ? base.darker(115) : (hovered ? base.lighter(112) : base);
             glyph = QColor(QStringLiteral("#FFFFFF"));
+        } else if (lightCream) {
+            const int alpha = pressed ? 58 : (hovered ? 40 : (active ? 24 : 15));
+            fill = QColor(45, 42, 38, alpha);
+            glyph = (active || hovered) ? QColor(QStringLiteral("#383530")) : QColor(QStringLiteral("#7A756D"));
         } else {
             const int alpha = pressed ? 64 : (hovered ? 48 : (active ? 28 : 18));
             fill = QColor(255, 255, 255, alpha);
@@ -199,8 +204,24 @@ void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
                 gradTop = base.lighter(107);
                 gradBot = base.darker(109);
             }
-            outerRing = QColor(18, 16, 15, active ? 135 : 95);
+            outerRing = lightCream ? QColor(120, 95, 78, active ? 110 : 75) : QColor(18, 16, 15, active ? 135 : 95);
             glyph = QColor(QStringLiteral("#FFFFFF"));
+        } else if (lightCream) {
+            if (pressed) {
+                gradTop = QColor(QStringLiteral("#CFC9BE"));
+                gradBot = QColor(QStringLiteral("#DDD7CC"));
+            } else if (hovered) {
+                gradTop = QColor(QStringLiteral("#E5E0D6"));
+                gradBot = QColor(QStringLiteral("#D6D0C4"));
+            } else if (active) {
+                gradTop = QColor(QStringLiteral("#E2DDD3"));
+                gradBot = QColor(QStringLiteral("#D5CFC4"));
+            } else {
+                gradTop = QColor(QStringLiteral("#EBE7DF"));
+                gradBot = QColor(QStringLiteral("#E0DBD1"));
+            }
+            outerRing = QColor(115, 108, 98, active ? 95 : 65);
+            glyph = (active || hovered) ? QColor(QStringLiteral("#383530")) : QColor(QStringLiteral("#7A756D"));
         } else if (active) {
             if (pressed) {
                 gradTop = QColor(QStringLiteral("#302F2C"));

@@ -3,8 +3,10 @@
 
 #include <QAbstractListModel>
 #include <QDBusServiceWatcher>
+#include <QElapsedTimer>
 #include <QList>
 #include <QMenu>
+#include <QPoint>
 #include <QPointer>
 #include <QString>
 #include <QWindow>
@@ -111,9 +113,14 @@ private:
     QPointer<QMenu> m_menu;
     QPointer<QMenu> m_currentMenu;
     QPointer<QWindow> m_parentWindow;
+    QPoint m_currentAnchorLocal;
+    int m_currentEdge = 3;
     QList<QPointer<QAction>> m_actions;
     QDBusServiceWatcher *m_serviceWatcher = nullptr;
     int m_activeIndex = -1;
+    int m_lastClosedIndex = -1;
+    QElapsedTimer m_lastClosedTimer;
+    quint64 m_switchGeneration = 0;
     bool m_menuAvailable = false;
     bool m_rebuildPending = false;
     bool m_switchingMenus = false;

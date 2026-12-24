@@ -126,8 +126,8 @@ def main() -> None:
             f"{style}: panel-background hint-top-margin should be height=2"
         )
         bottom_inset = next((e for e in panel_root.iter() if e.get("id") == "shadow-hint-bottom-inset"), None)
-        assert bottom_inset is not None and bottom_inset.get("height") == "6", (
-            f"{style}: panel-background shadow-hint-bottom-inset should be height=6"
+        assert bottom_inset is not None and bottom_inset.get("height") == "4", (
+            f"{style}: panel-background shadow-hint-bottom-inset should be height=4"
         )
         # Arrows: square 22x22 invisible bounding box prevents vertical stretching in headers.
         _, arrows_root = read_svg(style, "widgets/arrows.svgz")

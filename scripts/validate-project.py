@@ -377,7 +377,7 @@ for variant, gid, expected_plasma_id in global_theme_specs:
     lnf_layout_path = out / "contents" / "layouts" / "org.kde.plasma.desktop-layout.js"
     if lnf_layout_path.is_file():
         lnf_js = lnf_layout_path.read_text(encoding="utf-8")
-        check('dock.location = "left"' in lnf_js and "dock.height = 64" in lnf_js and "topPanel.height = 24" in lnf_js,
+        check('dock.location = "left"' in lnf_js and "dock.height = 52" in lnf_js and "topPanel.height = 24" in lnf_js,
               f"{gid}: desktop-layout.js must apply two-panel Unity layout when Desktop and window layout is checked")
     wp = out / "contents" / "wallpapers" / meta["kvantumThemeId"]
     check((wp / "metadata.json").is_file(), f"{gid}: wallpapers package missing metadata")
@@ -429,7 +429,7 @@ for folder, lid in (("unity-classic", "org.ambiance.unity.classic"), ("ambiance-
         check("org.kde.plasma.appmenu" in js, "layouts/unity-classic: global menu applet missing from layout.js")
         check("org.kde.plasma.appmenu" in apply_js, "layouts/unity-classic: global menu applet missing from apply.js")
         check("topPanel.height = 24" in js and "topPanel.height = 24" in apply_js, "layouts/unity-classic: top panel must be 24 px")
-        check("dock.height = 64" in js and "dock.height = 64" in apply_js, "layouts/unity-classic: left dock must be 64 px (Plasma uses height for vertical panel thickness)")
+        check("dock.height = 52" in js and "dock.height = 52" in apply_js, "layouts/unity-classic: left dock must be 52 px (Plasma uses height for vertical panel thickness)")
         check("dock.location = \"left\"" in js, "layouts/unity-classic: dock must be on the left")
         check("org.kde.plasma.icontasks" in js and "org.kde.plasma.icontasks" in apply_js, "layouts/unity-classic: icontasks dock applet missing")
     else:

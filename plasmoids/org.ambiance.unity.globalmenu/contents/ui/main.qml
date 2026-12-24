@@ -52,12 +52,9 @@ PlasmoidItem {
         if (!pluginAvailable) {
             return PlasmaCore.Types.PassiveStatus;
         }
-        if (showBar) {
-            return PlasmaCore.Types.ActiveStatus;
-        }
-        return Plasmoid.configuration.hideWhenEmpty
-            ? PlasmaCore.Types.HiddenStatus
-            : PlasmaCore.Types.PassiveStatus;
+        // Keep PassiveStatus (not HiddenStatus) when collapsed to 0 px so Plasma 6
+        // never unloads or freezes layout width updates when a window maximizes.
+        return showBar ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus;
     }
 
     Layout.fillHeight: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
@@ -66,10 +63,14 @@ PlasmoidItem {
     Layout.preferredWidth: showBar ? Math.max(24, barImplicitWidth) : 0
     Layout.maximumWidth: showBar ? Math.max(24, barImplicitWidth) : 0
 
+    onEffectiveScreenGeometryChanged: syncTimer.restart()
+    onVisibilityModeChanged: syncTimer.restart()
+
     onWindowEligibleChanged: {
         if (!windowEligible && menuModel) {
             menuModel.closeMenu();
         }
+        syncTimer.restart();
     }
 
     onActiveMenuIndexChanged: {
@@ -118,6 +119,16 @@ PlasmoidItem {
         id: syncTimer
         interval: 35
         repeat: false
+        onTriggered: root.syncActiveWindow()
+    }
+
+    // Safety poll right after panel creation or window state changes in case
+    // TasksModel misses an initial active maximized window signal.
+    Timer {
+        id: initSyncPoller
+        interval: 800
+        repeat: true
+        running: root.pluginAvailable && !root.menuAvailable
         onTriggered: root.syncActiveWindow()
     }
 
