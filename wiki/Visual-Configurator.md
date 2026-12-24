@@ -2,6 +2,8 @@
 
 The **Unity Ambiance Configurator** is a zero-dependency graphical studio built with Python 3's standard library. It works immediately on a fresh Plasma 6 desktop before installing any extra packages, and also installs a **Unity Ambiance Configurator** launcher into your KDE Application Launcher (Dash).
 
+![Unity Ambiance Visual Configurator — Presets Studio](../docs/screenshots/configurator-presets.png)
+
 ## Launching
 
 ```bash
@@ -57,6 +59,7 @@ Split into **Desktop & Menu Workflows** and **Visual & Colour Themes** (visual p
 - C++ `--lim` & Global Menu plugin options (auto-adapts on Plasma 6.0–6.2)
 - GTK3 & GTK4/libadwaita harmonisation + one-click Flatpak GTK CSS toggle
 - **Browsers (Firefox & Chromium):** per-browser titlebar/CSD mode + instant **Apply Browser Settings Now** button
+- **Monochrome System Tray Icons (Optional Tweak):** opt-in user-local toggle (`--tray-icons` / `--no-tray-icons`) to unify third-party tray icons (Steam, NVIDIA, Discord, OBS, Spotify, etc.) at 16–24 px without affecting dock icons
 
 ### 6. Backups, Updates & Uninstall
 - **Version & Updates card** (plus header version/update badges): displays repository version/commit, installed version, Plasma/Qt ABI health, on-demand **Check for Updates** (GitHub Releases/tags/commits), and one-click **Smart Upgrade** (preserves settings, runs migrations, auto-rebuilds C++ plugins if needed)

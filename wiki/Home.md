@@ -2,6 +2,10 @@
 
 Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** (`v1.3.0`) — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **4 coordinated theme/menu variants** (`Dark`, `Light`, `Light Classic`, `Pure Light Cream`), **Visual Configurator (12 presets, 10 European languages, built-in updater)**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, and **Firefox/Chromium** integration.
 
+| Unity Ambiance Desktop (Dark + Global Menu & LIM) | Visual Configurator — Presets Studio |
+| :---: | :---: |
+| ![Unity Ambiance Dark Desktop](../docs/screenshots/desktop-unity-dark.png) | ![Unity Ambiance Visual Configurator Presets](../docs/screenshots/configurator-presets.png) |
+
 ---
 
 ## Quick Start
