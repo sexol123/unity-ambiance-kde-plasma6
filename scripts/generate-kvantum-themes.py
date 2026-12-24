@@ -147,11 +147,12 @@ SVG_DARK.update({
 
 # Proportional context & dropdown menu geometry shared across ALL variants:
 # - Balanced 4 px top/bottom outer menu margin + crisp 1 px border (5 px total edge)
-# - Symmetric horizontal item padding (10 px left, 12 px right so shortcuts &
-#   submenu arrows never crowd the right border) instead of upstream's lopsided 15/5
-# - 6 px icon-to-label spacing and comfortable 4 px vertical text margins (+1 px frame)
+# - Compact 4 px left / 10 px right horizontal item margin, 14 px check indicator,
+#   and 5 px icon spacing so menus with checkable items + icons avoid a huge empty
+#   left gutter while shortcuts and submenu arrows keep breathing room on the right.
 COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[%General]", "merge_menubar_with_toolbar"): "false",
+    ("[%General]", "check_size"): "14",
     ("[Menu]", "frame.top"): "1",
     ("[Menu]", "frame.bottom"): "1",
     ("[Menu]", "frame.left"): "1",
@@ -168,9 +169,9 @@ COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuItem]", "frame.right"): "0",
     ("[MenuItem]", "text.margin.top"): "4",
     ("[MenuItem]", "text.margin.bottom"): "4",
-    ("[MenuItem]", "text.margin.left"): "10",
-    ("[MenuItem]", "text.margin.right"): "12",
-    ("[MenuItem]", "text.iconspacing"): "6",
+    ("[MenuItem]", "text.margin.left"): "4",
+    ("[MenuItem]", "text.margin.right"): "10",
+    ("[MenuItem]", "text.iconspacing"): "5",
     ("[Toolbar]", "interior"): "false",
     ("[Toolbar]", "frame"): "false",
     ("[ToolbarButton]", "frame.element"): "button",

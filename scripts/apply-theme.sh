@@ -461,6 +461,11 @@ for kv_file in \
   fi
 done
 info "Context menu density: $menu_density (Kvantum MenuItem margin=${kv_mt}px)"
+# Notify running Qt6/KDE processes (including kwin_wayland and plasmashell) to
+# reload the updated Kvantum .svg/.kvconfig immediately (KGlobalSettings::StyleChanged=2).
+if [[ "$has_kvantum_plugin" -eq 1 ]] && ! is_sandbox && command -v dbus-send >/dev/null 2>&1; then
+  timeout 3 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0 >/dev/null 2>&1 || true
+fi
 
 # 3b. Typography: optional Ubuntu (Unity 7 default), Noto Sans, or keep user's existing fonts.
 gtk_font_arg=""
