@@ -9,7 +9,7 @@ Zero-dependency Python 3 stdlib local web studio (`http://127.0.0.1:<port>/`),
 also launchable via `./setup.sh --gui` or the installed **Unity Ambiance
 Configurator** KDE application launcher (`configurator/unity-ambiance-configurator.desktop.in`).
 
-- **10 curated presets** covering Unity 7 Classic, Modern Dark Hybrid,
+- **12 curated presets** covering Unity 7 Classic, Modern Dark Hybrid,
   Always-On LIM + Maximized Global Menu (`unity-lim`), Classic Light, Neutral
   Monochrome, Global Menu Only, LIM Only, Minimal Safe, and more.
 - **10 European languages** (`en`, `ru`, `uk`, `de`, `fr`, `es`, `it`, `pl`,

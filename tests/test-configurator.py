@@ -247,6 +247,20 @@ def test_http_api() -> None:
         check(final is not None and final["exitCode"] == 0, "POST /api/run doctor completes with exitCode 0")
         check("Unity Ambiance" in "".join(collected), "doctor job streamed output lines")
 
+        # 6b. Version & update check API endpoints (sandboxed -> offline cleanly)
+        check("versionInfo" in data and bool(data["versionInfo"].get("repoVersion")), "GET /api/state includes versionInfo")
+        upd_req = urllib.request.Request(
+            f"{base_url}/api/check-update",
+            data=json.dumps({"force": True}).encode("utf-8"),
+            headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+            method="POST",
+        )
+        upd = json.loads(urllib.request.urlopen(upd_req, timeout=5).read().decode("utf-8"))
+        check(
+            "versionInfo" in upd and upd["versionInfo"].get("remote", {}).get("remoteStatus") in ("offline", "ok"),
+            "POST /api/check-update returns structured versionInfo",
+        )
+
         # 7. Security: reject cross-origin / invalid Host header (DNS rebinding guard)
         try:
             bad_req = urllib.request.Request(

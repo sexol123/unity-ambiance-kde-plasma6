@@ -1658,7 +1658,7 @@ def metadata(variant: str, *, edition: str = "flat") -> dict[str, object]:
             "Id": theme_id,
             "License": "MIT",
             "Name": display_name,
-            "Version": "1.0.0",
+            "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.3.0",
         },
         "X-Plasma-API": "5.0",
     }

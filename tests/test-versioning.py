@@ -195,6 +195,17 @@ def main() -> int:
     up_cmd = state_mod.build_command("upgrade", {"rebuildDecoration": True, "pull": True}, ROOT)
     check("--upgrade" in up_cmd and "--rebuild-decoration" in up_cmd and "--pull" in up_cmd, "build_command('upgrade') constructs validated setup.sh --upgrade argv")
 
+    # 8. Every package metadata.json matches single-source VERSION
+    stale_meta = []
+    for mp in sorted(ROOT.rglob("metadata.json")):
+        if any(part in mp.parts for part in ("kde-backups", "build", "stage", ".git")):
+            continue
+        md = json.loads(mp.read_text(encoding="utf-8"))
+        mv = md.get("KPlugin", {}).get("Version")
+        if mv and mv != repo_ver:
+            stale_meta.append(f"{mp.relative_to(ROOT)}={mv}")
+    check(not stale_meta, f"all package metadata.json files match VERSION {repo_ver} (mismatches: {stale_meta})")
+
     print(f"Versioning & upgrade tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1
 
