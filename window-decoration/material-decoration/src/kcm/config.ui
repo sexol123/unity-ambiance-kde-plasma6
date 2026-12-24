@@ -398,6 +398,19 @@ Disable (or select Unity Ambiance Neutral) for neutral graphite buttons.</string
          </property>
         </widget>
        </item>
+       <item row="19" column="0">
+        <widget class="QLabel" name="label_titleBarStyle">
+         <property name="text">
+          <string>Titlebar surface</string>
+         </property>
+         <property name="toolTip">
+          <string>Selects classic Unity dark graphite titlebars or pure light warm cream titlebars.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="19" column="1">
+        <widget class="QComboBox" name="kcfg_TitleBarStyle"/>
+       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="menuSearchTab">
@@ -617,6 +630,16 @@ Enable this when you prefer using only the top-panel Global Menu.</string>
          </property>
         </widget>
        </item>
+       <item row="15" column="1">
+        <widget class="QCheckBox" name="kcfg_OverflowHoverEnabled">
+         <property name="text">
+          <string>Open overflow (...) menu on hover</string>
+         </property>
+         <property name="toolTip">
+          <string>Automatically reveals hidden LIM overflow items when hovering the ... button.</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="shadowsTab">
@@ -665,6 +688,9 @@ Higher values make the shadow stronger.</string>
         <layout class="QHBoxLayout" name="horizontalLayout">
          <item>
           <widget class="QSlider" name="kcfg_ShadowStrength">
+           <property name="minimum">
+            <number>25</number>
+           </property>
            <property name="maximum">
             <number>255</number>
            </property>
@@ -679,6 +705,9 @@ Higher values make the shadow stronger.</string>
          </item>
          <item>
           <widget class="QSpinBox" name="spinShadowStrength">
+           <property name="minimum">
+            <number>25</number>
+           </property>
            <property name="maximum">
             <number>255</number>
            </property>

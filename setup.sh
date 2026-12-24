@@ -64,11 +64,13 @@ Setup options:
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
 
-All theme/layout/menu/LIM/browser flags (--apply, --style, --button-style,
---no-button-accent, --accent, --menu-mode, --global-menu-visibility, --lim-visibility,
---hide-lim-maximized, --layout, --lim, --unity-maximized, --unity-workspaces,
---full-topbar-preset, --menu-density, --font-mode, --keep-fonts,
---firefox-mode, --chromium-mode, --no-gtk,
+All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --style,
+--button-style, --no-button-accent, --button-accent, --accent, --menu-mode,
+--global-menu-visibility, --lim-visibility, --hide-lim-maximized,
+--lim-hamburger, --no-lim-hamburger, --lim-overflow-hover, --no-lim-overflow-hover,
+--layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
+--full-topbar-preset, --menu-density, --font-mode, --keep-fonts, --font-size,
+--font-weight, --launch-animation, --firefox-mode, --chromium-mode, --no-gtk,
 --rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
 EOF
@@ -268,7 +270,7 @@ install_humanity_shim() {
 [Icon Theme]
 Name=Humanity
 Comment=Unity Ambiance user-local fallback shim for Yaru (silences missing Humanity parent warning)
-Inherits=Yaru-dark,Yaru,breeze-dark,breeze,hicolor
+Inherits=breeze,hicolor
 Hidden=true
 Directories=actions/16
 
@@ -586,7 +588,14 @@ PY
 }
 
 maybe_build_gtk_appmenu() {
-  if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null | grep -q .; then
+  local _lib_dirs=() _d _found=""
+  for _d in /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64; do
+    [[ -d "$_d" ]] && _lib_dirs+=("$_d")
+  done
+  if [[ ${#_lib_dirs[@]} -gt 0 ]]; then
+    _found="$(find "${_lib_dirs[@]}" -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null || true)"
+  fi
+  if [[ -n "$_found" ]]; then
     info "libappmenu-gtk-module-wayland.so is already installed."
     return 0
   fi
@@ -655,10 +664,14 @@ run_interactive_wizard() {
   [[ "$action" == "2" ]] && is_reconf=1
 
   local ans=""
-  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — default)\n  2) Light (Classic Ambiance Light with dark top bar)\n'
+  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — default)\n  2) Light (Classic Ambiance Light with dark top bar)\n  3) Pure Light Cream (all-light warm cream titlebars)\n'
   read -r -p "Variant [1]: " ans
   local w_variant="dark"
-  [[ "$ans" == "2" ]] && w_variant="light"
+  case "${ans:-1}" in
+    2) w_variant="light" ;;
+    3) w_variant="cream" ;;
+    *) w_variant="dark" ;;
+  esac
 
   printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
   read -r -p "Edition [1]: " ans
@@ -755,7 +768,7 @@ run_interactive_wizard() {
 
   printf '\nPanel layout:\n'
   printf '  1) Keep existing panels (safe default; syncs existing top-bar widgets)\n'
-  printf '  2) Apply Unity Classic (24 px top bar + 64 px left dock + Global Menu)\n'
+  printf '  2) Apply Unity Classic (24 px top bar + 52 px left dock + Global Menu)\n'
   printf '  3) Apply Unity Classic + Maximized top-bar merge (BorderlessMaximizedWindows)\n'
   printf '  4) Apply Ambiance Modern (40 px bottom panel)\n'
   read -r -p "Panel layout [1]: " ans
@@ -925,7 +938,7 @@ if [[ "$configure_only" -eq 1 ]]; then
       --apply=*)
         cfg_variant="${a#*=}"
         i=$((i + 1)) ;;
-      light|dark)
+      light|dark|cream|light-pure)
         cfg_variant="$a"
         i=$((i + 1)) ;;
       *)
@@ -935,7 +948,14 @@ if [[ "$configure_only" -eq 1 ]]; then
   done
   if [[ -z "$cfg_variant" ]]; then
     cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
-    [[ "$cur_s" == "UnityAmbiance" ]] && cfg_variant="light" || cfg_variant="dark"
+    cur_tb="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
+    if [[ "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ]]; then
+      cfg_variant="cream"
+    elif [[ "$cur_s" == "UnityAmbiance" ]]; then
+      cfg_variant="light"
+    else
+      cfg_variant="dark"
+    fi
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
   qdbus_bin="$(command -v qdbus6 2>/dev/null || command -v qdbus-qt6 2>/dev/null || command -v qdbus 2>/dev/null || true)"
@@ -945,8 +965,34 @@ if [[ "$configure_only" -eq 1 ]]; then
   exit 0
 fi
 
+# Detect Plasma < 6.3 (no KDecoration3 ABI) BEFORE installing distro deps so
+# Plasma 6.0-6.2 cleanly falls back to --globalmenu-only without failing on libkdecorations3-dev.
+plasma_ver=""
+plasma_has_kdec3=1
+for _pf in \
+  /usr/lib/*/libPlasma.so.6.* \
+  /usr/lib64/libPlasma.so.6.* \
+  /usr/lib/libPlasma.so.6.*; do
+  if [[ -f "$_pf" ]]; then
+    plasma_ver="$(basename -- "$_pf" | grep -oE '6\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+    [[ -n "$plasma_ver" ]] && break
+  fi
+done
+if [[ -n "$plasma_ver" ]]; then
+  p_maj="${plasma_ver%%.*}"
+  p_min="${plasma_ver#*.}"; p_min="${p_min%%.*}"
+  if [[ "$p_maj" -eq 6 && "$p_min" -lt 3 ]]; then
+    plasma_has_kdec3=0
+  fi
+fi
+
+effective_deps_lim="$needs_lim"
+if [[ "$needs_lim" -eq 1 && "$plasma_has_kdec3" -eq 0 ]]; then
+  effective_deps_lim=0
+fi
+
 if [[ "$install_deps" -eq 1 ]]; then
-  install_deps_for_family "$family" "$needs_lim" "$build_gtk_appmenu"
+  install_deps_for_family "$family" "$effective_deps_lim" "$build_gtk_appmenu"
 fi
 
 if [[ "$install_humanity" -eq 1 ]]; then
@@ -956,37 +1002,17 @@ if [[ "$install_humanity" -eq 1 ]]; then
   fi
 fi
 
-if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$needs_lim" -eq 1 ]]; }; then
+if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$effective_deps_lim" -eq 1 ]]; }; then
   maybe_build_gtk_appmenu
 fi
 
-if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
+if [[ "$needs_lim" -eq 1 ]]; then
   stage_dir="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
   plugin_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
   neutral_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   kcm_so="$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
   gm_qml_so="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
   gm_qmldir="$stage_dir/lib/qml/org/ambiance/unity/globalmenu/qmldir"
-
-  # Detect Plasma < 6.3 (no KDecoration3 ABI) without spawning a Qt GUI process.
-  plasma_ver=""
-  plasma_has_kdec3=1
-  for _pf in \
-    /usr/lib/*/libPlasma.so.6.* \
-    /usr/lib64/libPlasma.so.6.* \
-    /usr/lib/libPlasma.so.6.*; do
-    if [[ -f "$_pf" ]]; then
-      plasma_ver="$(basename -- "$_pf" | grep -oE '6\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
-      [[ -n "$plasma_ver" ]] && break
-    fi
-  done
-  if [[ -n "$plasma_ver" ]]; then
-    p_maj="${plasma_ver%%.*}"
-    p_min="${plasma_ver#*.}"; p_min="${p_min%%.*}"
-    if [[ "$p_maj" -eq 6 && "$p_min" -lt 3 ]]; then
-      plasma_has_kdec3=0
-    fi
-  fi
 
   if [[ "$plasma_has_kdec3" -eq 0 ]]; then
     warn "Detected KDE Plasma $plasma_ver (< 6.3): KDecoration3 LIM decoration requires Plasma 6.3+."
@@ -995,10 +1021,15 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
       "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --globalmenu-only --skip-tests || warn "Could not build Unity Global Menu QML plugin."
     fi
     sys_qt_qml="$(detect_sys_qt_qml_dir)"
-    if ! is_atomic_os && [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]] && command -v sudo >/dev/null 2>&1; then
+    if [[ "$no_system_lim" -eq 0 ]] && ! is_atomic_os && [[ -n "$sys_qt_qml" && -f "$gm_qml_so" && -f "$gm_qmldir" ]] && command -v sudo >/dev/null 2>&1; then
       say "Installing Unity Global Menu QML plugin into $sys_qt_qml/org/ambiance/unity/globalmenu"
       run_sudo install -Dm644 "$gm_qml_so" "$sys_qt_qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
       run_sudo install -Dm644 "$gm_qmldir" "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
+    elif [[ -f "$gm_qml_so" && -f "$gm_qmldir" ]]; then
+      _user_qml="${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu"
+      mkdir -p "$_user_qml"
+      cp -a -- "$gm_qml_so" "$gm_qmldir" "$_user_qml/"
+      info "Installed Unity Global Menu QML plugin user-locally into $_user_qml"
     fi
     filtered_args=()
     for a in "${forward_args[@]}"; do
@@ -1006,7 +1037,7 @@ if [[ "$needs_lim" -eq 1 && "$no_system_lim" -eq 0 ]]; then
       filtered_args+=("$a")
     done
     forward_args=("${filtered_args[@]}")
-  else
+  elif [[ "$no_system_lim" -eq 0 ]]; then
     if [[ "$rebuild_decoration" -eq 1 || ! -f "$plugin_so" || ! -f "$neutral_so" || ! -f "$kcm_so" || ! -f "$gm_qml_so" ]]; then
       "$PROJECT_ROOT/scripts/build-decoration.sh" --stage "$stage_dir" --skip-tests
       # Avoid rebuilding a second time inside install.sh.

@@ -366,10 +366,13 @@ def restore_key_if_ours(path: Path, backup: Path | None, key: str, ours: set[str
         current = None
         for i in range(start, end):
             stripped = lines[i].strip()
-            if stripped.startswith(key + "="):
+            if "=" in stripped and stripped.split("=", 1)[0].strip() == key:
                 current = stripped.split("=", 1)[1].strip()
                 break
-        if current is None or current not in ours:
+        if current is None:
+            return False
+        matched = current in ours if isinstance(ours, set) else bool(ours(current))
+        if not matched:
             return False
         old = None
         if backup and backup.exists():
@@ -379,7 +382,7 @@ def restore_key_if_ours(path: Path, backup: Path | None, key: str, ours: set[str
                     continue
                 for i in range(bstart, bend):
                     stripped = blines[i].strip()
-                    if stripped.startswith(key + "="):
+                    if "=" in stripped and stripped.split("=", 1)[0].strip() == key:
                         old = stripped.split("=", 1)[1].strip()
                         break
                 break
@@ -411,11 +414,11 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
                 continue
             for i in range(start, end):
                 stripped = slines[i].strip()
-                if stripped.startswith("gtk-modules="):
+                if "=" in stripped and stripped.split("=", 1)[0].strip() == "gtk-modules":
                     current_mods = stripped.split("=", 1)[1].strip()
                     break
             break
-        if current_mods is not None and backup and backup.exists():
+        if backup and backup.exists():
             blines = backup.read_text(encoding="utf-8").splitlines()
             old_mods = None
             for sec, start, end in split_sections(blines):
@@ -423,16 +426,21 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
                     continue
                 for i in range(start, end):
                     stripped = blines[i].strip()
-                    if stripped.startswith("gtk-modules="):
+                    if "=" in stripped and stripped.split("=", 1)[0].strip() == "gtk-modules":
                         old_mods = stripped.split("=", 1)[1].strip()
                         break
                 break
             if old_mods is not None:
                 old_filtered = ":".join(m for m in old_mods.split(":") if m and m not in CONFLICT_MODULES)
-                if old_filtered == current_mods:
+                if old_filtered == (current_mods or ""):
                     set_key_preserving(settings, "Settings", "gtk-modules", old_mods)
         restore_key_if_ours(settings, backup, "gtk-decoration-layout", {"close,minimize,maximize:"})
-        restore_key_if_ours(settings, backup, "gtk-font-name", {"Ubuntu 10", "Noto Sans 10"})
+        restore_key_if_ours(
+            settings,
+            backup,
+            "gtk-font-name",
+            lambda v: v.startswith("Ubuntu ") or v.startswith("Noto Sans "),
+        )
         restore_key_if_ours(settings, backup, "gtk-application-prefer-dark-theme", {"true", "false"})
         restore_key_if_ours(settings, backup, "gtk-icon-theme-name", {"UnityAmbiance", "UnityAmbiance-Dark", "Yaru", "Yaru-dark"})
         restore_key_if_ours(settings, backup, "gtk-cursor-theme-name", {"Yaru"})

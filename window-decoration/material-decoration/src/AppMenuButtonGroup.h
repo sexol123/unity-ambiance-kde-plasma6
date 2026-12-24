@@ -194,6 +194,7 @@ private:
     bool m_pendingMenuUpdate = false;
     bool m_inUpdateOverflow = false;
     bool m_menuLoadedOnce = false;
+    bool m_suppressOverflowHoverUntilLeave = false;
 
     AppMenuSearch *m_search;
 

@@ -25,7 +25,10 @@
     globalMenuVisibility: "maximized",
     limVisibility: "always",
     hideLimMaximized: true,
+    limHamburger: false,
+    limOverflowHover: true,
     layout: "keep",
+    dockSize: 52,
     unityMaximized: true,
     fullTopbarPreset: false,
     unityWorkspaces: true,
@@ -33,6 +36,13 @@
     rebuildDecoration: false,
     noSystemLim: false,
     harmonizeGtk: true,
+    menuDensity: "comfortable",
+    fontMode: "ubuntu",
+    fontSize: 10,
+    fontWeight: "regular",
+    launchAnimation: "keep",
+    firefoxMode: "keep",
+    chromiumMode: "keep",
     installDeps: false,
     buildGtkAppmenu: false,
     installHumanity: false,
@@ -150,8 +160,13 @@
       sbDesc.textContent = isReady ? t("setupReadyDesc") : t("setupNeededDesc");
     }
     const smartBtn = $("btnSmartApply");
+    const reinstallBtn = $("btnInstallApply");
+    const mode = smartActionMode();
     if (smartBtn) {
-      smartBtn.textContent = smartActionMode() === "configure" ? t("btnApplyChanges") : t("btnInstallApply");
+      smartBtn.textContent = mode === "configure" ? t("btnApplyChanges") : t("btnInstallApply");
+    }
+    if (reinstallBtn) {
+      reinstallBtn.classList.toggle("hidden", mode === "install");
     }
     const brEl = $("backupRootPath");
     if (brEl && appState.backupRoot) {
@@ -231,6 +246,15 @@
     $("optCustomAccent").value = hex;
   }
 
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function renderStatus() {
     const st = appState.status || {};
     const rows = [
@@ -250,7 +274,11 @@
     for (const [label, val, isOk] of rows) {
       const div = document.createElement("div");
       div.className = "status-item " + (isOk ? "ok" : "warn");
-      div.innerHTML = `<span>${label}</span><strong>${val}</strong>`;
+      const sp = document.createElement("span");
+      sp.textContent = String(label ?? "");
+      const stEl = document.createElement("strong");
+      stEl.textContent = String(val ?? "");
+      div.append(sp, stEl);
       grid.appendChild(div);
     }
     const setupGrid = $("setupComponentsGrid");
@@ -266,7 +294,11 @@
       for (const [label, val, isOk] of coreRows) {
         const div = document.createElement("div");
         div.className = "status-item " + (isOk ? "ok" : "warn");
-        div.innerHTML = `<span>${label}</span><strong>${val}</strong>`;
+        const sp = document.createElement("span");
+        sp.textContent = String(label ?? "");
+        const stEl = document.createElement("strong");
+        stEl.textContent = String(val ?? "");
+        div.append(sp, stEl);
         setupGrid.appendChild(div);
       }
     }
@@ -277,7 +309,10 @@
     list.innerHTML = "";
     const backups = appState.backups || [];
     if (!backups.length) {
-      list.innerHTML = `<p class="hint">${t("noBackups")}</p>`;
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = t("noBackups");
+      list.appendChild(p);
       return;
     }
     for (const b of backups) {
@@ -286,13 +321,13 @@
       row.className = "backup-row";
       row.innerHTML = `
         <div class="backup-meta">
-          <strong>${b.name}</strong>
-          <span>${b.action} • ${b.entries} ${t("filesLabel")}</span>
+          <strong>${escapeHtml(b.name)}</strong>
+          <span>${escapeHtml(b.action)} • ${escapeHtml(b.entries)} ${escapeHtml(t("filesLabel"))}</span>
         </div>
         <div class="inline-actions">
-          <button class="btn btn-ghost btn-xs" data-act="copy">${t("copyPathShort")}</button>
-          <button class="btn btn-ghost btn-xs" data-act="dry">${t("previewRestore")}</button>
-          <button class="btn btn-secondary btn-xs" data-act="run">${t("restoreNow")}</button>
+          <button class="btn btn-ghost btn-xs" data-act="copy">${escapeHtml(t("copyPathShort"))}</button>
+          <button class="btn btn-ghost btn-xs" data-act="dry">${escapeHtml(t("previewRestore"))}</button>
+          <button class="btn btn-secondary btn-xs" data-act="run">${escapeHtml(t("restoreNow"))}</button>
         </div>
       `;
       row.querySelector('[data-act="copy"]').addEventListener("click", async (ev) => {
@@ -336,6 +371,8 @@
 
     const dock = $("pvDock");
     dock.classList.toggle("classic", settings.style === "classic");
+    const dockPx = Math.max(40, Math.min(64, Number(settings.dockSize) || 52));
+    stage.style.setProperty("--pv-dock-w", `${dockPx}px`);
     $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
 
     const win = $("pvWindow");
@@ -369,7 +406,7 @@
       : "<span>File</span><span>Edit</span><span>View</span><span>Tools</span>";
     pvLim.classList.toggle("hidden", !(hasLim && !limHiddenNow));
     pvLim.classList.toggle("hover-faded", limHover);
-    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover);
+    $("pvWinTitle").classList.toggle("hidden", hasLim && !limHiddenNow && !limHover && !settings.limHamburger);
 
     $("pvInWindowMenu").classList.toggle("visible", settings.menuMode === "none");
 
@@ -512,6 +549,7 @@
           renderBadges();
           renderStatus();
           renderBackups();
+          updateCliPreview();
         }
       }
     } catch (err) {
@@ -679,6 +717,10 @@
       lang = (saved && UI_STRINGS[saved]) ? saved : (appState.defaultLang || "en");
       Object.assign(settings, appState.currentSettings || {});
       syncFormFromSettings();
+      if (appState.setupHealth !== "ready") {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "setup"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-setup"));
+      }
     }
     applyTranslations();
     updateCliPreview();

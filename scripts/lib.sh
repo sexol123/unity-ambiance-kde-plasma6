@@ -13,7 +13,7 @@ BACKUP_ROOT="${UNITY_AMBIANCE_BACKUP_ROOT:-$PROJECT_ROOT/kde-backups}"
 STATE_DIR="$XDG_DATA_HOME/unity-ambiance"
 INSTALL_MANIFEST="$STATE_DIR/install-manifest.json"
 
-VERSION="1.0.0"
+VERSION="1.2.0"
 
 log() { printf '==> %s\n' "$*" >&2; }
 info() { printf '    %s\n' "$*" >&2; }
@@ -31,6 +31,18 @@ python_cmd() {
 is_sandbox() {
   [[ -n "${UNITY_AMBIANCE_SANDBOX:-}" ]] && return 0
   return 1
+}
+
+# Safe search across existing system library directories without failing under
+# `set -o pipefail` when one directory does not exist or has unreadable subdirs.
+find_in_lib_dirs() {
+  local dirs=() d found=""
+  for d in /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64; do
+    [[ -d "$d" ]] && dirs+=("$d")
+  done
+  [[ ${#dirs[@]} -gt 0 ]] || return 1
+  found="$(find "${dirs[@]}" "$@" -print -quit 2>/dev/null || true)"
+  [[ -n "$found" ]]
 }
 
 # Paths that are managed (installed) by this project. Never includes the legacy
@@ -63,6 +75,7 @@ $XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Neutral
 $XDG_DATA_HOME/aurorae/themes/UnityAmbiance-Modern-Neutral
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
+$STATE_DIR/gtk/UnityAmbiance-Cream
 $XDG_DATA_HOME/applications/unity-ambiance-configurator.desktop
 EOF
 }
@@ -75,6 +88,8 @@ $XDG_CONFIG_HOME/plasmarc
 $XDG_CONFIG_HOME/kcminputrc
 $XDG_CONFIG_HOME/ksplashrc
 $XDG_CONFIG_HOME/kwinrc
+$XDG_CONFIG_HOME/klaunchrc
+$XDG_CONFIG_HOME/kdecoration_unityambiancerc
 $XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig
 $XDG_CONFIG_HOME/kdedefaults/kdeglobals
 $XDG_CONFIG_HOME/kdedefaults/plasmarc
@@ -109,6 +124,7 @@ $STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so
 $STATE_DIR/qt6/qml/org/ambiance/unity/globalmenu/qmldir
 $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
+$STATE_DIR/gtk/UnityAmbiance-Cream
 $XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling
 $XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop
 $XDG_DATA_HOME/metainfo/unityambiancedecoration_kcm.json

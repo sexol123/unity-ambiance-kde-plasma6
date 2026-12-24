@@ -205,6 +205,9 @@ case "$launch_animation" in
   keep|none|bounce|blink|glide) ;;
   *) die "--launch-animation must be keep, none, bounce, blink, or glide (got: $launch_animation)" ;;
 esac
+if [[ -n "$dock_size" ]]; then
+  [[ "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )) || die "--dock-size must be 40..64 (got: $dock_size)"
+fi
 if [[ "$variant" == "light-pure" ]]; then
   variant="cream"
 fi
@@ -312,11 +315,23 @@ else
   backup_dir=""
 fi
 
+# Never invoke host /usr/* plasma-apply-* binaries during sandbox runs, while still
+# allowing sandbox tests that inject mock plasma-apply-* helpers via PATH.
+can_run_plasma_apply() {
+  local bin
+  bin="$(command -v "$1" 2>/dev/null || true)"
+  [[ -n "$bin" ]] || return 1
+  if is_sandbox && [[ "$bin" == /usr/* || "$bin" == /bin/* ]]; then
+    return 1
+  fi
+  return 0
+}
+
 # 1. Colour scheme: prefer the Plasma helper; fall back to merging the scheme
 #    directly into kdeglobals so the operation also works without a session bus.
 mkdir -p "$(dirname -- "$XDG_CONFIG_HOME/kdeglobals")"
 merged=0
-if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+if can_run_plasma_apply plasma-apply-colorscheme; then
   if timeout 10 plasma-apply-colorscheme "$scheme" >/dev/null 2>&1; then
     info "Applied colour scheme via plasma-apply-colorscheme: $scheme"
   else
@@ -343,6 +358,13 @@ if [[ -n "$accent_spec" ]]; then
     default|orange|ubuntu)
       "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General AccentColor 2>/dev/null || true
       "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor 2>/dev/null || true
+      # Re-apply colour scheme after clearing AccentColor so [Colors:*] sections drop any old custom tint.
+      if can_run_plasma_apply plasma-apply-colorscheme; then
+        timeout 10 plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 \
+          || "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
+      else
+        "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
+      fi
       info "Accent colour: Ubuntu Orange (default)"
       ;;
     *)
@@ -367,7 +389,7 @@ fi
 XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 rm -f -- "$XDG_CACHE_HOME/plasma_theme_${plasma_style}.kcache" "$XDG_CACHE_HOME/plasma-svgelements-${plasma_style}"* "$XDG_CACHE_HOME/icon-cache.kcache" 2>/dev/null || true
 set_ini "$XDG_CONFIG_HOME/plasmarc" Theme name "$plasma_style"
-if command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
+if can_run_plasma_apply plasma-apply-desktoptheme; then
   if ! timeout 10 plasma-apply-desktoptheme "$plasma_style" >/dev/null 2>&1; then
     warn "plasma-apply-desktoptheme did not complete; plasmarc already updated (restart plasmashell or re-login to reload)"
   fi
@@ -377,7 +399,7 @@ fi
 #    widgetStyle=kvantum vs widgetStyle=kvantum-dark switches via System Settings).
 set_ini "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" General theme "$kvantum_theme"
 has_kvantum_plugin=0
-if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -path '*qt6*styles/libkvantum.so' -print -quit 2>/dev/null | grep -q .; then
+if find_in_lib_dirs -path '*qt6*styles/libkvantum.so'; then
   has_kvantum_plugin=1
   set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE widgetStyle "$widget_style"
   info "Kvantum theme selected: $kvantum_theme (widgetStyle=$widget_style)"
@@ -427,6 +449,10 @@ else
   mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
   while IFS=$'\t' read -r font_key font_value; do
     [[ -z "$font_key" ]] && continue
+    if [[ "$font_key" == "activeFont" ]]; then
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" WM "$font_key" "$font_value"
+      set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" WM "$font_key" "$font_value"
+    fi
     set_ini "$XDG_CONFIG_HOME/kdeglobals" General "$font_key" "$font_value"
     set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General "$font_key" "$font_value"
   done < <("$PYTHON_BIN" - "$PROJECT_ROOT/design/tokens/typography.json" "$font_family" "$font_size" "$font_weight" <<'PY'
@@ -477,6 +503,7 @@ if [[ "$launch_animation" != "keep" ]]; then
     glide)
       set_ini "$XDG_CONFIG_HOME/klaunchrc" FeedbackStyle BusyCursor true
       set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Bouncing true
+      set_ini "$XDG_CONFIG_HOME/klaunchrc" BusyCursorSettings Blinking false
       set_ini "$XDG_CONFIG_HOME/kwinrc" Plugins glideEnabled true
       set_ini "$XDG_CONFIG_HOME/kwinrc" Plugins scaleEnabled false
       ;;
@@ -509,7 +536,7 @@ if [[ -f "/usr/share/icons/Yaru/cursor.theme" || -f "/usr/share/icons/Yaru/index
   chosen_cursor="Yaru"
   set_ini "$XDG_CONFIG_HOME/kcminputrc" Mouse cursorTheme Yaru
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" Mouse cursorTheme Yaru
-  if command -v plasma-apply-cursortheme >/dev/null 2>&1; then
+  if can_run_plasma_apply plasma-apply-cursortheme; then
     timeout 10 plasma-apply-cursortheme Yaru >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not complete; kcminputrc already updated"
   fi
 else
@@ -525,7 +552,7 @@ set_ini "$XDG_CONFIG_HOME/kdedefaults/plasmarc" Theme name "$plasma_style"
 printf '%s\n' "$lfe_id" > "$XDG_CONFIG_HOME/kdedefaults/package"
 
 if [[ -d "$XDG_DATA_HOME/wallpapers/$wallpaper_id" ]]; then
-  if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+  if can_run_plasma_apply plasma-apply-wallpaperimage; then
     if ! timeout 12 plasma-apply-wallpaperimage "$XDG_DATA_HOME/wallpapers/$wallpaper_id" >/dev/null 2>&1; then
       warn "plasma-apply-wallpaperimage did not complete (no running Plasma session?); wallpaper package is installed but not confirmed applied"
     else
@@ -566,15 +593,25 @@ if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" 
   if [[ "$explicit_button_accent" -eq 1 ]]; then
     set_ini "$kdec_rc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
     info "Close button accent: $([[ "$no_button_accent" -eq 1 ]] && printf 'neutral (no accent)' || printf 'accented')"
-    # Also keep kwinrc decoration library in sync when Unity Ambiance decoration is active.
+    # Also keep kwinrc + kdedefaults/kwinrc decoration library in sync when Unity Ambiance decoration is active.
     cur_kwin_lib="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library 2>/dev/null || true)"
     if [[ "$cur_kwin_lib" == "org.ambiance.unity.decoration" || "$cur_kwin_lib" == "org.ambiance.unity.neutral.decoration" ]]; then
-      if [[ "$no_button_accent" -eq 1 ]]; then
+      sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+      has_neutral_so=0
+      if [[ -f "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" ]] \
+         || [[ -n "$sys_qt_plugins" && -f "$sys_qt_plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so" ]]; then
+        has_neutral_so=1
+      fi
+      if [[ "$no_button_accent" -eq 1 && "$has_neutral_so" -eq 1 ]]; then
         set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library org.ambiance.unity.neutral.decoration
         set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance Neutral"
+        set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 library org.ambiance.unity.neutral.decoration
+        set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance Neutral"
       else
         set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration
         set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
+        set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration
+        set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "Unity Ambiance"
       fi
     fi
   fi
@@ -624,8 +661,40 @@ if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" 
   fi
 fi
 
+# Keep UBUNTU_MENUPROXY & GTK_MODULES toggle in existing session env scripts in sync on --configure.
+if [[ -n "$menu_mode" ]]; then
+  _env_sh="$XDG_CONFIG_HOME/plasma-workspace/env/unity-ambiance.sh"
+  _env_d="$XDG_CONFIG_HOME/environment.d/90-unity-ambiance.conf"
+  if [[ -f "$_env_sh" ]]; then
+    "$PYTHON_BIN" - "$_env_sh" "$menu_mode" <<'PY'
+import re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+mode = sys.argv[2]
+txt = p.read_text(encoding="utf-8")
+if mode == "none":
+    txt = re.sub(r"^_unity_ambiance_enable_gtk_appmenu=[01]$", "_unity_ambiance_enable_gtk_appmenu=0", txt, flags=re.M)
+    txt = re.sub(r"^(export UBUNTU_MENUPROXY=1|unset UBUNTU_MENUPROXY)$", "unset UBUNTU_MENUPROXY", txt, flags=re.M)
+else:
+    txt = re.sub(r"^_unity_ambiance_enable_gtk_appmenu=[01]$", "_unity_ambiance_enable_gtk_appmenu=1", txt, flags=re.M)
+    txt = re.sub(r"^(export UBUNTU_MENUPROXY=1|unset UBUNTU_MENUPROXY)$", "export UBUNTU_MENUPROXY=1", txt, flags=re.M)
+p.write_text(txt, encoding="utf-8")
+PY
+  fi
+  if [[ -f "$_env_d" ]]; then
+    "$PYTHON_BIN" - "$_env_d" "$menu_mode" <<'PY'
+import re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+val = "0" if sys.argv[2] == "none" else "1"
+txt = re.sub(r"^UBUNTU_MENUPROXY=[01]$", f"UBUNTU_MENUPROXY={val}", p.read_text(encoding="utf-8"), flags=re.M)
+p.write_text(txt, encoding="utf-8")
+PY
+  fi
+fi
+
 if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
-   && { [[ "$menu_mode" == "unity-lim" || -n "$global_menu_visibility" ]] \
+   && { [[ "$menu_mode" == "both" || "$menu_mode" == "unity-lim" || "$menu_mode" == "global" || "$menu_mode" == "lim" || "$menu_mode" == "none" || -n "$global_menu_visibility" || -n "$dock_size" ]] \
         || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
   mkdir -p "$STATE_DIR"
   topbar_args=(

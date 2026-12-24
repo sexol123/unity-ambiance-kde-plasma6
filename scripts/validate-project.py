@@ -447,7 +447,7 @@ check('location = "left"' in (ROOT / "layouts" / "unity-classic" / "contents" / 
 # --- Phase 3 geometry, decoration fork, GTK presets -------------------------
 DIMENSIONS = json.loads((ROOT / "design" / "tokens" / "dimensions.json").read_text(encoding="utf-8"))
 check(DIMENSIONS.get("panel", {}).get("topHeight") == 24, "dimensions token panel.topHeight must be 24")
-check(DIMENSIONS.get("panel", {}).get("dockWidth") == 64, "dimensions token panel.dockWidth must be 64")
+check(DIMENSIONS.get("panel", {}).get("dockWidth") == 52, "dimensions token panel.dockWidth must be 52")
 check(DIMENSIONS.get("panel", {}).get("dockIconSize") == 48, "dimensions token panel.dockIconSize must be 48")
 check(DIMENSIONS.get("panel", {}).get("taskIconSize") == 48, "dimensions token panel.taskIconSize must be 48")
 tb = DIMENSIONS.get("titlebar", {})

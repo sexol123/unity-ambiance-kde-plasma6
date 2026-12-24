@@ -106,6 +106,7 @@ private:
                           int width,
                           int height,
                           int edge);
+    void clearPendingSubMenu();
 
     QString m_serviceName;
     QString m_objectPath;
@@ -113,6 +114,14 @@ private:
     QPointer<QMenu> m_menu;
     QPointer<QMenu> m_currentMenu;
     QPointer<QWindow> m_parentWindow;
+    QPointer<QMenu> m_pendingSubMenu;
+    QPointer<QWindow> m_pendingWindow;
+    int m_pendingX = 0;
+    int m_pendingY = 0;
+    int m_pendingWidth = 0;
+    int m_pendingHeight = 0;
+    int m_pendingEdge = 3;
+    quint64 m_pendingGen = 0;
     QPoint m_currentAnchorLocal;
     int m_currentEdge = 3;
     QList<QPointer<QAction>> m_actions;

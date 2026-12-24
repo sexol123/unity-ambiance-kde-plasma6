@@ -142,9 +142,11 @@ font_size="10"
 font_weight="regular"
 launch_animation="keep"
 dock_size="52"
+explicit_dock_size=""
 firefox_mode="keep"
 chromium_mode="keep"
 no_gtk=0
+explicit_button_accent=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -164,7 +166,9 @@ while [[ $# -gt 0 ]]; do
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; shift ;;
     --no-button-accent|--neutral-buttons)
-      no_button_accent=1; shift ;;
+      no_button_accent=1; explicit_button_accent=1; shift ;;
+    --button-accent)
+      no_button_accent=0; explicit_button_accent=1; shift ;;
     --accent)
       [[ $# -ge 2 && "$2" != -* ]] || die "--accent requires a preset name or #RRGGBB"
       accent_spec="$2"; shift 2 ;;
@@ -231,9 +235,9 @@ while [[ $# -gt 0 ]]; do
       launch_animation="${1#*=}"; shift ;;
     --dock-size)
       [[ $# -ge 2 && "$2" =~ ^[0-9]+$ ]] || die "--dock-size requires an integer (40-64)"
-      dock_size="$2"; shift 2 ;;
+      dock_size="$2"; explicit_dock_size="$2"; shift 2 ;;
     --dock-size=*)
-      dock_size="${1#*=}"; shift ;;
+      dock_size="${1#*=}"; explicit_dock_size="$dock_size"; shift ;;
     --firefox-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--firefox-mode requires keep, ssd, csd-hide-max, or restore"
       firefox_mode="$2"; shift 2 ;;
@@ -311,6 +315,16 @@ case "$font_mode" in
   ubuntu|keep|noto) ;;
   *) die "--font-mode must be ubuntu, keep, or noto" ;;
 esac
+[[ "$font_size" =~ ^[0-9]+$ ]] && (( font_size >= 8 && font_size <= 14 )) || die "--font-size must be 8..14 (got: $font_size)"
+case "$font_weight" in
+  regular|medium|light|bold) ;;
+  *) die "--font-weight must be regular, medium, light, or bold (got: $font_weight)" ;;
+esac
+case "$launch_animation" in
+  keep|none|bounce|blink|glide) ;;
+  *) die "--launch-animation must be keep, none, bounce, blink, or glide (got: $launch_animation)" ;;
+esac
+[[ "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )) || die "--dock-size must be 40..64 (got: $dock_size)"
 
 need_cmd python3
 need_cmd cp
@@ -384,8 +398,15 @@ fi
 lim_variant="$apply_variant"
 if [[ "$lim" -eq 1 && -z "$lim_variant" ]]; then
   current_scheme="$(get_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme 2>/dev/null || true)"
+  current_tb_style="$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
   case "$current_scheme" in
-    UnityAmbiance) lim_variant="light" ;;
+    UnityAmbiance)
+      if [[ "$current_tb_style" == "TitleBarLightCream" ]]; then
+        lim_variant="cream"
+      else
+        lim_variant="light"
+      fi
+      ;;
     *) lim_variant="dark" ;;
   esac
 fi
@@ -554,6 +575,9 @@ if [[ "$lim" -eq 1 ]]; then
   fi
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$resolved_kdec_btn"
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
+  set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle "$([[ "$lim_variant" == "cream" ]] && printf 'TitleBarLightCream' || printf 'TitleBarDarkGraphite')"
+  [[ -n "$lim_hamburger" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HamburgerMenu "$lim_hamburger"
+  [[ -n "$lim_overflow_hover" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OverflowHoverEnabled "$lim_overflow_hover"
 
   case "$menu_mode" in
     global|none) set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HideApplicationMenu true ;;
@@ -588,14 +612,19 @@ if [[ "$lim" -eq 1 ]]; then
   log "Writing user-local Plasma environment and decoration selection"
   menuproxy_export="export UBUNTU_MENUPROXY=1"
   menuproxy_envd="UBUNTU_MENUPROXY=1"
+  enable_gtk_appmenu_env=1
   if [[ "$menu_mode" == "none" ]]; then
     menuproxy_export="unset UBUNTU_MENUPROXY"
     menuproxy_envd="UBUNTU_MENUPROXY=0"
+    enable_gtk_appmenu_env=0
   fi
   env_tmp="$(mktemp)"
   cat >"$env_tmp" <<EOF
 # Managed by Unity Ambiance for KDE Plasma 6 (--lim).
 # Sourced by the Plasma session before KWin/Plasma start. Removed by uninstall/restore.
+if [ -n "\${ZSH_VERSION:-}" ]; then
+  emulate -L sh
+fi
 unity_ambiance_qt_plugins='$STATE_DIR/qt6/plugins'
 case ":\${QT_PLUGIN_PATH:-}:" in
   *":\${unity_ambiance_qt_plugins}:"*) ;;
@@ -614,9 +643,22 @@ esac
 unset unity_ambiance_qt_qml
 
 # Session-aware GTK3 AppMenu module wiring:
+# - When menu-mode is none: strip appmenu GTK modules and leave UBUNTU_MENUPROXY unset.
 # - On X11 (XDG_SESSION_TYPE=x11): keep/enable appmenu-gtk-module and drop Wayland module.
 # - On Wayland (default): prefer appmenu-gtk-module-wayland and drop conflicting X11 modules.
-if [ "\${XDG_SESSION_TYPE:-}" = "x11" ]; then
+_unity_ambiance_enable_gtk_appmenu=$enable_gtk_appmenu_env
+if [ "\$_unity_ambiance_enable_gtk_appmenu" -eq 0 ]; then
+  _unity_ambiance_gtk_modules=""
+  _unity_ambiance_old_ifs="\$IFS"
+  IFS=':'
+  for _unity_ambiance_mod in \${GTK_MODULES:-}; do
+    case "\$_unity_ambiance_mod" in
+      ""|appmenu-gtk-module|appmenu-gtk3-module|appmenu-gtk-module-wayland) ;;
+      *) _unity_ambiance_gtk_modules="\${_unity_ambiance_gtk_modules:+\$_unity_ambiance_gtk_modules:}\$_unity_ambiance_mod" ;;
+    esac
+  done
+  IFS="\$_unity_ambiance_old_ifs"
+elif [ "\${XDG_SESSION_TYPE:-}" = "x11" ]; then
   _unity_ambiance_has_x11_mod=0
   for _unity_ambiance_so in \
     /usr/lib/*/gtk-3.0/modules/libappmenu-gtk-module.so \
@@ -689,7 +731,7 @@ else
   unset GTK_MODULES
 fi
 $menuproxy_export
-unset _unity_ambiance_gtk_modules _unity_ambiance_gtk_has_wayland _unity_ambiance_has_wayland_mod _unity_ambiance_gtk_has_x11 _unity_ambiance_has_x11_mod _unity_ambiance_so _unity_ambiance_old_ifs _unity_ambiance_mod
+unset _unity_ambiance_enable_gtk_appmenu _unity_ambiance_gtk_modules _unity_ambiance_gtk_has_wayland _unity_ambiance_has_wayland_mod _unity_ambiance_gtk_has_x11 _unity_ambiance_has_x11_mod _unity_ambiance_so _unity_ambiance_old_ifs _unity_ambiance_mod
 EOF
   chmod 0755 "$env_tmp"
   install_one "$env_tmp" "$XDG_CONFIG_HOME/plasma-workspace/env/unity-ambiance.sh" file
@@ -698,9 +740,9 @@ EOF
   envd_tmp="$(mktemp)"
   cat >"$envd_tmp" <<EOF
 # Managed by Unity Ambiance for KDE Plasma 6 (--lim).
-QT_PLUGIN_PATH=$STATE_DIR/qt6/plugins:\${QT_PLUGIN_PATH}
-QML_IMPORT_PATH=$STATE_DIR/qt6/qml:\${QML_IMPORT_PATH}
-QML2_IMPORT_PATH=$STATE_DIR/qt6/qml:\${QML2_IMPORT_PATH}
+QT_PLUGIN_PATH=$STATE_DIR/qt6/plugins\${QT_PLUGIN_PATH:+:\$QT_PLUGIN_PATH}
+QML_IMPORT_PATH=$STATE_DIR/qt6/qml\${QML_IMPORT_PATH:+:\$QML_IMPORT_PATH}
+QML2_IMPORT_PATH=$STATE_DIR/qt6/qml\${QML2_IMPORT_PATH:+:\$QML2_IMPORT_PATH}
 $menuproxy_envd
 EOF
   install_one "$envd_tmp" "$XDG_CONFIG_HOME/environment.d/90-unity-ambiance.conf" file
@@ -720,15 +762,25 @@ EOF
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 library "$chosen_deco_lib"
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "$chosen_deco_theme"
 
-  gtk_lim_args=(
-    configure
-    --config-dir "$XDG_CONFIG_HOME"
-    --variant "$lim_variant"
-    --preset-dir "$STATE_DIR/gtk/$([[ "$lim_variant" == "dark" ]] && printf UnityAmbiance-Dark || printf UnityAmbiance)"
-    --menu-mode "$menu_mode"
-  )
-  [[ "$no_button_accent" -eq 1 ]] && gtk_lim_args+=(--neutral-buttons)
-  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_lim_args[@]}"
+  if [[ "$no_gtk" -eq 0 ]]; then
+    case "$lim_variant" in
+      dark) lim_gtk_folder="UnityAmbiance-Dark" ;;
+      cream) lim_gtk_folder="UnityAmbiance-Cream" ;;
+      *) lim_gtk_folder="UnityAmbiance" ;;
+    esac
+    gtk_lim_args=(
+      configure
+      --config-dir "$XDG_CONFIG_HOME"
+      --state-dir "$STATE_DIR"
+      --variant "$lim_variant"
+      --preset-dir "$STATE_DIR/gtk/$lim_gtk_folder"
+      --menu-mode "$menu_mode"
+      --menu-density "$menu_density"
+    )
+    [[ "$font_mode" == "keep" ]] && gtk_lim_args+=(--keep-font)
+    [[ "$no_button_accent" -eq 1 ]] && gtk_lim_args+=(--neutral-buttons)
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_lim_args[@]}"
+  fi
 fi
 
 mkdir -p "$STATE_DIR"
@@ -738,27 +790,68 @@ from pathlib import Path
 tsv, manifest_path, pre_backup, project_root, version = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
 backup_manifest = json.loads((Path(pre_backup) / "manifest.json").read_text(encoding="utf-8"))
 backup_by_path = {e["path"]: e for e in backup_manifest.get("entries", [])}
+
+# Preserve original pre-install backup and original preexisting flags across re-installs
+# so uninstall.sh never mistakes our own previously installed files for user files.
+prev_manifest = {}
+prev_targets = {}
+effective_pre_backup = pre_backup
+if manifest_path.is_file():
+    try:
+        prev_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        prev_bp = prev_manifest.get("preInstallBackup", "")
+        if prev_bp and (Path(prev_bp) / "manifest.json").is_file():
+            effective_pre_backup = prev_bp
+        for pt in prev_manifest.get("targets", []):
+            p = pt.get("path")
+            if p:
+                prev_targets[p] = pt
+    except Exception:
+        prev_manifest = {}
+        prev_targets = {}
+
 targets = []
+seen_dst = set()
 for line in tsv.read_text(encoding="utf-8").splitlines():
     dst, kind, src, preexisting = line.split("\t", 3)
-    entry = {
-        "path": dst,
-        "kind": kind,
-        "source": src,
-        "preexisting": preexisting == "1",
-    }
-    if preexisting == "1":
-        be = backup_by_path.get(dst, {})
-        entry["backupDir"] = pre_backup
-        entry["backupPath"] = be.get("backup_path")
+    seen_dst.add(dst)
+    if dst in prev_targets:
+        pt = prev_targets[dst]
+        entry = {
+            "path": dst,
+            "kind": kind,
+            "source": src,
+            "preexisting": bool(pt.get("preexisting", False)),
+        }
+        if entry["preexisting"] and pt.get("backupDir"):
+            entry["backupDir"] = pt.get("backupDir")
+            entry["backupPath"] = pt.get("backupPath")
+    else:
+        entry = {
+            "path": dst,
+            "kind": kind,
+            "source": src,
+            "preexisting": preexisting == "1",
+        }
+        if preexisting == "1":
+            be = backup_by_path.get(dst, {})
+            entry["backupDir"] = pre_backup
+            entry["backupPath"] = be.get("backup_path")
     targets.append(entry)
+
+# Retain targets installed by a previous run (e.g. earlier --lim files) so uninstall cleans them too.
+for p, pt in prev_targets.items():
+    if p not in seen_dst:
+        targets.append(pt)
+
 manifest = {
     "schemaVersion": 1,
     "project": "unity-ambiance-plasma6",
     "version": version,
     "installedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "home": str(Path.home()),
-    "preInstallBackup": pre_backup,
+    "preInstallBackup": effective_pre_backup,
+    "lastInstallBackup": pre_backup,
     "targets": targets,
 }
 manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -775,6 +868,8 @@ if [[ -n "$apply_variant" ]]; then
   fi
   if [[ "$no_button_accent" -eq 1 ]]; then
     apply_args+=("--no-button-accent")
+  elif [[ "$explicit_button_accent" -eq 1 ]]; then
+    apply_args+=("--button-accent")
   fi
   if [[ -n "$accent_spec" ]]; then
     apply_args+=("--accent" "$accent_spec")
@@ -809,9 +904,9 @@ if [[ -n "$apply_variant" ]]; then
   elif [[ "$lim_overflow_hover" == "false" ]]; then
     apply_args+=("--no-lim-overflow-hover")
   fi
-  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation")
-  if [[ -n "$dock_size" ]]; then
-    apply_args+=("--dock-size" "$dock_size")
+  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation" "--no-backup")
+  if [[ -n "$explicit_dock_size" ]]; then
+    apply_args+=("--dock-size" "$explicit_dock_size")
   fi
   if [[ "$firefox_mode" != "keep" ]]; then
     apply_args+=("--firefox-mode" "$firefox_mode")
@@ -900,7 +995,7 @@ if [[ "$lim" -eq 1 ]]; then
     fi
     info "LIM decoration/GTK activation applied. Re-login (or restart Plasma) if GTK/env settings need reloading."
   fi
-  if find /usr/lib /usr/lib64 /usr/local/lib /usr/local/lib64 -name 'libappmenu-gtk-module-wayland.so' -print -quit 2>/dev/null | grep -q .; then
+  if find_in_lib_dirs -name 'libappmenu-gtk-module-wayland.so'; then
     info "GTK3 AppMenu: appmenu-gtk-module-wayland enabled; conflicting X11 gtk-modules entry removed from gtk-3.0/settings.ini."
   else
     info "GTK3 AppMenu: libappmenu-gtk-module-wayland.so not installed (Qt/KDE LIM works natively; install appmenu-gtk-module-wayland or pass --build-gtk-appmenu to setup.sh for GTK3 Wayland LIM)."

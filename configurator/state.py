@@ -16,27 +16,34 @@ HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 BACKUP_NAME_RE = re.compile(r"^[0-9A-Za-z._-]+$")
 
 ACCENT_SWATCHES: list[dict[str, str]] = [
-    {"id": "default", "hex": "#E95420", "name_en": "Ubuntu Orange", "name_ru": "Ubuntu Оранжевый"},
-    {"id": "aubergine", "hex": "#77216F", "name_en": "Aubergine", "name_ru": "Баклажановый"},
-    {"id": "purple", "hex": "#7851A9", "name_en": "Purple", "name_ru": "Фиолетовый"},
+    {"id": "default", "hex": "#DD4814", "name_en": "Ubuntu Orange", "name_ru": "Ubuntu Оранжевый"},
+    {"id": "aubergine", "hex": "#8C2D73", "name_en": "Aubergine", "name_ru": "Баклажановый"},
+    {"id": "purple", "hex": "#7B4CE2", "name_en": "Purple", "name_ru": "Фиолетовый"},
     {"id": "blue", "hex": "#1E78D6", "name_en": "Blue", "name_ru": "Синий"},
-    {"id": "teal", "hex": "#1E8E8A", "name_en": "Teal", "name_ru": "Бирюзовый"},
-    {"id": "green", "hex": "#3B8C47", "name_en": "Green", "name_ru": "Зелёный"},
-    {"id": "red", "hex": "#C83737", "name_en": "Red", "name_ru": "Красный"},
-    {"id": "amber", "hex": "#D98218", "name_en": "Amber", "name_ru": "Янтарный"},
-    {"id": "pink", "hex": "#C23B7A", "name_en": "Pink", "name_ru": "Розовый"},
+    {"id": "teal", "hex": "#00897B", "name_en": "Teal", "name_ru": "Бирюзовый"},
+    {"id": "green", "hex": "#2E8540", "name_en": "Green", "name_ru": "Зелёный"},
+    {"id": "red", "hex": "#C9332B", "name_en": "Red", "name_ru": "Красный"},
+    {"id": "amber", "hex": "#D97706", "name_en": "Amber", "name_ru": "Янтарный"},
+    {"id": "pink", "hex": "#C83E7B", "name_en": "Pink", "name_ru": "Розовый"},
 ]
 
 RGB_TO_ACCENT: dict[str, str] = {
     "233,84,32": "default",
     "221,72,20": "default",
+    "140,45,115": "aubergine",
     "119,33,111": "aubergine",
+    "123,76,226": "purple",
     "120,81,169": "purple",
     "30,120,214": "blue",
+    "0,137,123": "teal",
     "30,142,138": "teal",
+    "46,133,64": "green",
     "59,140,71": "green",
+    "201,51,43": "red",
     "200,55,55": "red",
+    "217,119,6": "amber",
     "217,130,24": "amber",
+    "200,62,123": "pink",
     "194,59,122": "pink",
 }
 
@@ -430,8 +437,13 @@ def _detect_qt_paths() -> tuple[str, str]:
     return plugin_dir, qml_dir
 
 
+def _resolve_backup_root(project_root: Path) -> Path:
+    env_root = os.environ.get("UNITY_AMBIANCE_BACKUP_ROOT") or os.environ.get("UNITY_AMBIANCE_BACKUP_DIR")
+    return Path(env_root) if env_root else (project_root / "kde-backups")
+
+
 def read_backups(project_root: Path) -> list[dict[str, Any]]:
-    backup_root = Path(os.environ.get("UNITY_AMBIANCE_BACKUP_DIR", project_root / "kde-backups"))
+    backup_root = _resolve_backup_root(project_root)
     if not backup_root.is_dir():
         return []
     items: list[dict[str, Any]] = []
@@ -529,14 +541,56 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     has_unity_gm = False
     has_titlebar = False
     gm_vis_code = "0"
+    dock_size = 52
     if appletsrc.is_file():
         atext = appletsrc.read_text(encoding="utf-8", errors="replace")
         has_appmenu = "plugin=org.kde.plasma.appmenu" in atext
         has_unity_gm = "plugin=org.ambiance.unity.globalmenu" in atext
         has_titlebar = "plugin=com.github.antroids.application-title-bar" in atext
-        m = re.search(r"plugin=org\.ambiance\.unity\.globalmenu[\s\S]{0,400}?visibilityMode=(\d+)", atext)
-        if m:
-            gm_vis_code = m.group(1)
+        # Parse visibilityMode strictly within the org.ambiance.unity.globalmenu applet's sections.
+        gm_applet_prefix = None
+        left_panel_ids: list[str] = []
+        cur_sec = ""
+        for raw_line in atext.splitlines():
+            sline = raw_line.strip()
+            if sline.startswith("[") and sline.endswith("]"):
+                cur_sec = sline
+                continue
+            if sline == "plugin=org.ambiance.unity.globalmenu" and "[Applets][" in cur_sec:
+                gm_applet_prefix = cur_sec[:-1] + "]["
+            elif gm_applet_prefix and cur_sec.startswith(gm_applet_prefix) and sline.startswith("visibilityMode="):
+                cand = sline.split("=", 1)[1].strip()
+                if cand.isdigit():
+                    gm_vis_code = cand
+            elif sline == "location=5":
+                cm = re.match(r"^\[Containments\]\[(\d+)\]$", cur_sec)
+                if cm:
+                    left_panel_ids.append(cm.group(1))
+        plasmashellrc = cfg_home / "plasmashellrc"
+        if left_panel_ids and plasmashellrc.is_file():
+            for pid in left_panel_ids:
+                th = _read_ini_key(plasmashellrc, f"PlasmaViews][Panel {pid}", "thickness")
+                if th.isdigit():
+                    dock_size = max(40, min(64, int(th)))
+                    break
+
+    klaunchrc = cfg_home / "klaunchrc"
+    launch_animation = "keep"
+    if klaunchrc.is_file():
+        busy_cur = _read_ini_key(klaunchrc, "FeedbackStyle", "BusyCursor").lower()
+        bouncing = _read_ini_key(klaunchrc, "BusyCursorSettings", "Bouncing").lower()
+        blinking = _read_ini_key(klaunchrc, "BusyCursorSettings", "Blinking").lower()
+        glide_on = _read_ini_key(kwinrc, "Plugins", "glideEnabled").lower() == "true"
+        scale_on = _read_ini_key(kwinrc, "Plugins", "scaleEnabled").lower() == "true"
+        if busy_cur == "false":
+            launch_animation = "none"
+        elif busy_cur == "true":
+            if blinking == "true":
+                launch_animation = "blink"
+            elif bouncing == "true" and glide_on:
+                launch_animation = "glide"
+            elif bouncing == "true" and scale_on:
+                launch_animation = "bounce"
 
     vis_by_code = {"0": "always", "1": "maximized", "2": "hover", "3": "maximized-hover"}
     global_menu_visibility = vis_by_code.get(gm_vis_code, "always")
@@ -569,7 +623,6 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         or (sys_qml and (Path(sys_qml) / "org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so").is_file())
     )
 
-    humanity_installed = Path("/usr/share/icons/Humanity").is_dir()
     kvantum_available = shutil.which("kvantummanager") is not None
     flatpak_available = shutil.which("flatpak") is not None
     titlebar_installed = (
@@ -622,20 +675,32 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             font_size = max(8, min(14, int(fparts[1])))
         if len(fparts) >= 5 and fparts[4].isdigit():
             wc = int(fparts[4])
-            if wc <= 30:
-                font_weight = "light"
-            elif wc >= 70:
-                font_weight = "bold"
-            elif wc >= 55:
-                font_weight = "medium"
+            # Qt6 writes CSS-scale weights (300=Light, 400=Regular, 500=Medium, 700=Bold);
+            # Qt5/legacy 10-field strings use 0-99 weights (25=Light, 50=Regular, 57=Medium, 75=Bold).
+            if wc > 100:
+                if wc <= 350:
+                    font_weight = "light"
+                elif wc >= 650:
+                    font_weight = "bold"
+                elif wc >= 480:
+                    font_weight = "medium"
+                else:
+                    font_weight = "regular"
             else:
-                font_weight = "regular"
+                if wc <= 30:
+                    font_weight = "light"
+                elif wc >= 70:
+                    font_weight = "bold"
+                elif wc >= 55:
+                    font_weight = "medium"
+                else:
+                    font_weight = "regular"
 
     humanity_installed = (
         Path("/usr/share/icons/Humanity").is_dir()
         or (data_home / "icons/Humanity/index.theme").is_file()
     )
-    backup_root_path = str(Path(os.environ.get("UNITY_AMBIANCE_BACKUP_DIR", project_root / "kde-backups")).resolve())
+    backup_root_path = str(_resolve_backup_root(project_root).resolve())
 
     lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
     supported_langs = ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl")
@@ -696,8 +761,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "limHamburger": lim_hamburger,
             "limOverflowHover": lim_overflow_hover,
             "layout": "keep",
-            "dockSize": 52,
-            "unityMaximized": borderless_max or titlebar_installed,
+            "dockSize": dock_size,
+            "unityMaximized": borderless_max,
             "fullTopbarPreset": False,
             "unityWorkspaces": workspaces_2x2,
             "lim": plasma_info["supportsKDecoration3"],
@@ -708,7 +773,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "fontMode": font_mode,
             "fontSize": font_size,
             "fontWeight": font_weight,
-            "launchAnimation": "keep",
+            "launchAnimation": launch_animation,
             "firefoxMode": firefox_mode,
             "chromiumMode": chromium_mode,
             "installDeps": not installed,
@@ -755,7 +820,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         if bname:
             if not BACKUP_NAME_RE.match(bname) or ".." in bname:
                 raise ValueError("Invalid backup name")
-            backup_root = Path(os.environ.get("UNITY_AMBIANCE_BACKUP_DIR", project_root / "kde-backups"))
+            backup_root = _resolve_backup_root(project_root)
             target = (backup_root / bname).resolve()
             if not target.is_dir() or target.parent != backup_root.resolve():
                 raise ValueError(f"Backup not found: {bname}")
@@ -826,12 +891,12 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if payload.get("noButtonAccent"):
         cmd.append("--no-button-accent")
-    elif action == "configure":
+    else:
         cmd.append("--button-accent")
 
     if accent and accent != "default":
         cmd.extend(["--accent", accent])
-    elif action == "configure":
+    else:
         cmd.extend(["--accent", "default"])
 
     cmd.extend(["--menu-mode", menu_mode])
@@ -845,7 +910,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
             cmd.append("--show-lim-maximized")
         if payload.get("limHamburger"):
             cmd.append("--lim-hamburger")
-        elif action == "configure":
+        else:
             cmd.append("--no-lim-hamburger")
         if payload.get("limOverflowHover", True):
             cmd.append("--lim-overflow-hover")
@@ -879,7 +944,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         cmd.extend(["--font-size", str(font_size), "--font-weight", font_weight])
     if launch_anim != "keep":
         cmd.extend(["--launch-animation", launch_anim])
-    if dock_size != 52:
+    if dock_size != 52 or ("dockSize" in payload and action == "configure"):
         cmd.extend(["--dock-size", str(dock_size)])
 
     ff_mode = _validate_choice(payload.get("firefoxMode"), ("keep", "ssd", "csd-hide-max", "restore"), "keep")

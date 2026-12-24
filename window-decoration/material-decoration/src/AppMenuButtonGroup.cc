@@ -989,6 +989,11 @@ void AppMenuButtonGroup::handleSearchTrigger()
 
 void AppMenuButtonGroup::handleOverflowTrigger()
 {
+    if (m_currentIndex == m_overflowIndex && m_overflowMenu && m_overflowMenu->isVisible()) {
+        closeOverflowMenu();
+        return;
+    }
+
     // A latent bug would cause this to show a menu with all items if triggered
     // while the overflow button is invisible. This guard prevents that.
     if (!overflowing()) {
@@ -1173,6 +1178,9 @@ void AppMenuButtonGroup::onMenuAboutToHide()
 
     if (AppMenuButton *currentButton = getAppMenuButton(m_currentIndex)) {
         currentButton->setChecked(false);
+    }
+    if (menu == m_overflowMenu) {
+        m_suppressOverflowHoverUntilLeave = true;
     }
     setCurrentIndex(-1);
     m_currentMenu = nullptr;
@@ -1424,8 +1432,12 @@ void AppMenuButtonGroup::handleHoverMove(const QPointF &pos)
     KDecoration3::DecorationButton *newHoveredButton = buttonAt(pos.toPoint());
 
     if (!isMenuOpen()) {
+        if (newHoveredButton != m_overflowButton) {
+            m_suppressOverflowHoverUntilLeave = false;
+        }
         const auto *deco = qobject_cast<Decoration *>(decoration());
         if (deco && deco->overflowHoverEnabled() && m_overflowing && !m_hamburgerMenu
+            && !m_suppressOverflowHoverUntilLeave
             && m_overflowButton && m_overflowButton->isVisible()
             && newHoveredButton == m_overflowButton) {
             if (m_hoveredButton != m_overflowButton) {

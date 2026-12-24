@@ -89,7 +89,7 @@ headerbar button, .titlebar button {
 }
 
 headerbar button:hover, .titlebar button:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(45, 42, 38, 0.10);
 }
 
 /* Unity Ambiance circular GTK4/libadwaita window controls */
@@ -108,44 +108,31 @@ windowcontrols > button > image {
   min-height: 18px;
   padding: 0;
   border-radius: 9999px;
+  background-image: none;
   background-color: rgba(45, 42, 38, 0.09);
-  color: #F4F3F1;
+  color: #383530;
 }
 
 windowcontrols > button:hover > image {
   background-color: rgba(45, 42, 38, 0.16);
-  color: #FFFFFF;
+  color: #1F1D1A;
 }
 
 windowcontrols > button:active > image,
 windowcontrols > button:checked > image {
   background-color: rgba(45, 42, 38, 0.24);
-  color: #FFFFFF;
+  color: #1F1D1A;
 }
 
 windowcontrols > button:backdrop > image {
   background-color: rgba(45, 42, 38, 0.06);
-  color: #BEB9B2;
+  color: #7A756D;
 }
 
 windowcontrols > button.close > image {
+  background-image: none;
   background-color: @unity_close_bg;
   color: @unity_close_fg;
-  background-image: url("close.svg");
-  background-size: 12px 12px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-windowcontrols > button.maximize > image {
-  background-image: url("maximize.svg");
-  background-size: 10px 10px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-windowcontrols > button.maximize:checked > image {
-  background-image: url("restore.svg");
 }
 
 windowcontrols > button.close:hover > image {
@@ -155,7 +142,7 @@ windowcontrols > button.close:hover > image {
 
 windowcontrols > button.close:backdrop > image {
   background-color: rgba(45, 42, 38, 0.06);
-  color: #BEB9B2;
+  color: #7A756D;
 }
 
 windowcontrols > button.close:backdrop:hover > image {

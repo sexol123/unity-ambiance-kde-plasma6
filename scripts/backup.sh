@@ -45,8 +45,9 @@ if [[ ${#paths[@]} -eq 0 ]]; then
   mapfile -t managed < <(managed_target_paths)
   mapfile -t cfg < <(config_paths_for_apply)
   mapfile -t layout_cfg < <(config_paths_for_layout)
+  mapfile -t lim_cfg < <(config_paths_for_lim)
   declare -A seen=()
-  for p in "${managed[@]}" "${cfg[@]}" "${layout_cfg[@]}"; do
+  for p in "${managed[@]}" "${cfg[@]}" "${layout_cfg[@]}" "${lim_cfg[@]}"; do
     [[ -z "$p" ]] && continue
     if [[ -z "${seen[$p]:-}" ]]; then seen["$p"]=1; paths+=("$p"); fi
   done

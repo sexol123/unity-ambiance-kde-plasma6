@@ -54,6 +54,10 @@ KCM.SimpleKCM {
         if (idx >= 0) windowPreviewCombo.currentIndex = idx;
     }
 
+    onCfg_tileOpacityChanged: {
+        tileOpacitySlider.value = cfg_tileOpacity;
+    }
+
     Kirigami.FormLayout {
         Kirigami.Separator {
             Kirigami.FormData.isSection: true

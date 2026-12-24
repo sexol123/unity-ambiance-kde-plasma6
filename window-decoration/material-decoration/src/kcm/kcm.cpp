@@ -54,6 +54,9 @@ MaterialDecorationKCM::MaterialDecorationKCM(QObject *parent, const KPluginMetaD
     m_ui->kcfg_UnityButtonStyle->addItems({i18n("Classic Unity 7 (Matte)"),
                                            i18n("Modern Flat (Yaru)")});
 
+    m_ui->kcfg_TitleBarStyle->addItems({i18n("Dark Graphite (Unity Ambiance)"),
+                                        i18n("Light Cream (Pure Light)")});
+
     m_ui->kcfg_ShadowSize->addItems({i18n("None"),
                                      i18n("Small"),
                                      i18n("Medium"),
@@ -76,6 +79,7 @@ void MaterialDecorationKCM::setupConnections()
     connect(m_ui->kcfg_ButtonSize, &QComboBox::currentIndexChanged, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_UnityButtonStyle, &QComboBox::currentIndexChanged, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_CloseButtonUsesAccent, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
+    connect(m_ui->kcfg_TitleBarStyle, &QComboBox::currentIndexChanged, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_ActiveOpacity, &QSpinBox::valueChanged, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_InactiveOpacity, &QSpinBox::valueChanged, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_CornerRadius, &QSpinBox::valueChanged, this, &MaterialDecorationKCM::updateChanged);
@@ -98,12 +102,14 @@ void MaterialDecorationKCM::setupConnections()
         m_ui->kcfg_MenuAlwaysShow->setEnabled(!hidden);
         m_ui->kcfg_HideMenuWhenMaximized->setEnabled(!hidden);
         m_ui->kcfg_MenuActiveWindowOnly->setEnabled(!hidden);
+        m_ui->kcfg_OverflowHoverEnabled->setEnabled(!hidden && !m_ui->kcfg_HamburgerMenu->isChecked());
         m_ui->kcfg_ShowCaptionOnHover->setEnabled(!hidden && m_ui->kcfg_MenuAlwaysShow->isChecked());
     };
     connect(m_ui->kcfg_HideApplicationMenu, &QCheckBox::toggled, this, updateMenuConditions);
     connect(m_ui->kcfg_HideApplicationMenu, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_HideMenuWhenMaximized, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_MenuActiveWindowOnly, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
+    connect(m_ui->kcfg_OverflowHoverEnabled, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_SearchEnabled, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_SearchEnabled, &QCheckBox::toggled, m_ui->kcfg_ShowDisabledActions, &QWidget::setEnabled);
     connect(m_ui->kcfg_SearchEnabled, &QCheckBox::toggled, m_ui->kcfg_SearchIgnoreTopLevel, &QWidget::setEnabled);
@@ -135,6 +141,7 @@ void MaterialDecorationKCM::setupConnections()
     connect(m_ui->kcfg_ActiveBorderUsesAccent, &QCheckBox::toggled, this, updateBorderStuff);
     connect(m_ui->kcfg_ActiveBorderUsesAccent, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
 
+    connect(m_ui->kcfg_HamburgerMenu, &QCheckBox::toggled, this, updateMenuConditions);
     connect(m_ui->kcfg_HamburgerMenu, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_ShowDisabledActions, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
     connect(m_ui->kcfg_SearchFuzzyMatching, &QCheckBox::toggled, this, &MaterialDecorationKCM::updateChanged);
@@ -188,6 +195,7 @@ void MaterialDecorationKCM::loadUIFromSettings(const Material::InternalSettings 
     m_ui->kcfg_ButtonSize->setCurrentIndex(settings.buttonSize());
     m_ui->kcfg_UnityButtonStyle->setCurrentIndex(settings.unityButtonStyle());
     m_ui->kcfg_CloseButtonUsesAccent->setChecked(settings.closeButtonUsesAccent());
+    m_ui->kcfg_TitleBarStyle->setCurrentIndex(settings.titleBarStyle());
     m_ui->kcfg_ActiveOpacity->setValue(qRound(settings.activeOpacity() * 100));
     m_ui->kcfg_InactiveOpacity->setValue(qRound(settings.inactiveOpacity() * 100));
     m_ui->kcfg_CornerRadius->setValue(settings.cornerRadius());
@@ -217,6 +225,8 @@ void MaterialDecorationKCM::loadUIFromSettings(const Material::InternalSettings 
     m_ui->kcfg_SearchIgnoreSubMenus->setEnabled(settings.searchEnabled());
     m_ui->kcfg_SearchFuzzyMatching->setEnabled(settings.searchEnabled());
     m_ui->kcfg_HamburgerMenu->setChecked(settings.hamburgerMenu());
+    m_ui->kcfg_OverflowHoverEnabled->setChecked(settings.overflowHoverEnabled());
+    m_ui->kcfg_OverflowHoverEnabled->setEnabled(!settings.hideApplicationMenu() && !settings.hamburgerMenu());
     m_ui->kcfg_ShowDisabledActions->setChecked(settings.showDisabledActions());
     m_ui->kcfg_SearchIgnoreTopLevel->setChecked(settings.searchIgnoreTopLevel());
     m_ui->kcfg_SearchIgnoreSubMenus->setChecked(settings.searchIgnoreSubMenus());
@@ -275,6 +285,7 @@ void MaterialDecorationKCM::save()
     m_settings->setButtonSize(m_ui->kcfg_ButtonSize->currentIndex());
     m_settings->setUnityButtonStyle(m_ui->kcfg_UnityButtonStyle->currentIndex());
     m_settings->setCloseButtonUsesAccent(m_ui->kcfg_CloseButtonUsesAccent->isChecked());
+    m_settings->setTitleBarStyle(m_ui->kcfg_TitleBarStyle->currentIndex());
     m_settings->setActiveOpacity(static_cast<double>(m_ui->kcfg_ActiveOpacity->value()) / 100.0);
     m_settings->setInactiveOpacity(static_cast<double>(m_ui->kcfg_InactiveOpacity->value()) / 100.0);
     m_settings->setCornerRadius(m_ui->kcfg_CornerRadius->value());
@@ -290,6 +301,7 @@ void MaterialDecorationKCM::save()
     m_settings->setShowCaptionOnHover(m_ui->kcfg_ShowCaptionOnHover->isChecked());
     m_settings->setSearchEnabled(m_ui->kcfg_SearchEnabled->isChecked());
     m_settings->setHamburgerMenu(m_ui->kcfg_HamburgerMenu->isChecked());
+    m_settings->setOverflowHoverEnabled(m_ui->kcfg_OverflowHoverEnabled->isChecked());
     m_settings->setShowDisabledActions(m_ui->kcfg_ShowDisabledActions->isChecked());
     m_settings->setSearchIgnoreTopLevel(m_ui->kcfg_SearchIgnoreTopLevel->isChecked());
     m_settings->setSearchIgnoreSubMenus(m_ui->kcfg_SearchIgnoreSubMenus->isChecked());
@@ -360,6 +372,7 @@ bool MaterialDecorationKCM::isChanged() const
     if (m_ui->kcfg_ButtonSize->currentIndex() != m_settings->buttonSize()) return true;
     if (m_ui->kcfg_UnityButtonStyle->currentIndex() != m_settings->unityButtonStyle()) return true;
     if (m_ui->kcfg_CloseButtonUsesAccent->isChecked() != m_settings->closeButtonUsesAccent()) return true;
+    if (m_ui->kcfg_TitleBarStyle->currentIndex() != m_settings->titleBarStyle()) return true;
     if (m_ui->kcfg_ActiveOpacity->value() != qRound(m_settings->activeOpacity() * 100)) return true;
     if (m_ui->kcfg_InactiveOpacity->value() != qRound(m_settings->inactiveOpacity() * 100)) return true;
     if (m_ui->kcfg_CornerRadius->value() != m_settings->cornerRadius()) return true;
@@ -375,6 +388,7 @@ bool MaterialDecorationKCM::isChanged() const
     if (m_ui->kcfg_ShowCaptionOnHover->isChecked() != m_settings->showCaptionOnHover()) return true;
     if (m_ui->kcfg_SearchEnabled->isChecked() != m_settings->searchEnabled()) return true;
     if (m_ui->kcfg_HamburgerMenu->isChecked() != m_settings->hamburgerMenu()) return true;
+    if (m_ui->kcfg_OverflowHoverEnabled->isChecked() != m_settings->overflowHoverEnabled()) return true;
     if (m_ui->kcfg_ShowDisabledActions->isChecked() != m_settings->showDisabledActions()) return true;
     if (m_ui->kcfg_SearchIgnoreTopLevel->isChecked() != m_settings->searchIgnoreTopLevel()) return true;
     if (m_ui->kcfg_SearchIgnoreSubMenus->isChecked() != m_settings->searchIgnoreSubMenus()) return true;

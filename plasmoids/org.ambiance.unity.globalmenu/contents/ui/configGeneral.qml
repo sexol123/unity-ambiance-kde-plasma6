@@ -19,6 +19,17 @@ KCM.SimpleKCM {
     property alias cfg_itemPadding: itemPaddingSpin.value
     property alias cfg_fadeAnimation: fadeAnimationCheck.checked
 
+    property int cfg_visibilityModeDefault
+    property bool cfg_compactViewDefault
+    property bool cfg_allScreensDefault
+    property bool cfg_includeFullscreenDefault
+    property bool cfg_hideWhenEmptyDefault
+    property bool cfg_hoverHintDefault
+    property bool cfg_fontBoldDefault
+    property int cfg_fontSizeDeltaDefault
+    property int cfg_itemPaddingDefault
+    property bool cfg_fadeAnimationDefault
+
     Kirigami.FormLayout {
         anchors.left: parent.left
         anchors.right: parent.right

@@ -111,13 +111,17 @@ PY
 
     if [[ -n "$r_num" ]]; then
       set_ini "$kwinrc" "Desktops" "Number" "$r_num"
+      [[ -f "$kd_kwinrc" ]] && set_ini "$kd_kwinrc" "Desktops" "Number" "$r_num"
     else
       python_cmd "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$kwinrc" "Desktops" "Number"
+      [[ -f "$kd_kwinrc" ]] && python_cmd "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$kd_kwinrc" "Desktops" "Number"
     fi
     if [[ -n "$r_rows" ]]; then
       set_ini "$kwinrc" "Desktops" "Rows" "$r_rows"
+      [[ -f "$kd_kwinrc" ]] && set_ini "$kd_kwinrc" "Desktops" "Rows" "$r_rows"
     else
       python_cmd "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$kwinrc" "Desktops" "Rows"
+      [[ -f "$kd_kwinrc" ]] && python_cmd "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$kd_kwinrc" "Desktops" "Rows"
     fi
     if [[ -n "$r_overview" ]]; then
       set_ini "$kwinrc" "Plugins" "overviewEnabled" "$r_overview"

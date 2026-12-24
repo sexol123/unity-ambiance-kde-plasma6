@@ -153,9 +153,9 @@ inline CompositeShadowParams lookupShadowParams(int size)
         return s_shadowParams[0];
     case InternalSettings::ShadowSmall:
         return s_shadowParams[1];
+    default:
     case InternalSettings::ShadowMedium:
         return s_shadowParams[2];
-    default:
     case InternalSettings::ShadowLarge:
         return s_shadowParams[3];
     case InternalSettings::ShadowVeryLarge:
@@ -1678,7 +1678,7 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
     const bool hasAppMenu = decoratedClient->hasApplicationMenu();
     const bool isTitleHidden = m_internalSettings->titleAlignment() == InternalSettings::TitleHidden;
 
-    if (hideTitleBar() || isTitleHidden || (!menuLoadedOnce && (isWaitingForMenu || hasAppMenu))) {
+    if (hideTitleBar() || isTitleHidden || (!shouldSuppressAppMenu() && !menuLoadedOnce && (isWaitingForMenu || hasAppMenu))) {
         m_captionLimited = false;
         m_captionRect = QRectF();
         return;
@@ -2044,6 +2044,9 @@ void Decoration::updateColorAppearance()
     if (m_menuButtons) {
         m_menuButtons->setAlwaysShow(menuAlwaysShow());
         m_menuButtons->updateShowing();
+    }
+    if (m_internalSettings && m_internalSettings->menuActiveWindowOnly()) {
+        updateButtonsGeometry();
     }
     updateColors();
     updateDecorationState();

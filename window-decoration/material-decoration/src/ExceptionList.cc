@@ -32,6 +32,7 @@ void copyInternalSettings(const InternalSettingsPtr &src, const InternalSettings
     dst->setButtonSize(src->buttonSize());
     dst->setUnityButtonStyle(src->unityButtonStyle());
     dst->setCloseButtonUsesAccent(src->closeButtonUsesAccent());
+    dst->setTitleBarStyle(src->titleBarStyle());
     dst->setActiveOpacity(src->activeOpacity());
     dst->setInactiveOpacity(src->inactiveOpacity());
     dst->setCornerRadius(src->cornerRadius());
@@ -52,6 +53,7 @@ void copyInternalSettings(const InternalSettingsPtr &src, const InternalSettings
     dst->setMenuActiveWindowOnly(src->menuActiveWindowOnly());
     dst->setSearchEnabled(src->searchEnabled());
     dst->setHamburgerMenu(src->hamburgerMenu());
+    dst->setOverflowHoverEnabled(src->overflowHoverEnabled());
     dst->setShowDisabledActions(src->showDisabledActions());
     dst->setSearchIgnoreTopLevel(src->searchIgnoreTopLevel());
     dst->setSearchIgnoreSubMenus(src->searchIgnoreSubMenus());
@@ -66,6 +68,8 @@ void copyInternalSettings(const InternalSettingsPtr &src, const InternalSettings
     dst->setLongPressEnabled(src->longPressEnabled());
     dst->setLongPressDuration(src->longPressDuration());
     dst->setDragFromButtonsEnabled(src->dragFromButtonsEnabled());
+    dst->setTilingPopupHoverEnabled(src->tilingPopupHoverEnabled());
+    dst->setTilingPopupHoverDelay(src->tilingPopupHoverDelay());
     dst->setRememberWindowState(src->rememberWindowState());
     dst->setRememberWindowScreen(src->rememberWindowScreen());
     dst->setRememberWindowDesktop(src->rememberWindowDesktop());

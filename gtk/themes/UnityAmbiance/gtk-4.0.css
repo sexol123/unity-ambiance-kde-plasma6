@@ -108,6 +108,7 @@ windowcontrols > button > image {
   min-height: 18px;
   padding: 0;
   border-radius: 9999px;
+  background-image: none;
   background-color: rgba(255, 255, 255, 0.12);
   color: #F4F3F1;
 }
@@ -129,23 +130,9 @@ windowcontrols > button:backdrop > image {
 }
 
 windowcontrols > button.close > image {
+  background-image: none;
   background-color: @unity_close_bg;
   color: @unity_close_fg;
-  background-image: url("close.svg");
-  background-size: 12px 12px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-windowcontrols > button.maximize > image {
-  background-image: url("maximize.svg");
-  background-size: 10px 10px;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-windowcontrols > button.maximize:checked > image {
-  background-image: url("restore.svg");
 }
 
 windowcontrols > button.close:hover > image {

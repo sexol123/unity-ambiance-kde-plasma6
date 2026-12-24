@@ -246,6 +246,17 @@ def test_http_api() -> None:
             time.sleep(0.15)
         check(final is not None and final["exitCode"] == 0, "POST /api/run doctor completes with exitCode 0")
         check("Unity Ambiance" in "".join(collected), "doctor job streamed output lines")
+
+        # 7. Security: reject cross-origin / invalid Host header (DNS rebinding guard)
+        try:
+            bad_req = urllib.request.Request(
+                f"{base_url}/api/state",
+                headers={"X-Unity-Token": token, "Origin": "https://evil.example"},
+            )
+            urllib.request.urlopen(bad_req, timeout=5)
+            check(False, "GET /api/state with foreign Origin rejected")
+        except urllib.error.HTTPError as exc:
+            check(exc.code == 403, "GET /api/state with foreign Origin returns 403")
     finally:
         httpd.shutdown()
         httpd.server_close()

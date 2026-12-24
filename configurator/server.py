@@ -116,16 +116,38 @@ class JobRunner:
             if not job or not job["running"]:
                 return False
             proc = job["proc"]
+        signaled = False
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+            signaled = True
         except OSError:
             try:
                 proc.terminate()
+                signaled = True
             except OSError:
                 pass
+        if signaled:
+            def _escalate(p: subprocess.Popen[str]) -> None:
+                try:
+                    p.wait(timeout=2.5)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+                    except OSError:
+                        try:
+                            p.kill()
+                        except OSError:
+                            pass
+            threading.Thread(target=_escalate, args=(proc,), daemon=True).start()
+            with self._lock:
+                job["lines"].append("\n[Cancelled by user]\n")
+        return signaled
+
+    def cancel_all(self) -> None:
         with self._lock:
-            job["lines"].append("\n[Cancelled by user]\n")
-        return True
+            running_ids = [jid for jid, j in self._jobs.items() if j.get("running")]
+        for jid in running_ids:
+            self.cancel(jid)
 
 
 def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
@@ -135,12 +157,42 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
             if os.environ.get("UNITY_CONFIGURATOR_DEBUG"):
                 super().log_message(fmt, *args)
 
+        def _send_security_headers(self) -> None:
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+            )
+
+        def _check_host_and_origin(self, require_same_origin: bool = False) -> bool:
+            host = (self.headers.get("Host") or "").strip().lower()
+            srv = server_ref.get("server")
+            port = srv.server_address[1] if srv is not None else None
+            allowed_hosts = {"127.0.0.1", "localhost"}
+            if port is not None:
+                allowed_hosts.update({f"127.0.0.1:{port}", f"localhost:{port}"})
+            if host and host not in allowed_hosts:
+                return False
+            origin = (self.headers.get("Origin") or "").strip().lower()
+            if origin:
+                allowed_origins = {f"http://{h}" for h in allowed_hosts}
+                if origin not in allowed_origins:
+                    return False
+            elif require_same_origin:
+                fetch_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+                if fetch_site and fetch_site not in ("same-origin", "none"):
+                    return False
+            return True
+
         def _send_json(self, code: int, payload: Any) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            self._send_security_headers()
             self.end_headers()
             self.wfile.write(raw)
 
@@ -149,6 +201,7 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self._send_security_headers()
             self.end_headers()
             self.wfile.write(body)
 
@@ -157,7 +210,10 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
             return secrets.compare_digest(hdr, token)
 
         def _read_json_body(self) -> dict[str, Any]:
-            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return {}
             if length <= 0 or length > 262_144:
                 return {}
             raw = self.rfile.read(length)
@@ -168,6 +224,9 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                 return {}
 
         def do_GET(self) -> None:
+            if not self._check_host_and_origin():
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Invalid Host header"})
+                return
             parsed = urlparse(self.path)
             path = parsed.path
 
@@ -218,6 +277,9 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
         def do_POST(self) -> None:
+            if not self._check_host_and_origin(require_same_origin=True):
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Invalid Host or Origin header"})
+                return
             parsed = urlparse(self.path)
             path = parsed.path
             if not path.startswith("/api/"):
@@ -264,6 +326,7 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                 return
 
             if path == "/api/shutdown":
+                runner.cancel_all()
                 self._send_json(HTTPStatus.OK, {"shuttingDown": True})
                 srv = server_ref.get("server")
                 if srv is not None:
@@ -397,6 +460,7 @@ def main() -> int:
     try:
         httpd.serve_forever(poll_interval=0.25)
     finally:
+        runner.cancel_all()
         httpd.server_close()
     return 0
 

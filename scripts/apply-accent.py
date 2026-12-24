@@ -149,6 +149,8 @@ def main() -> int:
         "UnityAmbiance/gtk-4.0.css",
         "UnityAmbiance-Dark/gtk-3.0.css",
         "UnityAmbiance-Dark/gtk-4.0.css",
+        "UnityAmbiance-Cream/gtk-3.0.css",
+        "UnityAmbiance-Cream/gtk-4.0.css",
     ):
         if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
             retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, mapping)

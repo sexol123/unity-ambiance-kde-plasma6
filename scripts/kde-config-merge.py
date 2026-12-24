@@ -38,7 +38,8 @@ def dump_kconfig(order: list[str], sections: dict[str, list[tuple[str, str]]]) -
     for sec in order:
         if sec not in sections:
             continue
-        chunks.append(f"[{sec}]")
+        if sec:
+            chunks.append(f"[{sec}]")
         chunks.extend(f"{k}={v}" for k, v in sections[sec])
         chunks.append("")
     return "\n".join(chunks).rstrip() + "\n"

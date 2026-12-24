@@ -84,6 +84,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ -n "$layout" ]] || { usage >&2; exit 2; }
+[[ "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )) || die "--dock-size must be 40..64 (got: $dock_size)"
 
 case "$menu_mode" in
   auto|both|global|lim|none) ;;

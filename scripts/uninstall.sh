@@ -144,6 +144,7 @@ PY
   b_ksplash="$(cfg_backup_for "$XDG_CONFIG_HOME/ksplashrc")"
   b_kcminput="$(cfg_backup_for "$XDG_CONFIG_HOME/kcminputrc")"
   b_kwinrc="$(cfg_backup_for "$XDG_CONFIG_HOME/kwinrc")"
+  b_klaunch="$(cfg_backup_for "$XDG_CONFIG_HOME/klaunchrc")"
   b_gtk3="$(cfg_backup_for "$XDG_CONFIG_HOME/gtk-3.0/settings.ini")"
   b_gtk4="$(cfg_backup_for "$XDG_CONFIG_HOME/gtk-4.0/settings.ini")"
   b_def_kde="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kdeglobals")"
@@ -170,6 +171,15 @@ PY
     restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General "$_fkey"
     restore_key_if_changed "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General "$_fkey"
   done
+  restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" WM activeFont
+  restore_key_if_changed "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" WM activeFont
+
+  # Restore optional launch/window animation overrides.
+  restore_key_if_changed "$XDG_CONFIG_HOME/klaunchrc" "$b_klaunch" FeedbackStyle BusyCursor
+  restore_key_if_changed "$XDG_CONFIG_HOME/klaunchrc" "$b_klaunch" BusyCursorSettings Bouncing
+  restore_key_if_changed "$XDG_CONFIG_HOME/klaunchrc" "$b_klaunch" BusyCursorSettings Blinking
+  restore_key_if_changed "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Plugins scaleEnabled
+  restore_key_if_changed "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Plugins glideEnabled
 
   # Phase 3 LIM keys (only restored when they still point at our plugin).
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration org.ambiance.unity.neutral.decoration org.ambiance.unity.flat.decoration
@@ -247,6 +257,10 @@ if [[ -f "$STATE_DIR/browser-state.json" ]]; then
 fi
 
 if [[ "$dry_run" -eq 0 ]]; then
+  if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
+    rm -f -- "$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
+    info "Removed decoration config: $XDG_CONFIG_HOME/kdecoration_unityambiancerc"
+  fi
   if [[ -d "$STATE_DIR" ]]; then
     rm -rf -- "$STATE_DIR"
     info "Removed project state directory: $STATE_DIR"
