@@ -168,6 +168,12 @@
     if (reinstallBtn) {
       reinstallBtn.classList.toggle("hidden", mode === "install");
     }
+    const humBtn = $("btnHumanityNow");
+    if (humBtn && appState.status) {
+      humBtn.textContent = appState.status.humanityInstalled
+        ? `${t("installed")} ✓`
+        : t("installHumanityNow");
+    }
     const brEl = $("backupRootPath");
     if (brEl && appState.backupRoot) {
       brEl.textContent = appState.backupRoot;
@@ -448,7 +454,6 @@
     $("optChromiumMode").value = settings.chromiumMode || "keep";
     $("optInstallDeps").checked = Boolean(settings.installDeps);
     $("optBuildGtkAppmenu").checked = Boolean(settings.buildGtkAppmenu);
-    $("optInstallHumanity").checked = Boolean(settings.installHumanity);
 
     updateConditionalCards();
   }
@@ -625,7 +630,6 @@
     $("optChromiumMode").addEventListener("change", (e) => { settings.chromiumMode = e.target.value; onChange(); });
     $("optInstallDeps").addEventListener("change", (e) => { settings.installDeps = e.target.checked; onChange(); });
     $("optBuildGtkAppmenu").addEventListener("change", (e) => { settings.buildGtkAppmenu = e.target.checked; onChange(); });
-    $("optInstallHumanity").addEventListener("change", (e) => { settings.installHumanity = e.target.checked; onChange(); });
 
     $("optAccentPicker").addEventListener("input", (e) => {
       settings.accent = e.target.value.toLowerCase();

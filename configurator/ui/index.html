@@ -170,6 +170,56 @@
               </div>
               <div id="setupComponentsGrid" class="status-grid" style="margin-top:14px;"></div>
             </div>
+
+            <div class="card">
+              <h3 data-i18n="limBuildTitle">LIM Decoration &amp; Global Menu Plugin</h3>
+              <label class="toggle-row">
+                <input type="checkbox" id="optLim" />
+                <span>
+                  <strong data-i18n="enableLim">Build &amp; install Unity Ambiance LIM &amp; Global Menu plugins (--lim)</strong>
+                  <small data-i18n="enableLimDesc">Installs KWin decoration, Neutral variant, and Unity Global Menu Qt6 QML plugin</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optRebuildDeco" />
+                <span>
+                  <strong data-i18n="rebuildDeco">Force rebuild C++ plugins from source</strong>
+                  <small data-i18n="rebuildDecoDesc">Pass --rebuild-decoration (useful after KDE/Qt upgrades)</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optNoSystemLim" />
+                <span>
+                  <strong data-i18n="noSystemLim">User-local only (skip /usr system Qt6 install)</strong>
+                  <small data-i18n="noSystemLimDesc">Note: kwin_wayland with cap_sys_nice requires system Qt6 plugins</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="depsTitle">Distro Dependencies &amp; Optional Extras</h3>
+              <label class="toggle-row">
+                <input type="checkbox" id="optInstallDeps" />
+                <span>
+                  <strong data-i18n="installDeps">Auto-install missing distro packages (--install-deps)</strong>
+                  <small data-i18n="installDepsDesc">Uses apt / dnf / pacman / zypper (prompts for password via KDE dialog)</small>
+                </span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="optBuildGtkAppmenu" />
+                <span>
+                  <strong data-i18n="buildGtkAppmenu">Build GTK3 Wayland AppMenu module</strong>
+                  <small data-i18n="buildGtkAppmenuDesc">Optional: enables Global Menu &amp; LIM for GTK3 apps like GIMP/Inkscape</small>
+                </span>
+              </label>
+              <div class="card-head-row" style="margin-top:10px; gap:10px;">
+                <div>
+                  <strong data-i18n="installHumanity" style="display:block;font-size:13px;">Install humanity-icon-theme</strong>
+                  <small data-i18n="installHumanityDesc" style="color:var(--text-muted);font-size:12px;">Optional: silences Yaru's 'Icon theme "Humanity" not found' log</small>
+                </div>
+                <button id="btnHumanityNow" class="btn btn-secondary btn-sm" data-i18n="installHumanityNow">Install Humanity Icons Now</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -499,31 +549,6 @@
             </div>
 
             <div class="card">
-              <h3 data-i18n="limBuildTitle">LIM Decoration &amp; Global Menu Plugin</h3>
-              <label class="toggle-row">
-                <input type="checkbox" id="optLim" />
-                <span>
-                  <strong data-i18n="enableLim">Build &amp; install Unity Ambiance LIM &amp; Global Menu plugins (--lim)</strong>
-                  <small data-i18n="enableLimDesc">Installs KWin decoration, Neutral variant, and Unity Global Menu Qt6 QML plugin</small>
-                </span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="optRebuildDeco" />
-                <span>
-                  <strong data-i18n="rebuildDeco">Force rebuild C++ plugins from source</strong>
-                  <small data-i18n="rebuildDecoDesc">Pass --rebuild-decoration (useful after KDE/Qt upgrades)</small>
-                </span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="optNoSystemLim" />
-                <span>
-                  <strong data-i18n="noSystemLim">User-local only (skip /usr system Qt6 install)</strong>
-                  <small data-i18n="noSystemLimDesc">Note: kwin_wayland with cap_sys_nice requires system Qt6 plugins</small>
-                </span>
-              </label>
-            </div>
-
-            <div class="card">
               <h3 data-i18n="gtkTitle">GTK3, GTK4 / libadwaita &amp; Flatpak</h3>
               <label class="toggle-row">
                 <input type="checkbox" id="optHarmonizeGtk" />
@@ -560,34 +585,6 @@
               <p class="hint" data-i18n="browsersHint">Restart Firefox after applying. Close Chromium/Chrome before applying so it does not overwrite Preferences on exit.</p>
               <div class="inline-actions">
                 <button id="btnApplyBrowsersNow" class="btn btn-secondary btn-sm" data-i18n="applyBrowsersNow">Apply Browser Settings Now</button>
-              </div>
-            </div>
-
-            <div class="card">
-              <h3 data-i18n="depsTitle">Distro Dependencies &amp; Optional Extras</h3>
-              <label class="toggle-row">
-                <input type="checkbox" id="optInstallDeps" />
-                <span>
-                  <strong data-i18n="installDeps">Auto-install missing distro packages (--install-deps)</strong>
-                  <small data-i18n="installDepsDesc">Uses apt / dnf / pacman / zypper (prompts for password via KDE dialog)</small>
-                </span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="optBuildGtkAppmenu" />
-                <span>
-                  <strong data-i18n="buildGtkAppmenu">Build GTK3 Wayland AppMenu module</strong>
-                  <small data-i18n="buildGtkAppmenuDesc">Optional: enables Global Menu &amp; LIM for GTK3 apps like GIMP/Inkscape</small>
-                </span>
-              </label>
-              <label class="toggle-row">
-                <input type="checkbox" id="optInstallHumanity" />
-                <span>
-                  <strong data-i18n="installHumanity">Install humanity-icon-theme</strong>
-                  <small data-i18n="installHumanityDesc">Optional: silences Yaru's 'Icon theme "Humanity" not found' log</small>
-                </span>
-              </label>
-              <div class="inline-actions">
-                <button id="btnHumanityNow" class="btn btn-secondary btn-sm" data-i18n="installHumanityNow">Install Humanity Icons Now</button>
               </div>
             </div>
           </div>
