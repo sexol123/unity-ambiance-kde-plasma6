@@ -122,9 +122,10 @@ LIM overflow modifiers:
 # Optional: allow Flatpak GTK3/GTK4 apps to adopt Unity Ambiance CSS
 ./setup.sh --flatpak-gtk
 
-# Optional: unify oversized/colourful third-party system tray icons (Steam, NVIDIA, Discord, OBS, etc.)
-./setup.sh --tray-icons
-./setup.sh --no-tray-icons
+# Optional: normalise inner margins of oversized tray icons (keeps original icons & colours by default)
+./setup.sh --tray-icons                      # uniform 3 px padding, original icons (Steam, supergfxctl, NVIDIA, etc.)
+./setup.sh --tray-icons=monochrome           # optional monochrome symbolic style
+./setup.sh --no-tray-icons                   # revert tray tweak
 
 # Preview or perform a complete, safe uninstall (user files + config rollback + system LIM .so)
 ./setup.sh --uninstall --dry-run

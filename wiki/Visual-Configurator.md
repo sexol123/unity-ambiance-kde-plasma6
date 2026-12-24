@@ -59,7 +59,7 @@ Split into **Desktop & Menu Workflows** and **Visual & Colour Themes** (visual p
 - C++ `--lim` & Global Menu plugin options (auto-adapts on Plasma 6.0–6.2)
 - GTK3 & GTK4/libadwaita harmonisation + one-click Flatpak GTK CSS toggle
 - **Browsers (Firefox & Chromium):** per-browser titlebar/CSD mode + instant **Apply Browser Settings Now** button
-- **Monochrome System Tray Icons (Optional Tweak):** opt-in user-local toggle (`--tray-icons` / `--no-tray-icons`) to unify third-party tray icons (Steam, NVIDIA, Discord, OBS, Spotify, etc.) at 16–24 px without affecting dock icons
+- **System Tray Icon Padding & Alignment (Optional Tweak):** opt-in user-local toggle (`--tray-icons[=padding|monochrome]`, `--tray-padding 2..4`, `--no-tray-icons`) that normalises inner margins of oversized tray/status icons (Steam, `supergfxctl` `[H]`, NVIDIA, Remmina, Discord, OBS, Spotify, etc.) while preserving original icons & colours by default (plus optional monochrome mode), without touching 48/64 px dock icons
 
 ### 6. Backups, Updates & Uninstall
 - **Version & Updates card** (plus header version/update badges): displays repository version/commit, installed version, Plasma/Qt ABI health, on-demand **Check for Updates** (GitHub Releases/tags/commits), and one-click **Smart Upgrade** (preserves settings, runs migrations, auto-rebuilds C++ plugins if needed)

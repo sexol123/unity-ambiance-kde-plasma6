@@ -69,11 +69,13 @@ Setup options:
                           xdg-config/gtk-3.0 and xdg-config/gtk-4.0 so Flatpak GTK
                           apps adopt Unity Ambiance styling.
   --unflatpak-gtk         Revert the user-local Flatpak GTK config override.
-  --tray-icons            Enable optional monochrome system tray icon tweak
-                          (unifies oversized/colourful third-party tray icons like
-                          Steam, NVIDIA, Discord, OBS, Spotify at 16-24 px without
-                          affecting dock/launcher icons; alias: --monochrome-tray).
-  --no-tray-icons         Revert the optional monochrome tray icon tweak
+  --tray-icons[=MODE]     Enable optional system tray icon normalisation tweak:
+                          padding (default: preserves original icons & colours,
+                          enforces uniform inner optical margins across 16-32 px
+                          tray icons without touching dock icons) or monochrome
+                          (symbolic monochrome SVGs; alias: --monochrome-tray).
+  --tray-padding PX       Optical margin in px on 22x22 tray slot (1-5, default 3).
+  --no-tray-icons         Revert the optional tray icon tweak
                           (alias: --revert-tray-icons).
   --dry-run               Preview changes when paired with --uninstall or --restore.
   --yes, -y               Non-interactive mode (accept defaults without prompting).
@@ -883,6 +885,8 @@ install_humanity=0
 flatpak_gtk=0
 unflatpak_gtk=0
 tray_icons=0
+tray_icons_mode="padding"
+tray_padding="3"
 no_tray_icons=0
 restore_mode=0
 restore_arg=""
@@ -912,7 +916,16 @@ while [[ $# -gt 0 ]]; do
     --install-humanity-icons|--humanity-icons) install_humanity=1; shift ;;
     --flatpak-gtk) flatpak_gtk=1; shift ;;
     --unflatpak-gtk) unflatpak_gtk=1; shift ;;
-    --tray-icons|--monochrome-tray) tray_icons=1; shift ;;
+    --tray-icons) tray_icons=1; tray_icons_mode="padding"; shift ;;
+    --tray-icons=*) tray_icons=1; tray_icons_mode="${arg#*=}"; shift ;;
+    --monochrome-tray) tray_icons=1; tray_icons_mode="monochrome"; shift ;;
+    --tray-padding)
+      [[ $# -ge 2 && "$2" =~ ^[1-5]$ ]] || die "--tray-padding requires an integer (1-5)"
+      tray_padding="$2"; shift 2 ;;
+    --tray-padding=*)
+      tray_padding="${arg#*=}"
+      [[ "$tray_padding" =~ ^[1-5]$ ]] || die "--tray-padding requires an integer (1-5)"
+      shift ;;
     --no-tray-icons|--revert-tray-icons) no_tray_icons=1; shift ;;
     --dry-run) dry_run=1; shift ;;
     --yes|-y) shift ;;
@@ -1064,16 +1077,22 @@ fi
 
 if [[ "$tray_icons" -eq 1 ]]; then
   check_not_root
+  case "$tray_icons_mode" in
+    padding|monochrome) ;;
+    *) die "--tray-icons mode must be 'padding' or 'monochrome' (got: $tray_icons_mode)" ;;
+  esac
   if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
-    say "Enabling optional monochrome system tray icon tweak"
+    say "Enabling optional system tray icon tweak (mode=$tray_icons_mode, padding=${tray_padding}px)"
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+      --mode "$tray_icons_mode" \
+      --padding "$tray_padding" \
       --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
       --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
     info "Done. Restart Plasma (scripts/restart-plasma.sh) if active tray icons stay cached. Revert anytime with: ./setup.sh --no-tray-icons"
     exit 0
   fi
   if [[ "$configure_only" -eq 0 ]]; then
-    forward_args+=(--tray-icons)
+    forward_args+=("--tray-icons=$tray_icons_mode" "--tray-padding=$tray_padding")
   fi
 fi
 
@@ -1133,6 +1152,8 @@ if [[ "$configure_only" -eq 1 ]]; then
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
   if [[ "$tray_icons" -eq 1 ]]; then
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+      --mode "$tray_icons_mode" \
+      --padding "$tray_padding" \
       --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
       --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
   elif [[ "$no_tray_icons" -eq 1 ]]; then

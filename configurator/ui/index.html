@@ -618,10 +618,27 @@
             </div>
 
             <div class="card card-wide">
-              <h3 data-i18n="trayIconsTitle">Monochrome System Tray Icons (Optional Tweak)</h3>
-              <p class="hint" data-i18n="trayIconsDesc">Opt-in, user-local tweak that unifies oversized or brightly coloured third-party tray icons (Steam, NVIDIA, Discord, OBS, Spotify, Flameshot, KeePassXC, qBittorrent, Dropbox, Nextcloud, Syncthing, VLC, Slack, Thunderbird, Zoom) into crisp 16 px monochrome glyphs inside the 22 px tray without changing dock/launcher icons. Apps sending raw bitmap pixmaps over D-Bus (some Electron/Wine apps) cannot be themed via icon themes.</p>
+              <h3 data-i18n="trayIconsTitle">System Tray Icon Padding &amp; Alignment (Optional Tweak)</h3>
+              <p class="hint" data-i18n="trayIconsDesc">Opt-in, user-local tweak that enforces uniform inner margins on oversized third-party &amp; status tray icons (Steam, supergfxctl [H], NVIDIA, Remmina, Discord, OBS, Spotify, Flameshot, KeePassXC, qBittorrent, etc.) so they match native KDE Plasma tray icons without modifying 48/64 px dock icons. Default mode keeps original icons &amp; colours intact. Apps sending raw bitmap pixmaps over D-Bus (some Electron/Wine apps) bypass icon themes.</p>
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="optTrayIconsMode" data-i18n="trayModeLabel">Normalisation style</label>
+                  <select id="optTrayIconsMode">
+                    <option value="padding" selected data-i18n="trayModePadding">Uniform Padding — keep original icons &amp; colours (Recommended)</option>
+                    <option value="monochrome" data-i18n="trayModeMonochrome">Monochrome Symbolic — replace with monochrome glyphs</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="optTrayPadding" data-i18n="trayPadLabel">Inner margin (22 px tray slot)</label>
+                  <select id="optTrayPadding">
+                    <option value="2" data-i18n="trayPadTight">2 px (compact — 18×18 glyph)</option>
+                    <option value="3" selected data-i18n="trayPadStandard">3 px (KDE standard — 16×16 glyph)</option>
+                    <option value="4" data-i18n="trayPadSpacious">4 px (spacious — 14×14 glyph)</option>
+                  </select>
+                </div>
+              </div>
               <div class="inline-actions">
-                <button id="btnTrayIconsOn" class="btn btn-secondary btn-sm" data-i18n="trayIconsEnable">Enable Monochrome Tray Tweak</button>
+                <button id="btnTrayIconsOn" class="btn btn-secondary btn-sm" data-i18n="trayIconsEnable">Apply Tray Padding Tweak</button>
                 <button id="btnTrayIconsOff" class="btn btn-ghost btn-sm" data-i18n="trayIconsDisable">Revert Tray Tweak</button>
               </div>
             </div>
