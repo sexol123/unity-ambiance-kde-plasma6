@@ -9,5 +9,5 @@
       .ColorScheme-PositiveText { color:#288a37; }
     </style>
   </defs>
-  <circle cx="9.8" cy="9.8" r="5.2" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65"/><path d="M 13.7 13.7 L 17.8 17.8" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+  <path d="M 9.2 1.5 A 7.7 7.7 0 1 1 9.2 16.9 A 7.7 7.7 0 1 1 9.2 1.5 Z M 9.2 3.9 A 5.3 5.3 0 1 0 9.2 14.5 A 5.3 5.3 0 1 0 9.2 3.9 Z" fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/><path d="M 15.0 13.3 L 20.25 18.55 A 1.2 1.2 0 0 1 18.55 20.25 L 13.3 15.0 Z" class="ColorScheme-Text" fill="currentColor"/>
 </svg>

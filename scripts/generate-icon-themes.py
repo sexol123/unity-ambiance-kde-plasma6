@@ -617,9 +617,15 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             '<path d="M 8.0 9.6 H 14.0 M 8.0 12.6 H 14.0 M 8.0 15.4 H 11.8" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
         )
     elif kind == "search":
+        # Full-bleed pure filled magnifying glass (~87% of 22x22 canvas) with zero
+        # strokes so it looks proportional in Plasma SearchField (16px slot) and
+        # renders cleanly under GTK4 symbolic fill recoloring.
         body = (
-            '<circle cx="9.8" cy="9.8" r="5.2" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65"/>'
-            '<path d="M 13.7 13.7 L 17.8 17.8" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
+            '<path d="M 9.2 1.5 A 7.7 7.7 0 1 1 9.2 16.9 A 7.7 7.7 0 1 1 9.2 1.5 Z '
+            'M 9.2 3.9 A 5.3 5.3 0 1 0 9.2 14.5 A 5.3 5.3 0 1 0 9.2 3.9 Z" '
+            'fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
+            '<path d="M 15.0 13.3 L 20.25 18.55 A 1.2 1.2 0 0 1 18.55 20.25 L 13.3 15.0 Z" '
+            'class="ColorScheme-Text" fill="currentColor"/>'
         )
     elif kind == "refresh":
         body = (
@@ -627,13 +633,19 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             'class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>'
         )
     elif kind == "add":
-        body = '<path d="M 11.0 5.0 V 17.0 M 5.0 11.0 H 17.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
-    elif kind == "remove":
-        body = '<path d="M 5.0 11.0 H 17.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>'
-    elif kind == "clear":
         body = (
-            '<circle cx="11.0" cy="11.0" r="7.0" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55"/>'
-            '<path d="M 8.5 8.5 L 13.5 13.5 M 13.5 8.5 L 8.5 13.5" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>'
+            '<path d="M 10.0 4.0 H 12.0 V 10.0 H 18.0 V 12.0 H 12.0 V 18.0 H 10.0 V 12.0 H 4.0 V 10.0 H 10.0 Z" '
+            'class="ColorScheme-Text" fill="currentColor"/>'
+        )
+    elif kind == "remove":
+        body = '<rect x="4.0" y="10.0" width="14.0" height="2.0" rx="0.9" class="ColorScheme-Text" fill="currentColor"/>'
+    elif kind == "clear":
+        # Full-bleed circular badge with hollow X cutout (pure filled evenodd path).
+        body = (
+            '<path d="M 11.0 2.0 A 9.0 9.0 0 1 1 11.0 20.0 A 9.0 9.0 0 1 1 11.0 2.0 Z '
+            'M 8.15 6.75 L 6.75 8.15 L 9.6 11.0 L 6.75 13.85 L 8.15 15.25 L 11.0 12.4 '
+            'L 13.85 15.25 L 15.25 13.85 L 12.4 11.0 L 15.25 8.15 L 13.85 6.75 L 11.0 9.6 Z" '
+            'fill-rule="evenodd" class="ColorScheme-Text" fill="currentColor"/>'
         )
     elif kind == "ac-adapter":
         body = (
