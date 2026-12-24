@@ -61,6 +61,8 @@ GlobalMenuModel::GlobalMenuModel(QObject *parent)
 GlobalMenuModel::~GlobalMenuModel()
 {
     closeMenu();
+    setAppEventFilter(false);
+    m_popupMenu.reset();
     if (m_importer) {
         m_importer->disconnect(this);
         m_importer->deleteLater();
@@ -265,11 +267,85 @@ void GlobalMenuModel::reconnectImporter()
     connect(m_importer, &DBusMenuImporter::menuUpdated, this, &GlobalMenuModel::onMenuUpdated);
 }
 
-void GlobalMenuModel::clearPendingSubMenu()
+void GlobalMenuModel::ensurePopupMenu()
 {
-    m_pendingSubMenu = nullptr;
-    m_pendingWindow = nullptr;
-    m_pendingGen = 0;
+    if (m_popupMenu) {
+        return;
+    }
+    m_popupMenu = std::make_unique<QMenu>();
+    m_popupMenu->setMouseTracking(true);
+    connect(m_popupMenu.get(), &QMenu::aboutToHide,
+            this, &GlobalMenuModel::onPopupAboutToHide, Qt::UniqueConnection);
+}
+
+void GlobalMenuModel::clearPopupActions()
+{
+    if (!m_popupMenu) {
+        return;
+    }
+    const auto existing = m_popupMenu->actions();
+    for (QAction *a : existing) {
+        m_popupMenu->removeAction(a);
+    }
+}
+
+void GlobalMenuModel::populatePopupFrom(QMenu *sourceMenu)
+{
+    if (!m_popupMenu) {
+        return;
+    }
+    clearPopupActions();
+    if (!sourceMenu) {
+        return;
+    }
+    const auto srcActions = sourceMenu->actions();
+    int added = 0;
+    for (QAction *a : srcActions) {
+        if (a) {
+            m_popupMenu->addAction(a);
+            ++added;
+        }
+    }
+    if (added == 0) {
+        // Keep a non-zero menu size while an async DBusMenu AboutToShow reply is in flight
+        // so Wayland never rejects a 0x0 xdg_popup surface on first click.
+        if (!m_loadingAction) {
+            m_loadingAction = new QAction(QStringLiteral("…"), this);
+            m_loadingAction->setEnabled(false);
+        }
+        m_popupMenu->addAction(m_loadingAction);
+    }
+}
+
+void GlobalMenuModel::closeOpenSubMenus()
+{
+    if (!m_popupMenu) {
+        return;
+    }
+    if (QAction *act = m_popupMenu->activeAction()) {
+        if (QMenu *nested = act->menu(); nested && nested->isVisible()) {
+            nested->hide();
+        }
+    }
+    for (QAction *a : m_popupMenu->actions()) {
+        if (a && a->menu() && a->menu()->isVisible()) {
+            a->menu()->hide();
+        }
+    }
+}
+
+void GlobalMenuModel::setAppEventFilter(bool enable)
+{
+    if (m_appFilterInstalled == enable || !qApp) {
+        return;
+    }
+    if (enable) {
+        qApp->installEventFilter(this);
+        m_appFilterInstalled = true;
+    } else {
+        qApp->removeEventFilter(this);
+        m_appFilterInstalled = false;
+    }
 }
 
 void GlobalMenuModel::onServiceUnregistered(const QString &serviceName)
@@ -289,17 +365,15 @@ void GlobalMenuModel::onMenuUpdated(QMenu *menu)
         scheduleRebuild();
         return;
     }
-    if (m_pendingSubMenu && menu == m_pendingSubMenu && m_pendingGen == m_switchGeneration && m_currentMenu == menu) {
-        QPointer<QMenu> targetMenu = m_pendingSubMenu;
-        QPointer<QWindow> targetWindow = m_pendingWindow;
-        const int px = m_pendingX;
-        const int py = m_pendingY;
-        const int pw = m_pendingWidth;
-        const int ph = m_pendingHeight;
-        const int pedge = m_pendingEdge;
-        clearPendingSubMenu();
-        m_switchingMenus = false;
-        positionAndPopup(targetMenu, targetWindow, px, py, pw, ph, pedge);
+    if (m_currentSourceMenu && menu == m_currentSourceMenu && m_popupMenu && m_popupMenu->isVisible()) {
+        populatePopupFrom(menu);
+        m_popupMenu->ensurePolished();
+        m_popupMenu->adjustSize();
+        QPoint localAnchor;
+        const QPoint pos = computePopupPos(m_parentWindow, m_currentItemRect, m_currentEdge, &localAnchor);
+        m_currentAnchorLocal = localAnchor;
+        m_popupMenu->setGeometry(QRect(pos, m_popupMenu->sizeHint()));
+        m_popupMenu->update();
     }
 }
 
@@ -329,6 +403,10 @@ void GlobalMenuModel::rebuildActions()
             }
             connect(action, &QAction::changed, this, &GlobalMenuModel::scheduleRebuild, Qt::UniqueConnection);
             nextActions.append(action);
+            // Warm-cache lazy top-level submenus in the background so first click opens populated immediately.
+            if (m_importer && action->menu() && action->menu()->actions().isEmpty()) {
+                m_importer->updateMenu(action->menu());
+            }
         }
     }
 
@@ -342,21 +420,26 @@ void GlobalMenuModel::rebuildActions()
         Q_EMIT countChanged();
     }
 
-    if (m_currentMenu && m_currentMenu != m_menu) {
-        int matchedIndex = -1;
-        for (int i = 0; i < newCount; ++i) {
-            if (m_actions.at(i) && m_actions.at(i)->menu() == m_currentMenu) {
-                matchedIndex = i;
-                break;
+    if (m_popupMenu && m_popupMenu->isVisible() && m_currentSourceMenu) {
+        if (m_currentSourceMenu == m_menu) {
+            populatePopupFrom(m_menu);
+            setActiveIndex(newCount > 0 ? 0 : -1);
+        } else {
+            int matchedIndex = -1;
+            for (int i = 0; i < newCount; ++i) {
+                if (m_actions.at(i) && m_actions.at(i)->menu() == m_currentSourceMenu) {
+                    matchedIndex = i;
+                    break;
+                }
+            }
+            if (matchedIndex >= 0) {
+                setActiveIndex(matchedIndex);
+            } else {
+                closeMenu();
             }
         }
-        if (matchedIndex >= 0) {
-            setActiveIndex(matchedIndex);
-        } else {
-            closeMenu();
-        }
     } else if (m_activeIndex >= newCount) {
-        setActiveIndex(newCount > 0 && m_currentMenu == m_menu ? 0 : -1);
+        setActiveIndex(-1);
     }
 
     const bool avail = (newCount > 0);
@@ -366,53 +449,39 @@ void GlobalMenuModel::rebuildActions()
     }
 }
 
-void GlobalMenuModel::positionAndPopup(QMenu *menu,
-                                       QWindow *parentWindow,
-                                       int x,
-                                       int y,
-                                       int width,
-                                       int height,
-                                       int edge)
+QPoint GlobalMenuModel::computePopupPos(QWindow *parentWindow,
+                                        const QRect &itemRect,
+                                        int edge,
+                                        QPoint *outLocalAnchor) const
 {
-    if (!menu) {
-        return;
-    }
-
-    menu->adjustSize();
-    menu->winId();
-    if (parentWindow && menu->windowHandle()) {
-        menu->windowHandle()->setTransientParent(parentWindow);
-    }
-
-    QPoint localAnchor(x, y + height);
-    const QSize hint = menu->sizeHint();
+    const QSize hint = m_popupMenu ? m_popupMenu->sizeHint() : QSize(180, 120);
+    QPoint localAnchor(itemRect.x(), itemRect.y() + itemRect.height());
     switch (edge) {
     case EdgeBottom:
-        localAnchor = QPoint(x, y - hint.height());
+        localAnchor = QPoint(itemRect.x(), itemRect.y() - hint.height());
         break;
     case EdgeLeft:
-        localAnchor = QPoint(x + width, y);
+        localAnchor = QPoint(itemRect.x() + itemRect.width(), itemRect.y());
         break;
     case EdgeRight:
-        localAnchor = QPoint(x - hint.width(), y);
+        localAnchor = QPoint(itemRect.x() - hint.width(), itemRect.y());
         break;
     case EdgeTop:
     default:
-        localAnchor = QPoint(x, y + height);
+        localAnchor = QPoint(itemRect.x(), itemRect.y() + itemRect.height());
         break;
     }
 
     const bool isWayland = QGuiApplication::platformName().startsWith(QStringLiteral("wayland"));
-    m_currentEdge = edge;
     QPoint globalPos;
-
     if (isWayland && parentWindow) {
         // On Wayland, layer-shell panels report origin (0,0) regardless of monitor offset.
-        // Clamp strictly in panel-local coordinates so multi-monitor offsets never push
-        // xdg_positioner popups off-screen.
+        // Clamp strictly in panel-local coordinates so multi-monitor offsets never push popups off-screen.
         const int maxX = qMax(0, parentWindow->width() - hint.width());
         localAnchor.setX(qBound(0, localAnchor.x(), maxX));
-        m_currentAnchorLocal = localAnchor;
+        if (outLocalAnchor) {
+            *outLocalAnchor = localAnchor;
+        }
         globalPos = parentWindow->mapToGlobal(localAnchor);
     } else {
         globalPos = parentWindow ? parentWindow->mapToGlobal(localAnchor) : localAnchor;
@@ -428,10 +497,65 @@ void GlobalMenuModel::positionAndPopup(QMenu *menu,
                 globalPos.setY(avail.top());
             }
         }
-        m_currentAnchorLocal = parentWindow ? parentWindow->mapFromGlobal(globalPos) : globalPos;
+        if (outLocalAnchor) {
+            *outLocalAnchor = parentWindow ? parentWindow->mapFromGlobal(globalPos) : globalPos;
+        }
+    }
+    return globalPos;
+}
+
+void GlobalMenuModel::showOrMovePopup(QMenu *sourceMenu,
+                                      QWindow *parentWindow,
+                                      const QRect &itemRect,
+                                      int edge,
+                                      int targetIndex)
+{
+    if (!sourceMenu) {
+        return;
+    }
+    ensurePopupMenu();
+
+    const bool alreadyVisible = m_popupMenu->isVisible();
+    if (alreadyVisible) {
+        closeOpenSubMenus();
     }
 
-    menu->popup(globalPos);
+    m_currentSourceMenu = sourceMenu;
+    m_parentWindow = parentWindow;
+    m_currentItemRect = itemRect;
+    m_currentEdge = edge;
+
+    // Trigger asynchronous DBusMenu refresh for dynamic items (Undo/Redo, Recent Files, etc.),
+    // while populating immediately from cached actions so the popup opens synchronously.
+    if (m_importer && sourceMenu != m_menu) {
+        m_importer->updateMenu(sourceMenu);
+    }
+
+    populatePopupFrom(sourceMenu);
+    m_popupMenu->setActiveAction(nullptr);
+    m_popupMenu->ensurePolished();
+    m_popupMenu->adjustSize();
+
+    QPoint localAnchor;
+    const QPoint globalPos = computePopupPos(parentWindow, itemRect, edge, &localAnchor);
+    m_currentAnchorLocal = localAnchor;
+    setActiveIndex(targetIndex);
+
+    if (alreadyVisible) {
+        // Single-QMenu Wayland-safe transition (KDE Bug #499525):
+        // Never hide/recreate the active xdg_popup while switching between top-level menus.
+        // One atomic setGeometry() triggers xdg_popup::reposition with zero grab loss,
+        // zero focus flicker, and zero overlapping fade-out popups.
+        m_popupMenu->setGeometry(QRect(globalPos, m_popupMenu->sizeHint()));
+        m_popupMenu->update();
+    } else {
+        m_popupMenu->winId();
+        if (parentWindow && m_popupMenu->windowHandle()) {
+            m_popupMenu->windowHandle()->setTransientParent(parentWindow);
+        }
+        setAppEventFilter(true);
+        m_popupMenu->popup(globalPos);
+    }
 }
 
 void GlobalMenuModel::openMenu(int index,
@@ -444,7 +568,9 @@ void GlobalMenuModel::openMenu(int index,
                                bool switchOnly)
 {
     if (index < 0 || index >= m_actions.size()) {
-        closeMenu();
+        if (!switchOnly) {
+            closeMenu();
+        }
         return;
     }
     QAction *action = m_actions.at(index);
@@ -452,7 +578,12 @@ void GlobalMenuModel::openMenu(int index,
         return;
     }
 
-    if (m_activeIndex == index && m_currentMenu && m_currentMenu->isVisible()) {
+    const bool popupVisible = m_popupMenu && m_popupMenu->isVisible();
+    if (switchOnly && !popupVisible) {
+        return;
+    }
+
+    if (popupVisible && m_activeIndex == index) {
         if (!switchOnly) {
             closeMenu();
         }
@@ -461,7 +592,7 @@ void GlobalMenuModel::openMenu(int index,
 
     // Wayland dismisses an active popup on press before delivering press to the button;
     // avoid immediately re-opening the exact same button within 180 ms of dismissal.
-    if (!switchOnly && !m_currentMenu && m_lastClosedIndex == index
+    if (!switchOnly && !popupVisible && m_lastClosedIndex == index
         && m_lastClosedTimer.isValid() && m_lastClosedTimer.elapsed() < 180) {
         m_lastClosedIndex = -1;
         return;
@@ -476,77 +607,7 @@ void GlobalMenuModel::openMenu(int index,
         return;
     }
 
-    const quint64 gen = ++m_switchGeneration;
-    clearPendingSubMenu();
-    const bool hadOpenMenu = (m_currentMenu && m_currentMenu != subMenu && m_currentMenu->isVisible());
-
-    m_switchingMenus = true;
-    if (m_currentMenu && m_currentMenu != subMenu) {
-        m_currentMenu->removeEventFilter(this);
-        m_currentMenu->hide();
-    }
-    m_currentMenu = subMenu;
-    m_parentWindow = parentWindow;
-    setActiveIndex(index);
-
-    subMenu->installEventFilter(this);
-    connect(subMenu, &QMenu::aboutToHide,
-            this, &GlobalMenuModel::onCurrentMenuAboutToHide, Qt::UniqueConnection);
-
-    const bool needsLazyLoad = subMenu->actions().isEmpty() && m_importer;
-    if (needsLazyLoad) {
-        m_pendingSubMenu = subMenu;
-        m_pendingWindow = parentWindow;
-        m_pendingX = x;
-        m_pendingY = y;
-        m_pendingWidth = width;
-        m_pendingHeight = height;
-        m_pendingEdge = edge;
-        m_pendingGen = gen;
-        m_importer->updateMenu(subMenu);
-
-        QPointer<QMenu> targetMenu(subMenu);
-        QPointer<QWindow> targetWindow(parentWindow);
-        QTimer::singleShot(180, this, [this, gen, targetMenu, targetWindow, x, y, width, height, edge]() {
-            if (gen != m_switchGeneration || m_pendingGen != gen) {
-                return;
-            }
-            clearPendingSubMenu();
-            if (!targetMenu || m_currentMenu != targetMenu) {
-                m_switchingMenus = false;
-                if (m_currentMenu == targetMenu) {
-                    m_currentMenu = nullptr;
-                    setActiveIndex(-1);
-                }
-                return;
-            }
-            m_switchingMenus = false;
-            positionAndPopup(targetMenu, targetWindow, x, y, width, height, edge);
-        });
-    } else if (hadOpenMenu) {
-        // Defer popup by one event-loop tick so Wayland flushes the previous
-        // xdg_popup grab teardown cleanly before creating the new popup grab.
-        QPointer<QMenu> targetMenu(subMenu);
-        QPointer<QWindow> targetWindow(parentWindow);
-        QTimer::singleShot(0, this, [this, gen, targetMenu, targetWindow, x, y, width, height, edge]() {
-            if (gen != m_switchGeneration) {
-                return;
-            }
-            if (!targetMenu || m_currentMenu != targetMenu) {
-                m_switchingMenus = false;
-                if (m_currentMenu == targetMenu) {
-                    m_currentMenu = nullptr;
-                    setActiveIndex(-1);
-                }
-                return;
-            }
-            m_switchingMenus = false;
-            positionAndPopup(targetMenu, targetWindow, x, y, width, height, edge);
-        });
-    } else {
-        positionAndPopup(subMenu, parentWindow, x, y, width, height, edge);
-        m_switchingMenus = false;
-    }
+    showOrMovePopup(subMenu, parentWindow, QRect(x, y, width, height), edge, index);
 }
 
 void GlobalMenuModel::openFullMenu(QWindow *parentWindow,
@@ -559,115 +620,88 @@ void GlobalMenuModel::openFullMenu(QWindow *parentWindow,
     if (!m_menu || !m_menuAvailable) {
         return;
     }
-    if (m_currentMenu == m_menu && m_menu->isVisible()) {
+    const bool popupVisible = m_popupMenu && m_popupMenu->isVisible();
+    if (popupVisible && m_currentSourceMenu == m_menu) {
         closeMenu();
         return;
     }
-    if (!m_currentMenu && m_lastClosedIndex == -2
+    if (!popupVisible && m_lastClosedIndex == -2
         && m_lastClosedTimer.isValid() && m_lastClosedTimer.elapsed() < 180) {
         m_lastClosedIndex = -1;
         return;
     }
 
-    const quint64 gen = ++m_switchGeneration;
-    clearPendingSubMenu();
-    const bool hadOpenMenu = (m_currentMenu && m_currentMenu != m_menu && m_currentMenu->isVisible());
-
-    m_switchingMenus = true;
-    if (m_currentMenu && m_currentMenu != m_menu) {
-        m_currentMenu->removeEventFilter(this);
-        m_currentMenu->hide();
-    }
-    m_currentMenu = m_menu;
-    m_parentWindow = parentWindow;
-    setActiveIndex(0);
-
-    connect(m_menu, &QMenu::aboutToHide,
-            this, &GlobalMenuModel::onCurrentMenuAboutToHide, Qt::UniqueConnection);
-
-    if (hadOpenMenu) {
-        QPointer<QMenu> targetMenu(m_menu);
-        QPointer<QWindow> targetWindow(parentWindow);
-        QTimer::singleShot(0, this, [this, gen, targetMenu, targetWindow, x, y, width, height, edge]() {
-            if (gen != m_switchGeneration) {
-                return;
-            }
-            if (!targetMenu || m_currentMenu != targetMenu) {
-                m_switchingMenus = false;
-                if (m_currentMenu == targetMenu) {
-                    m_currentMenu = nullptr;
-                    setActiveIndex(-1);
-                }
-                return;
-            }
-            m_switchingMenus = false;
-            positionAndPopup(targetMenu, targetWindow, x, y, width, height, edge);
-        });
-    } else {
-        positionAndPopup(m_menu, parentWindow, x, y, width, height, edge);
-        m_switchingMenus = false;
-    }
+    showOrMovePopup(m_menu, parentWindow, QRect(x, y, width, height), edge, 0);
 }
 
-void GlobalMenuModel::onCurrentMenuAboutToHide()
+void GlobalMenuModel::onPopupAboutToHide()
 {
-    auto *hiddenMenu = qobject_cast<QMenu *>(sender());
-    if (hiddenMenu) {
-        hiddenMenu->removeEventFilter(this);
-    }
-    if (m_switchingMenus) {
-        return;
-    }
-    if (!hiddenMenu || m_currentMenu == hiddenMenu) {
-        m_lastClosedIndex = (hiddenMenu && hiddenMenu == m_menu) ? -2 : m_activeIndex;
-        m_lastClosedTimer.restart();
-        m_currentMenu = nullptr;
-        setActiveIndex(-1);
-    }
+    setAppEventFilter(false);
+    m_lastClosedIndex = (m_currentSourceMenu && m_currentSourceMenu == m_menu) ? -2 : m_activeIndex;
+    m_lastClosedTimer.restart();
+    m_currentSourceMenu = nullptr;
+    clearPopupActions();
+    setActiveIndex(-1);
 }
 
 void GlobalMenuModel::closeMenu()
 {
-    ++m_switchGeneration;
-    clearPendingSubMenu();
-    m_switchingMenus = false;
-    if (m_currentMenu) {
-        QMenu *menu = m_currentMenu;
-        m_currentMenu = nullptr;
-        menu->removeEventFilter(this);
-        if (menu->isVisible()) {
-            menu->hide();
+    setAppEventFilter(false);
+    m_currentSourceMenu = nullptr;
+    if (m_popupMenu) {
+        closeOpenSubMenus();
+        if (m_popupMenu->isVisible()) {
+            m_popupMenu->hide();
         }
+        clearPopupActions();
     }
     setActiveIndex(-1);
 }
 
 bool GlobalMenuModel::eventFilter(QObject *watched, QEvent *event)
 {
-    if (!m_currentMenu || watched != m_currentMenu) {
+    if (!m_popupMenu || !m_popupMenu->isVisible()) {
         return QAbstractListModel::eventFilter(watched, event);
     }
 
     if (event->type() == QEvent::MouseMove && m_parentWindow) {
         const auto *me = static_cast<QMouseEvent *>(event);
-        // Wayland-safe: compute panel-local position relative to the exact popup anchor
-        // rather than relying on global screen coordinates (which are 0,0 on Wayland).
-        const QPoint localInPopup = me->position().toPoint();
-        if (!m_currentMenu->rect().contains(localInPopup)) {
-            const QPoint panelLocal = m_currentAnchorLocal + localInPopup;
+        if (watched == m_parentWindow.data()) {
+            const QPoint panelLocal = me->position().toPoint();
             if (panelLocal.x() >= 0 && panelLocal.x() <= m_parentWindow->width()
                 && panelLocal.y() >= -4 && panelLocal.y() <= m_parentWindow->height() + 4) {
                 Q_EMIT panelPointerMoved(panelLocal.x(), panelLocal.y());
             }
+        } else if (watched == m_popupMenu.get()) {
+            const QPoint localInPopup = me->position().toPoint();
+            if (!m_popupMenu->rect().contains(localInPopup)) {
+                const QPoint panelLocal = m_currentAnchorLocal + localInPopup;
+                if (panelLocal.x() >= 0 && panelLocal.x() <= m_parentWindow->width()
+                    && panelLocal.y() >= -4 && panelLocal.y() <= m_parentWindow->height() + 4) {
+                    Q_EMIT panelPointerMoved(panelLocal.x(), panelLocal.y());
+                }
+            }
+        } else if (auto *nestedMenu = qobject_cast<QMenu *>(watched)) {
+            if (nestedMenu->isVisible()) {
+                const QPoint localInNested = me->position().toPoint();
+                if (!nestedMenu->rect().contains(localInNested)) {
+                    const QPoint relToRoot = nestedMenu->mapToGlobal(localInNested) - m_popupMenu->mapToGlobal(QPoint(0, 0));
+                    const QPoint panelLocal = m_currentAnchorLocal + relToRoot;
+                    if (panelLocal.x() >= 0 && panelLocal.x() <= m_parentWindow->width()
+                        && panelLocal.y() >= -4 && panelLocal.y() <= m_parentWindow->height() + 4) {
+                        Q_EMIT panelPointerMoved(panelLocal.x(), panelLocal.y());
+                    }
+                }
+            }
         }
-    } else if (event->type() == QEvent::KeyPress) {
-        if (QApplication::activePopupWidget() == m_currentMenu) {
+    } else if (event->type() == QEvent::KeyPress && watched == m_popupMenu.get()) {
+        if (QApplication::activePopupWidget() == m_popupMenu.get()) {
             const auto *ke = static_cast<QKeyEvent *>(event);
             if (ke->modifiers() == Qt::NoModifier) {
                 const bool rtl = QGuiApplication::isRightToLeft();
                 const int backKey = rtl ? Qt::Key_Right : Qt::Key_Left;
                 const int forwardKey = rtl ? Qt::Key_Left : Qt::Key_Right;
-                QAction *act = m_currentMenu->activeAction();
+                QAction *act = m_popupMenu->activeAction();
                 if (ke->key() == backKey) {
                     Q_EMIT requestStepMenu(-1);
                     return true;

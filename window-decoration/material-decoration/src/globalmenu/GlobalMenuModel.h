@@ -8,8 +8,10 @@
 #include <QMenu>
 #include <QPoint>
 #include <QPointer>
+#include <QRect>
 #include <QString>
 #include <QWindow>
+#include <memory>
 
 class DBusMenuImporter;
 class QAction;
@@ -91,7 +93,7 @@ protected:
 private Q_SLOTS:
     void onMenuUpdated(QMenu *menu);
     void onServiceUnregistered(const QString &serviceName);
-    void onCurrentMenuAboutToHide();
+    void onPopupAboutToHide();
     void scheduleRebuild();
     void rebuildActions();
 
@@ -99,29 +101,27 @@ private:
     void reconnectImporter();
     void updateViewRegistration(bool shouldRegister);
     void setActiveIndex(int index);
-    void positionAndPopup(QMenu *menu,
-                          QWindow *parentWindow,
-                          int x,
-                          int y,
-                          int width,
-                          int height,
-                          int edge);
-    void clearPendingSubMenu();
+    void ensurePopupMenu();
+    void clearPopupActions();
+    void populatePopupFrom(QMenu *sourceMenu);
+    void closeOpenSubMenus();
+    QPoint computePopupPos(QWindow *parentWindow, const QRect &itemRect, int edge, QPoint *outLocalAnchor) const;
+    void showOrMovePopup(QMenu *sourceMenu,
+                         QWindow *parentWindow,
+                         const QRect &itemRect,
+                         int edge,
+                         int targetIndex);
+    void setAppEventFilter(bool enable);
 
     QString m_serviceName;
     QString m_objectPath;
     QPointer<DBusMenuImporter> m_importer;
     QPointer<QMenu> m_menu;
-    QPointer<QMenu> m_currentMenu;
+    std::unique_ptr<QMenu> m_popupMenu;
+    QPointer<QAction> m_loadingAction;
+    QPointer<QMenu> m_currentSourceMenu;
     QPointer<QWindow> m_parentWindow;
-    QPointer<QMenu> m_pendingSubMenu;
-    QPointer<QWindow> m_pendingWindow;
-    int m_pendingX = 0;
-    int m_pendingY = 0;
-    int m_pendingWidth = 0;
-    int m_pendingHeight = 0;
-    int m_pendingEdge = 3;
-    quint64 m_pendingGen = 0;
+    QRect m_currentItemRect;
     QPoint m_currentAnchorLocal;
     int m_currentEdge = 3;
     QList<QPointer<QAction>> m_actions;
@@ -129,10 +129,9 @@ private:
     int m_activeIndex = -1;
     int m_lastClosedIndex = -1;
     QElapsedTimer m_lastClosedTimer;
-    quint64 m_switchGeneration = 0;
     bool m_menuAvailable = false;
     bool m_rebuildPending = false;
-    bool m_switchingMenus = false;
+    bool m_appFilterInstalled = false;
     bool m_registerView = true;
     bool m_viewRegistered = false;
 };
