@@ -13,8 +13,10 @@ class GlobalMenuModelTest : public QObject
 private Q_SLOTS:
     void stripMnemonicHandlesEscapedAndSingleAmpersands()
     {
-        QCOMPARE(UnityGlobalMenu::GlobalMenuModel::stripMnemonic(QStringLiteral("&File")),
+        QCOMPARE(UnityGlobalMenu::GlobalMenuModel::stripMnemonic(QStringLiteral("&File  ")),
                  QStringLiteral("File"));
+        QCOMPARE(UnityGlobalMenu::GlobalMenuModel::stripMnemonic(QStringLiteral("&Bookmarks  ")),
+                 QStringLiteral("Bookmarks"));
         QCOMPARE(UnityGlobalMenu::GlobalMenuModel::stripMnemonic(QStringLiteral("Search && &Replace")),
                  QStringLiteral("Search & Replace"));
         QCOMPARE(UnityGlobalMenu::GlobalMenuModel::stripMnemonic(QStringLiteral("Plain")),

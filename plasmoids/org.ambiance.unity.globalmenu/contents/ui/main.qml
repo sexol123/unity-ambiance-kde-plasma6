@@ -426,7 +426,8 @@ PlasmoidItem {
                     Text {
                         id: label
                         anchors.centerIn: parent
-                        text: menuBtn.text
+                        text: menuBtn.text.trim()
+                        horizontalAlignment: Text.AlignHCenter
                         color: menuBtn.isOpen ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                         opacity: menuBtn.enabled ? 1.0 : 0.45
                         font.family: Kirigami.Theme.defaultFont.family

@@ -127,7 +127,7 @@ QString GlobalMenuModel::stripMnemonic(const QString &text)
             out.append(ch);
         }
     }
-    return out;
+    return out.trimmed();
 }
 
 QString GlobalMenuModel::serviceName() const
