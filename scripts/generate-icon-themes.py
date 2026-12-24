@@ -95,7 +95,6 @@ def wrap_colorscheme_svg(
       .ColorScheme-PositiveText {{ color:{pos}; }}
     </style>
   </defs>
-  <rect x="0" y="0" width="{viewbox}" height="{viewbox}" fill="none"/>
   {body}
 </svg>
 """
@@ -159,22 +158,30 @@ def open_menu_symbolic_svg(size: int, default_fg: str) -> str:
 
 
 def chevron_arrow_svg(size: int, direction: str, default_fg: str) -> str:
-    """Proportional 90-degree navigation chevron (replaces stretched 5x16 Yaru arrow)."""
-    c = size / 2.0
-    span = round(size * 0.215, 2)
-    sw = 1.5 if size <= 16 else (1.65 if size <= 22 else 1.75)
-    if direction == "left":
-        x0, x1 = round(c + span * 0.52, 2), round(c - span * 0.52, 2)
-        d = f"M {x0} {round(c - span, 2)} L {x1} {c} L {x0} {round(c + span, 2)}"
-    elif direction == "right":
-        x0, x1 = round(c - span * 0.52, 2), round(c + span * 0.52, 2)
-        d = f"M {x0} {round(c - span, 2)} L {x1} {c} L {x0} {round(c + span, 2)}"
-    elif direction == "up":
-        y0, y1 = round(c + span * 0.52, 2), round(c - span * 0.52, 2)
-        d = f"M {round(c - span, 2)} {y0} L {c} {y1} L {round(c + span, 2)} {y0}"
-    else:
-        y0, y1 = round(c - span * 0.52, 2), round(c + span * 0.52, 2)
-        d = f"M {round(c - span, 2)} {y0} L {c} {y1} L {round(c + span, 2)} {y0}"
+    """Pure filled 90-degree navigation chevron (zero strokes, no fill="none" bounding rect).
+
+    GTK4 symbolic icon recoloring forces ``fill: <fg> !important`` onto every shape;
+    pure filled geometry stays razor-sharp in GTK3, GTK4/libadwaita, and KDE Plasma 6.
+    """
+    s = size / 16.0
+    # Canonical 16x16 right-pointing filled chevron (arm thickness ~1.48 px, height 7.2 px).
+    right_pts = [
+        (6.8,  4.4),
+        (10.4, 8.0),
+        (6.8,  11.6),
+        (5.75, 10.55),
+        (8.3,  8.0),
+        (5.75, 5.45),
+    ]
+    if direction == "right":
+        pts = right_pts
+    elif direction == "left":
+        pts = [(16.0 - x, y) for x, y in right_pts]
+    elif direction == "down":
+        pts = [(y, x) for x, y in right_pts]
+    else:  # up
+        pts = [(y, 16.0 - x) for x, y in right_pts]
+    d = "M " + " L ".join(f"{round(x * s, 2):g} {round(y * s, 2):g}" for x, y in pts) + " Z"
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
   <defs>
@@ -182,8 +189,7 @@ def chevron_arrow_svg(size: int, direction: str, default_fg: str) -> str:
       .ColorScheme-Text {{ color:{default_fg}; }}
     </style>
   </defs>
-  <rect x="0" y="0" width="{size}" height="{size}" fill="none"/>
-  <path d="{d}" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="{d}" class="ColorScheme-Text" fill="currentColor"/>
 </svg>
 """
 

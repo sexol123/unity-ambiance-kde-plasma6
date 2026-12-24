@@ -448,7 +448,7 @@ def gtk4_css_for(variant: str) -> str:
 @define-color unity_header_fg_inactive {p['textOnHeaderSecondary']};
 @define-color unity_tooltip {p['tooltip']};
 
-window, .background {{
+window, window.background {{
   background-color: @window_bg_color;
   color: @window_fg_color;
 }}
@@ -563,19 +563,32 @@ windowcontrols > button.close:backdrop:hover > image {{
   color: @unity_close_fg;
 }}
 
+popover, popover.background {{
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}}
+
+popover > arrow {{
+  background-color: @popover_bg_color;
+  border: 1px solid {p['popoverBorder']};
+}}
+
 popover > contents {{
   background-color: @popover_bg_color;
   color: @popover_fg_color;
   border: 1px solid {p['popoverBorder']};
-  border-radius: 4px;
-  padding: 5px 0;
+  border-radius: 6px;
+  padding: 5px 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }}
 
 popover.menu modelbutton {{
   color: @popover_fg_color;
   padding: 5px 12px;
   min-height: 24px;
-  border-radius: 3px;
+  border-radius: 4px;
 }}
 
 popover.menu separator {{

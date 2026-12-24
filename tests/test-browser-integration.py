@@ -134,9 +134,14 @@ def main() -> int:
                 content = sym.read_text(encoding="utf-8")
                 check("<circle" not in content, f"{variant_dir} window-{kind}-symbolic.svg has no background <circle>")
                 check("stroke=" not in content and 'fill="none"' not in content, f"{variant_dir} window-{kind}-symbolic.svg uses pure filled paths (GTK-safe)")
+            for arrow in ("pan-down-symbolic", "pan-end-symbolic", "go-previous-symbolic", "go-next-symbolic"):
+                arr = ROOT / "icons" / variant_dir / "actions/16" / f"{arrow}.svg"
+                acontent = arr.read_text(encoding="utf-8")
+                check("stroke=" not in acontent and 'fill="none"' not in acontent, f"{variant_dir} {arrow}.svg uses pure filled chevron (no solid-square rect in GTK4)")
         for gtk_dir in ("UnityAmbiance", "UnityAmbiance-Dark", "UnityAmbiance-ClassicLight", "UnityAmbiance-Cream"):
             gtk4 = (ROOT / "gtk/themes" / gtk_dir / "gtk-4.0.css").read_text(encoding="utf-8")
             check("headerbar windowcontrols > button:hover" in gtk4 and "background-color: transparent;" in gtk4, f"{gtk_dir} gtk-4.0.css keeps outer windowcontrols button transparent on hover")
+            check("window, .background {" not in gtk4 and "popover, popover.background {" in gtk4, f"{gtk_dir} gtk-4.0.css keeps popover.background transparent (no opaque outer box)")
 
     print(f"Browser integration tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1
