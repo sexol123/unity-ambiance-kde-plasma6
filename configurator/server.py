@@ -507,11 +507,17 @@ def build_firefox_window_command(exe: str, url: str) -> list[str]:
             'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);\n'
             'user_pref("browser.startup.homepage_override.mstone", "ignore");\n'
             'user_pref("browser.sessionstore.resume_from_crash", false);\n'
+            'user_pref("browser.sessionstore.max_resumed_crashes", 0);\n'
+            'user_pref("toolkit.startup.max_resumed_crashes", -1);\n'
+            'user_pref("toolkit.startup.recent_crashes", 0);\n'
             'user_pref("browser.tabs.warnOnClose", false);\n'
             'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);\n'
         )
         if not user_js.is_file() or user_js.read_text(encoding="utf-8", errors="ignore") != user_js_content:
             user_js.write_text(user_js_content, encoding="utf-8")
+        lock_file = profile_dir / "lock"
+        if not lock_file.is_symlink() and not lock_file.exists():
+            (profile_dir / ".startup-incomplete").unlink(missing_ok=True)
         user_chrome = chrome_dir / "userChrome.css"
         user_chrome_content = (
             "#TabsToolbar, #nav-bar, #PersonalToolbar, #titlebar {\n"

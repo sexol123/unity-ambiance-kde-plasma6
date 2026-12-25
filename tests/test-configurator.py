@@ -238,6 +238,13 @@ def test_http_api() -> None:
             and "--profile" in ff_cmd,
             "Firefox standalone window sets dedicated --class, --no-remote, and chromeless --profile",
         )
+        ff_profile_dir = Path(ff_cmd[ff_cmd.index("--profile") + 1])
+        ff_user_js = (ff_profile_dir / "user.js").read_text(encoding="utf-8")
+        check(
+            'user_pref("toolkit.startup.max_resumed_crashes", -1);' in ff_user_js
+            and 'user_pref("toolkit.startup.recent_crashes", 0);' in ff_user_js,
+            "Firefox configurator profile disables Troubleshoot Mode crash prompt",
+        )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
         check("presetsBaseSwitcher" in html and "baseSwitchBreeze" in html, "Presets tab exposes Kvantum vs Breeze base switcher")
