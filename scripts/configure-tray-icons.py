@@ -709,15 +709,18 @@ def normalize_png_padding(
     return True
 
 
-def _search_roots(extra_roots: list[Path] | None = None) -> list[Path]:
+def _search_roots(data_home: Path, extra_roots: list[Path] | None = None) -> list[Path]:
     if extra_roots is not None:
         return [r for r in extra_roots if r.is_dir()]
     candidates = [
+        data_home / "icons" / "hicolor",
+        data_home / "flatpak" / "exports" / "share" / "icons" / "hicolor",
         Path("/usr/share/icons/Yaru-dark"),
         Path("/usr/share/icons/Yaru"),
         Path("/usr/share/icons/breeze-dark"),
         Path("/usr/share/icons/breeze"),
         Path("/usr/share/icons/hicolor"),
+        Path("/var/lib/flatpak/exports/share/icons/hicolor"),
         Path("/usr/share/pixmaps"),
     ]
     return [c for c in candidates if c.is_dir()]
@@ -729,6 +732,9 @@ def _find_original_icon(icon_name: str, roots: list[Path]) -> tuple[str, Path] |
         "22x22/panel",
         "24x24/panel",
         "scalable/status",
+        "symbolic/status",
+        "symbolic/apps",
+        "symbolic/actions",
         "status/22",
         "status/24",
         "status/scalable",
@@ -736,7 +742,14 @@ def _find_original_icon(icon_name: str, roots: list[Path]) -> tuple[str, Path] |
         "24x24/status",
         "22x22/apps",
         "24x24/apps",
+        "16x16/apps",
+        "32x32/apps",
+        "48x48/apps",
+        "64x64/apps",
+        "128x128/apps",
+        "256x256/apps",
         "scalable/apps",
+        "scalable/actions",
         "apps/22",
         "apps/24",
         "apps/48",
@@ -842,8 +855,15 @@ def _discover_live_sni_icon_names() -> set[str]:
                 timeout=1,
                 check=False,
             )
+            if r2.returncode != 0:
+                continue
             icon_name = r2.stdout.strip()
-            if icon_name and "/" not in icon_name and not icon_name.startswith(("audio-", "network-", "battery-", "input-", "preferences-")):
+            if (
+                icon_name
+                and "/" not in icon_name
+                and " " not in icon_name
+                and not icon_name.startswith(("Error:", "audio-", "network-", "battery-", "input-", "preferences-", "microphone-"))
+            ):
                 names.add(icon_name)
     except Exception:
         return set()
@@ -950,7 +970,7 @@ def enable_tweak(
                     installed_files.append(str(dst))
         processed_icons = sorted(TRAY_ICON_CATALOG.keys())
     else:
-        roots = _search_roots(source_roots)
+        roots = _search_roots(data_home, source_roots)
         candidate_names: set[str] = set(CURATED_TRAY_ICONS)
         candidate_names |= _discover_oversized_system_svgs(roots)
         candidate_names |= _discover_live_sni_icon_names()
