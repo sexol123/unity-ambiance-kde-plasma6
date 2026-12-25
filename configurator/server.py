@@ -385,6 +385,32 @@ def ensure_desktop_entry() -> None:
         pass
 
 
+CHROMIUM_BROWSERS = (
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "google-chrome-stable",
+    "brave-browser",
+    "brave",
+    "vivaldi",
+    "vivaldi-stable",
+    "microsoft-edge",
+    "microsoft-edge-stable",
+    "opera",
+    "ungoogled-chromium",
+    "thorium-browser",
+)
+
+FIREFOX_BROWSERS = (
+    "firefox",
+    "firefox-esr",
+    "librewolf",
+    "floorp",
+    "waterfox",
+    "zen-browser",
+)
+
+
 def build_app_window_command(exe: str, url: str) -> list[str]:
     """Build Chromium-family --app launch command with dedicated profile and WM_CLASS/app_id."""
     cache_home = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
@@ -411,23 +437,100 @@ def build_app_window_command(exe: str, url: str) -> list[str]:
     ]
 
 
-def open_app_window(url: str) -> bool:
-    """Prefer a standalone chromeless --app window in Chromium-family browsers, else default browser."""
+def build_firefox_window_command(exe: str, url: str) -> list[str]:
+    """Build Firefox/Gecko standalone chromeless window command with dedicated profile and WM_CLASS/app_id."""
+    cache_home = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    profile_dir = cache_home / f"{APP_WM_CLASS}-firefox-profile"
+    try:
+        chrome_dir = profile_dir / "chrome"
+        chrome_dir.mkdir(parents=True, exist_ok=True)
+        user_js = profile_dir / "user.js"
+        if not user_js.is_file():
+            user_js.write_text(
+                'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
+                'user_pref("browser.tabs.inTitlebar", 0);\n'
+                'user_pref("browser.shell.checkDefaultBrowser", false);\n'
+                'user_pref("browser.aboutwelcome.enabled", false);\n'
+                'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);\n'
+                'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);\n',
+                encoding="utf-8",
+            )
+        user_chrome = chrome_dir / "userChrome.css"
+        if not user_chrome.is_file():
+            user_chrome.write_text(
+                "#TabsToolbar, #nav-bar, #PersonalToolbar, #titlebar {\n"
+                "  visibility: collapse !important;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+    except OSError:
+        pass
+    return [
+        exe,
+        "--no-remote",
+        "--profile",
+        str(profile_dir),
+        f"--class={APP_WM_CLASS}",
+        f"--name={APP_WM_CLASS}",
+        "--width",
+        "1280",
+        "--height",
+        "840",
+        "--new-window",
+        url,
+    ]
+
+
+def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
+    """Prefer a standalone chromeless window with dedicated Configurator dock icon.
+
+    Tries Chromium-family (--app) and Firefox-family (chromeless --profile + --class)
+    so fresh KDE distros shipping Firefox or Chromium both get the Configurator dock icon.
+    """
     ensure_desktop_entry()
-    for browser in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "brave-browser", "vivaldi", "microsoft-edge"):
-        exe = shutil.which(browser)
-        if exe:
-            try:
-                subprocess.Popen(
-                    build_app_window_command(exe, url),
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    start_new_session=True,
-                )
-                return True
-            except OSError:
-                continue
+    pref = (preferred_browser or os.environ.get("UNITY_CONFIGURATOR_BROWSER") or "auto").strip().lower()
+
+    def _try_chromium() -> bool:
+        for browser in CHROMIUM_BROWSERS:
+            exe = shutil.which(browser)
+            if exe:
+                try:
+                    subprocess.Popen(
+                        build_app_window_command(exe, url),
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                    return True
+                except OSError:
+                    continue
+        return False
+
+    def _try_firefox() -> bool:
+        for browser in FIREFOX_BROWSERS:
+            exe = shutil.which(browser)
+            if exe:
+                try:
+                    subprocess.Popen(
+                        build_firefox_window_command(exe, url),
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                    return True
+                except OSError:
+                    continue
+        return False
+
+    if pref == "firefox":
+        if _try_firefox() or _try_chromium():
+            return True
+    else:
+        if _try_chromium() or _try_firefox():
+            return True
+
     if shutil.which("xdg-open"):
         try:
             subprocess.Popen(
@@ -450,6 +553,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Unity Ambiance for KDE Plasma 6 — Visual Configurator")
     ap.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (0 = auto ephemeral port)")
     ap.add_argument("--no-browser", action="store_true", help="Print URL without opening a browser window")
+    ap.add_argument("--browser", choices=("auto", "chromium", "firefox"), default="auto", help="Preferred browser engine for standalone window")
     args = ap.parse_args()
 
     token = secrets.token_urlsafe(24)
@@ -523,7 +627,7 @@ def main() -> int:
         banner_lang = "ru"
     print(startup_banners[banner_lang], flush=True)
     if not args.no_browser:
-        open_app_window(url)
+        open_app_window(url, preferred_browser=args.browser)
 
     def _sig_handler(_sig: int, _frame: Any) -> None:
         threading.Thread(target=httpd.shutdown, daemon=True).start()

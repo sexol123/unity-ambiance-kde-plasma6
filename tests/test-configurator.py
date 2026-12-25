@@ -175,6 +175,13 @@ def test_http_api() -> None:
             and any(a.startswith("--user-data-dir=") for a in app_cmd),
             "Chromium --app window sets dedicated --class and --user-data-dir for dock icon",
         )
+        ff_cmd = server_mod.build_firefox_window_command("/usr/bin/firefox", "http://127.0.0.1:12345/")
+        check(
+            f"--class={server_mod.APP_WM_CLASS}" in ff_cmd
+            and "--no-remote" in ff_cmd
+            and "--profile" in ff_cmd,
+            "Firefox standalone window sets dedicated --class, --no-remote, and chromeless --profile",
+        )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
         check("loadInitialState" in js and "unity-lim" in js, "GET /assets/app.js serves frontend logic")
