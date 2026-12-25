@@ -146,10 +146,10 @@ SVG_DARK.update({
 })
 
 # Proportional context & dropdown menu geometry shared across ALL variants:
-# - Balanced 4 px top/bottom outer menu margin + crisp 1 px border (5 px total edge)
-# - Compact 2 px left / 10 px right horizontal item margin, 13 px check indicator,
-#   and 4 px icon spacing so menus with checkable items + icons stay tight on the
-#   left while shortcuts and submenu arrows keep breathing room on the right.
+# - Balanced 4 px outer menu margin on all sides + crisp 1 px border (5 px total edge)
+# - Balanced 8 px left / 10 px right horizontal item margin, 13 px check indicator,
+#   and 4 px icon spacing so icons keep comfortable left breathing room while
+#   shortcuts and submenu arrows align cleanly on the right.
 COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[%General]", "merge_menubar_with_toolbar"): "false",
     ("[%General]", "check_size"): "13",
@@ -169,7 +169,7 @@ COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuItem]", "frame.right"): "0",
     ("[MenuItem]", "text.margin.top"): "4",
     ("[MenuItem]", "text.margin.bottom"): "4",
-    ("[MenuItem]", "text.margin.left"): "2",
+    ("[MenuItem]", "text.margin.left"): "8",
     ("[MenuItem]", "text.margin.right"): "10",
     ("[MenuItem]", "text.iconspacing"): "4",
     ("[Toolbar]", "interior"): "false",

@@ -78,8 +78,8 @@ def main() -> None:
         assert menu_sec.get("text.margin.left") == "4" and menu_sec.get("text.margin.right") == "4", (
             f"{name}: [Menu] outer left/right margin must be 4px"
         )
-        assert mi_sec.get("text.margin.left") == "2" and mi_sec.get("text.margin.right") == "10", (
-            f"{name}: [MenuItem] left/right margins must be compact 2/10 (got {mi_sec.get('text.margin.left')}/{mi_sec.get('text.margin.right')})"
+        assert mi_sec.get("text.margin.left") == "8" and mi_sec.get("text.margin.right") == "10", (
+            f"{name}: [MenuItem] left/right margins must be balanced 8/10 (got {mi_sec.get('text.margin.left')}/{mi_sec.get('text.margin.right')})"
         )
         assert mi_sec.get("text.iconspacing") == "4", (
             f"{name}: [MenuItem] text.iconspacing must be 4 (got {mi_sec.get('text.iconspacing')})"
