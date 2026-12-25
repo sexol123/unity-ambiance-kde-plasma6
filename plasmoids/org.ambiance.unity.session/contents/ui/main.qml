@@ -14,6 +14,17 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
 
     property int execCounter: 0
+    property bool usersExpanded: false
+    property var otherLocalUsers: []
+
+    onExpandedChanged: {
+        if (!expanded) {
+            usersExpanded = false;
+        } else {
+            sessionsModel.reload();
+            loadOtherLocalUsers();
+        }
+    }
 
     KCoreAddons.KUser {
         id: currentUser
@@ -23,11 +34,84 @@ PlasmoidItem {
         id: sm
     }
 
+    Sessions.SessionsModel {
+        id: sessionsModel
+        includeOwnSession: false
+        includeUnusedSessions: false
+    }
+
     P5Support.DataSource {
         id: runner
         engine: "executable"
         onNewData: (sourceName, data) => {
             disconnectSource(sourceName);
+        }
+    }
+
+    P5Support.DataSource {
+        id: userProbe
+        engine: "executable"
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName);
+            const raw = String((data && data["stdout"]) || "").trim();
+            if (!raw) {
+                root.otherLocalUsers = [];
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    root.otherLocalUsers = parsed;
+                }
+            } catch (e) {
+                root.otherLocalUsers = [];
+            }
+        }
+    }
+
+    function loadOtherLocalUsers() {
+        root.execCounter += 1;
+        const me = JSON.stringify(String(currentUser.loginName || ""));
+        const py = "import json, os, pwd\n"
+            + "from pathlib import Path\n"
+            + "me = " + me + " or os.environ.get('USER', '')\n"
+            + "out = []\n"
+            + "for p in pwd.getpwall():\n"
+            + "    if 1000 <= p.pw_uid < 65534 and p.pw_name != me:\n"
+            + "        sh = p.pw_shell or ''\n"
+            + "        if sh.endswith(('nologin', 'false', 'sync')):\n"
+            + "            continue\n"
+            + "        real = (p.pw_gecos or '').split(',')[0].strip() or p.pw_name\n"
+            + "        face = Path('/home') / p.pw_name / '.face.icon'\n"
+            + "        face2 = Path('/var/lib/AccountsService/icons') / p.pw_name\n"
+            + "        icon = str(face) if face.is_file() else (str(face2) if face2.is_file() else '')\n"
+            + "        out.append({'name': p.pw_name, 'realName': real, 'icon': icon})\n"
+            + "print(json.dumps(out))\n";
+        userProbe.connectSource("python3 -c " + JSON.stringify(py) + " # " + root.execCounter);
+    }
+
+    function switchToNamedUser(userName) {
+        root.expanded = false;
+        // If user already has an active session in sessionsModel, switch directly to its VT.
+        for (let i = 0; i < sessionsModel.count; ++i) {
+            const idx = sessionsModel.index(i, 0);
+            const nm = String(sessionsModel.data(idx, Sessions.SessionsModel.NameRole) || "");
+            if (nm === userName) {
+                const vt = Number(sessionsModel.data(idx, Sessions.SessionsModel.VtNumberRole) || 0);
+                if (vt > 0) {
+                    sessionsModel.switchUser(vt, false);
+                    return;
+                }
+            }
+        }
+        if (sm.canSwitchUser) {
+            sm.switchUser();
+        } else {
+            launchDetached(
+                "import shutil, subprocess\n" +
+                "dt = shutil.which('dm-tool')\n" +
+                "if dt: subprocess.Popen([dt, 'switch-to-user', " + JSON.stringify(userName) + "], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n"
+            );
         }
     }
 
@@ -47,32 +131,80 @@ PlasmoidItem {
         runner.connectSource("sh -c '" + cmd + "' # " + root.execCounter);
     }
 
+    function launchDetached(pyBody) {
+        root.execCounter += 1;
+        const cmd = "python3 -c " + JSON.stringify(pyBody) + " # " + root.execCounter;
+        runner.connectSource(cmd);
+    }
+
     function openAboutComputer() {
         root.expanded = false;
-        runShell("if command -v kinfocenter >/dev/null 2>&1; then nohup kinfocenter >/dev/null 2>&1 & elif command -v systemsettings >/dev/null 2>&1; then nohup systemsettings kcm_about-distro >/dev/null 2>&1 & fi");
+        launchDetached(
+            "import shutil, subprocess\n" +
+            "cmd = [shutil.which('kinfocenter')] if shutil.which('kinfocenter') else ([shutil.which('systemsettings'), 'kcm_about-distro'] if shutil.which('systemsettings') else [])\n" +
+            "if cmd: subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n"
+        );
     }
 
     function openHelp() {
         root.expanded = false;
-        runShell("if command -v khelpcenter >/dev/null 2>&1; then nohup khelpcenter >/dev/null 2>&1 & else nohup xdg-open https://docs.kde.org >/dev/null 2>&1 & fi");
+        launchDetached(
+            "import shutil, subprocess\n" +
+            "cmd = [shutil.which('khelpcenter')] if shutil.which('khelpcenter') else ([shutil.which('xdg-open'), 'https://docs.kde.org'] if shutil.which('xdg-open') else [])\n" +
+            "if cmd: subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n"
+        );
     }
 
     function openUnityConfigurator() {
         root.expanded = false;
-        runShell("if command -v gtk-launch >/dev/null 2>&1 && [ -f \"${XDG_DATA_HOME:-$HOME/.local/share}/applications/unity-ambiance-configurator.desktop\" ]; then nohup gtk-launch unity-ambiance-configurator >/dev/null 2>&1 & elif command -v unity-ambiance-configurator >/dev/null 2>&1; then nohup unity-ambiance-configurator >/dev/null 2>&1 & fi");
+        launchDetached(
+            "import json, os, shlex, shutil, subprocess\n" +
+            "from pathlib import Path\n" +
+            "xdg_data = Path(os.environ.get('XDG_DATA_HOME') or str(Path.home() / '.local/share'))\n" +
+            "candidates = []\n" +
+            "for df in (xdg_data / 'applications/unity-ambiance-configurator.desktop', Path('/usr/share/applications/unity-ambiance-configurator.desktop')):\n" +
+            "    if df.is_file():\n" +
+            "        for ln in df.read_text(encoding='utf-8', errors='replace').splitlines():\n" +
+            "            if ln.startswith('Exec='):\n" +
+            "                parts = shlex.split(ln[5:].strip())\n" +
+            "                if parts:\n" +
+            "                    candidates.append(parts)\n" +
+            "manifest = xdg_data / 'unity-ambiance/install-manifest.json'\n" +
+            "if manifest.is_file():\n" +
+            "    try:\n" +
+            "        pr = json.loads(manifest.read_text(encoding='utf-8')).get('projectRoot', '')\n" +
+            "        if pr:\n" +
+            "            candidates.append([str(Path(pr) / 'unity-ambiance-configurator')])\n" +
+            "    except Exception:\n" +
+            "        pass\n" +
+            "wb = shutil.which('unity-ambiance-configurator')\n" +
+            "if wb: candidates.append([wb])\n" +
+            "for cmd in candidates:\n" +
+            "    if Path(cmd[0]).is_file() or shutil.which(cmd[0]):\n" +
+            "        subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n" +
+            "        break\n"
+        );
     }
 
-    function openSystemSettings() {
+    function openSystemSettings(kcm) {
         root.expanded = false;
-        runShell("if command -v systemsettings >/dev/null 2>&1; then nohup systemsettings >/dev/null 2>&1 & fi");
+        const arg = kcm ? JSON.stringify(kcm) : "None";
+        launchDetached(
+            "import shutil, subprocess\n" +
+            "ss = shutil.which('systemsettings')\n" +
+            "if ss:\n" +
+            "    kcm = " + arg + "\n" +
+            "    cmd = [ss, kcm] if kcm else [ss]\n" +
+            "    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n"
+        );
     }
 
-    function triggerUserAction() {
+    function triggerSwitchUserDialog() {
         root.expanded = false;
         if (sm.canSwitchUser) {
             sm.switchUser();
         } else {
-            runShell("if command -v systemsettings >/dev/null 2>&1; then nohup systemsettings kcm_users >/dev/null 2>&1 & fi");
+            openSystemSettings("kcm_users");
         }
     }
 
@@ -116,7 +248,7 @@ PlasmoidItem {
         PlasmaCore.Action {
             text: i18n("System Settings...")
             icon.name: "preferences-system"
-            onTriggered: root.openSystemSettings()
+            onTriggered: root.openSystemSettings("")
         },
         PlasmaCore.Action {
             text: i18n("Lock Screen")
@@ -148,7 +280,7 @@ PlasmoidItem {
 
         Layout.fillHeight: !verticalPanel
         Layout.fillWidth: verticalPanel
-        Layout.minimumWidth: showLabel ? Math.max(30, compactRow.implicitWidth + 12) : (verticalPanel ? -1 : Math.max(24, height + 4))
+        Layout.minimumWidth: showLabel ? Math.max(30, compactRow.implicitWidth + 10) : (verticalPanel ? -1 : Math.max(24, height + 2))
         Layout.preferredWidth: Layout.minimumWidth
         Layout.minimumHeight: verticalPanel ? Math.max(24, width) : 20
         Layout.preferredHeight: verticalPanel ? Layout.minimumHeight : -1
@@ -189,6 +321,7 @@ PlasmoidItem {
 
             Kirigami.Icon {
                 id: powerIcon
+                Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: Math.min(18, Math.max(14, compactBtn.height - 6))
                 Layout.preferredHeight: Layout.preferredWidth
                 source: "system-shutdown-symbolic"
@@ -199,6 +332,8 @@ PlasmoidItem {
 
             Text {
                 visible: compactBtn.showLabel
+                Layout.alignment: Qt.AlignVCenter
+                verticalAlignment: Text.AlignVCenter
                 text: root.userDisplayName
                 color: Kirigami.Theme.textColor
                 font: Kirigami.Theme.defaultFont
@@ -224,25 +359,29 @@ PlasmoidItem {
     component SessionMenuItem: Rectangle {
         id: itemRoot
         property string label: ""
-        property string iconSource: ""
+        property var iconSource: ""
         property string badgeColor: ""
         property bool itemEnabled: true
         property bool useMaskIcon: true
+        property bool showChevron: false
+        property bool chevronExpanded: false
+        property int leftPad: 6
         signal triggered()
 
         Layout.fillWidth: true
-        implicitHeight: 28
+        implicitHeight: 25
         radius: 4
         color: (itemEnabled && rowMouse.containsMouse) ? Kirigami.Theme.highlightColor : "transparent"
         opacity: itemEnabled ? 1.0 : 0.45
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
+            anchors.leftMargin: itemRoot.leftPad
+            anchors.rightMargin: 6
             spacing: 8
 
             Item {
+                Layout.alignment: Qt.AlignVCenter
                 Layout.preferredWidth: 16
                 Layout.preferredHeight: 16
 
@@ -257,7 +396,7 @@ PlasmoidItem {
                     anchors.centerIn: parent
                     width: itemRoot.badgeColor.length > 0 ? 12 : 16
                     height: width
-                    visible: itemRoot.iconSource.length > 0
+                    visible: String(itemRoot.iconSource || "").length > 0
                     source: itemRoot.iconSource
                     isMask: itemRoot.useMaskIcon && itemRoot.badgeColor.length === 0
                     color: (itemRoot.itemEnabled && rowMouse.containsMouse)
@@ -268,12 +407,27 @@ PlasmoidItem {
 
             Text {
                 Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                verticalAlignment: Text.AlignVCenter
                 text: itemRoot.label
                 font: Kirigami.Theme.defaultFont
                 color: (itemRoot.itemEnabled && rowMouse.containsMouse)
                     ? Kirigami.Theme.highlightedTextColor
                     : Kirigami.Theme.textColor
                 elide: Text.ElideRight
+            }
+
+            Kirigami.Icon {
+                visible: itemRoot.showChevron
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: 12
+                Layout.preferredHeight: 12
+                source: itemRoot.chevronExpanded ? "go-down-symbolic" : "go-next-symbolic"
+                isMask: true
+                color: (itemRoot.itemEnabled && rowMouse.containsMouse)
+                    ? Kirigami.Theme.highlightedTextColor
+                    : Kirigami.Theme.textColor
+                opacity: 0.72
             }
         }
 
@@ -288,10 +442,10 @@ PlasmoidItem {
 
     component SessionDivider: Rectangle {
         Layout.fillWidth: true
-        Layout.leftMargin: 6
-        Layout.rightMargin: 6
-        Layout.topMargin: 3
-        Layout.bottomMargin: 3
+        Layout.leftMargin: 4
+        Layout.rightMargin: 4
+        Layout.topMargin: 2
+        Layout.bottomMargin: 2
         implicitHeight: 1
         color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.14)
     }
@@ -302,8 +456,8 @@ PlasmoidItem {
         Kirigami.Theme.inherit: false
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
 
-        implicitWidth: 232
-        implicitHeight: menuCol.implicitHeight + 12
+        implicitWidth: 204
+        implicitHeight: menuCol.implicitHeight
 
         readonly property bool hasSystemGroup: Plasmoid.configuration.showAboutComputer
             || Plasmoid.configuration.showHelpItem
@@ -318,7 +472,7 @@ PlasmoidItem {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 6
+            anchors.margins: 0
             spacing: 1
 
             SessionMenuItem {
@@ -338,7 +492,7 @@ PlasmoidItem {
             SessionMenuItem {
                 visible: Plasmoid.configuration.showConfiguratorItem
                 label: i18n("Unity Configurator...")
-                iconSource: "preferences-desktop-theme-symbolic"
+                iconSource: Qt.resolvedUrl("../icons/configurator-symbolic.svg")
                 onTriggered: root.openUnityConfigurator()
             }
 
@@ -350,7 +504,7 @@ PlasmoidItem {
                 visible: Plasmoid.configuration.showSystemSettings
                 label: i18n("System Settings...")
                 iconSource: "preferences-system-symbolic"
-                onTriggered: root.openSystemSettings()
+                onTriggered: root.openSystemSettings("")
             }
 
             SessionDivider {
@@ -365,7 +519,85 @@ PlasmoidItem {
                     : "user-identity"
                 badgeColor: String(currentUser.faceIconUrl || "").length > 0 ? "" : "#2C87D6"
                 useMaskIcon: String(currentUser.faceIconUrl || "").length === 0
-                onTriggered: root.triggerUserAction()
+                showChevron: true
+                chevronExpanded: root.usersExpanded
+                onTriggered: {
+                    root.usersExpanded = !root.usersExpanded;
+                    if (root.usersExpanded) {
+                        sessionsModel.reload();
+                    }
+                }
+            }
+
+            // Expandable inline switcher listing active sessions, other local accounts & Switch User
+            ColumnLayout {
+                visible: Plasmoid.configuration.showUserEntry && root.usersExpanded
+                Layout.fillWidth: true
+                spacing: 1
+
+                Repeater {
+                    model: sessionsModel
+
+                    delegate: SessionMenuItem {
+                        required property string name
+                        required property string realName
+                        required property string iconName
+                        required property int vtNumber
+                        leftPad: 18
+                        label: {
+                            const r = String(realName || "").trim();
+                            const n = String(name || "").trim();
+                            return r.length > 0 ? r : (n.length > 0 ? n : i18n("User"));
+                        }
+                        iconSource: (iconName && String(iconName).length > 0)
+                            ? String(iconName)
+                            : "user-identity"
+                        badgeColor: (iconName && String(iconName).length > 0) ? "" : "#2C87D6"
+                        useMaskIcon: !(iconName && String(iconName).length > 0)
+                        onTriggered: {
+                            root.expanded = false;
+                            sessionsModel.switchUser(vtNumber, false);
+                        }
+                    }
+                }
+
+                Repeater {
+                    model: root.otherLocalUsers
+
+                    delegate: SessionMenuItem {
+                        required property var modelData
+                        leftPad: 18
+                        visible: {
+                            for (let i = 0; i < sessionsModel.count; ++i) {
+                                const idx = sessionsModel.index(i, 0);
+                                if (String(sessionsModel.data(idx, Sessions.SessionsModel.NameRole) || "") === modelData.name) {
+                                    return false;
+                                }
+                            }
+                            return true;
+                        }
+                        label: modelData.realName || modelData.name
+                        iconSource: modelData.icon && modelData.icon.length > 0 ? modelData.icon : "user-identity"
+                        badgeColor: modelData.icon && modelData.icon.length > 0 ? "" : "#2C87D6"
+                        useMaskIcon: !(modelData.icon && modelData.icon.length > 0)
+                        onTriggered: root.switchToNamedUser(modelData.name)
+                    }
+                }
+
+                SessionMenuItem {
+                    visible: sm.canSwitchUser || sessionsModel.canSwitchUser
+                    leftPad: 18
+                    label: i18n("Switch User...")
+                    iconSource: "system-switch-user-symbolic"
+                    onTriggered: root.triggerSwitchUserDialog()
+                }
+
+                SessionMenuItem {
+                    leftPad: 18
+                    label: i18n("Account Settings...")
+                    iconSource: "preferences-system-symbolic"
+                    onTriggered: root.openSystemSettings("kcm_users")
+                }
             }
 
             SessionMenuItem {
@@ -391,7 +623,7 @@ PlasmoidItem {
             SessionMenuItem {
                 visible: Plasmoid.configuration.showSuspend && sm.canSuspend
                 label: i18n("Suspend")
-                iconSource: "system-suspend-symbolic"
+                iconSource: Qt.resolvedUrl("../icons/suspend-symbolic.svg")
                 itemEnabled: sm.canSuspend
                 onTriggered: root.triggerSuspend()
             }

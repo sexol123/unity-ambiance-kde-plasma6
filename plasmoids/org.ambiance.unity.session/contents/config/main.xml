@@ -12,7 +12,7 @@
       <default>true</default>
     </entry>
     <entry name="showHelpItem" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="showConfiguratorItem" type="Bool">
       <default>true</default>
