@@ -37,3 +37,4 @@ Terminal=false
 Categories=Settings;DesktopSettings;Qt;KDE;
 Keywords=unity;ambiance;ubuntu;theme;lim;global menu;plasma;
 StartupNotify=false
+StartupWMClass=unity-ambiance-configurator

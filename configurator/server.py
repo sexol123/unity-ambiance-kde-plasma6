@@ -24,6 +24,22 @@ CONFIGURATOR_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = CONFIGURATOR_DIR.parent
 UI_DIR = CONFIGURATOR_DIR / "ui"
 ASKPASS_SH = CONFIGURATOR_DIR / "askpass.sh"
+APP_WM_CLASS = "unity-ambiance-configurator"
+
+FAVICON_SVG = (
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+    '<stop offset="0%" stop-color="#6B2163"/>'
+    '<stop offset="48%" stop-color="#B93B6B"/>'
+    '<stop offset="100%" stop-color="#E95420"/>'
+    '</linearGradient></defs>'
+    '<rect x="4" y="8" width="56" height="48" rx="9" fill="url(#g)"/>'
+    '<rect x="4" y="8" width="14" height="48" rx="9" fill="#3B1237" fill-opacity="0.35"/>'
+    '<path d="M44 8 H51 A9 9 0 0 1 60 17 V24 H51 A7 7 0 0 1 44 17 Z" fill="#F4F3F1"/>'
+    '<path d="M44 8 L60 24 H51 A7 7 0 0 1 44 17 Z" fill="#4A4843"/>'
+    '</svg>'
+).encode("utf-8")
 
 sys.path.insert(0, str(CONFIGURATOR_DIR))
 import state as state_mod  # noqa: E402
@@ -236,6 +252,10 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                 self._send_bytes(HTTPStatus.OK, html.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if path in ("/favicon.svg", "/favicon.ico"):
+                self._send_bytes(HTTPStatus.OK, FAVICON_SVG, "image/svg+xml")
+                return
+
             if path == "/assets/style.css":
                 data = (UI_DIR / "style.css").read_bytes()
                 self._send_bytes(HTTPStatus.OK, data, "text/css; charset=utf-8")
@@ -344,14 +364,62 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
     return Handler
 
 
+def ensure_desktop_entry() -> None:
+    """Ensure ~/.local/share/applications/unity-ambiance-configurator.desktop has StartupWMClass
+    so KWin/Plasma displays the Configurator icon in the dock instead of Chromium's icon.
+    """
+    if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
+        return
+    tpl = CONFIGURATOR_DIR / "unity-ambiance-configurator.desktop.in"
+    launcher = PROJECT_ROOT / "unity-ambiance-configurator"
+    if not tpl.is_file() or not launcher.is_file():
+        return
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share"))
+    dst = data_home / "applications" / f"{APP_WM_CLASS}.desktop"
+    try:
+        rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", str(launcher))
+        if not dst.is_file() or f"StartupWMClass={APP_WM_CLASS}" not in dst.read_text(encoding="utf-8", errors="ignore"):
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(rendered, encoding="utf-8")
+    except OSError:
+        pass
+
+
+def build_app_window_command(exe: str, url: str) -> list[str]:
+    """Build Chromium-family --app launch command with dedicated profile and WM_CLASS/app_id."""
+    cache_home = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    profile_dir = cache_home / f"{APP_WM_CLASS}-profile"
+    try:
+        prefs_file = profile_dir / "Default" / "Preferences"
+        if not prefs_file.is_file():
+            prefs_file.parent.mkdir(parents=True, exist_ok=True)
+            prefs_file.write_text(
+                json.dumps({"browser": {"custom_chrome_frame": False}}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+    except OSError:
+        pass
+    return [
+        exe,
+        f"--app={url}",
+        f"--user-data-dir={profile_dir}",
+        f"--class={APP_WM_CLASS}",
+        f"--name={APP_WM_CLASS}",
+        "--window-size=1280,840",
+        "--no-first-run",
+        "--no-default-browser-check",
+    ]
+
+
 def open_app_window(url: str) -> bool:
     """Prefer a standalone chromeless --app window in Chromium-family browsers, else default browser."""
+    ensure_desktop_entry()
     for browser in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "brave-browser", "vivaldi", "microsoft-edge"):
         exe = shutil.which(browser)
         if exe:
             try:
                 subprocess.Popen(
-                    [exe, f"--app={url}", "--window-size=1280,840"],
+                    build_app_window_command(exe, url),
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,

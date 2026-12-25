@@ -164,7 +164,17 @@ def test_http_api() -> None:
         css = urllib.request.urlopen(f"{base_url}/assets/style.css", timeout=5).read().decode("utf-8")
         i18n = urllib.request.urlopen(f"{base_url}/assets/i18n.js", timeout=5).read().decode("utf-8")
         js = urllib.request.urlopen(f"{base_url}/assets/app.js", timeout=5).read().decode("utf-8")
+        fav = urllib.request.urlopen(f"{base_url}/favicon.svg", timeout=5).read().decode("utf-8")
         check(":root" in css and "desktop-stage" in css, "GET /assets/style.css serves stylesheet")
+        check("<svg" in fav, "GET /favicon.svg serves configurator SVG icon")
+        desktop_tpl = (ROOT / "configurator/unity-ambiance-configurator.desktop.in").read_text(encoding="utf-8")
+        check(f"StartupWMClass={server_mod.APP_WM_CLASS}" in desktop_tpl, "desktop entry declares StartupWMClass for dock icon matching")
+        app_cmd = server_mod.build_app_window_command("/usr/bin/chromium", "http://127.0.0.1:12345/")
+        check(
+            f"--class={server_mod.APP_WM_CLASS}" in app_cmd
+            and any(a.startswith("--user-data-dir=") for a in app_cmd),
+            "Chromium --app window sets dedicated --class and --user-data-dir for dock icon",
+        )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
         check("loadInitialState" in js and "unity-lim" in js, "GET /assets/app.js serves frontend logic")
