@@ -708,7 +708,7 @@ if [[ "$lim" -eq 1 ]]; then
       set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize "ShadowLarge"
       set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowColor "0,0,0"
       set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowStrength "255"
-      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "false"
     fi
   fi
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$resolved_kdec_btn"
@@ -949,7 +949,7 @@ if [[ -f "$STATE_DIR/qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.de
 fi
 
 upgrade_note="$("$PYTHON_BIN" - "$entries_tsv" "$INSTALL_MANIFEST" "$pre_backup" "$PROJECT_ROOT" "$VERSION" "${XDG_CACHE_HOME:-$HOME/.cache}" "$lim" <<'PY'
-import datetime, importlib.util, json, sys
+import datetime, importlib.util, json, os, sys
 from pathlib import Path
 
 tsv = Path(sys.argv[1])
@@ -1056,6 +1056,16 @@ if is_upgrade and cache_home.is_dir():
     if cleared:
         migrations_applied.append(f"cleared {cleared} stale Plasma/icon cache file(s)")
     if prev_epoch < cur_epoch:
+        if prev_epoch < 3:
+            kdec_rc_path = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "kdecoration_unityambiancerc"
+            if kdec_rc_path.is_file():
+                try:
+                    kdec_txt = kdec_rc_path.read_text(encoding="utf-8")
+                    if "OutlineActive=true" in kdec_txt and "UseCustomBorderColors=false" in kdec_txt:
+                        kdec_rc_path.write_text(kdec_txt.replace("OutlineActive=true", "OutlineActive=false"), encoding="utf-8")
+                        migrations_applied.append("disabled white window outline (OutlineActive=false)")
+                except OSError:
+                    pass
         migrations_applied.append(f"schema/migration epoch {prev_epoch} -> {cur_epoch}")
 
 effective_deco_hash = deco_hash if lim_enabled else (prev_deco_hash or deco_hash)
