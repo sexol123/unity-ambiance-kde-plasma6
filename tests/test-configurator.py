@@ -156,9 +156,11 @@ def test_http_api() -> None:
     t.start()
 
     try:
-        # 1. Index HTML injects session token
+        # 1. Index HTML injects session token (both / and /unity-ambiance-configurator)
         html = urllib.request.urlopen(f"{base_url}/", timeout=5).read().decode("utf-8")
         check(token in html and "__UNITY_API_TOKEN__" not in html, "GET / serves HTML with injected session token")
+        html_app = urllib.request.urlopen(f"{base_url}{server_mod.APP_URL_PATH}", timeout=5).read().decode("utf-8")
+        check(token in html_app and "__UNITY_API_TOKEN__" not in html_app, "GET /unity-ambiance-configurator serves HTML for Chromium Wayland app_id matching")
 
         # 2. Static assets return 200
         css = urllib.request.urlopen(f"{base_url}/assets/style.css", timeout=5).read().decode("utf-8")

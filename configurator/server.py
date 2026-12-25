@@ -25,6 +25,9 @@ PROJECT_ROOT = CONFIGURATOR_DIR.parent
 UI_DIR = CONFIGURATOR_DIR / "ui"
 ASKPASS_SH = CONFIGURATOR_DIR / "askpass.sh"
 APP_WM_CLASS = "unity-ambiance-configurator"
+APP_URL_PATH = f"/{APP_WM_CLASS}"
+CHROMIUM_WAYLAND_APP_ID = f"chrome-127.0.0.1__{APP_WM_CLASS}-Default"
+CHROMIUM_X11_WM_CLASS = f"127.0.0.1__{APP_WM_CLASS}"
 
 FAVICON_SVG = (
     '<?xml version="1.0" encoding="UTF-8"?>'
@@ -246,7 +249,7 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
             parsed = urlparse(self.path)
             path = parsed.path
 
-            if path in ("/", "/index.html"):
+            if path in ("/", "/index.html", APP_URL_PATH, f"{APP_URL_PATH}/"):
                 html = (UI_DIR / "index.html").read_text(encoding="utf-8")
                 html = html.replace("__UNITY_API_TOKEN__", token)
                 self._send_bytes(HTTPStatus.OK, html.encode("utf-8"), "text/html; charset=utf-8")
@@ -365,8 +368,8 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
 
 
 def ensure_desktop_entry() -> None:
-    """Ensure ~/.local/share/applications/unity-ambiance-configurator.desktop has StartupWMClass
-    so KWin/Plasma displays the Configurator icon in the dock instead of Chromium's icon.
+    """Ensure desktop entries exist with exact Wayland app_id & X11 StartupWMClass mappings
+    so KWin/Plasma displays the Configurator icon in the dock for BOTH Chromium and Firefox.
     """
     if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
         return
@@ -375,14 +378,52 @@ def ensure_desktop_entry() -> None:
     if not tpl.is_file() or not launcher.is_file():
         return
     data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share"))
-    dst = data_home / "applications" / f"{APP_WM_CLASS}.desktop"
+    apps_dir = data_home / "applications"
+    dst = apps_dir / f"{APP_WM_CLASS}.desktop"
+    chromium_alias = apps_dir / f"{CHROMIUM_WAYLAND_APP_ID}.desktop"
+    changed = False
     try:
         rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", str(launcher))
         if not dst.is_file() or f"StartupWMClass={APP_WM_CLASS}" not in dst.read_text(encoding="utf-8", errors="ignore"):
-            dst.parent.mkdir(parents=True, exist_ok=True)
+            apps_dir.mkdir(parents=True, exist_ok=True)
             dst.write_text(rendered, encoding="utf-8")
+            changed = True
+
+        # Hidden alias matching Chromium Ozone Wayland's generated app_id
+        # (chrome-127.0.0.1__unity-ambiance-configurator-Default) and X11 WM_CLASS
+        # (127.0.0.1__unity-ambiance-configurator) without duplicating Dash entries.
+        alias_content = (
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Version=1.0\n"
+            "Name=Unity Ambiance Configurator\n"
+            f"Exec={launcher}\n"
+            "Icon=preferences-desktop-theme\n"
+            "Terminal=false\n"
+            "NoDisplay=true\n"
+            f"StartupWMClass={CHROMIUM_X11_WM_CLASS}\n"
+        )
+        if not chromium_alias.is_file() or chromium_alias.read_text(encoding="utf-8", errors="ignore") != alias_content:
+            apps_dir.mkdir(parents=True, exist_ok=True)
+            chromium_alias.write_text(alias_content, encoding="utf-8")
+            changed = True
     except OSError:
-        pass
+        return
+
+    if changed:
+        kbuild = shutil.which("kbuildsycoca6") or shutil.which("kbuildsycoca5")
+        if kbuild:
+            try:
+                subprocess.run(
+                    [kbuild],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    check=False,
+                )
+            except Exception:
+                pass
 
 
 CHROMIUM_BROWSERS = (
@@ -491,6 +532,8 @@ def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
     pref = (preferred_browser or os.environ.get("UNITY_CONFIGURATOR_BROWSER") or "auto").strip().lower()
 
     def _try_chromium() -> bool:
+        env = os.environ.copy()
+        env["CHROME_DESKTOP"] = f"{APP_WM_CLASS}.desktop"
         for browser in CHROMIUM_BROWSERS:
             exe = shutil.which(browser)
             if exe:
@@ -500,6 +543,7 @@ def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
+                        env=env,
                         start_new_session=True,
                     )
                     return True
@@ -563,7 +607,7 @@ def main() -> int:
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), handler_cls)
     server_ref["server"] = httpd
     port = httpd.server_address[1]
-    url = f"http://127.0.0.1:{port}/"
+    url = f"http://127.0.0.1:{port}{APP_URL_PATH}"
 
     startup_banners = {
         "ru": (
