@@ -565,13 +565,30 @@ def _resolve_backup_root(project_root: Path) -> Path:
     return Path(env_root) if env_root else (project_root / "kde-backups")
 
 
+def _protected_backup_paths() -> set[Path]:
+    """Return resolved backup directories referenced as the baseline preInstallBackup."""
+    data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
+    manifest_file = data_home / "unity-ambiance" / "install-manifest.json"
+    protected: set[Path] = set()
+    if manifest_file.is_file():
+        try:
+            mdata = json.loads(manifest_file.read_text(encoding="utf-8"))
+            pre_bp = str(mdata.get("preInstallBackup") or "").strip()
+            if pre_bp:
+                protected.add(Path(pre_bp).resolve())
+        except Exception:
+            pass
+    return protected
+
+
 def read_backups(project_root: Path) -> list[dict[str, Any]]:
     backup_root = _resolve_backup_root(project_root)
     if not backup_root.is_dir():
         return []
+    protected = _protected_backup_paths()
     items: list[dict[str, Any]] = []
     for entry in sorted(backup_root.iterdir(), key=lambda p: p.name, reverse=True):
-        if not entry.is_dir():
+        if not entry.is_dir() or entry.is_symlink():
             continue
         manifest = entry / "manifest.json"
         if not manifest.is_file():
@@ -580,14 +597,52 @@ def read_backups(project_root: Path) -> list[dict[str, Any]]:
             data = json.loads(manifest.read_text(encoding="utf-8"))
         except Exception:
             data = {}
+        try:
+            is_protected = entry.resolve() in protected
+        except OSError:
+            is_protected = False
         items.append({
             "name": entry.name,
             "path": str(entry),
             "action": data.get("action", "backup"),
             "createdAt": data.get("createdAt", ""),
             "entries": len(data.get("entries", [])),
+            "protected": is_protected,
         })
     return items[:25]
+
+
+def delete_backup(backup_name: Any, project_root: Path) -> dict[str, Any]:
+    """Safely delete a non-baseline backup directory inside the resolved backup root."""
+    bname = str(backup_name or "").strip()
+    if not bname or not BACKUP_NAME_RE.match(bname) or ".." in bname:
+        raise ValueError("Invalid backup name")
+
+    backup_root = _resolve_backup_root(project_root)
+    if not backup_root.is_dir():
+        raise ValueError("Backup directory does not exist")
+
+    resolved_root = backup_root.resolve()
+    raw_target = backup_root / bname
+    if raw_target.is_symlink():
+        raise ValueError("Refusing to delete symlinked backup entry")
+    if not raw_target.is_dir():
+        raise ValueError(f"Backup not found: {bname}")
+
+    resolved_target = raw_target.resolve()
+    if resolved_target.parent != resolved_root:
+        raise ValueError("Backup path escapes backup root")
+    if not (resolved_target / "manifest.json").is_file():
+        raise ValueError("Target directory is missing manifest.json")
+
+    if resolved_target in _protected_backup_paths():
+        raise PermissionError("Cannot delete the baseline pre-install backup required for Safe Uninstall")
+
+    shutil.rmtree(resolved_target)
+    return {
+        "deleted": bname,
+        "state": read_system_state(project_root),
+    }
 
 
 def read_system_state(project_root: Path) -> dict[str, Any]:

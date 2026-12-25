@@ -479,17 +479,23 @@
     }
     for (const b of backups) {
       const fullPath = appState.backupRoot ? `${appState.backupRoot}/${b.name}` : b.name;
+      const isProtected = Boolean(b.protected);
+      const badgeHtml = isProtected
+        ? `<span class="backup-badge" title="${escapeHtml(t("protectedBackupHint"))}">${escapeHtml(t("protectedBackupBadge"))}</span>`
+        : "";
+      const delTitle = isProtected ? t("protectedBackupHint") : t("deleteBackupBtn");
       const row = document.createElement("div");
       row.className = "backup-row";
       row.innerHTML = `
         <div class="backup-meta">
-          <strong>${escapeHtml(b.name)}</strong>
-          <span>${escapeHtml(b.action)} • ${escapeHtml(b.entries)} ${escapeHtml(t("filesLabel"))}</span>
+          <strong>${escapeHtml(b.name)}${badgeHtml}</strong>
+          <span class="backup-sub">${escapeHtml(b.action)} • ${escapeHtml(b.entries)} ${escapeHtml(t("filesLabel"))}</span>
         </div>
         <div class="inline-actions">
           <button class="btn btn-ghost btn-xs" data-act="copy">${escapeHtml(t("copyPathShort"))}</button>
           <button class="btn btn-ghost btn-xs" data-act="dry">${escapeHtml(t("previewRestore"))}</button>
           <button class="btn btn-secondary btn-xs" data-act="run">${escapeHtml(t("restoreNow"))}</button>
+          <button class="btn btn-danger-ghost btn-xs" data-act="delete" ${isProtected ? "disabled" : ""} title="${escapeHtml(delTitle)}">${escapeHtml(t("deleteBackupBtn"))}</button>
         </div>
       `;
       row.querySelector('[data-act="copy"]').addEventListener("click", async (ev) => {
@@ -507,6 +513,22 @@
       row.querySelector('[data-act="run"]').addEventListener("click", () => {
         if (confirm(`${t("confirmRestore")} ${b.name}?`)) {
           runAction("restore", { backupName: b.name, dryRun: false });
+        }
+      });
+      row.querySelector('[data-act="delete"]').addEventListener("click", async () => {
+        if (isProtected) return;
+        if (!confirm(`${t("confirmDeleteBackup")} ${b.name} (${b.entries} ${t("filesLabel")})?`)) return;
+        try {
+          const res = await api("/api/backup/delete", "POST", { backupName: b.name });
+          if (res && res.state) {
+            appState = res.state;
+            renderBackups();
+            renderBadges();
+            renderStatus();
+          }
+        } catch (err) {
+          openConsole();
+          $("consoleOutput").textContent += `Delete backup failed: ${err.message}\n`;
         }
       });
       list.appendChild(row);

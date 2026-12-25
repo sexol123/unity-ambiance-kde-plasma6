@@ -354,6 +354,18 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                 self._send_json(HTTPStatus.OK, {"cancelled": ok})
                 return
 
+            if path == "/api/backup/delete":
+                try:
+                    res = state_mod.delete_backup(body.get("backupName"), PROJECT_ROOT)
+                except PermissionError as exc:
+                    self._send_json(HTTPStatus.CONFLICT, {"error": str(exc)})
+                    return
+                except (ValueError, OSError) as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                    return
+                self._send_json(HTTPStatus.OK, res)
+                return
+
             if path == "/api/shutdown":
                 runner.cancel_all()
                 self._send_json(HTTPStatus.OK, {"shuttingDown": True})

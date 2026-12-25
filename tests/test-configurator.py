@@ -424,10 +424,146 @@ def test_localsend_purpose_isolated() -> None:
             check(custom_wrapper.is_file(), "disable keeps user-owned wrapper")
 
 
+def test_backup_deletion_safety() -> None:
+    keys = ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "UNITY_AMBIANCE_BACKUP_DIR")
+    old_env = {k: os.environ.get(k) for k in keys}
+    try:
+        with tempfile.TemporaryDirectory(prefix="unity-backup-del-test-") as td:
+            base = Path(td)
+            cfg_home = base / "config"
+            data_home = base / "data"
+            backup_root = base / "backups"
+            cfg_home.mkdir()
+            (data_home / "unity-ambiance").mkdir(parents=True)
+            backup_root.mkdir()
+
+            os.environ["XDG_CONFIG_HOME"] = str(cfg_home)
+            os.environ["XDG_DATA_HOME"] = str(data_home)
+            os.environ["UNITY_AMBIANCE_BACKUP_DIR"] = str(backup_root)
+
+            # 1. Protected pre-install baseline referenced by install-manifest.json
+            protected_dir = backup_root / "20260101-000000-baseline"
+            protected_dir.mkdir()
+            (protected_dir / "manifest.json").write_text(
+                json.dumps({"action": "install", "entries": [{"src": "kdeglobals"}]}),
+                encoding="utf-8",
+            )
+            (data_home / "unity-ambiance" / "install-manifest.json").write_text(
+                json.dumps({"preInstallBackup": str(protected_dir)}),
+                encoding="utf-8",
+            )
+
+            # 2. Regular non-protected backup
+            regular_dir = backup_root / "20260102-000000-regular"
+            regular_dir.mkdir()
+            (regular_dir / "manifest.json").write_text(
+                json.dumps({"action": "reconfigure", "entries": [{"src": "kwinrc"}]}),
+                encoding="utf-8",
+            )
+
+            # 3. Directory without manifest.json and symlink (must be ignored / rejected)
+            nomanifest_dir = backup_root / "20260103-000000-nomanifest"
+            nomanifest_dir.mkdir()
+            sym_target = base / "outside-target"
+            sym_target.mkdir()
+            (sym_target / "manifest.json").write_text("{}", encoding="utf-8")
+            sym_dir = backup_root / "20260104-000000-symlink"
+            sym_dir.symlink_to(sym_target)
+
+            listed = state_mod.read_backups(ROOT)
+            by_name = {b["name"]: b for b in listed}
+            check(
+                set(by_name.keys()) == {"20260101-000000-baseline", "20260102-000000-regular"},
+                "read_backups ignores symlinks and directories without manifest.json",
+            )
+            check(by_name["20260101-000000-baseline"]["protected"] is True, "preInstallBackup is flagged protected=True")
+            check(by_name["20260102-000000-regular"]["protected"] is False, "regular backup is flagged protected=False")
+
+            # Direct state_mod.delete_backup validation checks
+            for bad_name in ("../escape", "bad/name", "20260103-000000-nomanifest", "20260104-000000-symlink"):
+                threw_val = False
+                try:
+                    state_mod.delete_backup(bad_name, ROOT)
+                except ValueError:
+                    threw_val = True
+                check(threw_val, f"delete_backup rejects invalid/untrusted backup target: {bad_name}")
+            check(sym_target.exists() and (sym_target / "manifest.json").exists(), "symlink target outside backup root untouched")
+
+            threw_perm = False
+            try:
+                state_mod.delete_backup("20260101-000000-baseline", ROOT)
+            except PermissionError:
+                threw_perm = True
+            check(threw_perm and protected_dir.exists(), "delete_backup refuses to delete preInstallBackup")
+
+            # HTTP API /api/backup/delete checks
+            token = secrets.token_urlsafe(16)
+            runner = server_mod.JobRunner()
+            srv_ref: dict = {}
+            handler = server_mod.make_handler(token, runner, srv_ref)
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            srv_ref["server"] = httpd
+            port = httpd.server_address[1]
+            base_url = f"http://127.0.0.1:{port}"
+            t = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+            t.start()
+            try:
+                # 409 Conflict for protected baseline
+                got_409 = False
+                try:
+                    req = urllib.request.Request(
+                        f"{base_url}/api/backup/delete",
+                        data=json.dumps({"backupName": "20260101-000000-baseline"}).encode("utf-8"),
+                        headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    urllib.request.urlopen(req, timeout=5)
+                except urllib.error.HTTPError as exc:
+                    got_409 = exc.code == 409
+                check(got_409 and protected_dir.exists(), "POST /api/backup/delete returns 409 for protected baseline")
+
+                # 400 Bad Request for invalid name
+                got_400 = False
+                try:
+                    req = urllib.request.Request(
+                        f"{base_url}/api/backup/delete",
+                        data=json.dumps({"backupName": "../escape"}).encode("utf-8"),
+                        headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    urllib.request.urlopen(req, timeout=5)
+                except urllib.error.HTTPError as exc:
+                    got_400 = exc.code == 400
+                check(got_400, "POST /api/backup/delete returns 400 for invalid backupName")
+
+                # 200 OK for regular backup deletion + refreshed state
+                req = urllib.request.Request(
+                    f"{base_url}/api/backup/delete",
+                    data=json.dumps({"backupName": "20260102-000000-regular"}).encode("utf-8"),
+                    headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                    method="POST",
+                )
+                resp = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+                check(resp.get("deleted") == "20260102-000000-regular", "POST /api/backup/delete returns deleted name")
+                check(not regular_dir.exists(), "POST /api/backup/delete removes regular backup directory")
+                rem_names = [b["name"] for b in (resp.get("state") or {}).get("backups", [])]
+                check(rem_names == ["20260101-000000-baseline"], "POST /api/backup/delete returns refreshed backups list")
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+    finally:
+        for k, v in old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def main() -> int:
     test_presets_and_commands()
     test_state_reader_isolated()
     test_http_api()
+    test_backup_deletion_safety()
     test_localsend_purpose_isolated()
     print(f"Configurator tests: PASS ({assertions} assertions)")
     return 0
