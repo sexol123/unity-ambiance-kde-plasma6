@@ -181,7 +181,7 @@ menu, .menu, .context-menu, popover, popover.background {
   color: #333333;
   border: 1px solid #C6C1B8;
   border-radius: 5px;
-  padding: 4px 2px;
+  padding: 4px;
 }
 
 menu menuitem, .menu menuitem, .context-menu menuitem {

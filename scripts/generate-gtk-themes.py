@@ -462,7 +462,7 @@ menu, .menu, .context-menu, popover, popover.background {{
   color: {p['popoverFg']};
   border: 1px solid {p['popoverBorder']};
   border-radius: 5px;
-  padding: 4px 2px;
+  padding: 4px;
 }}
 
 menu menuitem, .menu menuitem, .context-menu menuitem {{

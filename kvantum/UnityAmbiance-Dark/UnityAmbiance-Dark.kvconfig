@@ -480,8 +480,8 @@ text.shadow=false
 text.margin=1
 text.margin.top=4
 text.margin.bottom=4
-text.margin.left=2
-text.margin.right=2
+text.margin.left=4
+text.margin.right=4
 [GroupBox]
 inherits=GenericFrame
 frame=false
