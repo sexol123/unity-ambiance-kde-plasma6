@@ -69,13 +69,15 @@ def test_presets_and_commands() -> None:
     check(bad_action, "rejects unsupported action")
 
     tray_pad = state_mod.build_command("tray-icons", {"mode": "padding", "paddingPx": 3}, ROOT)
+    tray_zero = state_mod.build_command("tray-icons", {"mode": "monochrome", "paddingPx": 0}, ROOT)
     tray_mono = state_mod.build_command("tray-icons", {"mode": "monochrome", "paddingPx": 4}, ROOT)
     tray_off = state_mod.build_command("no-tray-icons", {}, ROOT)
     check(
         "--tray-icons=padding" in tray_pad and "--tray-padding=3" in tray_pad
+        and "--tray-icons=monochrome" in tray_zero and "--tray-padding=0" in tray_zero
         and "--tray-icons=monochrome" in tray_mono and "--tray-padding=4" in tray_mono
         and tray_off[-1] == "--no-tray-icons",
-        "builds tray-icons (padding/monochrome + paddingPx) and no-tray-icons commands",
+        "builds tray-icons (padding/monochrome + 0..5 paddingPx) and no-tray-icons commands",
     )
 
 

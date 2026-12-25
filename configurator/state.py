@@ -724,7 +724,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             if tdata.get("mode") in ("padding", "monochrome"):
                 tray_icons_mode = str(tdata["mode"])
             if isinstance(tdata.get("paddingPx"), int):
-                tray_padding_px = max(1, min(5, int(tdata["paddingPx"])))
+                tray_padding_px = max(0, min(5, int(tdata["paddingPx"])))
         except Exception:
             tray_icons_enabled = False
     backup_root_path = str(_resolve_backup_root(project_root).resolve())
@@ -921,8 +921,9 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if action == "tray-icons":
         tmode = _validate_choice(payload.get("mode"), ("padding", "monochrome"), "padding")
+        raw_pad = payload.get("paddingPx")
         try:
-            tpad = max(1, min(5, int(payload.get("paddingPx") or 3)))
+            tpad = 3 if raw_pad is None or raw_pad == "" else max(0, min(5, int(raw_pad)))
         except (TypeError, ValueError):
             tpad = 3
         return [setup_sh, f"--tray-icons={tmode}", f"--tray-padding={tpad}"]

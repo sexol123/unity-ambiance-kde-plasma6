@@ -110,7 +110,7 @@ Options:
                            original icons & colours, normalises inner margins at
                            16-32 px) or monochrome (symbolic monochrome SVGs;
                            alias: --monochrome-tray).
-  --tray-padding PX        Optical margin in px on 22x22 tray slot (1-5, default 3).
+  --tray-padding PX        Optical margin in px on 22x22 tray slot (0-5, default 3; 0 = no padding).
   --no-tray-icons          Disable and remove optional tray icon overrides
                            (alias: --revert-tray-icons).
   --no-gtk                 Skip GTK3/GTK4 settings/CSS harmonisation during --apply.
@@ -273,11 +273,11 @@ while [[ $# -gt 0 ]]; do
     --tray-icons=*) tray_icons_mode="${1#*=}"; shift ;;
     --monochrome-tray) tray_icons_mode="monochrome"; shift ;;
     --tray-padding)
-      [[ $# -ge 2 && "$2" =~ ^[1-5]$ ]] || die "--tray-padding requires an integer (1-5)"
+      [[ $# -ge 2 && "$2" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
       tray_padding="$2"; shift 2 ;;
     --tray-padding=*)
       tray_padding="${1#*=}"
-      [[ "$tray_padding" =~ ^[1-5]$ ]] || die "--tray-padding requires an integer (1-5)"
+      [[ "$tray_padding" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
       shift ;;
     --no-tray-icons|--revert-tray-icons) tray_icons_mode="disable"; shift ;;
     --no-gtk) no_gtk=1; shift ;;

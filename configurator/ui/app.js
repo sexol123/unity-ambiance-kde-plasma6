@@ -362,12 +362,12 @@
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
       [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
-      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx || 3} px` : "Optional", Boolean(st.trayIconsEnabled)],
+      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : "Optional", Boolean(st.trayIconsEnabled)],
     ];
     if ($("optTrayIconsMode") && st.trayIconsMode) {
       $("optTrayIconsMode").value = st.trayIconsMode;
     }
-    if ($("optTrayPadding") && st.trayPaddingPx) {
+    if ($("optTrayPadding") && st.trayPaddingPx !== undefined && st.trayPaddingPx !== null) {
       $("optTrayPadding").value = String(st.trayPaddingPx);
     }
     const grid = $("statusGrid");
@@ -836,7 +836,7 @@
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
     $("btnTrayIconsOn").addEventListener("click", () => runAction("tray-icons", {
       mode: $("optTrayIconsMode")?.value || "padding",
-      paddingPx: Number($("optTrayPadding")?.value || 3),
+      paddingPx: $("optTrayPadding") ? Number($("optTrayPadding").value) : 3,
     }));
     $("btnTrayIconsOff").addEventListener("click", () => runAction("no-tray-icons", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));

@@ -47,7 +47,7 @@ FIXED_TRAY_SIZES = ("16", "22", "24", "32")
 THEME_FOLDERS = ("UnityAmbiance", "UnityAmbiance-Dark")
 DEFAULT_MODE = "padding"
 DEFAULT_PADDING_PX = 3  # 3 px margin on 22x22 canvas -> 16x16 optical box (72.7%)
-MIN_PADDING_PX = 1
+MIN_PADDING_PX = 0
 MAX_PADDING_PX = 5
 
 SVG_NS = "http://www.w3.org/2000/svg"
@@ -150,8 +150,9 @@ CURATED_TRAY_ICONS: tuple[str, ...] = (
 
 def _svg_wrap(body: str, *, fg: str, accent: str = "#DD4814", padding_px: int = DEFAULT_PADDING_PX) -> str:
     # Base glyphs are authored for ~16x16 optical box (3 px pad) on 22x22.
-    # Scale gently around center (11,11) if user chooses tighter/looser padding.
-    target_inner = max(12.0, min(20.0, 22.0 - 2.0 * padding_px))
+    # Scale around center (11,11); padding=0 fills nearly the full 22x22 canvas
+    # (clamped to 20.5 px so strokes never clip at the viewport edge).
+    target_inner = max(12.0, min(20.5, 22.0 - 2.0 * padding_px))
     scale = target_inner / 16.0
     if abs(scale - 1.0) > 0.01:
         tx = 11.0 * (1.0 - scale)
@@ -616,8 +617,11 @@ def normalize_svg_padding(svg_text: str, *, padding_px: int = DEFAULT_PADDING_PX
     """Re-frame an original SVG's viewBox to enforce uniform optical padding on a 22x22 canvas.
 
     Preserves 100% of original paths, colours, gradients, and ``ColorScheme-Text`` styles.
-    Returns ``None`` if the SVG already has sufficient inner margins (unless ``force=True``).
+    Returns ``None`` if ``padding_px <= 0`` or the SVG already has sufficient inner margins
+    (unless ``force=True``).
     """
+    if padding_px <= 0 and not force:
+        return None
     try:
         root = ET.fromstring(svg_text)
     except ET.ParseError:
@@ -671,6 +675,8 @@ def normalize_png_padding(
     force: bool = False,
 ) -> bool:
     """Preserve original PNG colours/artwork while normalising optical inner margins."""
+    if padding_px_22 <= 0 and not force:
+        return False
     try:
         from PIL import Image
     except ImportError:
@@ -1050,7 +1056,7 @@ def read_status(data_home: Path) -> dict[str, object]:
         return {
             "enabled": bool(st.get("enabled", False)),
             "mode": str(st.get("mode") or DEFAULT_MODE),
-            "paddingPx": int(st.get("paddingPx") or DEFAULT_PADDING_PX),
+            "paddingPx": int(st["paddingPx"]) if "paddingPx" in st else DEFAULT_PADDING_PX,
             "iconCount": int(st.get("iconCount") or 0),
             "themes": st.get("themes", []),
         }
@@ -1064,7 +1070,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("action", choices=("enable", "disable", "status"))
     ap.add_argument("--mode", choices=("padding", "monochrome"), default=DEFAULT_MODE)
-    ap.add_argument("--padding", type=int, default=DEFAULT_PADDING_PX, help="Optical margin in px on 22x22 slot (1-5, default 3)")
+    ap.add_argument("--padding", type=int, default=DEFAULT_PADDING_PX, help="Optical margin in px on 22x22 slot (0-5, default 3; 0 = no extra padding)")
     ap.add_argument("--extra-icons", default="", help="Comma-separated extra icon names to normalise")
     ap.add_argument("--data-home", default=os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local/share"))
     ap.add_argument("--cache-home", default=os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache"))

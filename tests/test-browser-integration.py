@@ -215,6 +215,10 @@ def main() -> int:
 
         # 9a. Default padding mode preserves original artwork & colours while enforcing uniform margins
         check(
+            tray_mod.normalize_svg_padding(full_bleed_svg, padding_px=0) is None,
+            "padding=0 skips extra margin normalisation cleanly",
+        )
+        check(
             tray_mod.normalize_svg_padding(already_padded_svg, padding_px=3) is None,
             "padding mode leaves already-padded SVGs untouched",
         )

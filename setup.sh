@@ -74,7 +74,7 @@ Setup options:
                           enforces uniform inner optical margins across 16-32 px
                           tray icons without touching dock icons) or monochrome
                           (symbolic monochrome SVGs; alias: --monochrome-tray).
-  --tray-padding PX       Optical margin in px on 22x22 tray slot (1-5, default 3).
+  --tray-padding PX       Optical margin in px on 22x22 tray slot (0-5, default 3; 0 = no padding).
   --no-tray-icons         Revert the optional tray icon tweak
                           (alias: --revert-tray-icons).
   --dry-run               Preview changes when paired with --uninstall or --restore.
@@ -920,11 +920,11 @@ while [[ $# -gt 0 ]]; do
     --tray-icons=*) tray_icons=1; tray_icons_mode="${arg#*=}"; shift ;;
     --monochrome-tray) tray_icons=1; tray_icons_mode="monochrome"; shift ;;
     --tray-padding)
-      [[ $# -ge 2 && "$2" =~ ^[1-5]$ ]] || die "--tray-padding requires an integer (1-5)"
+      [[ $# -ge 2 && "$2" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
       tray_padding="$2"; shift 2 ;;
     --tray-padding=*)
       tray_padding="${arg#*=}"
-      [[ "$tray_padding" =~ ^[1-5]$ ]] || die "--tray-padding requires an integer (1-5)"
+      [[ "$tray_padding" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
       shift ;;
     --no-tray-icons|--revert-tray-icons) no_tray_icons=1; shift ;;
     --dry-run) dry_run=1; shift ;;
