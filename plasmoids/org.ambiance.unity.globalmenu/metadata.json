@@ -1,21 +1,21 @@
 {
-    "KPlugin": {
-        "Authors": [
-            {
-                "Name": "Unity Ambiance Plasma 6 Contributors"
-            }
-        ],
-        "Category": "Windows and Tasks",
-        "Description": "Ubuntu Unity global application menu bar with maximized-only and hover-reveal modes for pairing with LIM",
-        "Icon": "application-menu",
-        "Id": "org.ambiance.unity.globalmenu",
-        "License": "GPL-2.0-or-later",
-        "Name": "Unity Global Menu",
-        "Version": "1.3.0"
-    },
-    "KPackageStructure": "Plasma/Applet",
-    "X-Plasma-API-Minimum-Version": "6.0",
-    "X-Plasma-Provides": [
-        "org.kde.plasma.appmenu"
-    ]
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance Plasma 6 Contributors"
+      }
+    ],
+    "Category": "Windows and Tasks",
+    "Description": "Ubuntu Unity global application menu bar with maximized-only and hover-reveal modes for pairing with LIM",
+    "Icon": "application-menu",
+    "Id": "org.ambiance.unity.globalmenu",
+    "License": "GPL-2.0-or-later",
+    "Name": "Unity Global Menu",
+    "Version": "1.4.0"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": [
+    "org.kde.plasma.appmenu"
+  ]
 }

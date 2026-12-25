@@ -4,6 +4,27 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.4.0] — 2026-12-25 — Optional Tray Icon Padding Tweak, Native Configurator Dock Icon, Kvantum Checkmark Polish & Previews
+
+### Added
+
+- **Optional System Tray Icon Padding & Style Tweak (`scripts/configure-tray-icons.py`, `--tray-icons[=padding|monochrome]`, `--tray-padding 0..5`, `--no-tray-icons`):**
+  - Strictly opt-in (off by default), 100% user-local, preserved across `--upgrade` / `install.sh`, and cleanly removed by `--no-tray-icons` or `--uninstall`.
+  - Default **`padding` mode** preserves **100% of original icons and colours** from installed themes (`Yaru-dark`, `Yaru`, `breeze-dark`, `breeze`, `hicolor`, user `~/.local/share/icons/hicolor`, and Flatpak icon exports), normalising only inner optical margins at fixed tray sizes (`16/22/24/32 px`) without touching 48/64 px dock/launcher icons.
+  - Automatically scans oversized `hicolor/scalable/status` (`supergfxctl-plasmoid-*` `[H]` / dGPU icons), non-standard `Yaru` panel SVGs (`steam_tray_mono.svg`, `org.remmina.Remmina-status.svg`), curated third-party apps (NVIDIA, Discord, OBS, Spotify, Flameshot, KeePassXC, qBittorrent, Dropbox, Nextcloud, VLC, etc.), and live KDE D-Bus `StatusNotifierWatcher` tray icons (`anomaly.hex-symbolic`, etc.).
+  - Optional **`monochrome` mode** replaces supported third-party tray icons with `ColorScheme-Text` symbolic SVGs; configurable **`0–5 px` inner margin** (`0 px` = no extra padding / full size, `3 px` = KDE Plasma standard `16×16` inside `22×22`).
+  - Integrated into Visual Configurator (**Panels & System** tab + **Maintenance** status row) across all **10 locales (248 keys each, 100% parity)**.
+- **Desktop & Visual Configurator preview screenshots (`docs/screenshots/desktop-unity-dark.png`, `docs/screenshots/configurator-presets.png`):**
+  - Added side-by-side preview gallery to `README.md`, `wiki/Home.md`, and `wiki/Visual-Configurator.md`.
+
+### Fixed & Improved
+
+- **Dedicated Visual Configurator dock icon across Wayland & X11 (`configurator/server.py`, `configurator/unity-ambiance-configurator.desktop.in`, `configurator/ui/index.html`):**
+  - Prefers a chromeless **Firefox / Gecko** standalone window (`--no-remote`, isolated cache profile, `userChrome.css`, `dom.allow_scripts_to_close_windows=true`, `--class=unity-ambiance-configurator`) in `auto` mode because Firefox honours `--class` natively on both Wayland and X11, displaying the Configurator's own icon in Plasma's dock instead of the browser icon.
+  - Falls back cleanly to extended Chromium-family browsers (`--app=http://127.0.0.1:<port>/unity-ambiance-configurator`, isolated profile, `CHROME_DESKTOP`, hidden Wayland `app_id` `.desktop` alias cleaned up on uninstall) and refreshes `kbuildsycoca6`; adds `--browser auto|firefox|chromium` flag and matching `/favicon.svg`.
+- **Refined Kvantum context menu checkmark & compact left margin (`scripts/generate-kvantum-themes.py`, `kvantum/`):**
+  - Replaced KvAmbiance's bulky 3 px-thick checkmark (`path2338`/`path5080`) with a crisp, slim ~10×7 px glyph (`fill-opacity: 0.82` normal, crisp white on focus) and tightened `[MenuItem]` left gutter (`text.margin.left=2`, `check_size=13`, `text.iconspacing=4`) across all 4 Kvantum variants.
+
 ## [1.3.0] — 2026-12-24 — 4-Variant Menu Matrix, Smart Versioning & Upgrade, LIM Overflow Controls & Visual Polish
 
 ### Added

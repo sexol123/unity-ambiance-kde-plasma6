@@ -124,6 +124,7 @@ LIM overflow modifiers:
 
 # Optional: normalise inner margins of oversized tray icons (keeps original icons & colours by default)
 ./setup.sh --tray-icons                      # uniform 3 px padding, original icons (Steam, supergfxctl, NVIDIA, etc.)
+./setup.sh --tray-icons --tray-padding 4     # configurable 0-5 px inner margin (0 = no padding)
 ./setup.sh --tray-icons=monochrome           # optional monochrome symbolic style
 ./setup.sh --no-tray-icons                   # revert tray tweak
 
@@ -143,7 +144,8 @@ LIM overflow modifiers:
 | Component | Variants | Location |
 |---|---|---|
 | Versioning & Smart Upgrade | Single-source `VERSION`, ABI/C++ drift & GitHub update check | `VERSION`, `scripts/version-check.py`, `setup.sh` |
-| Visual Configurator GUI | 12 presets, 10 EU locales, live preview, updater, `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
+| Visual Configurator GUI | 12 presets, 10 EU locales, live preview, updater, native dock icon (Firefox/Chromium), `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
+| Optional Tray Icon Tweak | Opt-in `0–5 px` optical padding (original icons preserved) or monochrome symbolic tray SVGs | `scripts/configure-tray-icons.py` |
 | KDE colour schemes | `UnityAmbiance`, `UnityAmbiance-Dark`, `UnityAmbiance-Cream` | `colors/` |
 | Plasma 6 Styles | `UnityAmbiance6[-Dark]`, `UnityAmbiance6-Classic[-Dark]` | `plasma/` |
 | Kvantum themes (GPL-3.0+) | `UnityAmbiance`, `-Dark`, `-ClassicLight`, `-Cream` | `kvantum/` |
