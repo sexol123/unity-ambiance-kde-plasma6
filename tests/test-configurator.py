@@ -85,6 +85,9 @@ def test_presets_and_commands() -> None:
         "builds tray-icons (padding/monochrome + 0..5 paddingPx) and no-tray-icons commands",
     )
 
+    tb_hidden = state_mod.format_cli_preview("install", {"themeBase": "ambiance", "toolbarArrows": "hidden"}, ROOT)
+    check("--toolbar-arrows hidden" in tb_hidden, "includes --toolbar-arrows hidden in install preview")
+
     ls_user = state_mod.build_command("localsend-on", {"scope": "user", "createWrapper": True}, ROOT)
     ls_sys = state_mod.build_command("localsend-on", {"scope": "system", "createWrapper": False}, ROOT)
     ls_off = state_mod.build_command("localsend-off", {}, ROOT)

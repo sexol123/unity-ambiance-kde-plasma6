@@ -96,6 +96,9 @@ Options:
   --menu-density MODE      Context & dropdown menu item padding:
                            comfortable (default, KDE Breeze-like), compact (Unity 7 /
                            KvAmbiance), or spacious (relaxed).
+  --toolbar-arrows MODE    Kvantum toolbar button menu dropdown arrows:
+                           subtle (default, thin 5 px tarrow), hidden (hide Back/Forward
+                           delayed-popup arrows), or standard (9 px arrow).
   --font-mode MODE         UI font handling: ubuntu (default), keep (preserve existing
                            KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans).
   --font-size PT           UI font point size (8-14, default 10).
@@ -152,6 +155,7 @@ unity_maximized=0
 unity_workspaces=0
 full_topbar_preset=0
 menu_density="comfortable"
+toolbar_arrows="subtle"
 font_mode="ubuntu"
 font_size="10"
 font_weight="regular"
@@ -244,6 +248,11 @@ while [[ $# -gt 0 ]]; do
       menu_density="$2"; shift 2 ;;
     --menu-density=*)
       menu_density="${1#*=}"; shift ;;
+    --toolbar-arrows)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--toolbar-arrows requires subtle, hidden, or standard"
+      toolbar_arrows="$2"; shift 2 ;;
+    --toolbar-arrows=*)
+      toolbar_arrows="${1#*=}"; shift ;;
     --font-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--font-mode requires ubuntu, keep, or noto"
       font_mode="$2"; shift 2 ;;
@@ -1120,7 +1129,7 @@ if [[ -n "$apply_variant" ]]; then
   elif [[ "$lim_overflow_hover" == "false" ]]; then
     apply_args+=("--no-lim-overflow-hover")
   fi
-  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation" "--no-backup")
+  apply_args+=("--menu-density" "$menu_density" "--toolbar-arrows" "$toolbar_arrows" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation" "--no-backup")
   if [[ -n "$explicit_dock_size" ]]; then
     apply_args+=("--dock-size" "$explicit_dock_size")
   fi

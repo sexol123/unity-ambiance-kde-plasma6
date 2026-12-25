@@ -176,7 +176,8 @@ COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[Toolbar]", "frame"): "false",
     ("[ToolbarButton]", "frame.element"): "button",
     ("[ToolbarButton]", "interior.element"): "button",
-    ("[ToolbarButton]", "indicator.element"): "arrow",
+    ("[ToolbarButton]", "indicator.element"): "tarrow",
+    ("[ToolbarButton]", "indicator.size"): "5",
 }
 
 LIGHT_TOOLBAR_OVERRIDES: dict[tuple[str, str], str] = {

@@ -87,6 +87,10 @@ def main() -> None:
         assert mi_sec.get("text.normal.color", "").lower() == exp_fg, (
             f"{name}: [MenuItem] text.normal.color expected {exp_fg}, got {mi_sec.get('text.normal.color')}"
         )
+        tb_sec = parse_section(cfg_text, "ToolbarButton")
+        assert tb_sec.get("indicator.element") == "tarrow" and tb_sec.get("indicator.size") == "5", (
+            f"{name}: [ToolbarButton] indicator must default to subtle tarrow/5 (got {tb_sec.get('indicator.element')}/{tb_sec.get('indicator.size')})"
+        )
         assert contrast(exp_fg, exp_bg) >= 7.0, f"{name}: menu text/bg contrast too low"
         assert 'id="menuitem-separator"' in svg_text, f"{name}: missing menuitem-separator SVG group"
         m_bg = re.search(r'<path\b[^>]*\bid="menu-normal"[^>]*>', svg_text)
@@ -96,7 +100,7 @@ def main() -> None:
         for hidden_id in ("menu-radio-normal", "rect2330", "rect5072", "rect2336"):
             m_hid = re.search(rf'<[^>]*\bid="{hidden_id}"[^>]*>', svg_text)
             assert m_hid and "opacity:0" in m_hid.group(0).lower(), f"{name}: {hidden_id} must be hidden (opacity:0) to avoid cluttering menus with empty checkboxes"
-        checks += 15
+        checks += 16
 
         if name == "UnityAmbiance-Dark":
             for pid, expected_hex in (

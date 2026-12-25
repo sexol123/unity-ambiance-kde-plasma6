@@ -814,6 +814,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             pass
 
     menu_density = "comfortable"
+    toolbar_arrows = "subtle"
     for kv_cand in (
         cfg_home / "Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig",
         cfg_home / "Kvantum/UnityAmbiance/UnityAmbiance.kvconfig",
@@ -831,6 +832,14 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                     menu_density = "spacious"
                 else:
                     menu_density = "comfortable"
+            tb_ind = _read_ini_key(kv_cand, "ToolbarButton", "indicator.element")
+            if tb_ind == "none":
+                toolbar_arrows = "hidden"
+            elif tb_ind == "arrow":
+                toolbar_arrows = "standard"
+            elif tb_ind == "tarrow":
+                toolbar_arrows = "subtle"
+            if mt_raw or tb_ind:
                 break
 
     cur_font = _read_ini_key(kdeglobals, "General", "font")
@@ -983,6 +992,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "noSystemLim": False,
             "harmonizeGtk": True if (not installed or gtk3_active or gtk4_active) else False,
             "menuDensity": menu_density,
+            "toolbarArrows": toolbar_arrows,
             "fontMode": font_mode,
             "fontSize": font_size,
             "fontWeight": font_weight,
@@ -1231,6 +1241,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         cmd.append("--no-gtk")
 
     menu_density = _validate_choice(payload.get("menuDensity"), ("comfortable", "compact", "spacious"), "comfortable")
+    toolbar_arrows = _validate_choice(payload.get("toolbarArrows"), ("subtle", "hidden", "standard"), "subtle")
     font_mode = _validate_choice(payload.get("fontMode"), ("ubuntu", "keep", "noto"), "ubuntu")
     try:
         font_size = max(8, min(14, int(payload.get("fontSize") or 10)))
@@ -1245,6 +1256,8 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if menu_density != "comfortable" or action == "configure":
         cmd.extend(["--menu-density", menu_density])
+    if theme_base != "breeze" and (toolbar_arrows != "subtle" or action == "configure"):
+        cmd.extend(["--toolbar-arrows", toolbar_arrows])
     if font_mode != "ubuntu" or action == "configure":
         cmd.extend(["--font-mode", font_mode])
     if font_mode != "keep" and (font_size != 10 or font_weight != "regular"):

@@ -52,6 +52,9 @@ Options:
   --menu-density MODE               Context & dropdown menu item padding:
                                     comfortable (default, Breeze-like), compact (Unity 7 / KvAmbiance),
                                     or spacious (touch/HiDPI relaxed)
+  --toolbar-arrows MODE             Kvantum toolbar button menu dropdown arrows:
+                                    subtle (default, thin 5 px tarrow), hidden (hide delayed-popup
+                                    arrows on buttons like Back/Forward), or standard (9 px arrow)
   --font-mode MODE                  UI font handling: ubuntu (default), keep (preserve existing
                                     KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans)
   --font-size PT                    UI font point size (8-14, default 10)
@@ -87,6 +90,7 @@ lim_overflow_icon=""
 lim_overflow_hover=""
 full_topbar_preset=0
 menu_density="comfortable"
+toolbar_arrows="subtle"
 font_mode="ubuntu"
 font_size="10"
 font_weight="regular"
@@ -161,6 +165,11 @@ while [[ $# -gt 0 ]]; do
       menu_density="$2"; shift 2 ;;
     --menu-density=*)
       menu_density="${1#*=}"; shift ;;
+    --toolbar-arrows)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--toolbar-arrows requires subtle, hidden, or standard"
+      toolbar_arrows="$2"; shift 2 ;;
+    --toolbar-arrows=*)
+      toolbar_arrows="${1#*=}"; shift ;;
     --font-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--font-mode requires ubuntu, keep, or noto"
       font_mode="$2"; shift 2 ;;
@@ -219,6 +228,10 @@ esac
 case "$menu_density" in
   compact|comfortable|spacious) ;;
   *) die "--menu-density must be compact, comfortable, or spacious (got: $menu_density)" ;;
+esac
+case "$toolbar_arrows" in
+  subtle|hidden|standard) ;;
+  *) die "--toolbar-arrows must be subtle, hidden, or standard (got: $toolbar_arrows)" ;;
 esac
 case "$font_mode" in
   ubuntu|keep|noto) ;;
@@ -525,11 +538,16 @@ else
     warn "Qt6 Kvantum style plugin (libkvantum.so) not found; leaving widgetStyle unchanged"
   fi
 
-  # 3a. Context & dropdown menu item density in installed Kvantum themes.
+  # 3a. Context & dropdown menu item density + toolbar arrows in installed Kvantum themes.
   case "$menu_density" in
     compact)     kv_mt=2; kv_ft=1 ;;
     spacious)    kv_mt=6; kv_ft=2 ;;
     *)           kv_mt=4; kv_ft=1 ;;
+  esac
+  case "$toolbar_arrows" in
+    hidden)   kv_tb_el="none"; kv_tb_sz=0 ;;
+    standard) kv_tb_el="arrow"; kv_tb_sz=9 ;;
+    *)        kv_tb_el="tarrow"; kv_tb_sz=5 ;;
   esac
   for kv_file in \
     "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
@@ -542,9 +560,11 @@ else
       set_ini "$kv_file" MenuItem text.margin.bottom "$kv_mt"
       set_ini "$kv_file" MenuItem frame.top "$kv_ft"
       set_ini "$kv_file" MenuItem frame.bottom "$kv_ft"
+      set_ini "$kv_file" ToolbarButton indicator.element "$kv_tb_el"
+      set_ini "$kv_file" ToolbarButton indicator.size "$kv_tb_sz"
     fi
   done
-  info "Context menu density: $menu_density (Kvantum MenuItem margin=${kv_mt}px)"
+  info "Context menu density: $menu_density (Kvantum MenuItem margin=${kv_mt}px); toolbar arrows: $toolbar_arrows (${kv_tb_el}/${kv_tb_sz}px)"
   # Notify running Qt6/KDE processes (including kwin_wayland and plasmashell) to
   # reload the updated Kvantum .svg/.kvconfig immediately (KGlobalSettings::StyleChanged=2).
   if [[ "$has_kvantum_plugin" -eq 1 ]] && ! is_sandbox && command -v dbus-send >/dev/null 2>&1; then

@@ -144,8 +144,9 @@ text.focus.color=#333333
 text.press.color=#333333
 text.toggle.color=#333333
 text.shadow=false
-indicator.element=arrow
+indicator.element=tarrow
 
+indicator.size=5
 [Dock]
 inherits=PanelButtonCommand
 interior.element=dock

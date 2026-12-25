@@ -40,6 +40,7 @@
     noSystemLim: false,
     harmonizeGtk: true,
     menuDensity: "comfortable",
+    toolbarArrows: "subtle",
     fontMode: "ubuntu",
     fontSize: 10,
     fontWeight: "regular",
@@ -411,9 +412,9 @@
       [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
-      [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
-      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : "Optional", Boolean(st.trayIconsEnabled)],
-      [t("stLocalSend"), st.localSendPurposeInstalled ? `${st.localSendScope || "user"}` : "Optional", Boolean(st.localSendPurposeInstalled)],
+      [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), st.humanityInstalled],
+      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : t("optionalBadge"), Boolean(st.trayIconsEnabled)],
+      [t("stLocalSend"), st.localSendPurposeInstalled ? `${st.localSendScope || "user"}` : t("optionalBadge"), Boolean(st.localSendPurposeInstalled)],
     ];
     if ($("optTrayIconsMode") && st.trayIconsMode) {
       $("optTrayIconsMode").value = st.trayIconsMode;
@@ -425,9 +426,9 @@
       $("optLocalSendScope").value = st.localSendScope;
     }
     if ($("localSendStatusLine")) {
-      const pTxt = st.localSendPurposeInstalled ? `Plugin: ${st.localSendScope}` : "Plugin: —";
-      const bTxt = st.localSendBinary ? `App: ${st.localSendBinary}` : "App: not detected";
-      const dTxt = st.localSendBuildReady ? "CMake/KF6Purpose: ready" : "CMake/KF6Purpose: missing dev pkg";
+      const pTxt = `${t("lsPluginLabel")}: ${st.localSendPurposeInstalled ? st.localSendScope : "—"}`;
+      const bTxt = `${t("lsAppLabel")}: ${st.localSendBinary || t("lsNotDetected")}`;
+      const dTxt = st.localSendBuildReady ? t("lsBuildReady") : t("lsBuildMissing");
       $("localSendStatusLine").textContent = `${pTxt}  •  ${bTxt}  •  ${dTxt}`;
     }
     const grid = $("statusGrid");
@@ -621,6 +622,7 @@
     $("optNoSystemLim").checked = Boolean(settings.noSystemLim);
     $("optHarmonizeGtk").checked = Boolean(settings.harmonizeGtk);
     $("optMenuDensity").value = settings.menuDensity || "comfortable";
+    if ($("optToolbarArrows")) $("optToolbarArrows").value = settings.toolbarArrows || "subtle";
     $("optFontMode").value = settings.fontMode || "ubuntu";
     $("optFontSize").value = String(settings.fontSize || 10);
     $("optFontWeight").value = settings.fontWeight || "regular";
@@ -641,6 +643,10 @@
       cardStyle.classList.toggle("is-disabled", isBreeze);
     }
     document.querySelectorAll('input[name="style"]').forEach((el) => { el.disabled = isBreeze; });
+    if ($("optToolbarArrows")) {
+      $("optToolbarArrows").disabled = isBreeze;
+      $("rowToolbarArrows")?.classList.toggle("is-disabled", isBreeze);
+    }
 
     const isBottom = settings.layout === "ambiance-modern";
     const hasGlobal = !isBottom && ["both", "unity-lim", "global"].includes(settings.menuMode);
@@ -690,7 +696,7 @@
     const ids = [
       "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
-      "btnTrayIconsOn", "btnTrayIconsOff",
+      "btnTrayIconsOn", "btnTrayIconsOff", "btnLocalSendOn", "btnLocalSendOff",
       "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
@@ -769,6 +775,13 @@
     }
   }
 
+  const PREVIEW_TABS = new Set(["presets", "appearance", "menus", "system"]);
+
+  function updatePreviewVisibility(tabId) {
+    const pv = $("previewCard");
+    if (pv) pv.classList.toggle("hidden", !PREVIEW_TABS.has(tabId));
+  }
+
   function wireEvents() {
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -776,6 +789,7 @@
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         $("tab-" + btn.dataset.tab).classList.add("active");
+        updatePreviewVisibility(btn.dataset.tab);
       });
     });
 
@@ -839,6 +853,7 @@
     $("optNoSystemLim").addEventListener("change", (e) => { settings.noSystemLim = e.target.checked; onChange(); });
     $("optHarmonizeGtk").addEventListener("change", (e) => { settings.harmonizeGtk = e.target.checked; onChange(); });
     $("optMenuDensity").addEventListener("change", (e) => { settings.menuDensity = e.target.value; onChange(); });
+    $("optToolbarArrows")?.addEventListener("change", (e) => { settings.toolbarArrows = e.target.value; onChange(); });
     $("optFontMode").addEventListener("change", (e) => { settings.fontMode = e.target.value; onChange(); });
     $("optFontSize").addEventListener("change", (e) => { settings.fontSize = Number(e.target.value); onChange(); });
     $("optFontWeight").addEventListener("change", (e) => { settings.fontWeight = e.target.value; onChange(); });
@@ -979,6 +994,10 @@
       if (appState.setupHealth !== "ready") {
         document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "setup"));
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-setup"));
+        updatePreviewVisibility("setup");
+      } else {
+        const activeBtn = document.querySelector(".nav-item.active");
+        updatePreviewVisibility(activeBtn?.dataset?.tab || "presets");
       }
     }
     applyTranslations();

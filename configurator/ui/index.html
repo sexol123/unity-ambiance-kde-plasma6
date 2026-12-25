@@ -76,7 +76,7 @@
 
       <main class="main-content">
         <!-- LIVE VISUAL PREVIEW -->
-        <section class="preview-card">
+        <section id="previewCard" class="preview-card">
           <div class="preview-header">
             <div>
               <strong data-i18n="previewTitle">Live Desktop Preview</strong>
@@ -424,6 +424,14 @@
                   <option value="comfortable" data-i18n="densityComfortable">Comfortable (KDE Breeze-like, 5 px padding — default)</option>
                   <option value="compact" data-i18n="densityCompact">Compact (Classic Ubuntu Unity 7 / KvAmbiance, 2 px padding)</option>
                   <option value="spacious" data-i18n="densitySpacious">Spacious (Relaxed / HiDPI, 8 px padding)</option>
+                </select>
+              </div>
+              <div class="field-group" id="rowToolbarArrows">
+                <label for="optToolbarArrows" data-i18n="toolbarArrowsLabel">Toolbar dropdown arrows (Kvantum)</label>
+                <select id="optToolbarArrows">
+                  <option value="subtle" data-i18n="tbArrowsSubtle">Subtle (thin 5 px tarrow indicator — default)</option>
+                  <option value="hidden" data-i18n="tbArrowsHidden">Hidden on Back/Forward delayed-menu buttons (long-press keeps menu)</option>
+                  <option value="standard" data-i18n="tbArrowsStandard">Standard Kvantum triangle (9 px arrow)</option>
                 </select>
               </div>
               <div class="field-group">

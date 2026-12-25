@@ -15,8 +15,10 @@ KCM.SimpleKCM {
     property alias cfg_showSystemSettings: showSettingsCheck.checked
     property alias cfg_showUserEntry: showUserEntryCheck.checked
     property alias cfg_showLockScreen: showLockCheck.checked
+    property alias cfg_showLogout: showLogoutCheck.checked
     property alias cfg_showSuspend: showSuspendCheck.checked
     property alias cfg_showRestart: showRestartCheck.checked
+    property alias cfg_showShutdown: showShutdownCheck.checked
     property alias cfg_confirmPrompts: confirmPromptsCheck.checked
 
     property bool cfg_showUserNameInPanelDefault
@@ -26,8 +28,10 @@ KCM.SimpleKCM {
     property bool cfg_showSystemSettingsDefault
     property bool cfg_showUserEntryDefault
     property bool cfg_showLockScreenDefault
+    property bool cfg_showLogoutDefault
     property bool cfg_showSuspendDefault
     property bool cfg_showRestartDefault
+    property bool cfg_showShutdownDefault
     property bool cfg_confirmPromptsDefault
 
     Kirigami.FormLayout {
@@ -80,6 +84,11 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
+            id: showLogoutCheck
+            text: i18n("Log Out...")
+        }
+
+        QQC2.CheckBox {
             id: showSuspendCheck
             text: i18n("Suspend")
         }
@@ -87,6 +96,11 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: showRestartCheck
             text: i18n("Restart...")
+        }
+
+        QQC2.CheckBox {
+            id: showShutdownCheck
+            text: i18n("Shut Down...")
         }
 
         Kirigami.Separator {

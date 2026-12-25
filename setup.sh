@@ -95,7 +95,7 @@ All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --theme-base 
 --accent, --menu-mode, --global-menu-visibility, --lim-visibility, --hide-lim-maximized,
 --lim-hamburger, --no-lim-hamburger, --lim-overflow-hover, --no-lim-overflow-hover,
 --layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
---full-topbar-preset, --menu-density, --font-mode, --keep-fonts, --font-size,
+--full-topbar-preset, --menu-density, --toolbar-arrows, --font-mode, --keep-fonts, --font-size,
 --font-weight, --launch-animation, --firefox-mode, --chromium-mode, --no-gtk,
 --rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).

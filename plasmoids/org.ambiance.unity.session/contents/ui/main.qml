@@ -500,10 +500,10 @@ PlasmoidItem {
         readonly property bool hasSettingsGroup: Plasmoid.configuration.showSystemSettings
         readonly property bool hasSessionGroup: Plasmoid.configuration.showUserEntry
             || Plasmoid.configuration.showLockScreen
-            || sm.canLogout
+            || (Plasmoid.configuration.showLogout && sm.canLogout)
         readonly property bool hasPowerGroup: (Plasmoid.configuration.showSuspend && sm.canSuspend)
             || (Plasmoid.configuration.showRestart && sm.canReboot)
-            || sm.canShutdown
+            || (Plasmoid.configuration.showShutdown && sm.canShutdown)
 
         ColumnLayout {
             id: menuCol
@@ -647,7 +647,7 @@ PlasmoidItem {
             }
 
             SessionMenuItem {
-                visible: sm.canLogout
+                visible: Plasmoid.configuration.showLogout && sm.canLogout
                 label: i18n("Log Out...")
                 iconSource: "system-log-out-symbolic"
                 itemEnabled: sm.canLogout
@@ -675,7 +675,7 @@ PlasmoidItem {
             }
 
             SessionMenuItem {
-                visible: sm.canShutdown
+                visible: Plasmoid.configuration.showShutdown && sm.canShutdown
                 label: i18n("Shut Down...")
                 iconSource: "system-shutdown-symbolic"
                 itemEnabled: sm.canShutdown
