@@ -147,12 +147,12 @@ SVG_DARK.update({
 
 # Proportional context & dropdown menu geometry shared across ALL variants:
 # - Balanced 4 px top/bottom outer menu margin + crisp 1 px border (5 px total edge)
-# - Compact 4 px left / 10 px right horizontal item margin, 14 px check indicator,
-#   and 5 px icon spacing so menus with checkable items + icons avoid a huge empty
-#   left gutter while shortcuts and submenu arrows keep breathing room on the right.
+# - Compact 2 px left / 10 px right horizontal item margin, 13 px check indicator,
+#   and 4 px icon spacing so menus with checkable items + icons stay tight on the
+#   left while shortcuts and submenu arrows keep breathing room on the right.
 COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[%General]", "merge_menubar_with_toolbar"): "false",
-    ("[%General]", "check_size"): "14",
+    ("[%General]", "check_size"): "13",
     ("[Menu]", "frame.top"): "1",
     ("[Menu]", "frame.bottom"): "1",
     ("[Menu]", "frame.left"): "1",
@@ -169,9 +169,9 @@ COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuItem]", "frame.right"): "0",
     ("[MenuItem]", "text.margin.top"): "4",
     ("[MenuItem]", "text.margin.bottom"): "4",
-    ("[MenuItem]", "text.margin.left"): "4",
+    ("[MenuItem]", "text.margin.left"): "2",
     ("[MenuItem]", "text.margin.right"): "10",
-    ("[MenuItem]", "text.iconspacing"): "5",
+    ("[MenuItem]", "text.iconspacing"): "4",
     ("[Toolbar]", "interior"): "false",
     ("[Toolbar]", "frame"): "false",
     ("[ToolbarButton]", "frame.element"): "button",
@@ -480,6 +480,19 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
         svg = _set_element_style_prop(svg, hidden_outline_id, "opacity", "0")
     for fill_id in ("ellipse2324", "path2338", "rect2346"):
         svg = _set_element_style_prop(svg, fill_id, "fill", glyph)
+
+    # Replace KvAmbiance's oversized 3 px-thick menu checkmark with a refined,
+    # compact ~10x7 px glyph centred inside the 16x16 indicator box (360..376, 580..596)
+    # so checked items next to icons (e.g. Konsole) stay crisp and unobtrusive.
+    slim_check_d = "M 372.0 584.5 L 366.6 589.9 L 364.2 587.5 L 363.2 588.5 L 366.6 591.9 L 373.0 585.5 Z"
+    for check_pid in ("path2338", "path5080"):
+        svg = re.sub(
+            rf'(<path\b[^>]*?\bid="{check_pid}"[^>]*?\bd=")[^"]*(")',
+            rf'\g<1>{slim_check_d}\g<2>',
+            svg,
+            count=1,
+        )
+    svg = _set_element_style_prop(svg, "path2338", "fill-opacity", "0.82")
 
     svg = _inject_menuitem_separator(svg, menu_spec["sep"])
     return svg

@@ -68,9 +68,17 @@ def test_presets_and_commands() -> None:
         bad_action = True
     check(bad_action, "rejects unsupported action")
 
-    tray_on = state_mod.build_command("tray-icons", {}, ROOT)
+    tray_pad = state_mod.build_command("tray-icons", {"mode": "padding", "paddingPx": 3}, ROOT)
+    tray_zero = state_mod.build_command("tray-icons", {"mode": "monochrome", "paddingPx": 0}, ROOT)
+    tray_mono = state_mod.build_command("tray-icons", {"mode": "monochrome", "paddingPx": 4}, ROOT)
     tray_off = state_mod.build_command("no-tray-icons", {}, ROOT)
-    check(tray_on[-1] == "--tray-icons" and tray_off[-1] == "--no-tray-icons", "builds tray-icons / no-tray-icons commands")
+    check(
+        "--tray-icons=padding" in tray_pad and "--tray-padding=3" in tray_pad
+        and "--tray-icons=monochrome" in tray_zero and "--tray-padding=0" in tray_zero
+        and "--tray-icons=monochrome" in tray_mono and "--tray-padding=4" in tray_mono
+        and tray_off[-1] == "--no-tray-icons",
+        "builds tray-icons (padding/monochrome + 0..5 paddingPx) and no-tray-icons commands",
+    )
 
 
 def test_state_reader_isolated() -> None:
@@ -148,15 +156,34 @@ def test_http_api() -> None:
     t.start()
 
     try:
-        # 1. Index HTML injects session token
+        # 1. Index HTML injects session token (both / and /unity-ambiance-configurator)
         html = urllib.request.urlopen(f"{base_url}/", timeout=5).read().decode("utf-8")
         check(token in html and "__UNITY_API_TOKEN__" not in html, "GET / serves HTML with injected session token")
+        html_app = urllib.request.urlopen(f"{base_url}{server_mod.APP_URL_PATH}", timeout=5).read().decode("utf-8")
+        check(token in html_app and "__UNITY_API_TOKEN__" not in html_app, "GET /unity-ambiance-configurator serves HTML for Chromium Wayland app_id matching")
 
         # 2. Static assets return 200
         css = urllib.request.urlopen(f"{base_url}/assets/style.css", timeout=5).read().decode("utf-8")
         i18n = urllib.request.urlopen(f"{base_url}/assets/i18n.js", timeout=5).read().decode("utf-8")
         js = urllib.request.urlopen(f"{base_url}/assets/app.js", timeout=5).read().decode("utf-8")
+        fav = urllib.request.urlopen(f"{base_url}/favicon.svg", timeout=5).read().decode("utf-8")
         check(":root" in css and "desktop-stage" in css, "GET /assets/style.css serves stylesheet")
+        check("<svg" in fav, "GET /favicon.svg serves configurator SVG icon")
+        desktop_tpl = (ROOT / "configurator/unity-ambiance-configurator.desktop.in").read_text(encoding="utf-8")
+        check(f"StartupWMClass={server_mod.APP_WM_CLASS}" in desktop_tpl, "desktop entry declares StartupWMClass for dock icon matching")
+        app_cmd = server_mod.build_app_window_command("/usr/bin/chromium", "http://127.0.0.1:12345/")
+        check(
+            f"--class={server_mod.APP_WM_CLASS}" in app_cmd
+            and any(a.startswith("--user-data-dir=") for a in app_cmd),
+            "Chromium --app window sets dedicated --class and --user-data-dir for dock icon",
+        )
+        ff_cmd = server_mod.build_firefox_window_command("/usr/bin/firefox", "http://127.0.0.1:12345/")
+        check(
+            f"--class={server_mod.APP_WM_CLASS}" in ff_cmd
+            and "--no-remote" in ff_cmd
+            and "--profile" in ff_cmd,
+            "Firefox standalone window sets dedicated --class, --no-remote, and chromeless --profile",
+        )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
         check("loadInitialState" in js and "unity-lim" in js, "GET /assets/app.js serves frontend logic")

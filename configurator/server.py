@@ -24,6 +24,25 @@ CONFIGURATOR_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = CONFIGURATOR_DIR.parent
 UI_DIR = CONFIGURATOR_DIR / "ui"
 ASKPASS_SH = CONFIGURATOR_DIR / "askpass.sh"
+APP_WM_CLASS = "unity-ambiance-configurator"
+APP_URL_PATH = f"/{APP_WM_CLASS}"
+CHROMIUM_WAYLAND_APP_ID = f"chrome-127.0.0.1__{APP_WM_CLASS}-Default"
+CHROMIUM_X11_WM_CLASS = f"127.0.0.1__{APP_WM_CLASS}"
+
+FAVICON_SVG = (
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+    '<stop offset="0%" stop-color="#6B2163"/>'
+    '<stop offset="48%" stop-color="#B93B6B"/>'
+    '<stop offset="100%" stop-color="#E95420"/>'
+    '</linearGradient></defs>'
+    '<rect x="4" y="8" width="56" height="48" rx="9" fill="url(#g)"/>'
+    '<rect x="4" y="8" width="14" height="48" rx="9" fill="#3B1237" fill-opacity="0.35"/>'
+    '<path d="M44 8 H51 A9 9 0 0 1 60 17 V24 H51 A7 7 0 0 1 44 17 Z" fill="#F4F3F1"/>'
+    '<path d="M44 8 L60 24 H51 A7 7 0 0 1 44 17 Z" fill="#4A4843"/>'
+    '</svg>'
+).encode("utf-8")
 
 sys.path.insert(0, str(CONFIGURATOR_DIR))
 import state as state_mod  # noqa: E402
@@ -230,10 +249,14 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
             parsed = urlparse(self.path)
             path = parsed.path
 
-            if path in ("/", "/index.html"):
+            if path in ("/", "/index.html", APP_URL_PATH, f"{APP_URL_PATH}/"):
                 html = (UI_DIR / "index.html").read_text(encoding="utf-8")
                 html = html.replace("__UNITY_API_TOKEN__", token)
                 self._send_bytes(HTTPStatus.OK, html.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if path in ("/favicon.svg", "/favicon.ico"):
+                self._send_bytes(HTTPStatus.OK, FAVICON_SVG, "image/svg+xml")
                 return
 
             if path == "/assets/style.css":
@@ -344,22 +367,220 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
     return Handler
 
 
-def open_app_window(url: str) -> bool:
-    """Prefer a standalone chromeless --app window in Chromium-family browsers, else default browser."""
-    for browser in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "brave-browser", "vivaldi", "microsoft-edge"):
-        exe = shutil.which(browser)
-        if exe:
+def ensure_desktop_entry() -> None:
+    """Ensure desktop entries exist with exact Wayland app_id & X11 StartupWMClass mappings
+    so KWin/Plasma displays the Configurator icon in the dock for BOTH Chromium and Firefox.
+    """
+    if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
+        return
+    tpl = CONFIGURATOR_DIR / "unity-ambiance-configurator.desktop.in"
+    launcher = PROJECT_ROOT / "unity-ambiance-configurator"
+    if not tpl.is_file() or not launcher.is_file():
+        return
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share"))
+    apps_dir = data_home / "applications"
+    dst = apps_dir / f"{APP_WM_CLASS}.desktop"
+    chromium_alias = apps_dir / f"{CHROMIUM_WAYLAND_APP_ID}.desktop"
+    changed = False
+    try:
+        rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", str(launcher))
+        if not dst.is_file() or f"StartupWMClass={APP_WM_CLASS}" not in dst.read_text(encoding="utf-8", errors="ignore"):
+            apps_dir.mkdir(parents=True, exist_ok=True)
+            dst.write_text(rendered, encoding="utf-8")
+            changed = True
+
+        # Hidden alias matching Chromium Ozone Wayland's generated app_id
+        # (chrome-127.0.0.1__unity-ambiance-configurator-Default) and X11 WM_CLASS
+        # (127.0.0.1__unity-ambiance-configurator) without duplicating Dash entries.
+        alias_content = (
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Version=1.0\n"
+            "Name=Unity Ambiance Configurator\n"
+            f"Exec={launcher}\n"
+            "Icon=preferences-desktop-theme\n"
+            "Terminal=false\n"
+            "NoDisplay=true\n"
+            f"StartupWMClass={CHROMIUM_X11_WM_CLASS}\n"
+        )
+        if not chromium_alias.is_file() or chromium_alias.read_text(encoding="utf-8", errors="ignore") != alias_content:
+            apps_dir.mkdir(parents=True, exist_ok=True)
+            chromium_alias.write_text(alias_content, encoding="utf-8")
+            changed = True
+    except OSError:
+        return
+
+    if changed:
+        kbuild = shutil.which("kbuildsycoca6") or shutil.which("kbuildsycoca5")
+        if kbuild:
             try:
-                subprocess.Popen(
-                    [exe, f"--app={url}", "--window-size=1280,840"],
+                subprocess.run(
+                    [kbuild],
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
-                    start_new_session=True,
+                    timeout=5,
+                    check=False,
                 )
-                return True
-            except OSError:
-                continue
+            except Exception:
+                pass
+
+
+CHROMIUM_BROWSERS = (
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "google-chrome-stable",
+    "brave-browser",
+    "brave",
+    "vivaldi",
+    "vivaldi-stable",
+    "microsoft-edge",
+    "microsoft-edge-stable",
+    "opera",
+    "ungoogled-chromium",
+    "thorium-browser",
+)
+
+FIREFOX_BROWSERS = (
+    "firefox",
+    "firefox-esr",
+    "librewolf",
+    "floorp",
+    "waterfox",
+    "zen-browser",
+)
+
+
+def build_app_window_command(exe: str, url: str) -> list[str]:
+    """Build Chromium-family --app launch command with dedicated profile and WM_CLASS/app_id."""
+    cache_home = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    profile_dir = cache_home / f"{APP_WM_CLASS}-profile"
+    try:
+        prefs_file = profile_dir / "Default" / "Preferences"
+        if not prefs_file.is_file():
+            prefs_file.parent.mkdir(parents=True, exist_ok=True)
+            prefs_file.write_text(
+                json.dumps({"browser": {"custom_chrome_frame": False}}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+    except OSError:
+        pass
+    return [
+        exe,
+        f"--app={url}",
+        f"--user-data-dir={profile_dir}",
+        f"--class={APP_WM_CLASS}",
+        f"--name={APP_WM_CLASS}",
+        "--window-size=1280,840",
+        "--no-first-run",
+        "--no-default-browser-check",
+    ]
+
+
+def build_firefox_window_command(exe: str, url: str) -> list[str]:
+    """Build Firefox/Gecko standalone chromeless window command with dedicated profile and WM_CLASS/app_id."""
+    cache_home = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
+    profile_dir = cache_home / f"{APP_WM_CLASS}-firefox-profile"
+    try:
+        chrome_dir = profile_dir / "chrome"
+        chrome_dir.mkdir(parents=True, exist_ok=True)
+        user_js = profile_dir / "user.js"
+        user_js_content = (
+            'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
+            'user_pref("browser.tabs.inTitlebar", 0);\n'
+            'user_pref("dom.allow_scripts_to_close_windows", true);\n'
+            'user_pref("browser.shell.checkDefaultBrowser", false);\n'
+            'user_pref("browser.aboutwelcome.enabled", false);\n'
+            'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);\n'
+            'user_pref("browser.startup.homepage_override.mstone", "ignore");\n'
+            'user_pref("browser.sessionstore.resume_from_crash", false);\n'
+            'user_pref("browser.tabs.warnOnClose", false);\n'
+            'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);\n'
+        )
+        if not user_js.is_file() or user_js.read_text(encoding="utf-8", errors="ignore") != user_js_content:
+            user_js.write_text(user_js_content, encoding="utf-8")
+        user_chrome = chrome_dir / "userChrome.css"
+        user_chrome_content = (
+            "#TabsToolbar, #nav-bar, #PersonalToolbar, #titlebar {\n"
+            "  visibility: collapse !important;\n"
+            "}\n"
+        )
+        if not user_chrome.is_file() or user_chrome.read_text(encoding="utf-8", errors="ignore") != user_chrome_content:
+            user_chrome.write_text(user_chrome_content, encoding="utf-8")
+    except OSError:
+        pass
+    return [
+        exe,
+        "--no-remote",
+        "--profile",
+        str(profile_dir),
+        f"--class={APP_WM_CLASS}",
+        f"--name={APP_WM_CLASS}",
+        "--width",
+        "1280",
+        "--height",
+        "840",
+        "--new-window",
+        url,
+    ]
+
+
+def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
+    """Prefer a standalone chromeless window with dedicated Configurator dock icon.
+
+    In ``auto`` mode, prefers Firefox/Gecko first because Firefox honours
+    ``--class=unity-ambiance-configurator`` natively on BOTH Wayland and X11
+    (guaranteeing the Configurator's own icon in Plasma's dock), then falls back
+    to Chromium-family (--app) and xdg-open.
+    """
+    ensure_desktop_entry()
+    pref = (preferred_browser or os.environ.get("UNITY_CONFIGURATOR_BROWSER") or "auto").strip().lower()
+
+    def _try_chromium() -> bool:
+        env = os.environ.copy()
+        env["CHROME_DESKTOP"] = f"{APP_WM_CLASS}.desktop"
+        for browser in CHROMIUM_BROWSERS:
+            exe = shutil.which(browser)
+            if exe:
+                try:
+                    subprocess.Popen(
+                        build_app_window_command(exe, url),
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        env=env,
+                        start_new_session=True,
+                    )
+                    return True
+                except OSError:
+                    continue
+        return False
+
+    def _try_firefox() -> bool:
+        for browser in FIREFOX_BROWSERS:
+            exe = shutil.which(browser)
+            if exe:
+                try:
+                    subprocess.Popen(
+                        build_firefox_window_command(exe, url),
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                    return True
+                except OSError:
+                    continue
+        return False
+
+    if pref == "chromium":
+        if _try_chromium() or _try_firefox():
+            return True
+    else:
+        if _try_firefox() or _try_chromium():
+            return True
+
     if shutil.which("xdg-open"):
         try:
             subprocess.Popen(
@@ -382,6 +603,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Unity Ambiance for KDE Plasma 6 — Visual Configurator")
     ap.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (0 = auto ephemeral port)")
     ap.add_argument("--no-browser", action="store_true", help="Print URL without opening a browser window")
+    ap.add_argument("--browser", choices=("auto", "chromium", "firefox"), default="auto", help="Preferred browser engine for standalone window")
     args = ap.parse_args()
 
     token = secrets.token_urlsafe(24)
@@ -391,7 +613,7 @@ def main() -> int:
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), handler_cls)
     server_ref["server"] = httpd
     port = httpd.server_address[1]
-    url = f"http://127.0.0.1:{port}/"
+    url = f"http://127.0.0.1:{port}{APP_URL_PATH}"
 
     startup_banners = {
         "ru": (
@@ -455,7 +677,7 @@ def main() -> int:
         banner_lang = "ru"
     print(startup_banners[banner_lang], flush=True)
     if not args.no_browser:
-        open_app_window(url)
+        open_app_window(url, preferred_browser=args.browser)
 
     def _sig_handler(_sig: int, _frame: Any) -> None:
         threading.Thread(target=httpd.shutdown, daemon=True).start()

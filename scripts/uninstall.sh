@@ -271,6 +271,11 @@ if [[ -f "$STATE_DIR/tray-icons-state.json" ]]; then
 fi
 
 if [[ "$dry_run" -eq 0 ]]; then
+  _cfg_alias="$XDG_DATA_HOME/applications/chrome-127.0.0.1__unity-ambiance-configurator-Default.desktop"
+  if [[ -f "$_cfg_alias" ]]; then
+    rm -f -- "$_cfg_alias"
+    info "Removed configurator Chromium Wayland desktop alias: $_cfg_alias"
+  fi
   if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
     rm -f -- "$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
     info "Removed decoration config: $XDG_CONFIG_HOME/kdecoration_unityambiancerc"

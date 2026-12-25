@@ -186,7 +186,7 @@
     const vb = $("versionBadge");
     if (vb) {
       const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
-      vb.textContent = `v${vi.repoVersion || "1.3.0"}${sha}`;
+      vb.textContent = `v${vi.repoVersion || "1.4.0"}${sha}`;
     }
     const ub = $("updateBadge");
     const rem = vi.remote || {};
@@ -362,8 +362,14 @@
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
       [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
-      [t("stTrayTweak"), st.trayIconsEnabled ? "ON" : "Optional", Boolean(st.trayIconsEnabled)],
+      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : "Optional", Boolean(st.trayIconsEnabled)],
     ];
+    if ($("optTrayIconsMode") && st.trayIconsMode) {
+      $("optTrayIconsMode").value = st.trayIconsMode;
+    }
+    if ($("optTrayPadding") && st.trayPaddingPx !== undefined && st.trayPaddingPx !== null) {
+      $("optTrayPadding").value = String(st.trayPaddingPx);
+    }
     const grid = $("statusGrid");
     grid.innerHTML = "";
     for (const [label, val, isOk] of rows) {
@@ -828,7 +834,10 @@
     });
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
-    $("btnTrayIconsOn").addEventListener("click", () => runAction("tray-icons", {}));
+    $("btnTrayIconsOn").addEventListener("click", () => runAction("tray-icons", {
+      mode: $("optTrayIconsMode")?.value || "padding",
+      paddingPx: $("optTrayPadding") ? Number($("optTrayPadding").value) : 3,
+    }));
     $("btnTrayIconsOff").addEventListener("click", () => runAction("no-tray-icons", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));

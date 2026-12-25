@@ -180,33 +180,83 @@ def main() -> int:
             "configure-top-bar mirrors custom KWin XAI (Maximize before Minimize) order onto maximized top bar",
         )
 
-        # 9. Optional Monochrome System Tray Icon Tweak (isolated sandbox)
+        # 9. Optional System Tray Icon Padding & Monochrome Tweak (isolated sandbox)
         import xml.etree.ElementTree as ET
+        from PIL import Image
 
         tray_script = ROOT / "scripts" / "configure-tray-icons.py"
+        tray_spec = importlib.util.spec_from_file_location("configure_tray_icons", str(tray_script))
+        assert tray_spec and tray_spec.loader
+        tray_mod = importlib.util.module_from_spec(tray_spec)
+        tray_spec.loader.exec_module(tray_mod)
+
         tray_data = home / "tray-data"
         tray_cache = home / "tray-cache"
+        tray_src = home / "tray-mock-icons"
         tray_cache.mkdir()
         for tname in ("UnityAmbiance", "UnityAmbiance-Dark"):
             (tray_data / "icons" / tname / "status" / "22").mkdir(parents=True)
+
+        # Create mock full-bleed SVG (like Yaru steam_tray_mono), already-padded SVG, and full-bleed PNG (like nvidia-settings)
+        (tray_src / "Yaru-dark/22x22/panel").mkdir(parents=True)
+        (tray_src / "Yaru/48x48/apps").mkdir(parents=True)
+        full_bleed_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 256 256">'
+            '<path d="M 0 0 L 256 0 L 256 256 L 0 256 Z" fill="#F9F9F9"/></svg>'
+        )
+        already_padded_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">'
+            '<rect x="4" y="4" width="14" height="14" fill="#F9F9F9"/></svg>'
+        )
+        (tray_src / "Yaru-dark/22x22/panel/steam_tray_mono.svg").write_text(full_bleed_svg, encoding="utf-8")
+        (tray_src / "Yaru-dark/22x22/panel/audio-volume-high.svg").write_text(already_padded_svg, encoding="utf-8")
+        nv_img = Image.new("RGBA", (48, 48), (118, 185, 0, 255))
+        nv_img.save(tray_src / "Yaru/48x48/apps/nvidia-settings.png")
+
+        # 9a. Default padding mode preserves original artwork & colours while enforcing uniform margins
+        check(
+            tray_mod.normalize_svg_padding(full_bleed_svg, padding_px=0) is None,
+            "padding=0 skips extra margin normalisation cleanly",
+        )
+        check(
+            tray_mod.normalize_svg_padding(already_padded_svg, padding_px=3) is None,
+            "padding mode leaves already-padded SVGs untouched",
+        )
+        res_pad = tray_mod.enable_tweak(
+            tray_data,
+            tray_cache,
+            mode="padding",
+            padding_px=3,
+            source_roots=[tray_src / "Yaru-dark", tray_src / "Yaru"],
+        )
+        check(res_pad["enabled"] is True and res_pad["mode"] == "padding", "padding mode enables cleanly")
+        steam_out = tray_data / "icons/UnityAmbiance-Dark/status/22/steam_tray_mono.svg"
+        check(steam_out.is_file(), "padding mode writes reframed steam_tray_mono.svg")
+        steam_txt = steam_out.read_text(encoding="utf-8")
+        check("M 0 0 L 256 0 L 256 256 L 0 256 Z" in steam_txt and "#F9F9F9" in steam_txt, "padding mode preserves 100% original SVG path and fill")
+        s_root = ET.fromstring(steam_txt)
+        vb_vals = [float(v) for v in s_root.attrib["viewBox"].split()]
+        check(vb_vals[0] < -40 and vb_vals[2] > 340, "padding mode expands viewBox to enforce 3 px margin on 22x22")
+
+        nv_out = tray_data / "icons/UnityAmbiance-Dark/status/22/nvidia-settings.png"
+        check(nv_out.is_file(), "padding mode writes margin-normalised nvidia-settings.png")
+        nv_im = Image.open(nv_out)
+        nv_bb = nv_im.getbbox()
+        check(nv_im.size == (22, 22) and nv_bb == (3, 3, 19, 19), f"padding mode centres PNG in exact 16x16 box (got {nv_bb})")
+        check(nv_im.getpixel((11, 11))[:3] == (118, 185, 0), "padding mode preserves original PNG colours")
+
+        # 9b. Optional monochrome mode via CLI + clean disable
         tray_env = env.copy()
         tray_env["UNITY_AMBIANCE_SANDBOX"] = "1"
-        st0 = json.loads(
-            subprocess.run(
-                [sys.executable, str(tray_script), "status", "--data-home", str(tray_data), "--json"],
-                env=tray_env,
-                capture_output=True,
-                text=True,
-                check=True,
-            ).stdout
-        )
-        check(st0["enabled"] is False, "monochrome tray tweak is disabled by default (opt-in)")
-
         subprocess.run(
             [
                 sys.executable,
                 str(tray_script),
                 "enable",
+                "--mode",
+                "monochrome",
+                "--padding",
+                "3",
                 "--data-home",
                 str(tray_data),
                 "--cache-home",
@@ -226,12 +276,13 @@ def main() -> int:
                 check=True,
             ).stdout
         )
-        check(st1["enabled"] is True and st1["iconCount"] >= 35, "monochrome tray tweak enables cleanly")
+        check(st1["enabled"] is True and st1["mode"] == "monochrome" and st1["iconCount"] >= 35, "monochrome mode enables cleanly via CLI")
+        check(not nv_out.exists(), "switching padding -> monochrome cleans up previous PNG overrides")
         for tname in ("UnityAmbiance", "UnityAmbiance-Dark"):
-            for sz in ("16", "22", "24"):
+            for sz in ("16", "22", "24", "32"):
                 for icon_key in ("steam_tray_mono", "nvidia-settings", "discord-tray", "obs-tray"):
                     svg_p = tray_data / "icons" / tname / "status" / sz / f"{icon_key}.svg"
-                    check(svg_p.is_file(), f"tray tweak generated {tname}/status/{sz}/{icon_key}.svg")
+                    check(svg_p.is_file(), f"monochrome tweak generated {tname}/status/{sz}/{icon_key}.svg")
                     ET.fromstring(svg_p.read_text(encoding="utf-8"))
             check(
                 not (tray_data / "icons" / tname / "apps").exists(),
@@ -262,7 +313,7 @@ def main() -> int:
                 check=True,
             ).stdout
         )
-        check(st2["enabled"] is False, "monochrome tray tweak disables cleanly")
+        check(st2["enabled"] is False, "tray tweak disables cleanly")
         check(
             not (tray_data / "icons/UnityAmbiance-Dark/status/22/steam_tray_mono.svg").exists(),
             "disable removes steam_tray_mono.svg override",

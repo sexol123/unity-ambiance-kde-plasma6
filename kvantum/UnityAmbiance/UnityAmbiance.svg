@@ -770,7 +770,7 @@
 <rect width="16" x="360" y="580" height="16" id="rect5076"/>
 <rect width="13.8" x="360.6" y="581.6" rx="2" height="13.8" style="stroke:#fff;stroke-linecap:round;stroke-width:1.2;opacity:0" id="rect5078"/>
 </g>
-<path style="fill:#fff;color:#000" id="path5080" d="m 374.3711,580.1856 a 1.50015,1.50015 0 0,0 -1.03125,0.45312 l -6.9531,6.9531 -1.7129,-1.666 a 1.50015,1.50015 0 1,0 -2.09375,2.14844 l 3.834,3.7324 9.0469,-9.0469 a 1.50015,1.50015 0 0,0 -1.08985,-2.57422 z "/>
+<path style="fill:#fff;color:#000" id="path5080" d="M 372.0 584.5 L 366.6 589.9 L 364.2 587.5 L 363.2 588.5 L 366.6 591.9 L 373.0 585.5 Z"/>
 </g>
 </g>
 <g id="menu-checkbox-tristate-focused" transform="translate(20,0)">
@@ -1482,7 +1482,7 @@
 <rect width="16" x="360" y="580" height="16" id="rect2334"/>
 <rect width="13.8" x="360.6" y="581.6" rx="2" height="13.8" style="stroke:#dfdbd2;stroke-linecap:round;stroke-width:1.2;opacity:0" id="rect2336"/>
 </g>
-<path style="fill:#4a4742;color:#000" id="path2338" d="m 374.3711,580.1856 a 1.50015,1.50015 0 0,0 -1.03125,0.45312 l -6.9531,6.9531 -1.7129,-1.666 a 1.50015,1.50015 0 1,0 -2.09375,2.14844 l 3.834,3.7324 9.0469,-9.0469 a 1.50015,1.50015 0 0,0 -1.08985,-2.57422 z "/>
+<path style="fill:#4a4742;color:#000;fill-opacity:0.82" id="path2338" d="M 372.0 584.5 L 366.6 589.9 L 364.2 587.5 L 363.2 588.5 L 366.6 591.9 L 373.0 585.5 Z"/>
 </g>
 </g>
 <g id="menu-checkbox-tristate-normal">

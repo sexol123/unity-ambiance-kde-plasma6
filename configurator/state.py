@@ -714,10 +714,17 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         or (data_home / "icons/Humanity/index.theme").is_file()
     )
     tray_icons_enabled = False
+    tray_icons_mode = "padding"
+    tray_padding_px = 3
     tray_state_file = data_home / "unity-ambiance" / "tray-icons-state.json"
     if tray_state_file.is_file():
         try:
-            tray_icons_enabled = bool(json.loads(tray_state_file.read_text(encoding="utf-8")).get("enabled", False))
+            tdata = json.loads(tray_state_file.read_text(encoding="utf-8"))
+            tray_icons_enabled = bool(tdata.get("enabled", False))
+            if tdata.get("mode") in ("padding", "monochrome"):
+                tray_icons_mode = str(tdata["mode"])
+            if isinstance(tdata.get("paddingPx"), int):
+                tray_padding_px = max(0, min(5, int(tdata["paddingPx"])))
         except Exception:
             tray_icons_enabled = False
     backup_root_path = str(_resolve_backup_root(project_root).resolve())
@@ -766,6 +773,8 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "gtk4Active": gtk4_active,
             "humanityInstalled": humanity_installed,
             "trayIconsEnabled": tray_icons_enabled,
+            "trayIconsMode": tray_icons_mode,
+            "trayPaddingPx": tray_padding_px,
             "kvantumAvailable": kvantum_available,
             "flatpakAvailable": flatpak_available,
             "firefoxMode": firefox_mode,
@@ -847,7 +856,7 @@ def read_version_info(
     mod = _load_version_module(project_root)
     if mod is None:
         return {
-            "repoVersion": "1.3.0",
+            "repoVersion": "1.4.0",
             "installed": False,
             "status": "not-installed",
             "upgradeAvailable": False,
@@ -911,7 +920,13 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         return [setup_sh, "--unflatpak-gtk"]
 
     if action == "tray-icons":
-        return [setup_sh, "--tray-icons"]
+        tmode = _validate_choice(payload.get("mode"), ("padding", "monochrome"), "padding")
+        raw_pad = payload.get("paddingPx")
+        try:
+            tpad = 3 if raw_pad is None or raw_pad == "" else max(0, min(5, int(raw_pad)))
+        except (TypeError, ValueError):
+            tpad = 3
+        return [setup_sh, f"--tray-icons={tmode}", f"--tray-padding={tpad}"]
 
     if action == "no-tray-icons":
         return [setup_sh, "--no-tray-icons"]

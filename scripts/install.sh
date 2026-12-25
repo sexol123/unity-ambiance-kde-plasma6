@@ -106,10 +106,12 @@ Options:
   --chromium-mode MODE     Optional Chromium/Chrome/Brave/Edge/Vivaldi/Opera integration:
                            keep (default), ssd (Use system Unity titlebar; clean
                            maximized top bar), or restore (revert overrides).
-  --tray-icons             Opt-in monochrome system tray icon tweak (unifies Steam,
-                           NVIDIA, Discord, OBS, Spotify, etc. at 16-24 px tray sizes;
+  --tray-icons[=MODE]      Opt-in system tray icon tweak: padding (default: keeps
+                           original icons & colours, normalises inner margins at
+                           16-32 px) or monochrome (symbolic monochrome SVGs;
                            alias: --monochrome-tray).
-  --no-tray-icons          Disable and remove optional monochrome tray icon overrides
+  --tray-padding PX        Optical margin in px on 22x22 tray slot (0-5, default 3; 0 = no padding).
+  --no-tray-icons          Disable and remove optional tray icon overrides
                            (alias: --revert-tray-icons).
   --no-gtk                 Skip GTK3/GTK4 settings/CSS harmonisation during --apply.
   --skip-validation        Skip running scripts/validate.sh --quick first.
@@ -153,6 +155,7 @@ explicit_dock_size=""
 firefox_mode="keep"
 chromium_mode="keep"
 tray_icons_mode=""
+tray_padding="3"
 no_gtk=0
 explicit_button_accent=0
 
@@ -266,7 +269,16 @@ while [[ $# -gt 0 ]]; do
       chromium_mode="$2"; shift 2 ;;
     --chromium-mode=*)
       chromium_mode="${1#*=}"; shift ;;
-    --tray-icons|--monochrome-tray) tray_icons_mode="enable"; shift ;;
+    --tray-icons) tray_icons_mode="padding"; shift ;;
+    --tray-icons=*) tray_icons_mode="${1#*=}"; shift ;;
+    --monochrome-tray) tray_icons_mode="monochrome"; shift ;;
+    --tray-padding)
+      [[ $# -ge 2 && "$2" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
+      tray_padding="$2"; shift 2 ;;
+    --tray-padding=*)
+      tray_padding="${1#*=}"
+      [[ "$tray_padding" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
+      shift ;;
     --no-tray-icons|--revert-tray-icons) tray_icons_mode="disable"; shift ;;
     --no-gtk) no_gtk=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -522,15 +534,35 @@ install_one "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark" "$XDG_DATA_HOME/wallpa
 log "Installing FollowsColorScheme icon wrapper themes"
 install_one "$PROJECT_ROOT/icons/UnityAmbiance" "$XDG_DATA_HOME/icons/UnityAmbiance" dir
 install_one "$PROJECT_ROOT/icons/UnityAmbiance-Dark" "$XDG_DATA_HOME/icons/UnityAmbiance-Dark" dir
-if [[ "$tray_icons_mode" == "enable" ]] || { [[ -z "$tray_icons_mode" && -f "$STATE_DIR/tray-icons-state.json" ]]; }; then
-  log "Applying optional monochrome system tray icon tweak"
+if [[ "$tray_icons_mode" == "padding" || "$tray_icons_mode" == "monochrome" ]]; then
+  log "Applying optional system tray icon tweak (mode=$tray_icons_mode, padding=${tray_padding}px)"
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+    --mode "$tray_icons_mode" \
+    --padding "$tray_padding" \
     --data-home "$XDG_DATA_HOME" \
-    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Monochrome tray icon tweak reported an error"
+    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon tweak reported an error"
+elif [[ -z "$tray_icons_mode" && -f "$STATE_DIR/tray-icons-state.json" ]]; then
+  _saved_tray="$("$PYTHON_BIN" - "$STATE_DIR/tray-icons-state.json" <<'PY'
+import json, sys
+try:
+    d = json.loads(open(sys.argv[1], encoding="utf-8").read())
+    print(d.get("mode", "padding"), int(d.get("paddingPx", 3)))
+except Exception:
+    print("padding 3")
+PY
+)"
+  _saved_mode="${_saved_tray%% *}"
+  _saved_pad="${_saved_tray##* }"
+  log "Re-applying optional system tray icon tweak (mode=$_saved_mode, padding=${_saved_pad}px)"
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+    --mode "$_saved_mode" \
+    --padding "$_saved_pad" \
+    --data-home "$XDG_DATA_HOME" \
+    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon tweak reported an error"
 elif [[ "$tray_icons_mode" == "disable" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
     --data-home "$XDG_DATA_HOME" \
-    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Monochrome tray icon revert reported an error"
+    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon revert reported an error"
 fi
 
 log "Installing Aurorae top-panel window button themes"
