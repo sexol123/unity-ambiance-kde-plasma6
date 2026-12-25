@@ -146,13 +146,55 @@ SVG_DARK.update({
 })
 
 # Proportional context & dropdown menu geometry shared across ALL variants:
-# - Balanced 4 px top/bottom outer menu margin + crisp 1 px border (5 px total edge)
-# - Compact 2 px left / 10 px right horizontal item margin, 13 px check indicator,
-#   and 4 px icon spacing so menus with checkable items + icons stay tight on the
-#   left while shortcuts and submenu arrows keep breathing room on the right.
+# - Balanced 4 px outer menu margin on all sides + crisp 1 px border (5 px total edge)
+# - Balanced 8 px left / 10 px right horizontal item margin, 13 px check indicator,
+#   and 4 px icon spacing so icons keep comfortable left breathing room while
+#   shortcuts and submenu arrows align cleanly on the right.
 COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[%General]", "merge_menubar_with_toolbar"): "false",
     ("[%General]", "check_size"): "13",
+    ("[%General]", "attach_active_tab"): "false",
+    ("[%General]", "mirror_doc_tabs"): "false",
+    ("[%General]", "joined_inactive_tabs"): "true",
+    ("[%General]", "layout_spacing"): "5",
+    ("[%General]", "layout_margin"): "6",
+    ("[Dock]", "frame.expansion"): "0",
+    ("[DockTitle]", "frame.expansion"): "0",
+    ("[GenericFrame]", "frame.top"): "1",
+    ("[GenericFrame]", "frame.bottom"): "1",
+    ("[GenericFrame]", "frame.left"): "1",
+    ("[GenericFrame]", "frame.right"): "1",
+    ("[GenericFrame]", "frame.expansion"): "0",
+    ("[ToolTip]", "frame.expansion"): "0",
+    ("[StatusBar]", "frame.expansion"): "0",
+    ("[Tab]", "interior.element"): "button",
+    ("[Tab]", "frame.element"): "button",
+    ("[Tab]", "frame.expandedElement"): "ebutton",
+    ("[Tab]", "focusFrame"): "false",
+    ("[Tab]", "focusRectElement"): "none",
+    ("[Tab]", "indicator.element"): "tab",
+    ("[Tab]", "indicator.size"): "12",
+    ("[Tab]", "frame.top"): "3",
+    ("[Tab]", "frame.bottom"): "3",
+    ("[Tab]", "frame.left"): "3",
+    ("[Tab]", "frame.right"): "3",
+    ("[Tab]", "frame.expansion"): "0",
+    ("[Tab]", "text.margin.top"): "3",
+    ("[Tab]", "text.margin.bottom"): "3",
+    ("[Tab]", "text.margin.left"): "8",
+    ("[Tab]", "text.margin.right"): "8",
+    ("[TabFrame]", "frame"): "false",
+    ("[TabFrame]", "interior"): "false",
+    ("[TabFrame]", "frame.expansion"): "0",
+    ("[TabBarFrame]", "inherits"): "GenericFrame",
+    ("[TabBarFrame]", "frame"): "true",
+    ("[TabBarFrame]", "frame.element"): "tabBarFrame",
+    ("[TabBarFrame]", "interior"): "false",
+    ("[TabBarFrame]", "frame.top"): "2",
+    ("[TabBarFrame]", "frame.bottom"): "2",
+    ("[TabBarFrame]", "frame.left"): "2",
+    ("[TabBarFrame]", "frame.right"): "2",
+    ("[TabBarFrame]", "frame.expansion"): "0",
     ("[Menu]", "frame.top"): "1",
     ("[Menu]", "frame.bottom"): "1",
     ("[Menu]", "frame.left"): "1",
@@ -160,8 +202,8 @@ COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[Menu]", "text.margin"): "1",
     ("[Menu]", "text.margin.top"): "4",
     ("[Menu]", "text.margin.bottom"): "4",
-    ("[Menu]", "text.margin.left"): "0",
-    ("[Menu]", "text.margin.right"): "0",
+    ("[Menu]", "text.margin.left"): "4",
+    ("[Menu]", "text.margin.right"): "4",
     ("[Menu]", "text.shadow"): "false",
     ("[MenuItem]", "frame.top"): "1",
     ("[MenuItem]", "frame.bottom"): "1",
@@ -169,14 +211,15 @@ COMMON_MENU_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuItem]", "frame.right"): "0",
     ("[MenuItem]", "text.margin.top"): "4",
     ("[MenuItem]", "text.margin.bottom"): "4",
-    ("[MenuItem]", "text.margin.left"): "2",
+    ("[MenuItem]", "text.margin.left"): "8",
     ("[MenuItem]", "text.margin.right"): "10",
     ("[MenuItem]", "text.iconspacing"): "4",
     ("[Toolbar]", "interior"): "false",
     ("[Toolbar]", "frame"): "false",
     ("[ToolbarButton]", "frame.element"): "button",
     ("[ToolbarButton]", "interior.element"): "button",
-    ("[ToolbarButton]", "indicator.element"): "arrow",
+    ("[ToolbarButton]", "indicator.element"): "tarrow",
+    ("[ToolbarButton]", "indicator.size"): "5",
 }
 
 LIGHT_TOOLBAR_OVERRIDES: dict[tuple[str, str], str] = {
@@ -205,6 +248,10 @@ DARK_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
     ("[GeneralColors]", "progress.indicator.text.color"): "#ffffff",
     ("[GeneralColors]", "disabled.text.color"): "#8d8a84",
     ("[ToolTip]", "text.color"): "#ebebeb",
+    ("[Tab]", "text.normal.color"): "#c9c5bc",
+    ("[Tab]", "text.focus.color"): "#ffffff",
+    ("[Tab]", "text.toggle.color"): "#ffffff",
+    ("[Tab]", "text.toggle.inactive.color"): "#c9c5bcd7",
     ("[Menu]", "text.normal.color"): "#ebebeb",
     ("[MenuItem]", "text.normal.color"): "#ebebeb",
     ("[MenuItem]", "text.normal.inactive.color"): "#c9c5bcd2",
@@ -215,6 +262,7 @@ DARK_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuBarItem]", "text.normal.color"): "#ebebeb",
     ("[MenuBarItem]", "text.normal.inactive.color"): "#c9c5bcd2",
     ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+    ("[ItemView]", "text.toggle.inactive.color"): "#c9c5bcbe",
 }
 
 # Light (Modern Ambiance Light): dark KWin headers + warm light windows + LIGHT context menus
@@ -232,6 +280,10 @@ LIGHT_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuBarItem]", "text.normal.color"): "#333333",
     ("[MenuBarItem]", "text.normal.inactive.color"): "#67635ed7",
     ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+    ("[Tab]", "text.normal.color"): "#4f4b46",
+    ("[Tab]", "text.focus.color"): "#262421",
+    ("[Tab]", "text.toggle.color"): "#262421",
+    ("[Tab]", "text.toggle.inactive.color"): "#67635ed7",
 }
 
 # ClassicLight (Ubuntu 14.04-16.04 Ambiance): dark headers + light windows + DARK menus.
@@ -248,6 +300,10 @@ CLASSIC_LIGHT_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuBarItem]", "text.normal.color"): "#ebebeb",
     ("[MenuBarItem]", "text.normal.inactive.color"): "#d6d2c9d2",
     ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+    ("[Tab]", "text.normal.color"): "#4f4b46",
+    ("[Tab]", "text.focus.color"): "#262421",
+    ("[Tab]", "text.toggle.color"): "#262421",
+    ("[Tab]", "text.toggle.inactive.color"): "#67635ed7",
 }
 
 # Cream (Pure Light Cream / Radiance): all-light cream headers, windows, and menus.
@@ -270,6 +326,10 @@ CREAM_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuBarItem]", "text.normal.color"): "#2f2d2a",
     ("[MenuBarItem]", "text.normal.inactive.color"): "#6a655dd7",
     ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+    ("[Tab]", "text.normal.color"): "#524d46",
+    ("[Tab]", "text.focus.color"): "#2f2d2a",
+    ("[Tab]", "text.toggle.color"): "#2f2d2a",
+    ("[Tab]", "text.toggle.inactive.color"): "#6a655dd7",
 }
 
 MENU_BORDER_IDS = (
@@ -378,6 +438,8 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
                 svg,
                 flags=re.IGNORECASE,
             )
+        for eid in ("spin-up-pressed", "rect5239", "rect5241", "rect5208"):
+            svg = _set_element_style_prop(svg, eid, "fill", "#d6d2c9")
     else:
         # Slightly strengthen Light button outer border alpha so buttons remain
         # clearly separated from #F2F1F0 / #F7F4EE windows (e.g. KCalc keypad).
@@ -465,6 +527,17 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
     # unchecked checkbox/radio outlines (matching Breeze / KvYaru modern menus).
     glyph = menu_spec["glyph"]
     svg = _set_element_style_prop(svg, "flat-arrow-down-normal", "fill", glyph)
+    if variant == "classiclight":
+        m_flat = re.search(r'<g\b[^>]*\bid="flat-arrow-down-normal"[^>]*>.*?</g>', svg, re.DOTALL)
+        if m_flat:
+            tarrow_src = m_flat.group(0).replace('id="flat-arrow-down-normal"', 'id="tarrow-glyph-classiclight"', 1)
+            tarrow_src = re.sub(r'fill:#[0-9a-fA-F]{3,8}', 'fill:#4a4742', tarrow_src, count=1)
+            svg = svg[: m_flat.end()] + "\n" + tarrow_src + svg[m_flat.end() :]
+            svg = re.sub(
+                r'(<use\b[^>]*?\bxlink:href=")#flat-arrow-down-normal("[^>]*?\bid="tarrow-[^"]+")',
+                r'\g<1>#tarrow-glyph-classiclight\g<2>',
+                svg,
+            )
     for hidden_outline_id in (
         "menu-radio-normal",
         "menu-radio-focused",
@@ -493,6 +566,17 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
             count=1,
         )
     svg = _set_element_style_prop(svg, "path2338", "fill-opacity", "0.82")
+
+    # Crisp tab-close icons on both light and dark surfaces and clear vertical tab dividers
+    close_fill = "#ebebeb" if variant == "dark" else "#333333"
+    close_op = "0.65" if variant == "dark" else "0.52"
+    close_dis_op = "0.28" if variant == "dark" else "0.24"
+    svg = _set_element_style_prop(svg, "text1928", "fill", close_fill)
+    svg = _set_element_style_prop(svg, "text1928", "fill-opacity", close_op)
+    svg = _set_element_style_prop(svg, "path8708", "fill", close_fill)
+    svg = _set_element_style_prop(svg, "path8708", "fill-opacity", close_dis_op)
+    tab_sep = "#5a5852" if variant == "dark" else "#c9c4bc"
+    svg = _set_element_style_prop(svg, "rect5311", "fill", tab_sep)
 
     svg = _inject_menuitem_separator(svg, menu_spec["sep"])
     return svg

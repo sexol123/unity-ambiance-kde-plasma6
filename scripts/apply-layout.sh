@@ -30,7 +30,9 @@ Options:
                        Buttons) in the top panel BEFORE Global Menu (matching
                        configs/application-title-bar.cfg) and enable
                        kwinrc [Windows] BorderlessMaximizedWindows=true.
-  --button-style STYLE Top-bar maximized button theme: modern (default) or unity7/classic.
+  --theme-base BASE    Base visual theme: ambiance (default) or breeze (alias: --base).
+  --button-style STYLE Top-bar maximized button theme: modern (default), unity7/classic,
+                       or breeze (native KDE Breeze buttons).
   --no-button-accent   Use Neutral (no accent color) top-bar maximized buttons.
   --unity-workspaces   Configure KWin 2x2 workspace grid + Expo Grid View and place
                        the Unity Workspace Switcher tile on the dock/panel.
@@ -41,12 +43,13 @@ EOF
 }
 
 layout=""
+theme_base="ambiance"
 no_backup=0
 unity_maximized=0
 unity_workspaces=0
 menu_mode="auto"
 global_menu_visibility=""
-button_style="modern"
+button_style="auto"
 no_button_accent=0
 dock_size="52"
 
@@ -54,6 +57,11 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     unity-classic|classic) layout="unity-classic"; shift ;;
     ambiance-modern|modern) layout="ambiance-modern"; shift ;;
+    --theme-base|--base)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires ambiance or breeze"
+      theme_base="$2"; shift 2 ;;
+    --theme-base=*|--base=*)
+      theme_base="${1#*=}"; shift ;;
     --menu-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--menu-mode requires auto, both, unity-lim, global, lim, or none"
       menu_mode="$2"; shift 2 ;;
@@ -65,7 +73,7 @@ while [[ $# -gt 0 ]]; do
     --global-menu-visibility=*|--global-menu-mode=*)
       global_menu_visibility="${1#*=}"; shift ;;
     --button-style|--buttons)
-      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires modern or unity7"
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, unity7, or breeze"
       button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; shift ;;
@@ -105,10 +113,29 @@ case "$global_menu_visibility" in
   *) die "--global-menu-visibility must be always, maximized, hover, or maximized-hover (got: $global_menu_visibility)" ;;
 esac
 
+case "$theme_base" in
+  ambiance|unity) theme_base="ambiance" ;;
+  breeze|kde|kde-breeze) theme_base="breeze" ;;
+  *) die "--theme-base must be 'ambiance' or 'breeze' (got: $theme_base)" ;;
+esac
+
 case "$button_style" in
-  modern|flat|yaru|auto) aurorae_base="UnityAmbiance-Modern" ;;
+  auto)
+    if [[ "$theme_base" == "breeze" ]]; then
+      button_style="breeze"
+    else
+      button_style="modern"
+    fi
+    ;;
+esac
+
+topbar_btn_mode="aurorae"
+aurorae_base="UnityAmbiance-Modern"
+case "$button_style" in
+  modern|flat|yaru) aurorae_base="UnityAmbiance-Modern" ;;
   classic|unity7|unity) aurorae_base="UnityAmbiance" ;;
-  *) die "--button-style must be modern or unity7 (got: $button_style)" ;;
+  breeze|kde) topbar_btn_mode="breeze" ;;
+  *) die "--button-style must be auto, modern, unity7, or breeze (got: $button_style)" ;;
 esac
 aurorae_theme="$aurorae_base"
 if [[ "$no_button_accent" -eq 1 ]]; then
@@ -136,6 +163,9 @@ log "Applying layout: $layout (menu-mode=$menu_mode)"
 script_text="$(cat "$script_file")"
 
 if [[ "$layout" == "unity-classic" ]]; then
+  if [[ "$theme_base" == "breeze" ]]; then
+    script_text="${script_text/dash.writeConfig(\"icon\", \"start-here\");/dash.writeConfig(\"icon\", \"start-here-kde-plasma\");}"
+  fi
   if [[ "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )); then
     script_text="${script_text/dock.height = 52;/dock.height = ${dock_size};}"
   fi
@@ -185,13 +215,22 @@ print(sys.argv[1].replace(old, sys.argv[2]))' "$script_text" "$gm_js")"
   if [[ "$unity_maximized" -eq 1 || -n "$max_applet" ]]; then
     if [[ -n "$max_applet" ]]; then
       if [[ "$max_applet" == "com.github.antroids.application-title-bar" ]]; then
+        if [[ "$topbar_btn_mode" == "breeze" || "$theme_base" == "breeze" ]]; then
+          tb_icons_theme="0"
+          tb_aurorae=""
+          tb_label="Breeze"
+        else
+          tb_icons_theme="2"
+          tb_aurorae="$aurorae_theme"
+          tb_label="$aurorae_theme"
+        fi
         max_js="var maxBar = topPanel.addWidget(\"com.github.antroids.application-title-bar\");
 maxBar.currentConfigGroup = [\"Appearance\"];
 maxBar.writeConfig(\"overrideElementsMaximized\", \"true\");
 maxBar.writeConfig(\"widgetElements\", \"windowTitle,spacer\");
 maxBar.writeConfig(\"widgetElementsMaximized\", \"windowCloseButton,windowMinimizeButton,windowMaximizeButton,windowTitle\");
-maxBar.writeConfig(\"widgetButtonsIconsTheme\", \"2\");
-maxBar.writeConfig(\"widgetButtonsAuroraeTheme\", \"${aurorae_theme}\");
+maxBar.writeConfig(\"widgetButtonsIconsTheme\", \"${tb_icons_theme}\");
+maxBar.writeConfig(\"widgetButtonsAuroraeTheme\", \"${tb_aurorae}\");
 maxBar.writeConfig(\"widgetButtonsMargins\", \"0\");
 maxBar.writeConfig(\"widgetMargins\", \"1\");
 maxBar.writeConfig(\"widgetSpacing\", \"0\");
@@ -205,14 +244,15 @@ maxBar.writeConfig(\"windowTitleUndefined\", \"Plasma\");
 maxBar.writeConfig(\"windowTitleDragEnabled\", \"true\");
 maxBar.writeConfig(\"windowTitleDragOnlyMaximized\", \"true\");"
       else
+        tb_label="default"
         max_js="topPanel.addWidget(\"${max_applet}\");"
       fi
       script_text="$("$PYTHON_BIN" -c 'import sys; s = sys.argv[1].replace("// __UNITY_TITLEBAR_SLOT__", sys.argv[2]); print(s)' "$script_text" "$max_js")"
       if [[ "$unity_maximized" -eq 1 ]]; then
         set_ini "$XDG_CONFIG_HOME/kwinrc" Windows BorderlessMaximizedWindows true
-        info "Unity maximized mode enabled ($max_applet + $aurorae_theme + BorderlessMaximizedWindows=true)"
+        info "Unity maximized mode enabled ($max_applet + $tb_label + BorderlessMaximizedWindows=true)"
       else
-        info "Detected $max_applet: added to top panel with $aurorae_theme buttons"
+        info "Detected $max_applet: added to top panel with $tb_label buttons"
       fi
     elif [[ "$unity_maximized" -eq 1 ]]; then
       warn "--unity-maximized requested, but neither Application Title Bar (https://store.kde.org/p/2135509) nor Window Buttons (https://store.kde.org/p/2151931) plasmoid is installed; keeping BorderlessMaximizedWindows unchanged."
@@ -221,13 +261,30 @@ maxBar.writeConfig(\"windowTitleDragOnlyMaximized\", \"true\");"
 
   if [[ "$unity_workspaces" -eq 1 ]]; then
     "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
-    script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\ndock.addWidget("org.ambiance.unity.workspaceswitcher");|')"
+    if [[ "$theme_base" == "breeze" ]]; then
+      script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\nvar ws = dock.addWidget("org.ambiance.unity.workspaceswitcher"); ws.currentConfigGroup = ["General"]; ws.writeConfig("tileStyle", 5);|')"
+    else
+      script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\ndock.addWidget("org.ambiance.unity.workspaceswitcher");|')"
+    fi
     info "Unity Workspace Switcher tile added to left dock (2x2 KWin grid)"
+  fi
+  if [[ -d "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.session" || -d "/usr/share/plasma/plasmoids/org.ambiance.unity.session" ]]; then
+    script_text="${script_text}
+topPanel.addWidget(\"org.ambiance.unity.session\");"
+    info "Unity Session Indicator added to top panel"
   fi
 elif [[ "$unity_workspaces" -eq 1 ]]; then
   "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
-  script_text="$(printf '%s\n' "$script_text" | sed 's|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  if [[ "$theme_base" == "breeze" ]]; then
+    script_text="$(printf '%s\n' "$script_text" | sed 's|panel.addWidget("org.kde.plasma.pager");|var ws = panel.addWidget("org.ambiance.unity.workspaceswitcher"); ws.currentConfigGroup = ["General"]; ws.writeConfig("tileStyle", 5);|; s|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  else
+    script_text="$(printf '%s\n' "$script_text" | sed 's|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  fi
   info "Unity Workspace Switcher tile enabled on bottom panel (2x2 KWin grid)"
+fi
+if [[ "$layout" == "ambiance-modern" ]] && [[ -d "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.session" || -d "/usr/share/plasma/plasmoids/org.ambiance.unity.session" ]]; then
+  script_text="$(printf '%s\n' "$script_text" | sed 's|panel.addWidget("org.kde.plasma.showdesktop");|panel.addWidget("org.ambiance.unity.session");\npanel.addWidget("org.kde.plasma.showdesktop");|')"
+  info "Unity Session Indicator added to bottom panel"
 fi
 
 if ! timeout 20 "$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script_text" >/dev/null 2>&1; then

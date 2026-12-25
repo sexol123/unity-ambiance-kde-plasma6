@@ -4,6 +4,34 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.5.0] — 2026-12-25 — KDE Breeze Base, Unity Session Indicator, Apps & Integrations, Configurator Backup Management & Kvantum/Light Polish
+
+### Added
+
+- **KDE Breeze Base Option (`--theme-base breeze`, `UnityBreeze` GTK themes, 6 Breeze visual presets):**
+  - Lets users pair Unity 7 workflow (top bar, LIM, Global Menu, dock, 2×2 workspace switcher, Unity Session Indicator) with native **KDE Breeze** (`BreezeLight`, `BreezeClassic`, `BreezeDark`, `Breeze` widget style, `breeze`/`breeze-dark` icons & cursors) alongside the classic **Kvantum Ambiance** base (`--theme-base ambiance`).
+  - Added Kvantum vs Breeze base switcher and 6 KDE Breeze visual presets (`breeze-unity-dark`, `breeze-unity-light`, `breeze-twilight-classic`, `breeze-neutral-dark`, `breeze-teal-light`, `breeze-ubuntu-orange`) to the Visual Configurator (**18 presets total**).
+- **Unity Session Indicator Applet (`plasmoids/org.ambiance.unity.session`, `org.ambiance.unity.session`):**
+  - Classic Unity 7 top-right session & power menu featuring About This Computer, Desktop Help (toggleable, hidden by default), Unity Configurator launcher, System Settings, inline Switch User account drawer, Lock Screen, Log Out, Suspend, Restart, Shut Down, and per-item visibility toggles.
+- **Apps & Integrations Tab & Optional LocalSend KDE Purpose Plugin (`integrations/localsend-purpose-kde`, `scripts/configure-localsend.py`, `--localsend-purpose`, `--no-localsend-purpose`):**
+  - Dedicated Visual Configurator tab for browser/Flatpak/tray/LocalSend integrations, with optional user-local or system-wide build/install of the Dolphin/KDE Purpose "Send via LocalSend" share plugin and `~/.local/bin/localsend_app` Flatpak/AppImage wrapper detection.
+- **Unity Workspace Switcher Enhancements (`plasmoids/org.ambiance.unity.workspaceswitcher`):**
+  - Optional active/hovered desktop color highlight, per-tile hover window preview tooltip (isolated in a hidden `Loader` to eliminate dock artifacts), and configurable outer tile border (disabled by default).
+- **Safe Backup Deletion in Visual Configurator (`POST /api/backup/delete`, `delete_backup()`):**
+  - Protects `preInstallBackup` referenced in `install-manifest.json` (HTTP `409 Conflict` + disabled Delete button with baseline badge) so Safe Uninstall always retains its original snapshot, validates backup names/paths strictly, and requires confirmation before deleting other snapshots.
+- **Configurable Kvantum Toolbar Dropdown Arrows (`--toolbar-arrows subtle|hidden|standard`):**
+  - Allows toning down (`tarrow`, 5 px default) or hiding (`none`) delayed-popup dropdown arrows on toolbar buttons such as Dolphin's Back/Forward.
+
+### Fixed & Improved
+
+- **Light Theme Live Switching & Auth Dialog Icon (`scripts/apply-theme.sh`, `scripts/generate-icon-themes.py`):**
+  - Unified `apply-theme.sh` on `widgetStyle=kvantum` (switching `Kvantum/kvantum.kvconfig` between `UnityAmbiance` and `UnityAmbiance-Dark`) so running Qt/Kirigami apps (`polkit-kde-authentication-agent-1`, System Settings, Discover) reload light/dark controls live over D-Bus without stale `kvantum-dark` dark-on-dark buttons/inputs.
+  - Added high-contrast vector `dialog-password` (`status/32, 48, 64`) and `dialog-password-symbolic` (`status/16, 22, 24, scalable`) padlock icons for crisp Polkit and password field rendering on both light and dark surfaces.
+- **Kvantum Tabs, Frame Padding & Context Menus (`scripts/generate-kvantum-themes.py`, `scripts/generate-gtk-themes.py`):**
+  - Switched `[Tab]` to clean segmented `button` / `ebutton` geometry with `focusFrame=false`, disabled `[TabFrame]` double borders, fixed dark-theme tab close icons (`×`) and vertical tab dividers, tightened `layout_margin=6` and `[GenericFrame]` `frame=1` with `frame.expansion=0` (reducing Dolphin status overlay height from 43 px to 31 px), and increased menu item left padding (`text.margin.left=8`) and outer horizontal padding (`4px`).
+- **Crisp Pixel-Aligned Session, Grid & Pin Icons (`plasmoids/org.ambiance.unity.session/contents/icons/`, `scripts/generate-icon-themes.py`):**
+  - Added dedicated bold `power-symbolic.svg` (`20x20`) for uniform panel visibility in both Breeze and Kvantum, pixel-snapped `configurator-symbolic.svg` (`16x16`) and `view-list-icons` / `view-grid-symbolic` (`16/22/24 px`), and restored the classic diagonal pushpin silhouette for `window-pin` / `window-unpin`.
+
 ## [1.4.0] — 2026-12-25 — Optional Tray Icon Padding Tweak, Native Configurator Dock Icon, Kvantum Checkmark Polish & Previews
 
 ### Added

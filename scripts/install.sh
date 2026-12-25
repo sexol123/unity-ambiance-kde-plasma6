@@ -19,6 +19,7 @@ Installs (user-local only):
   - Global Themes org.ambiance.unity*.desktop (Flat and Classic Backlit editions)
   - Unity 2x2 Workspace Switcher applet (org.ambiance.unity.workspaceswitcher)
   - Unity Global Menu applet (org.ambiance.unity.globalmenu)
+  - Unity Session Indicator applet (org.ambiance.unity.session)
   - layout templates org.ambiance.unity.classic and org.ambiance.modern
   - wallpaper packages UnityAmbiance and UnityAmbiance-Dark
   - FollowsColorScheme icon wrapper themes UnityAmbiance and UnityAmbiance-Dark
@@ -27,16 +28,21 @@ Installs (user-local only):
   - Unity Ambiance Configurator app launcher (desktop entry)
 
 Options:
-  --apply light|dark       Apply colours, Plasma style, Kvantum, GTK3/GTK4,
-                           icons/cursor, splash and wallpaper after installation.
+  --apply VARIANT          Apply colours, Plasma style, Kvantum, GTK3/GTK4,
+                           icons/cursor, splash and wallpaper after installation
+                           (dark, light, light-classic, or cream).
                            Does NOT change panel layout or KWin decoration.
+  --theme-base BASE        Base visual theme when applying (--base alias):
+                           ambiance (Ubuntu Unity Ambiance, default) or
+                           breeze (KDE Breeze colors, Plasma Style, icons, widgets & GTK).
   --style EDITION          Design edition when applying (--design alias):
                            flat (default), classic (3D backlit tiles & smoky glass),
                            or legacy (use pre-existing user UnityAmbiance Plasma Style).
   --button-style STYLE     Window control button style (--buttons alias):
                            auto (default: modern flat Ubuntu for --style flat,
-                           Unity 7 matte for --style classic), modern (flat Ubuntu
-                           Yaru circles), or unity7 (classic Unity 7 matte circles).
+                           Unity 7 matte for --style classic, KDE Breeze for --theme-base breeze),
+                           modern (flat Ubuntu Yaru circles), unity7 (classic Unity 7 matte
+                           circles), or breeze (KDE Breeze chevrons/X).
   --no-button-accent       Use Neutral (no accent colour) Close button: selects
                            "Unity Ambiance Neutral" decoration with --lim, sets
                            CloseButtonUsesAccent=false, Neutral Aurorae & GTK buttons
@@ -91,6 +97,9 @@ Options:
   --menu-density MODE      Context & dropdown menu item padding:
                            comfortable (default, KDE Breeze-like), compact (Unity 7 /
                            KvAmbiance), or spacious (relaxed).
+  --toolbar-arrows MODE    Kvantum toolbar button menu dropdown arrows:
+                           subtle (default, thin 5 px tarrow), hidden (hide Back/Forward
+                           delayed-popup arrows), or standard (9 px arrow).
   --font-mode MODE         UI font handling: ubuntu (default), keep (preserve existing
                            KDE/GTK fonts; alias: --keep-fonts), or noto (Noto Sans).
   --font-size PT           UI font point size (8-14, default 10).
@@ -124,6 +133,7 @@ EOF
 }
 
 apply_variant=""
+theme_base="ambiance"
 style_edition="flat"
 button_style="auto"
 no_button_accent=0
@@ -146,6 +156,7 @@ unity_maximized=0
 unity_workspaces=0
 full_topbar_preset=0
 menu_density="comfortable"
+toolbar_arrows="subtle"
 font_mode="ubuntu"
 font_size="10"
 font_weight="regular"
@@ -162,17 +173,22 @@ explicit_button_accent=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --apply)
-      [[ $# -ge 2 && "$2" != -* ]] || die "--apply requires light or dark"
+      [[ $# -ge 2 && "$2" != -* ]] || die "--apply requires dark, light, light-classic, or cream"
       apply_variant="$2"; shift 2 ;;
     --apply=*)
       apply_variant="${1#*=}"; shift ;;
+    --theme-base|--base)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires ambiance or breeze"
+      theme_base="$2"; shift 2 ;;
+    --theme-base=*|--base=*)
+      theme_base="${1#*=}"; shift ;;
     --style|--design)
       [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires flat, classic, or legacy"
       style_edition="$2"; shift 2 ;;
     --style=*|--design=*)
       style_edition="${1#*=}"; shift ;;
     --button-style|--buttons)
-      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, or unity7"
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, unity7, or breeze"
       button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; shift ;;
@@ -233,6 +249,11 @@ while [[ $# -gt 0 ]]; do
       menu_density="$2"; shift 2 ;;
     --menu-density=*)
       menu_density="${1#*=}"; shift ;;
+    --toolbar-arrows)
+      [[ $# -ge 2 && "$2" != -* ]] || die "--toolbar-arrows requires subtle, hidden, or standard"
+      toolbar_arrows="$2"; shift 2 ;;
+    --toolbar-arrows=*)
+      toolbar_arrows="${1#*=}"; shift ;;
     --font-mode)
       [[ $# -ge 2 && "$2" != -* ]] || die "--font-mode requires ubuntu, keep, or noto"
       font_mode="$2"; shift 2 ;;
@@ -293,6 +314,11 @@ fi
 if [[ -n "$apply_variant" && "$apply_variant" != "light" && "$apply_variant" != "light-classic" && "$apply_variant" != "dark" && "$apply_variant" != "cream" ]]; then
   die "--apply must be 'light', 'light-classic', 'dark', or 'cream'"
 fi
+case "$theme_base" in
+  ambiance|unity) theme_base="ambiance" ;;
+  breeze|kde|kde-breeze) theme_base="breeze" ;;
+  *) die "--theme-base must be 'ambiance' or 'breeze'" ;;
+esac
 case "$style_edition" in
   flat|modern) style_edition="flat" ;;
   classic|backlit) style_edition="classic" ;;
@@ -300,8 +326,8 @@ case "$style_edition" in
   *) die "--style must be 'flat', 'classic', or 'legacy'" ;;
 esac
 case "$button_style" in
-  auto|modern|flat|yaru|classic|unity7|unity) ;;
-  *) die "--button-style must be 'auto', 'modern' (or flat), or 'unity7' (or classic)" ;;
+  auto|modern|flat|yaru|classic|unity7|unity|breeze|kde) ;;
+  *) die "--button-style must be 'auto', 'modern' (or flat), 'unity7' (or classic), or 'breeze'" ;;
 esac
 case "$menu_mode" in
   both|global|lim|none) ;;
@@ -343,6 +369,16 @@ case "$menu_density" in
   compact|comfortable|spacious) ;;
   *) die "--menu-density must be compact, comfortable, or spacious" ;;
 esac
+case "$toolbar_arrows" in
+  subtle|hidden|standard) ;;
+  *) die "--toolbar-arrows must be subtle, hidden, or standard" ;;
+esac
+if [[ -n "$tray_icons_mode" ]]; then
+  case "$tray_icons_mode" in
+    padding|monochrome|disable) ;;
+    *) die "--tray-icons must be padding, monochrome, or disable (got: $tray_icons_mode)" ;;
+  esac
+fi
 case "$font_mode" in
   ubuntu|keep|noto) ;;
   *) die "--font-mode must be ubuntu, keep, or noto" ;;
@@ -386,6 +422,7 @@ required_paths=(
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json"
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json"
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu/metadata.json"
+  "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session/metadata.json"
   "$PROJECT_ROOT/layouts/unity-classic/contents/layout.js"
   "$PROJECT_ROOT/layouts/ambiance-modern/contents/layout.js"
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json"
@@ -400,6 +437,9 @@ required_paths=(
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark/gtk-4.0.css"
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight/gtk-3.0.css"
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-3.0.css"
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze/gtk-3.0.css"
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze-Dark/gtk-3.0.css"
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze-ClassicLight/gtk-3.0.css"
 )
 for p in "${required_paths[@]}"; do
   [[ -e "$p" ]] || die "Project file missing: $p (run scripts/build.sh)"
@@ -519,9 +559,10 @@ install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unitydark.desktop" "$XDG_D
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassic.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop" dir
 install_one "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" "$XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop" dir
 
-log "Installing Unity Workspace Switcher & Unity Global Menu applets"
+log "Installing Unity Workspace Switcher, Global Menu & Session Indicator applets"
 install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.workspaceswitcher" dir
 install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.globalmenu" dir
+install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.session" dir
 
 log "Installing layout templates"
 install_one "$PROJECT_ROOT/layouts/unity-classic" "$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic" dir
@@ -542,23 +583,26 @@ if [[ "$tray_icons_mode" == "padding" || "$tray_icons_mode" == "monochrome" ]]; 
     --data-home "$XDG_DATA_HOME" \
     --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon tweak reported an error"
 elif [[ -z "$tray_icons_mode" && -f "$STATE_DIR/tray-icons-state.json" ]]; then
-  _saved_tray="$("$PYTHON_BIN" - "$STATE_DIR/tray-icons-state.json" <<'PY'
+  mapfile -t _saved_tray_fields < <("$PYTHON_BIN" - "$STATE_DIR/tray-icons-state.json" <<'PY'
 import json, sys
 try:
     d = json.loads(open(sys.argv[1], encoding="utf-8").read())
-    print(d.get("mode", "padding"), int(d.get("paddingPx", 3)))
+    print(d.get("mode", "padding"))
+    print(int(d.get("paddingPx", 3)))
+    print(d.get("accent") or "")
 except Exception:
-    print("padding 3")
+    print("padding")
+    print("3")
+    print("")
 PY
-)"
-  _saved_mode="${_saved_tray%% *}"
-  _saved_pad="${_saved_tray##* }"
+)
+  _saved_mode="${_saved_tray_fields[0]:-padding}"
+  _saved_pad="${_saved_tray_fields[1]:-3}"
+  _saved_acc="${_saved_tray_fields[2]:-}"
   log "Re-applying optional system tray icon tweak (mode=$_saved_mode, padding=${_saved_pad}px)"
-  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
-    --mode "$_saved_mode" \
-    --padding "$_saved_pad" \
-    --data-home "$XDG_DATA_HOME" \
-    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon tweak reported an error"
+  _tray_enable_args=(enable --mode "$_saved_mode" --padding "$_saved_pad" --data-home "$XDG_DATA_HOME" --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}")
+  [[ -n "$_saved_acc" ]] && _tray_enable_args+=(--accent "$_saved_acc")
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" "${_tray_enable_args[@]}" || warn "Tray icon tweak reported an error"
 elif [[ "$tray_icons_mode" == "disable" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
     --data-home "$XDG_DATA_HOME" \
@@ -580,6 +624,11 @@ fi
 if [[ -d "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" ]]; then
   install_one "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" "$STATE_DIR/gtk/UnityAmbiance-Cream" dir
 fi
+for breeze_gtk in UnityBreeze UnityBreeze-Dark UnityBreeze-ClassicLight; do
+  if [[ -d "$PROJECT_ROOT/gtk/themes/$breeze_gtk" ]]; then
+    install_one "$PROJECT_ROOT/gtk/themes/$breeze_gtk" "$STATE_DIR/gtk/$breeze_gtk" dir
+  fi
+done
 
 if [[ -f "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" && -x "$PROJECT_ROOT/unity-ambiance-configurator" ]]; then
   cfg_desktop_tmp="$(mktemp)"
@@ -640,21 +689,37 @@ if [[ "$lim" -eq 1 ]]; then
   case "$button_style" in
     classic|unity7|unity) resolved_kdec_btn="ButtonUnityClassic" ;;
     modern|flat|yaru) resolved_kdec_btn="ButtonModernFlat" ;;
+    breeze|kde) resolved_kdec_btn="ButtonBreeze" ;;
     auto)
-      [[ "$style_edition" == "flat" ]] && resolved_kdec_btn="ButtonModernFlat" || resolved_kdec_btn="ButtonUnityClassic"
+      if [[ "$theme_base" == "breeze" ]]; then
+        resolved_kdec_btn="ButtonBreeze"
+      else
+        [[ "$style_edition" == "flat" ]] && resolved_kdec_btn="ButtonModernFlat" || resolved_kdec_btn="ButtonUnityClassic"
+      fi
       ;;
   esac
   if [[ ! -e "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
     install_one "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" file
-  elif [[ "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize 2>/dev/null || true)" == "ShadowSmall" ]]; then
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize "ShadowLarge"
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowColor "0,0,0"
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowStrength "255"
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
+  else
+    if [[ -z "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleAlignment 2>/dev/null || true)" ]]; then
+      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" 2>/dev/null || true
+    fi
+    if [[ "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize 2>/dev/null || true)" == "ShadowSmall" ]]; then
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize "ShadowLarge"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowColor "0,0,0"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowStrength "255"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
+    fi
   fi
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$resolved_kdec_btn"
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"
-  set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle "$([[ "$lim_variant" == "cream" ]] && printf 'TitleBarLightCream' || printf 'TitleBarDarkGraphite')"
+  if [[ "$theme_base" == "breeze" ]]; then
+    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle TitleBarSystemColors
+  elif [[ "$lim_variant" == "cream" ]]; then
+    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle TitleBarLightCream
+  else
+    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleBarStyle TitleBarDarkGraphite
+  fi
   [[ -n "$lim_hamburger" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco HamburgerMenu "$lim_hamburger"
   [[ "$lim_overflow_mode" == "preserve-title" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuOverflowMode OverflowReserveTitle
   [[ "$lim_overflow_mode" == "full" ]] && set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco MenuOverflowMode OverflowFullWidth
@@ -846,12 +911,20 @@ EOF
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "$chosen_deco_theme"
 
   if [[ "$no_gtk" -eq 0 ]]; then
-    case "$lim_variant" in
-      dark) lim_gtk_folder="UnityAmbiance-Dark" ;;
-      light-classic) lim_gtk_folder="UnityAmbiance-ClassicLight" ;;
-      cream) lim_gtk_folder="UnityAmbiance-Cream" ;;
-      *) lim_gtk_folder="UnityAmbiance" ;;
-    esac
+    if [[ "$theme_base" == "breeze" ]]; then
+      case "$lim_variant" in
+        dark) lim_gtk_folder="UnityBreeze-Dark" ;;
+        light-classic) lim_gtk_folder="UnityBreeze-ClassicLight" ;;
+        *) lim_gtk_folder="UnityBreeze" ;;
+      esac
+    else
+      case "$lim_variant" in
+        dark) lim_gtk_folder="UnityAmbiance-Dark" ;;
+        light-classic) lim_gtk_folder="UnityAmbiance-ClassicLight" ;;
+        cream) lim_gtk_folder="UnityAmbiance-Cream" ;;
+        *) lim_gtk_folder="UnityAmbiance" ;;
+      esac
+    fi
     gtk_lim_args=(
       configure
       --config-dir "$XDG_CONFIG_HOME"
@@ -861,6 +934,7 @@ EOF
       --menu-mode "$menu_mode"
       --menu-density "$menu_density"
     )
+    [[ "$theme_base" == "breeze" ]] && gtk_lim_args+=(--gtk-theme Breeze)
     [[ "$font_mode" == "keep" ]] && gtk_lim_args+=(--keep-font)
     [[ "$no_button_accent" -eq 1 ]] && gtk_lim_args+=(--neutral-buttons)
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/gtk-lim.py" "${gtk_lim_args[@]}"
@@ -1019,12 +1093,16 @@ fi
 log "Installed packages to user directories (no system-wide files were modified)."
 
 if [[ -n "$apply_variant" ]]; then
-  log "Applying Unity Ambiance ($apply_variant, style=$style_edition)"
-  apply_args=("$apply_variant" "--style" "$style_edition")
+  log "Applying Unity desktop theme ($apply_variant, base=$theme_base, style=$style_edition)"
+  apply_args=("$apply_variant" "--theme-base" "$theme_base" "--style" "$style_edition")
   if [[ "$button_style" != "auto" ]]; then
     apply_args+=("--button-style" "$button_style")
   elif [[ "$lim" -eq 1 ]]; then
-    apply_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
+    if [[ "$theme_base" == "breeze" ]]; then
+      apply_args+=("--button-style" "breeze")
+    else
+      apply_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
+    fi
   fi
   if [[ "$no_button_accent" -eq 1 ]]; then
     apply_args+=("--no-button-accent")
@@ -1070,7 +1148,7 @@ if [[ -n "$apply_variant" ]]; then
   elif [[ "$lim_overflow_hover" == "false" ]]; then
     apply_args+=("--no-lim-overflow-hover")
   fi
-  apply_args+=("--menu-density" "$menu_density" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation" "--no-backup")
+  apply_args+=("--menu-density" "$menu_density" "--toolbar-arrows" "$toolbar_arrows" "--font-mode" "$font_mode" "--font-size" "$font_size" "--font-weight" "$font_weight" "--launch-animation" "$launch_animation" "--no-backup")
   if [[ -n "$explicit_dock_size" ]]; then
     apply_args+=("--dock-size" "$explicit_dock_size")
   fi
@@ -1083,6 +1161,7 @@ if [[ -n "$apply_variant" ]]; then
   "$PROJECT_ROOT/scripts/apply-theme.sh" "${apply_args[@]}"
 elif [[ -n "$accent_spec" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" \
+    --theme-base "$theme_base" \
     --accent "$accent_spec" \
     --project-root "$PROJECT_ROOT" \
     --config-dir "$XDG_CONFIG_HOME" \
@@ -1105,12 +1184,14 @@ fi
 
 if [[ -n "$layout_name" ]]; then
   log "Applying explicit layout: $layout_name (menu-mode=$menu_mode)"
-  layout_args=("$layout_name" "--menu-mode" "$menu_mode")
+  layout_args=("$layout_name" "--theme-base" "$theme_base" "--menu-mode" "$menu_mode")
   if [[ -n "$global_menu_visibility" ]]; then
     layout_args+=("--global-menu-visibility" "$global_menu_visibility")
   fi
   if [[ "$button_style" != "auto" ]]; then
     layout_args+=("--button-style" "$button_style")
+  elif [[ "$theme_base" == "breeze" ]]; then
+    layout_args+=("--button-style" "breeze")
   else
     layout_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
   fi

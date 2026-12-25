@@ -183,6 +183,9 @@ def configure(
     global_menu_visibility: str = "",
     use_unity_globalmenu: bool = False,
     kwinrc: Path | None = None,
+    buttons_theme: str = "aurorae",
+    dash_icon: str = "",
+    workspace_tile_style: str = "",
 ) -> bool:
     if not appletsrc.is_file():
         return False
@@ -192,6 +195,8 @@ def configure(
     titlebar_prefixes: list[str] = []
     appmenu_prefixes: list[str] = []
     unity_globalmenu_prefixes: list[str] = []
+    dash_prefixes: list[str] = []
+    workspace_prefixes: list[str] = []
     for ln in lines:
         m = SECTION_RE.match(ln.strip())
         if m:
@@ -205,8 +210,18 @@ def configure(
                 appmenu_prefixes.append(cur_sec)
             elif stripped == "plugin=org.ambiance.unity.globalmenu":
                 unity_globalmenu_prefixes.append(cur_sec)
+            elif stripped == "plugin=org.kde.plasma.kickerdash":
+                dash_prefixes.append(cur_sec)
+            elif stripped == "plugin=org.ambiance.unity.workspaceswitcher":
+                workspace_prefixes.append(cur_sec)
 
-    if not titlebar_prefixes and not appmenu_prefixes and not unity_globalmenu_prefixes:
+    if (
+        not titlebar_prefixes
+        and not appmenu_prefixes
+        and not unity_globalmenu_prefixes
+        and not (dash_icon and dash_prefixes)
+        and not (workspace_tile_style != "" and workspace_prefixes)
+    ):
         return False
 
     sec_order, sec_map = parse_sections(lines)
@@ -233,13 +248,25 @@ def configure(
         if apply_full_preset:
             updates = dict(UNITY_TITLEBAR_DEFAULTS)
             updates["widgetElementsMaximized"] = synced_max_default
-            updates["widgetButtonsAuroraeTheme"] = aurorae_theme
+            if buttons_theme == "breeze":
+                updates["widgetButtonsIconsTheme"] = "0"
+                updates["widgetButtonsAuroraeTheme"] = ""
+            else:
+                updates["widgetButtonsIconsTheme"] = "2"
+                updates["widgetButtonsAuroraeTheme"] = aurorae_theme
         else:
-            updates = {
-                "widgetButtonsIconsTheme": "2",
-                "widgetButtonsAuroraeTheme": aurorae_theme,
-                "widgetButtonsMargins": kv.get("widgetButtonsMargins", "0"),
-            }
+            if buttons_theme == "breeze":
+                updates = {
+                    "widgetButtonsIconsTheme": "0",
+                    "widgetButtonsAuroraeTheme": "",
+                    "widgetButtonsMargins": kv.get("widgetButtonsMargins", "0"),
+                }
+            else:
+                updates = {
+                    "widgetButtonsIconsTheme": "2",
+                    "widgetButtonsAuroraeTheme": aurorae_theme,
+                    "widgetButtonsMargins": kv.get("widgetButtonsMargins", "0"),
+                }
             max_val = kv.get("widgetElementsMaximized", "")
             if max_val:
                 synced_max = sync_button_pair(max_val, first_btn, second_btn)
@@ -285,6 +312,18 @@ def configure(
             gm_updates["visibilityMode"] = vis_code
         if apply_section_updates(sec_order, sec_map, app_sec, gm_updates, saved_before):
             changed = True
+
+    if dash_icon:
+        for prefix in dash_prefixes:
+            gen_sec = f"{prefix}][Configuration][General"
+            if apply_section_updates(sec_order, sec_map, gen_sec, {"icon": dash_icon}, saved_before):
+                changed = True
+
+    if workspace_tile_style != "":
+        for prefix in workspace_prefixes:
+            gen_sec = f"{prefix}][Configuration][General"
+            if apply_section_updates(sec_order, sec_map, gen_sec, {"tileStyle": workspace_tile_style}, saved_before):
+                changed = True
 
     if changed:
         state_file.parent.mkdir(parents=True, exist_ok=True)
@@ -347,6 +386,9 @@ def main() -> int:
         action="store_true",
         help="Upgrade existing org.kde.plasma.appmenu slots to org.ambiance.unity.globalmenu",
     )
+    p_cfg.add_argument("--buttons-theme", choices=("aurorae", "breeze"), default="aurorae")
+    p_cfg.add_argument("--dash-icon", default="")
+    p_cfg.add_argument("--workspace-tile-style", default="")
     p_unc = sub.add_parser("unconfigure")
     p_unc.add_argument("--appletsrc", type=Path, required=True)
     p_unc.add_argument("--state-file", type=Path, required=True)
@@ -360,6 +402,9 @@ def main() -> int:
             global_menu_visibility=args.global_menu_visibility,
             use_unity_globalmenu=args.use_unity_globalmenu,
             kwinrc=args.kwinrc,
+            buttons_theme=args.buttons_theme,
+            dash_icon=args.dash_icon,
+            workspace_tile_style=args.workspace_tile_style,
         )
     else:
         unconfigure(args.appletsrc, args.state_file)

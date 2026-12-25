@@ -52,10 +52,12 @@ MaterialDecorationKCM::MaterialDecorationKCM(QObject *parent, const KPluginMetaD
                                      i18n("Very Large")});
 
     m_ui->kcfg_UnityButtonStyle->addItems({i18n("Classic Unity 7 (Matte)"),
-                                           i18n("Modern Flat (Yaru)")});
+                                           i18n("Modern Flat (Yaru)"),
+                                           i18n("KDE Breeze (Chevron & X)")});
 
     m_ui->kcfg_TitleBarStyle->addItems({i18n("Dark Graphite (Unity Ambiance)"),
-                                        i18n("Light Cream (Pure Light)")});
+                                        i18n("Light Cream (Pure Light)"),
+                                        i18n("KDE System Colors (Breeze / Active Scheme)")});
 
     m_ui->kcfg_MenuOverflowMode->addItems({i18n("Full titlebar width (overflow only if narrow)"),
                                            i18n("Preserve window title (fold extra items at end)")});

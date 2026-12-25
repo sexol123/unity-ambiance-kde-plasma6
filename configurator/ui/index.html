@@ -19,7 +19,7 @@
           <h1 data-i18n="appTitle">Unity Ambiance Configurator</h1>
           <div class="brand-sub">
             <span id="distroBadge" class="pill pill-muted">Linux</span>
-            <span id="versionBadge" class="pill pill-muted">v1.4.0</span>
+            <span id="versionBadge" class="pill pill-muted">v1.5.0</span>
             <span id="installBadge" class="pill pill-warn">Checking…</span>
             <button id="updateBadge" class="pill pill-update hidden" type="button"></button>
           </div>
@@ -57,6 +57,10 @@
           <span class="nav-icon">⊞</span>
           <span data-i18n="tabSystem">Panels &amp; System</span>
         </button>
+        <button class="nav-item" data-tab="integrations">
+          <span class="nav-icon">🧩</span>
+          <span data-i18n="tabIntegrations">Apps &amp; Integrations</span>
+        </button>
         <button class="nav-item" data-tab="maintenance">
           <span class="nav-icon">⚙</span>
           <span data-i18n="tabMaintenance">Backups &amp; Uninstall</span>
@@ -72,7 +76,7 @@
 
       <main class="main-content">
         <!-- LIVE VISUAL PREVIEW -->
-        <section class="preview-card">
+        <section id="previewCard" class="preview-card">
           <div class="preview-header">
             <div>
               <strong data-i18n="previewTitle">Live Desktop Preview</strong>
@@ -234,7 +238,13 @@
           </div>
           <h3 class="preset-section-title" data-i18n="presetsWorkflowHeading">Desktop &amp; Menu Workflows</h3>
           <div id="presetsWorkflowGrid" class="presets-grid"></div>
-          <h3 class="preset-section-title" data-i18n="presetsVisualHeading">Visual &amp; Colour Themes (preserves menu workflow)</h3>
+          <div class="presets-visual-head">
+            <h3 class="preset-section-title" data-i18n="presetsVisualHeading">Visual &amp; Colour Themes (preserves menu workflow)</h3>
+            <div class="seg-group" id="presetsBaseSwitcher" role="group" aria-label="Base Visual Theme">
+              <button type="button" class="seg-btn active" id="baseSwitchAmbiance" data-base="ambiance" data-i18n="baseSwitchAmbiance">Unity Ambiance (Kvantum)</button>
+              <button type="button" class="seg-btn" id="baseSwitchBreeze" data-base="breeze" data-i18n="baseSwitchBreeze">KDE Breeze (Native)</button>
+            </div>
+          </div>
           <div id="presetsVisualGrid" class="presets-grid"></div>
         </section>
 
@@ -246,6 +256,26 @@
           </div>
 
           <div class="card-grid">
+            <div class="card card-wide">
+              <h3 data-i18n="themeBaseTitle">Base Visual Theme</h3>
+              <div class="radio-cards cols-2">
+                <label class="rcard">
+                  <input type="radio" name="themeBase" value="ambiance" />
+                  <div>
+                    <strong data-i18n="baseAmbiance">Unity Ambiance (Ubuntu style — current)</strong>
+                    <span data-i18n="baseAmbianceDesc">Warm graphite/aubergine surfaces, Kvantum, UnityAmbiance6 Plasma Style &amp; Yaru-based icons</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="themeBase" value="breeze" />
+                  <div>
+                    <strong data-i18n="baseBreeze">KDE Breeze (Native KDE style)</strong>
+                    <span data-i18n="baseBreezeDesc">KDE Breeze colours, Breeze Plasma Style, Breeze widgets/icons/cursors &amp; GTK with full Unity menus &amp; dock</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
             <div class="card">
               <h3 data-i18n="variantTitle">Colour Variant</h3>
               <div class="radio-cards">
@@ -280,7 +310,7 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="cardStyleEdition">
               <h3 data-i18n="styleTitle">Plasma 6 Style Edition</h3>
               <div class="radio-cards">
                 <label class="rcard">
@@ -322,6 +352,13 @@
                   <div>
                     <strong data-i18n="buttonsUnity7">Classic Unity 7 (Matte)</strong>
                     <span data-i18n="buttonsUnity7Desc">Bevelled matte Unity 7 circular controls</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="buttonStyle" value="breeze" />
+                  <div>
+                    <strong data-i18n="buttonsBreeze">KDE Breeze (Chevron &amp; X)</strong>
+                    <span data-i18n="buttonsBreezeDesc">Native KDE Breeze monochrome chevrons &amp; X with red Close on hover</span>
                   </div>
                 </label>
               </div>
@@ -387,6 +424,14 @@
                   <option value="comfortable" data-i18n="densityComfortable">Comfortable (KDE Breeze-like, 5 px padding — default)</option>
                   <option value="compact" data-i18n="densityCompact">Compact (Classic Ubuntu Unity 7 / KvAmbiance, 2 px padding)</option>
                   <option value="spacious" data-i18n="densitySpacious">Spacious (Relaxed / HiDPI, 8 px padding)</option>
+                </select>
+              </div>
+              <div class="field-group" id="rowToolbarArrows">
+                <label for="optToolbarArrows" data-i18n="toolbarArrowsLabel">Toolbar dropdown arrows (Kvantum)</label>
+                <select id="optToolbarArrows">
+                  <option value="subtle" data-i18n="tbArrowsSubtle">Subtle (thin 5 px tarrow indicator — default)</option>
+                  <option value="hidden" data-i18n="tbArrowsHidden">Hidden on Back/Forward delayed-menu buttons (long-press keeps menu)</option>
+                  <option value="standard" data-i18n="tbArrowsStandard">Standard Kvantum triangle (9 px arrow)</option>
                 </select>
               </div>
               <div class="field-group">
@@ -524,8 +569,8 @@
         <!-- TAB 4: PANELS & SYSTEM -->
         <section id="tab-system" class="tab-panel">
           <div class="section-head">
-            <h2 data-i18n="systemHeading">Panels, Workspaces, GTK &amp; Browsers</h2>
-            <p data-i18n="systemSub">Configure panel layout, dock thickness, 2×2 Expo workspaces, GTK3/GTK4 harmonisation, and browser titlebars.</p>
+            <h2 data-i18n="systemHeading">Panels, Workspaces &amp; GTK</h2>
+            <p data-i18n="systemSub">Configure panel layout, dock thickness, 2×2 Expo workspaces, and GTK3/GTK4/Flatpak harmonisation.</p>
           </div>
 
           <div class="card-grid">
@@ -592,29 +637,38 @@
                 <button id="btnFlatpakOff" class="btn btn-ghost btn-sm" data-i18n="flatpakOff">Revert Flatpak Override</button>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div class="card">
-              <h3 data-i18n="browsersTitle">Browsers (Firefox &amp; Chromium)</h3>
+        <!-- TAB 5: APPS & INTEGRATIONS -->
+        <section id="tab-integrations" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="integrationsHeading">App Integrations &amp; Optional Tweaks</h2>
+            <p data-i18n="integrationsSub">Optional, non-mandatory tweaks for third-party apps, Dolphin Share actions, tray icons, and browser titlebars.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card card-wide">
+              <h3 data-i18n="localSendTitle">LocalSend → KDE Dolphin Share Menu (Optional Tweak)</h3>
+              <p class="hint" data-i18n="localSendDesc">Optional opt-in C++ KF6::Purpose Export plugin (sexol123/localsend-purpose-kde) that adds Share → Send with LocalSend to Dolphin's right-click menu. Supports ~/.local/bin/localsend_app wrapper, system binary, and Flatpak. Restart Dolphin after applying.</p>
+              <p class="hint" id="localSendStatusLine"></p>
               <div class="field-group">
-                <label for="optFirefoxMode" data-i18n="firefoxModeLabel">Firefox / LibreWolf / Floorp</label>
-                <select id="optFirefoxMode">
-                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
-                  <option value="ssd" data-i18n="firefoxSsd">Native Unity titlebar (clean maximized top bar)</option>
-                  <option value="csd-hide-max" data-i18n="firefoxCsdHideMax">Compact tabs floating, hide CSD buttons maximized (userChrome.css)</option>
-                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                <label for="optLocalSendScope" data-i18n="localSendScopeLabel">Install location</label>
+                <select id="optLocalSendScope">
+                  <option value="user" data-i18n="localSendScopeUser">User-local (QT_PLUGIN_PATH, no password required — Recommended)</option>
+                  <option value="system" data-i18n="localSendScopeSystem">System Qt6 plugins (/usr/lib/.../qt6/plugins/kf6/purpose, password prompt)</option>
                 </select>
               </div>
-              <div class="field-group">
-                <label for="optChromiumMode" data-i18n="chromiumModeLabel">Chromium / Chrome / Brave / Edge / Vivaldi</label>
-                <select id="optChromiumMode">
-                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
-                  <option value="ssd" data-i18n="chromiumSsd">Use system Unity titlebar (clean maximized top bar)</option>
-                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
-                </select>
-              </div>
-              <p class="hint" data-i18n="browsersHint">Restart Firefox after applying. Close Chromium/Chrome before applying so it does not overwrite Preferences on exit.</p>
+              <label class="toggle-row">
+                <input type="checkbox" id="optLocalSendWrapper" />
+                <span>
+                  <strong data-i18n="localSendWrapperLabel">Create ~/.local/bin/localsend_app wrapper if missing</strong>
+                  <small data-i18n="localSendWrapperDesc">Generates launcher wrapper for /opt/localsend_app (sets GDK_BACKEND=x11) or Flatpak without overwriting existing wrappers</small>
+                </span>
+              </label>
               <div class="inline-actions">
-                <button id="btnApplyBrowsersNow" class="btn btn-secondary btn-sm" data-i18n="applyBrowsersNow">Apply Browser Settings Now</button>
+                <button id="btnLocalSendOn" class="btn btn-secondary btn-sm" data-i18n="localSendEnable">Build &amp; Enable LocalSend Share</button>
+                <button id="btnLocalSendOff" class="btn btn-ghost btn-sm" data-i18n="localSendDisable">Remove LocalSend Tweak</button>
               </div>
             </div>
 
@@ -646,10 +700,35 @@
                 <button id="btnTrayIconsOff" class="btn btn-ghost btn-sm" data-i18n="trayIconsDisable">Revert Tray Tweak</button>
               </div>
             </div>
+
+            <div class="card card-wide">
+              <h3 data-i18n="browsersTitle">Browsers (Firefox &amp; Chromium)</h3>
+              <div class="field-group">
+                <label for="optFirefoxMode" data-i18n="firefoxModeLabel">Firefox / LibreWolf / Floorp</label>
+                <select id="optFirefoxMode">
+                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
+                  <option value="ssd" data-i18n="firefoxSsd">Native Unity titlebar (clean maximized top bar)</option>
+                  <option value="csd-hide-max" data-i18n="firefoxCsdHideMax">Compact tabs floating, hide CSD buttons maximized (userChrome.css)</option>
+                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="optChromiumMode" data-i18n="chromiumModeLabel">Chromium / Chrome / Brave / Edge / Vivaldi</label>
+                <select id="optChromiumMode">
+                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
+                  <option value="ssd" data-i18n="chromiumSsd">Use system Unity titlebar (clean maximized top bar)</option>
+                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                </select>
+              </div>
+              <p class="hint" data-i18n="browsersHint">Restart Firefox after applying. Close Chromium/Chrome before applying so it does not overwrite Preferences on exit.</p>
+              <div class="inline-actions">
+                <button id="btnApplyBrowsersNow" class="btn btn-secondary btn-sm" data-i18n="applyBrowsersNow">Apply Browser Settings Now</button>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- TAB 5: MAINTENANCE, BACKUPS & UNINSTALL -->
+        <!-- TAB 6: MAINTENANCE, BACKUPS & UNINSTALL -->
         <section id="tab-maintenance" class="tab-panel">
           <div class="section-head">
             <h2 data-i18n="maintHeading">Status, Diagnostics, Backups &amp; Safe Uninstall</h2>

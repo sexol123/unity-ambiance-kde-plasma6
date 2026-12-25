@@ -10,7 +10,7 @@
     "Id": "org.ambiance.modern",
     "License": "MIT",
     "Name": "Ambiance Modern",
-    "Version": "1.4.0"
+    "Version": "1.5.0"
   },
   "X-Plasma-ContainmentCategories": [
     "panel"

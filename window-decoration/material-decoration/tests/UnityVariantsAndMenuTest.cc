@@ -174,6 +174,49 @@ private slots:
         QCoreApplication::processEvents();
         QCOMPARE(menuGroup->property("showing").toBool(), false);
     }
+
+    void breezeSystemTitleBarAndButtons()
+    {
+        auto config = KSharedConfig::openConfig(QStringLiteral("kdecoration_unityambiancerc"));
+        config->deleteGroup(QStringLiteral("Windeco"));
+        auto group = config->group(QStringLiteral("Windeco"));
+        group.writeEntry("AnimationsEnabled", false);
+        group.writeEntry("UnityButtonStyle", "ButtonBreeze");
+        group.writeEntry("TitleBarStyle", "TitleBarSystemColors");
+        group.writeEntry("CloseButtonUsesAccent", true);
+        QVERIFY(config->sync());
+
+        MaterialTest::Bridge bridge;
+        auto deco = create(m_mainFactory, bridge);
+        QVERIFY(deco);
+        bridge.client->colors.setColor(QPalette::Active, QPalette::Window, QColor(0x29, 0x2c, 0x30));
+        bridge.client->colors.setColor(QPalette::Active, QPalette::WindowText, QColor(0xfc, 0xfc, 0xfc));
+        deco->create();
+        deco->setSettings(std::make_shared<KDecoration3::DecorationSettings>(&bridge));
+        bridge.options->leftButtons = {KDecoration3::DecorationButtonType::Close};
+        bridge.options->rightButtons = {};
+        QVERIFY(deco->init());
+        Q_EMIT deco->settings()->reconfigured();
+        deco->apply(deco->nextState()->clone());
+        QCoreApplication::processEvents();
+
+        QImage bgImg(qCeil(deco->rect().width()), 40, QImage::Format_ARGB32_Premultiplied);
+        bgImg.fill(Qt::transparent);
+        {
+            QPainter p(&bgImg);
+            deco->paint(&p, QRectF(0, 0, deco->rect().width(), 40));
+        }
+        // Sample titlebar center pixel: should match Breeze system color (#292c30) rather than #353430.
+        const QColor tbPx = bgImg.pixelColor(qCeil(deco->rect().width()) / 2, 16);
+        QCOMPARE(tbPx, QColor(0x29, 0x2c, 0x30));
+
+        // At rest, Breeze Close button has no filled orange circle disc behind it.
+        const auto buttons = deco->findChildren<KDecoration3::DecorationButton *>();
+        QVERIFY(!buttons.isEmpty());
+        const auto *closeBtn = buttons.first();
+        const QPoint discSample(qRound(closeBtn->geometry().center().x()), qRound(closeBtn->geometry().center().y()) - 6);
+        QCOMPARE(bgImg.pixelColor(discSample), QColor(0x29, 0x2c, 0x30));
+    }
 };
 
 int main(int argc, char **argv)

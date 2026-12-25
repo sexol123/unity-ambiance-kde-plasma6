@@ -71,21 +71,25 @@ def main() -> None:
         gen_sec = parse_section(cfg_text, "%General")
         menu_sec = parse_section(cfg_text, "Menu")
         mi_sec = parse_section(cfg_text, "MenuItem")
-        assert gen_sec.get("check_size") == "14", f"{name}: [%General] check_size must be 14 (got {gen_sec.get('check_size')})"
+        assert gen_sec.get("check_size") == "13", f"{name}: [%General] check_size must be 13 (got {gen_sec.get('check_size')})"
         assert menu_sec.get("text.margin.top") == "4" and menu_sec.get("text.margin.bottom") == "4", (
             f"{name}: [Menu] outer top/bottom margin must be 4px"
         )
-        assert menu_sec.get("text.margin.left") == "0" and menu_sec.get("text.margin.right") == "0", (
-            f"{name}: [Menu] outer left/right margin must be 0px"
+        assert menu_sec.get("text.margin.left") == "4" and menu_sec.get("text.margin.right") == "4", (
+            f"{name}: [Menu] outer left/right margin must be 4px"
         )
-        assert mi_sec.get("text.margin.left") == "4" and mi_sec.get("text.margin.right") == "10", (
-            f"{name}: [MenuItem] left/right margins must be compact 4/10 (got {mi_sec.get('text.margin.left')}/{mi_sec.get('text.margin.right')})"
+        assert mi_sec.get("text.margin.left") == "8" and mi_sec.get("text.margin.right") == "10", (
+            f"{name}: [MenuItem] left/right margins must be balanced 8/10 (got {mi_sec.get('text.margin.left')}/{mi_sec.get('text.margin.right')})"
         )
-        assert mi_sec.get("text.iconspacing") == "5", (
-            f"{name}: [MenuItem] text.iconspacing must be 5 (got {mi_sec.get('text.iconspacing')})"
+        assert mi_sec.get("text.iconspacing") == "4", (
+            f"{name}: [MenuItem] text.iconspacing must be 4 (got {mi_sec.get('text.iconspacing')})"
         )
         assert mi_sec.get("text.normal.color", "").lower() == exp_fg, (
             f"{name}: [MenuItem] text.normal.color expected {exp_fg}, got {mi_sec.get('text.normal.color')}"
+        )
+        tb_sec = parse_section(cfg_text, "ToolbarButton")
+        assert tb_sec.get("indicator.element") == "tarrow" and tb_sec.get("indicator.size") == "5", (
+            f"{name}: [ToolbarButton] indicator must default to subtle tarrow/5 (got {tb_sec.get('indicator.element')}/{tb_sec.get('indicator.size')})"
         )
         assert contrast(exp_fg, exp_bg) >= 7.0, f"{name}: menu text/bg contrast too low"
         assert 'id="menuitem-separator"' in svg_text, f"{name}: missing menuitem-separator SVG group"
@@ -96,7 +100,7 @@ def main() -> None:
         for hidden_id in ("menu-radio-normal", "rect2330", "rect5072", "rect2336"):
             m_hid = re.search(rf'<[^>]*\bid="{hidden_id}"[^>]*>', svg_text)
             assert m_hid and "opacity:0" in m_hid.group(0).lower(), f"{name}: {hidden_id} must be hidden (opacity:0) to avoid cluttering menus with empty checkboxes"
-        checks += 15
+        checks += 16
 
         if name == "UnityAmbiance-Dark":
             for pid, expected_hex in (

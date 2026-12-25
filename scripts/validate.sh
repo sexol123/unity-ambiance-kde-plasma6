@@ -63,13 +63,14 @@ done
 rm -rf -- "$PROJECT_ROOT/scripts/__pycache__" "$PROJECT_ROOT/configurator/__pycache__"
 
 log "2/7 Contrast checks"
-if "$PYTHON_BIN" "$PROJECT_ROOT/scripts/contrast-check.py" >/tmp/unity-ambiance-contrast.log 2>&1; then
+contrast_log="$(mktemp)"
+if "$PYTHON_BIN" "$PROJECT_ROOT/scripts/contrast-check.py" >"$contrast_log" 2>&1; then
   pass "contrast-check.py (0 failures in design/tokens/colors.json)"
 else
-  cat /tmp/unity-ambiance-contrast.log >&2 || true
+  cat "$contrast_log" >&2 || true
   fail "contrast-check.py reported failures"
 fi
-rm -f /tmp/unity-ambiance-contrast.log
+rm -f "$contrast_log"
 
 log "3/7 Project structure, tokens and artifact checks"
 if [[ "$quick" -eq 1 ]]; then
@@ -124,6 +125,7 @@ if [[ "$check_packages" -eq 1 ]] && command -v kpackagetool6 >/dev/null 2>&1; th
     "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" \
+    "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/unity-classic" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ambiance-modern"; do
     ptype="${spec%%:*}"; ppath="${spec#*:}"

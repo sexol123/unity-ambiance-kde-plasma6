@@ -48,6 +48,7 @@
 @define-color unity_close_bg #DD4814;
 @define-color unity_close_hover #F07746;
 @define-color unity_close_fg #FFFFFF;
+@define-color unity_close_hover_fg #FFFFFF;
 @define-color unity_header_bg #3C3B37;
 @define-color unity_header_inactive_bg #42413C;
 @define-color unity_header_fg #FFFFFF;
@@ -156,7 +157,7 @@ windowcontrols > button.close > image {
 
 windowcontrols > button.close:hover > image {
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
 }
 
 windowcontrols > button.close:backdrop > image {
@@ -166,7 +167,7 @@ windowcontrols > button.close:backdrop > image {
 
 windowcontrols > button.close:backdrop:hover > image {
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
 }
 
 popover, popover.background {

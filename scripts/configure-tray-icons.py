@@ -45,6 +45,7 @@ from pathlib import Path
 STATE_FILENAME = "tray-icons-state.json"
 FIXED_TRAY_SIZES = ("16", "22", "24", "32")
 THEME_FOLDERS = ("UnityAmbiance", "UnityAmbiance-Dark")
+BREEZE_THEME_FOLDERS = ("breeze", "breeze-dark")
 DEFAULT_MODE = "padding"
 DEFAULT_PADDING_PX = 3  # 3 px margin on 22x22 canvas -> 16x16 optical box (72.7%)
 MIN_PADDING_PX = 0
@@ -140,6 +141,11 @@ CURATED_TRAY_ICONS: tuple[str, ...] = (
     "bitwarden",
     "signal-desktop",
     "element-desktop",
+    "telegram",
+    "telegram-panel",
+    "telegram-desktop",
+    "org.telegram.desktop",
+    "antigravity",
 )
 
 
@@ -345,6 +351,15 @@ def _mail_body() -> str:
     )
 
 
+def _telegram_body() -> str:
+    return (
+        '<g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.5" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M 17.5 4.8 L 3.8 10.2 L 8.6 12.1 L 14.8 7.5 L 10.2 13.0 L 14.6 16.4 Z"/>'
+        '</g>'
+    )
+
+
 def _video_cam_body() -> str:
     return (
         '<g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.5" '
@@ -353,6 +368,39 @@ def _video_cam_body() -> str:
         '<path d="M 13.6 9.8 L 17.8 7.6 V 14.4 L 13.6 12.2 Z"/>'
         '</g>'
     )
+
+
+def _is_light_color_hex(hex_str: str) -> bool:
+    s = hex_str.lstrip("#")
+    if len(s) == 3:
+        s = "".join(c * 2 for c in s)
+    if len(s) != 6:
+        return False
+    try:
+        r = int(s[0:2], 16) / 255.0
+        g = int(s[2:4], 16) / 255.0
+        b = int(s[4:6], 16) / 255.0
+    except ValueError:
+        return False
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    sat = max(r, g, b) - min(r, g, b)
+    return lum >= 0.72 and sat <= 0.18
+
+
+def adapt_svg_for_light_panel(svg_text: str, *, fg: str = "#232629") -> str:
+    """Recolour monochrome white/light hardcoded SVG ink to dark ink for light panels."""
+    if "ColorScheme-Text" in svg_text:
+        return svg_text
+    hex_matches = re.findall(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b", svg_text)
+    if hex_matches and all(_is_light_color_hex(h) for h in hex_matches):
+        updated = re.sub(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b", fg, svg_text)
+        updated = re.sub(r'(fill|stroke)\s*:\s*white\b', rf'\1:{fg}', updated, flags=re.IGNORECASE)
+        updated = re.sub(r'(fill|stroke)="white"', rf'\1="{fg}"', updated, flags=re.IGNORECASE)
+        return updated
+    if re.search(r'(?:fill|stroke)\s*[:=]\s*["\']?white\b', svg_text, flags=re.IGNORECASE) and not hex_matches:
+        updated = re.sub(r'(fill|stroke)\s*:\s*white\b', rf'\1:{fg}', svg_text, flags=re.IGNORECASE)
+        return re.sub(r'(fill|stroke)="white"', rf'\1="{fg}"', updated, flags=re.IGNORECASE)
+    return svg_text
 
 
 TRAY_ICON_CATALOG: dict[str, str] = {
@@ -398,6 +446,10 @@ TRAY_ICON_CATALOG: dict[str, str] = {
     "slack-tray": _slack_body(),
     "thunderbird-tray": _mail_body(),
     "zoom-tray": _video_cam_body(),
+    "telegram": _telegram_body(),
+    "telegram-panel": _telegram_body(),
+    "telegram-desktop": _telegram_body(),
+    "org.telegram.desktop": _telegram_body(),
 }
 
 
@@ -923,7 +975,7 @@ def _cleanup_previous_files(data_home: Path) -> int:
             pass
 
     icons_root = data_home / "icons"
-    for theme_name in THEME_FOLDERS:
+    for theme_name in THEME_FOLDERS + BREEZE_THEME_FOLDERS:
         for sz in FIXED_TRAY_SIZES:
             for icon_name in set(TRAY_ICON_CATALOG) | set(CURATED_TRAY_ICONS):
                 files_to_remove.add(icons_root / theme_name / "status" / sz / f"{icon_name}.svg")
@@ -939,6 +991,24 @@ def _cleanup_previous_files(data_home: Path) -> int:
     return removed
 
 
+def _prune_empty_breeze_dirs(data_home: Path) -> None:
+    icons_root = data_home / "icons"
+    for bt in BREEZE_THEME_FOLDERS:
+        for sz in FIXED_TRAY_SIZES:
+            d = icons_root / bt / "status" / sz
+            try:
+                if d.is_dir() and not any(d.iterdir()):
+                    d.rmdir()
+            except OSError:
+                pass
+        for sub in (icons_root / bt / "status", icons_root / bt):
+            try:
+                if sub.is_dir() and not any(sub.iterdir()):
+                    sub.rmdir()
+            except OSError:
+                pass
+
+
 def enable_tweak(
     data_home: Path,
     cache_home: Path,
@@ -952,20 +1022,28 @@ def enable_tweak(
     mode = mode if mode in ("padding", "monochrome") else DEFAULT_MODE
     padding_px = max(MIN_PADDING_PX, min(MAX_PADDING_PX, int(padding_px)))
 
+    icons_root = data_home / "icons"
+    active_themes = [t for t in THEME_FOLDERS if (icons_root / t).is_dir()]
+    for bt in BREEZE_THEME_FOLDERS:
+        if (icons_root / bt).is_dir() or (source_roots is None and (Path("/usr/share/icons") / bt / "index.theme").is_file()):
+            active_themes.append(bt)
+
     # Clear any prior override files first so switching padding <-> monochrome leaves zero stale SVGs/PNGs.
     _cleanup_previous_files(data_home)
 
-    icons_root = data_home / "icons"
     installed_files: list[str] = []
     themes_touched: list[str] = []
     processed_icons: list[str] = []
-
-    active_themes = [t for t in THEME_FOLDERS if (icons_root / t).is_dir()]
     themes_touched.extend(active_themes)
 
     if mode == "monochrome":
-        fg = "#F4F3F1"
         for theme_name in active_themes:
+            if theme_name == "breeze":
+                fg = "#232629"
+            elif theme_name == "breeze-dark":
+                fg = "#FCFCFC"
+            else:
+                fg = "#F4F3F1"
             theme_dir = icons_root / theme_name
             for sz in FIXED_TRAY_SIZES:
                 out_dir = theme_dir / "status" / sz
@@ -983,7 +1061,7 @@ def enable_tweak(
         if extra_icons:
             candidate_names |= {x.strip() for x in extra_icons if x.strip()}
 
-        # Resolve and normalise each candidate once, then emit into active UnityAmbiance themes
+        # Resolve and normalise each candidate once, then emit into active UnityAmbiance & Breeze themes
         for icon_name in sorted(candidate_names):
             found = _find_original_icon(icon_name, roots)
             if not found:
@@ -996,15 +1074,27 @@ def enable_tweak(
                     continue
                 norm_svg = normalize_svg_padding(raw_svg, padding_px=padding_px)
                 if norm_svg is None:
+                    if "breeze" in active_themes:
+                        adapted_only = adapt_svg_for_light_panel(raw_svg)
+                        if adapted_only != raw_svg:
+                            processed_icons.append(icon_name)
+                            theme_dir = icons_root / "breeze"
+                            for sz in FIXED_TRAY_SIZES:
+                                out_dir = theme_dir / "status" / sz
+                                out_dir.mkdir(parents=True, exist_ok=True)
+                                dst = out_dir / f"{icon_name}.svg"
+                                dst.write_text(adapted_only, encoding="utf-8")
+                                installed_files.append(str(dst))
                     continue
                 processed_icons.append(icon_name)
                 for theme_name in active_themes:
+                    out_svg = adapt_svg_for_light_panel(norm_svg) if theme_name == "breeze" else norm_svg
                     theme_dir = icons_root / theme_name
                     for sz in FIXED_TRAY_SIZES:
                         out_dir = theme_dir / "status" / sz
                         out_dir.mkdir(parents=True, exist_ok=True)
                         dst = out_dir / f"{icon_name}.svg"
-                        dst.write_text(norm_svg, encoding="utf-8")
+                        dst.write_text(out_svg, encoding="utf-8")
                         installed_files.append(str(dst))
             elif kind == "png":
                 wrote_any = False
@@ -1042,6 +1132,7 @@ def enable_tweak(
 
 def disable_tweak(data_home: Path, cache_home: Path) -> dict[str, object]:
     removed = _cleanup_previous_files(data_home)
+    _prune_empty_breeze_dirs(data_home)
     _state_path(data_home).unlink(missing_ok=True)
     _notify_kde_icons_changed(cache_home)
     return {"enabled": False, "mode": "off", "removed": removed}

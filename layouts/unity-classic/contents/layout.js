@@ -1,7 +1,7 @@
 // Unity Classic layout (Unity Ambiance for KDE Plasma 6)
 // 24 px dark top panel (Application Title Bar when installed, Global Menu,
-// spacer, system tray, digital clock) and a 64 px left icon dock (Dash launcher,
-// 48 px icon tasks, and Unity 2x2 Workspace Switcher).
+// spacer, system tray, digital clock) and a 52 px left icon dock (Dash launcher,
+// icon tasks, and Unity 2x2 Workspace Switcher).
 // The layout template is never applied implicitly; use install.sh --layout unity-classic.
 var dock = new Panel;
 dock.location = "left";
@@ -62,3 +62,6 @@ var clock = topPanel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("dateDisplayFormat", "BesideTime");
 clock.writeConfig("showSeconds", "Never");
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.ambiance.unity.session") !== -1) {
+    topPanel.addWidget("org.ambiance.unity.session");
+}

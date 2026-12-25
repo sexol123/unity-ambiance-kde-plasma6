@@ -7,11 +7,11 @@
       }
     ],
     "Category": "Global Themes",
-    "Description": "Unity Ambiance for KDE Plasma 6 — Light. Ubuntu font, ColorScheme-aware UnityAmbiance icons, graphite panel, dynamic Accent Color and original aubergine artwork.",
+    "Description": "Unity Ambiance for KDE Plasma 6 \u2014 Light. Ubuntu font, ColorScheme-aware UnityAmbiance icons, graphite panel, dynamic Accent Color and original aubergine artwork.",
     "Id": "org.ambiance.unity.desktop",
     "License": "MIT",
     "Name": "Unity Ambiance",
-    "Version": "1.4.0"
+    "Version": "1.5.0"
   },
   "X-Plasma-APIVersion": "2"
 }

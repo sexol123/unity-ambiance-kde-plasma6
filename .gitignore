@@ -15,6 +15,7 @@ __pycache__/
 # Local scratch notes
 Text File.txt
 Task.txt
+.directory
 *.bak
 *.swp
 *~

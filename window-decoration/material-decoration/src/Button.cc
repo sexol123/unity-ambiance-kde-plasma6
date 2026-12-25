@@ -342,6 +342,125 @@ void paintUnityAmbianceCircleButton(QPainter *painter, const QRectF &rect,
     painter->restore();
 }
 
+void paintBreezeButton(QPainter *painter, const QRectF &rect,
+                       const Decoration *deco,
+                       const PixelSnapper &snapper,
+                       KDecoration3::DecorationButtonType type,
+                       bool active, bool hovered, bool pressed, bool checked,
+                       qreal opacity)
+{
+    if (opacity <= 0.0 || rect.width() <= 0.0 || rect.height() <= 0.0) {
+        return;
+    }
+
+    const qreal scale = snapper.localToPhysicalScale() > 0.0 ? snapper.localToPhysicalScale() : 1.0;
+    const qreal desiredDiam = deco ? deco->circleButtonDiameter() : 18.0;
+    const qreal targetDiam = qBound(12.0, qMin(desiredDiam, qMin(rect.width(), rect.height()) - 3.0), 32.0);
+    int physDiam = std::max(12, static_cast<int>(std::lround(targetDiam * scale)));
+    if (physDiam % 2 != 0) {
+        physDiam -= 1;
+    }
+    const qreal diameter = physDiam / scale;
+    const int physLeft = static_cast<int>(std::lround((rect.center().x() - diameter / 2.0) * scale));
+    const int physTop = static_cast<int>(std::lround((rect.center().y() - diameter / 2.0) * scale));
+    const QRectF circleRect(physLeft / scale, physTop / scale, diameter, diameter);
+    const QPointF center = circleRect.center();
+
+    const QColor titleBg = deco ? deco->titleBarOpaqueBackgroundColor() : QColor(QStringLiteral("#31363B"));
+    QColor titleFg = deco ? deco->titleBarForegroundColor() : QColor(QStringLiteral("#EFF0F1"));
+    if (!titleFg.isValid()) {
+        titleFg = QColor(QStringLiteral("#EFF0F1"));
+    }
+
+    QColor glyph = active ? titleFg : KColorUtils::mix(titleBg, titleFg, 0.72);
+    QColor bgFill(Qt::transparent);
+
+    const bool isClose = (type == KDecoration3::DecorationButtonType::Close);
+    const bool useWarningClose = isClose && (!deco || deco->useCloseAccent());
+
+    if (hovered || pressed) {
+        if (useWarningClose) {
+            QColor warnCol;
+            if (deco && deco->window()) {
+                warnCol = deco->window()->color(KDecoration3::ColorGroup::Warning,
+                                                KDecoration3::ColorRole::Foreground);
+            }
+            if (!warnCol.isValid() || warnCol.alpha() == 0) {
+                warnCol = QColor(QStringLiteral("#DA4453"));
+            }
+            bgFill = pressed ? warnCol.darker(115) : warnCol;
+            glyph = QColor(QStringLiteral("#FFFFFF"));
+        } else {
+            bgFill = titleFg;
+            bgFill.setAlpha(pressed ? 64 : 38);
+            glyph = titleFg;
+        }
+    }
+
+    painter->save();
+    painter->setOpacity(painter->opacity() * opacity);
+    painter->setRenderHint(QPainter::Antialiasing, true);
+
+    if (bgFill.alpha() > 0) {
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(bgFill);
+        painter->drawEllipse(circleRect);
+    }
+
+    const qreal gScale = diameter / 18.0;
+    const qreal penWidth = qBound(1.05, 1.35 * gScale, 2.2);
+    painter->setBrush(Qt::NoBrush);
+    QPen glyphPen(glyph, penWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    painter->setPen(glyphPen);
+
+    switch (type) {
+    case KDecoration3::DecorationButtonType::Close: {
+        const qreal r = 3.5 * gScale;
+        painter->drawLine(QPointF(center.x() - r, center.y() - r),
+                          QPointF(center.x() + r, center.y() + r));
+        painter->drawLine(QPointF(center.x() + r, center.y() - r),
+                          QPointF(center.x() - r, center.y() + r));
+        break;
+    }
+    case KDecoration3::DecorationButtonType::Minimize: {
+        const qreal hw = 4.2 * gScale;
+        const qreal yTop = center.y() - 1.6 * gScale;
+        const qreal yBot = center.y() + 2.4 * gScale;
+        painter->drawPolyline(QVector<QPointF>{
+            QPointF(center.x() - hw, yTop),
+            QPointF(center.x(), yBot),
+            QPointF(center.x() + hw, yTop)
+        });
+        break;
+    }
+    case KDecoration3::DecorationButtonType::Maximize: {
+        if (checked) {
+            const qreal r = 3.8 * gScale;
+            painter->drawPolygon(QPolygonF{
+                QPointF(center.x(), center.y() - r),
+                QPointF(center.x() + r, center.y()),
+                QPointF(center.x(), center.y() + r),
+                QPointF(center.x() - r, center.y())
+            });
+        } else {
+            const qreal hw = 4.2 * gScale;
+            const qreal yTop = center.y() - 2.4 * gScale;
+            const qreal yBot = center.y() + 1.6 * gScale;
+            painter->drawPolyline(QVector<QPointF>{
+                QPointF(center.x() - hw, yBot),
+                QPointF(center.x(), yTop),
+                QPointF(center.x() + hw, yBot)
+            });
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    painter->restore();
+}
+
 }   
     
 Button::Button(KDecoration3::DecorationButtonType type, Decoration *decoration, QObject *parent)
@@ -668,9 +787,14 @@ void Button::paint(QPainter *painter, const QRectF &repaintRegion)
 
     if (!m_isGtkButton && isUnityAmbianceCircleButton(type())) {
         const bool active = deco->window() && deco->window()->isActive();
-        const bool modernFlat = deco->useFlatButtons();
-        paintUnityAmbianceCircleButton(painter, geometry(), deco, snapper, type(), modernFlat, active,
-                                       isVisuallyHovered(), isPressed(), isChecked(), m_opacity);
+        if (deco->useBreezeButtons()) {
+            paintBreezeButton(painter, geometry(), deco, snapper, type(), active,
+                              isVisuallyHovered(), isPressed(), isChecked(), m_opacity);
+        } else {
+            const bool modernFlat = deco->useFlatButtons();
+            paintUnityAmbianceCircleButton(painter, geometry(), deco, snapper, type(), modernFlat, active,
+                                           isVisuallyHovered(), isPressed(), isChecked(), m_opacity);
+        }
         return;
     }
 

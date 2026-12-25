@@ -34,7 +34,13 @@ notices, and licenses as documented below.
 - **Upstream project:** [tsujan/Kvantum](https://github.com/tsujan/Kvantum) (`KvAmbiance` theme)
 - **Author & Copyright:** 2014–2026 **Pedram Pourang (Tsu Jan)** `<tsujan2000@gmail.com>`
 - **License:** **GPL-3.0-or-later** (see [`kvantum/NOTICE.md`](kvantum/NOTICE.md))
-- **Project modifications:** Project naming, shared Unity Ambiance Light/Dark colour tokens, paired `UnityAmbianceDark` variant for seamless `kvantum` / `kvantum-dark` switching, and contrast refinements.
+- **Project modifications:** Project naming, shared Unity Ambiance Light/Dark/ClassicLight/Cream colour tokens, paired `UnityAmbianceDark` variant for seamless `kvantum` / `kvantum-dark` switching, and contrast refinements.
+
+### 1.4 LocalSend KDE Purpose Integration (`integrations/localsend-purpose-kde/`)
+- **Upstream project:** [sexol123/localsend-purpose-kde](https://github.com/sexol123/localsend-purpose-kde)
+- **Copyright:** 2026 **Serhii Malieiev**
+- **License:** **GPL-2.0-or-later** (see [`integrations/localsend-purpose-kde/LICENSE`](integrations/localsend-purpose-kde/LICENSE))
+- **Role in Unity Ambiance:** Optional KF6 Purpose plugin (`Share -> Send with LocalSend`) built and managed opt-in via `./setup.sh --localsend-purpose` or **Apps & Integrations** in the Visual Configurator.
 
 ---
 

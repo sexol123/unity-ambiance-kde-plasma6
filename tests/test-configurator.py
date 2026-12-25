@@ -52,6 +52,11 @@ def test_presets_and_commands() -> None:
     check("--lim-visibility always" in preview, "unity-lim preset preview includes --lim-visibility always")
     check("--hide-lim-maximized" in preview, "unity-lim preset preview includes --hide-lim-maximized")
 
+    breeze_dark = next(p for p in state_mod.PRESETS if p["id"] == "breeze-unity-dark")
+    breeze_preview = state_mod.format_cli_preview("install", breeze_dark["settings"], ROOT)
+    check("--theme-base breeze" in breeze_preview, "breeze preset preview includes --theme-base breeze")
+    check("--button-style breeze" in breeze_preview, "breeze preset preview includes --button-style breeze")
+
     # Verify security rejection of invalid actions and path traversal
     for bad_name in ("../etc", "a/b", "..", "nonexistent-backup"):
         failed = False
@@ -78,6 +83,19 @@ def test_presets_and_commands() -> None:
         and "--tray-icons=monochrome" in tray_mono and "--tray-padding=4" in tray_mono
         and tray_off[-1] == "--no-tray-icons",
         "builds tray-icons (padding/monochrome + 0..5 paddingPx) and no-tray-icons commands",
+    )
+
+    tb_hidden = state_mod.format_cli_preview("install", {"themeBase": "ambiance", "toolbarArrows": "hidden"}, ROOT)
+    check("--toolbar-arrows hidden" in tb_hidden, "includes --toolbar-arrows hidden in install preview")
+
+    ls_user = state_mod.build_command("localsend-on", {"scope": "user", "createWrapper": True}, ROOT)
+    ls_sys = state_mod.build_command("localsend-on", {"scope": "system", "createWrapper": False}, ROOT)
+    ls_off = state_mod.build_command("localsend-off", {}, ROOT)
+    check(
+        "--localsend-purpose=user" in ls_user and "--localsend-wrapper" in ls_user
+        and "--localsend-purpose=system" in ls_sys and "--localsend-wrapper" not in ls_sys
+        and ls_off[-1] == "--no-localsend-purpose",
+        "builds localsend-on (user/system + wrapper) and localsend-off commands",
     )
 
 
@@ -131,6 +149,7 @@ def test_state_reader_isolated() -> None:
         check(st["installed"] is True, "detects installed manifest")
         check(st["status"]["trayIconsEnabled"] is False, "detects trayIconsEnabled=False when opt-in state absent")
         check(cs["variant"] == "dark", "detects dark variant")
+        check(cs["themeBase"] == "ambiance", "detects ambiance themeBase")
         check(cs["style"] == "classic", "detects classic style")
         check(cs["buttonStyle"] == "unity7", "detects unity7 button style")
         check(cs["noButtonAccent"] is True, "detects neutral decoration / close button")
@@ -141,6 +160,41 @@ def test_state_reader_isolated() -> None:
         check(cs["hideLimMaximized"] is True, "detects HideMenuWhenMaximized=true")
         check(cs["unityWorkspaces"] is True, "detects 2x2 workspace grid")
         check(len(st["backups"]) == 1 and st["backups"][0]["name"] == "2026-12-18_11-00-00", "lists timestamped backup")
+
+        # Verify Breeze base state detection
+        (cfg / "kdeglobals").write_text("[General]\nColorScheme=BreezeClassic\n[KDE]\nwidgetStyle=Breeze\n", encoding="utf-8")
+        (cfg / "kdecoration_unityambiancerc").write_text("[Windeco]\nUnityButtonStyle=ButtonBreeze\nTitleBarStyle=TitleBarSystemColors\n", encoding="utf-8")
+        try:
+            os.environ["XDG_CONFIG_HOME"] = str(cfg)
+            os.environ["XDG_DATA_HOME"] = str(data)
+            st_breeze = state_mod.read_system_state(ROOT)
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        check(st_breeze["currentSettings"]["themeBase"] == "breeze", "detects breeze themeBase from BreezeClassic/Breeze")
+        check(st_breeze["currentSettings"]["variant"] == "light-classic", "detects light-classic from BreezeClassic")
+        check(st_breeze["currentSettings"]["buttonStyle"] == "breeze", "detects breeze buttonStyle from ButtonBreeze")
+
+        # When nothing is installed yet, stock KDE Breeze should still default themeBase to ambiance for fresh install
+        fresh_cfg = base / "fresh-cfg"
+        fresh_data = base / "fresh-data"
+        fresh_cfg.mkdir()
+        fresh_data.mkdir()
+        (fresh_cfg / "kdeglobals").write_text("[General]\nColorScheme=BreezeDark\n[KDE]\nwidgetStyle=Breeze\n", encoding="utf-8")
+        try:
+            os.environ["XDG_CONFIG_HOME"] = str(fresh_cfg)
+            os.environ["XDG_DATA_HOME"] = str(fresh_data)
+            st_fresh = state_mod.read_system_state(ROOT)
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        check(st_fresh["currentSettings"]["themeBase"] == "ambiance", "uninstalled stock BreezeDark defaults themeBase to ambiance")
 
 
 def test_http_api() -> None:
@@ -186,6 +240,7 @@ def test_http_api() -> None:
         )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
+        check("presetsBaseSwitcher" in html and "baseSwitchBreeze" in html, "Presets tab exposes Kvantum vs Breeze base switcher")
         check("loadInitialState" in js and "unity-lim" in js, "GET /assets/app.js serves frontend logic")
 
         # 3. API rejects requests without token
@@ -206,6 +261,10 @@ def test_http_api() -> None:
         check(cats == {"workflow", "visual"}, "presets are categorized into workflow and visual")
         ids = {p.get("id") for p in data["presets"]}
         check("global-menu-hamburger-lim" in ids and "pure-light-cream" in ids, "new hamburger LIM and pure cream light presets exist")
+        check("breeze-unity-dark" in ids and "breeze-unity-light" in ids and "breeze-twilight-classic" in ids, "KDE Breeze-based presets exist")
+        check("breeze-neutral-dark" in ids and "breeze-teal-light" in ids and "breeze-ubuntu-orange" in ids, "expanded KDE Breeze preset variations exist")
+        breeze_vis = [p for p in data["presets"] if p.get("category") == "visual" and (p.get("settings") or {}).get("themeBase") == "breeze"]
+        check(len(breeze_vis) >= 6, f"at least 6 KDE Breeze visual variations exist ({len(breeze_vis)})")
         check("plasma" in data and "version" in data["plasma"], "GET /api/state reports detected Plasma version")
         restart_cmd = state_mod.build_command("restart-plasma", {}, ROOT)
         check(restart_cmd[0].endswith("/scripts/restart-plasma.sh"), "restart-plasma uses cross-init restart-plasma.sh")
@@ -308,10 +367,230 @@ def test_http_api() -> None:
         httpd.server_close()
 
 
+def test_localsend_purpose_isolated() -> None:
+    ls_mod = state_mod._load_localsend_module(ROOT)
+    check(ls_mod is not None, "configure-localsend.py loads cleanly")
+    if ls_mod is None:
+        return
+    with tempfile.TemporaryDirectory(prefix="unity-localsend-test-") as td:
+        base = Path(td)
+        fake_home = base / "home"
+        fake_data = base / "data"
+        fake_sys_qt = base / "sys-qt"
+        fake_build = base / "build"
+        (fake_home / ".local" / "bin").mkdir(parents=True)
+        # Ensure pre-existing custom wrapper is never overwritten
+        custom_wrapper = fake_home / ".local" / "bin" / "localsend_app"
+        custom_wrapper.write_text("#!/bin/sh\necho custom-user-wrapper\n", encoding="utf-8")
+        custom_wrapper.chmod(0o755)
+
+        binfo = ls_mod.detect_build_readiness()
+        check(bool(binfo.get("sourcePresent")), "integrations/localsend-purpose-kde source present")
+        if binfo.get("ready"):
+            old_sandbox = os.environ.get("UNITY_AMBIANCE_SANDBOX")
+            os.environ["UNITY_AMBIANCE_SANDBOX"] = "1"
+            try:
+                res_en = ls_mod.enable_plugin(
+                    scope="user",
+                    create_wrapper=True,
+                    home=fake_home,
+                    data_home=fake_data,
+                    system_qt_plugin_dir=fake_sys_qt,
+                    build_dir=fake_build,
+                )
+            finally:
+                if old_sandbox is None:
+                    os.environ.pop("UNITY_AMBIANCE_SANDBOX", None)
+                else:
+                    os.environ["UNITY_AMBIANCE_SANDBOX"] = old_sandbox
+
+            installed_so = fake_data / "unity-ambiance" / "qt6" / "plugins" / "kf6" / "purpose" / "liblocalsendpurpose.so"
+            check(installed_so.is_file(), "built and installed liblocalsendpurpose.so user-locally")
+            check(res_en["createdWrapper"] is False, "preserved pre-existing ~/.local/bin/localsend_app wrapper")
+            check("custom-user-wrapper" in custom_wrapper.read_text(encoding="utf-8"), "custom wrapper contents intact")
+
+            st = ls_mod.inspect_state(home=fake_home, data_home=fake_data, system_qt_plugin_dir=fake_sys_qt)
+            check(st["userInstalled"] is True and st["scope"] == "user", "inspect_state reports userInstalled=True")
+
+            os.environ["UNITY_AMBIANCE_SANDBOX"] = "1"
+            try:
+                ls_mod.disable_plugin(home=fake_home, data_home=fake_data, system_qt_plugin_dir=fake_sys_qt)
+            finally:
+                if old_sandbox is None:
+                    os.environ.pop("UNITY_AMBIANCE_SANDBOX", None)
+                else:
+                    os.environ["UNITY_AMBIANCE_SANDBOX"] = old_sandbox
+            check(not installed_so.exists(), "disable removes user-local liblocalsendpurpose.so")
+            check(custom_wrapper.is_file(), "disable keeps user-owned wrapper")
+
+
+def test_backup_deletion_safety() -> None:
+    keys = ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "UNITY_AMBIANCE_BACKUP_DIR")
+    old_env = {k: os.environ.get(k) for k in keys}
+    try:
+        with tempfile.TemporaryDirectory(prefix="unity-backup-del-test-") as td:
+            base = Path(td)
+            cfg_home = base / "config"
+            data_home = base / "data"
+            backup_root = base / "backups"
+            cfg_home.mkdir()
+            (data_home / "unity-ambiance").mkdir(parents=True)
+            backup_root.mkdir()
+
+            os.environ["XDG_CONFIG_HOME"] = str(cfg_home)
+            os.environ["XDG_DATA_HOME"] = str(data_home)
+            os.environ["UNITY_AMBIANCE_BACKUP_DIR"] = str(backup_root)
+
+            # 1. Protected pre-install baseline referenced by install-manifest.json
+            protected_dir = backup_root / "20260101-000000-baseline"
+            protected_dir.mkdir()
+            (protected_dir / "manifest.json").write_text(
+                json.dumps({"action": "install", "entries": [{"src": "kdeglobals"}]}),
+                encoding="utf-8",
+            )
+            last_dir = backup_root / "20260101-120000-last"
+            last_dir.mkdir()
+            (last_dir / "manifest.json").write_text(
+                json.dumps({"action": "install", "entries": [{"src": "kwinrc"}]}),
+                encoding="utf-8",
+            )
+            entry_bp_dir = backup_root / "20260101-180000-entry"
+            entry_bp_dir.mkdir()
+            (entry_bp_dir / "manifest.json").write_text(
+                json.dumps({"action": "install", "entries": [{"src": "gtk.css"}]}),
+                encoding="utf-8",
+            )
+            (data_home / "unity-ambiance" / "install-manifest.json").write_text(
+                json.dumps({
+                    "preInstallBackup": str(protected_dir),
+                    "lastInstallBackup": str(last_dir),
+                    "entries": [{"dst": "/tmp/x", "backupDir": str(entry_bp_dir)}],
+                }),
+                encoding="utf-8",
+            )
+
+            # 2. Regular non-protected backup
+            regular_dir = backup_root / "20260102-000000-regular"
+            regular_dir.mkdir()
+            (regular_dir / "manifest.json").write_text(
+                json.dumps({"action": "reconfigure", "entries": [{"src": "kwinrc"}]}),
+                encoding="utf-8",
+            )
+
+            # 3. Directory without manifest.json and symlink (must be ignored / rejected)
+            nomanifest_dir = backup_root / "20260103-000000-nomanifest"
+            nomanifest_dir.mkdir()
+            sym_target = base / "outside-target"
+            sym_target.mkdir()
+            (sym_target / "manifest.json").write_text("{}", encoding="utf-8")
+            sym_dir = backup_root / "20260104-000000-symlink"
+            sym_dir.symlink_to(sym_target)
+
+            listed = state_mod.read_backups(ROOT)
+            by_name = {b["name"]: b for b in listed}
+            check(
+                set(by_name.keys()) == {"20260101-000000-baseline", "20260101-120000-last", "20260101-180000-entry", "20260102-000000-regular"},
+                "read_backups ignores symlinks and directories without manifest.json",
+            )
+            check(by_name["20260101-000000-baseline"]["protected"] is True, "preInstallBackup is flagged protected=True")
+            check(by_name["20260101-120000-last"]["protected"] is True, "lastInstallBackup is flagged protected=True")
+            check(by_name["20260101-180000-entry"]["protected"] is True, "entry.backupDir is flagged protected=True")
+            check(by_name["20260102-000000-regular"]["protected"] is False, "regular backup is flagged protected=False")
+
+            # Direct state_mod.delete_backup validation checks
+            for bad_name in ("../escape", "bad/name", "20260103-000000-nomanifest", "20260104-000000-symlink"):
+                threw_val = False
+                try:
+                    state_mod.delete_backup(bad_name, ROOT)
+                except ValueError:
+                    threw_val = True
+                check(threw_val, f"delete_backup rejects invalid/untrusted backup target: {bad_name}")
+            check(sym_target.exists() and (sym_target / "manifest.json").exists(), "symlink target outside backup root untouched")
+
+            for pname, pdir in (
+                ("20260101-000000-baseline", protected_dir),
+                ("20260101-120000-last", last_dir),
+                ("20260101-180000-entry", entry_bp_dir),
+            ):
+                threw_perm = False
+                try:
+                    state_mod.delete_backup(pname, ROOT)
+                except PermissionError:
+                    threw_perm = True
+                check(threw_perm and pdir.exists(), f"delete_backup refuses to delete protected backup {pname}")
+
+            # HTTP API /api/backup/delete checks
+            token = secrets.token_urlsafe(16)
+            runner = server_mod.JobRunner()
+            srv_ref: dict = {}
+            handler = server_mod.make_handler(token, runner, srv_ref)
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            srv_ref["server"] = httpd
+            port = httpd.server_address[1]
+            base_url = f"http://127.0.0.1:{port}"
+            t = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+            t.start()
+            try:
+                # 409 Conflict for protected baseline
+                got_409 = False
+                try:
+                    req = urllib.request.Request(
+                        f"{base_url}/api/backup/delete",
+                        data=json.dumps({"backupName": "20260101-000000-baseline"}).encode("utf-8"),
+                        headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    urllib.request.urlopen(req, timeout=5)
+                except urllib.error.HTTPError as exc:
+                    got_409 = exc.code == 409
+                check(got_409 and protected_dir.exists(), "POST /api/backup/delete returns 409 for protected baseline")
+
+                # 400 Bad Request for invalid name
+                got_400 = False
+                try:
+                    req = urllib.request.Request(
+                        f"{base_url}/api/backup/delete",
+                        data=json.dumps({"backupName": "../escape"}).encode("utf-8"),
+                        headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    urllib.request.urlopen(req, timeout=5)
+                except urllib.error.HTTPError as exc:
+                    got_400 = exc.code == 400
+                check(got_400, "POST /api/backup/delete returns 400 for invalid backupName")
+
+                # 200 OK for regular backup deletion + refreshed state
+                req = urllib.request.Request(
+                    f"{base_url}/api/backup/delete",
+                    data=json.dumps({"backupName": "20260102-000000-regular"}).encode("utf-8"),
+                    headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                    method="POST",
+                )
+                resp = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+                check(resp.get("deleted") == "20260102-000000-regular", "POST /api/backup/delete returns deleted name")
+                check(not regular_dir.exists(), "POST /api/backup/delete removes regular backup directory")
+                rem_names = [b["name"] for b in (resp.get("state") or {}).get("backups", [])]
+                check(
+                    rem_names == ["20260101-180000-entry", "20260101-120000-last", "20260101-000000-baseline"],
+                    "POST /api/backup/delete returns refreshed backups list",
+                )
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+    finally:
+        for k, v in old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def main() -> int:
     test_presets_and_commands()
     test_state_reader_isolated()
     test_http_api()
+    test_backup_deletion_safety()
+    test_localsend_purpose_isolated()
     print(f"Configurator tests: PASS ({assertions} assertions)")
     return 0
 

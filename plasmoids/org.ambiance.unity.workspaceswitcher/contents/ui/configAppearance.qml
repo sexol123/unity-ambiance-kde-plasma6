@@ -18,6 +18,7 @@ KCM.SimpleKCM {
     property alias cfg_highlightDemandingAttention: attentionCheck.checked
     property alias cfg_showGlossHighlight: glossCheck.checked
     property alias cfg_showBorder: borderCheck.checked
+    property alias cfg_highlightHoveredCell: highlightHoveredCheck.checked
     property alias cfg_tileSize: tileSizeSpin.value
     property alias cfg_cornerRadius: cornerRadiusSpin.value
     property alias cfg_cellSpacing: cellSpacingSpin.value
@@ -33,6 +34,7 @@ KCM.SimpleKCM {
     property bool cfg_highlightDemandingAttentionDefault
     property bool cfg_showGlossHighlightDefault
     property bool cfg_showBorderDefault
+    property bool cfg_highlightHoveredCellDefault
     property int cfg_tileSizeDefault
     property int cfg_cornerRadiusDefault
     property int cfg_cellSpacingDefault
@@ -74,7 +76,8 @@ KCM.SimpleKCM {
                 { text: i18n("Dark Graphite (Ambiance)"), value: 1 },
                 { text: i18n("Modern Flat"), value: 2 },
                 { text: i18n("Transparent (cells only)"), value: 3 },
-                { text: i18n("Custom color"), value: 4 }
+                { text: i18n("Custom color"), value: 4 },
+                { text: i18n("System / KDE Breeze (Auto)"), value: 5 }
             ]
             Component.onCompleted: currentIndex = Math.max(0, indexOfValue(cfg_tileStyle))
             onActivated: cfg_tileStyle = currentValue
@@ -137,7 +140,7 @@ KCM.SimpleKCM {
             id: glossCheck
             Kirigami.FormData.label: i18n("Surface effects:")
             text: i18n("Show Unity 7 glossy top sheen")
-            enabled: cfg_tileStyle !== 2 && cfg_tileStyle !== 3
+            enabled: cfg_tileStyle !== 2 && cfg_tileStyle !== 3 && cfg_tileStyle !== 5
         }
 
         QQC2.CheckBox {
@@ -149,6 +152,19 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: pressAnimCheck
             text: i18n("Animate tile on click")
+        }
+
+        QQC2.CheckBox {
+            id: highlightHoveredCheck
+            text: i18n("Highlight hovered workspace square")
+        }
+
+        QQC2.Label {
+            text: i18n("When disabled, individual workspace squares do not highlight on hover.")
+            font: Kirigami.Theme.smallFont
+            opacity: 0.75
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
         }
 
         Kirigami.Separator {
@@ -193,6 +209,8 @@ KCM.SimpleKCM {
             to: 64
             stepSize: 2
             editable: true
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value === 0 ? i18n("Auto") : value + " px";
             }
@@ -208,6 +226,8 @@ KCM.SimpleKCM {
             from: -1
             to: 24
             editable: true
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value < 0 ? i18n("Auto") : value + " px";
             }
@@ -223,6 +243,8 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Cell spacing:")
             from: 0
             to: 6
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value + " px";
             }

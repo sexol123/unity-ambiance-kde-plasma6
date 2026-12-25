@@ -325,16 +325,17 @@ prepare_home "$H3"
 run_install "$H3" --apply dark --layout unity-classic --skip-validation >"$SANDBOX/log/install-dark.out" 2>&1 || { cat "$SANDBOX/log/install-dark.out" >&2; fail "install --apply dark --layout unity-classic failed"; }
 pass "install.sh --apply dark --layout unity-classic exited 0"
 assert_eq "$(ini_get "$H3/.config/kdeglobals" General ColorScheme)" "UnityAmbiance-Dark" "dark ColorScheme applied"
-assert_eq "$(ini_get "$H3/.config/kdeglobals" KDE widgetStyle)" "kvantum-dark" "dark widgetStyle=kvantum-dark selected"
+assert_eq "$(ini_get "$H3/.config/kdeglobals" KDE widgetStyle)" "kvantum" "dark widgetStyle=kvantum selected for live Kvantum theme reload"
 assert_eq "$(ini_get "$H3/.config/kdeglobals" Icons Theme)" "UnityAmbiance-Dark" "dark FollowsColorScheme icon theme selected"
-assert_eq "$(ini_get "$H3/.config/kdedefaults/kdeglobals" KDE widgetStyle)" "kvantum-dark" "kdedefaults synced widgetStyle=kvantum-dark"
+assert_eq "$(ini_get "$H3/.config/kdedefaults/kdeglobals" KDE widgetStyle)" "kvantum" "kdedefaults synced widgetStyle=kvantum"
 assert_eq "$(ini_get "$H3/.config/plasmarc" Theme name)" "UnityAmbiance6-Dark" "dark Plasma style selected"
-assert_eq "$(ini_get "$H3/.config/Kvantum/kvantum.kvconfig" General theme)" "UnityAmbiance" "paired UnityAmbiance Kvantum base selected"
+assert_eq "$(ini_get "$H3/.config/Kvantum/kvantum.kvconfig" General theme)" "UnityAmbiance-Dark" "UnityAmbiance-Dark Kvantum theme selected"
 assert_eq "$(ini_get "$H3/.config/ksplashrc" KSplash Theme)" "org.ambiance.unitydark.desktop" "dark splash selected"
 assert_eq "$(ini_get "$H3/.config/plasmarc" Wallpaper Image)" "UnityAmbiance-Dark" "dark wallpaper selected"
 assert_grep "$SANDBOX/log/apply.log" "unity-ambiance-layout-check" "layout API called only with explicit --layout"
 assert_grep "$SANDBOX/log/apply.log" 'topPanel.location = "top"' "Unity Classic layout script submitted"
 assert_grep "$SANDBOX/log/apply.log" 'org.ambiance.unity.globalmenu' "Non-LIM layout retains top-panel Unity global menu"
+assert_grep "$SANDBOX/log/apply.log" 'org.ambiance.unity.session' "Unity Classic layout includes Unity Session Indicator on top bar"
 assert_grep "$SANDBOX/log/apply.log" 'dock.height = 52' "Non-LIM layout sets dock.height = 52"
 layout_backup="$(find "$SANDBOX/backups" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??_??-??-??*' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
 [[ -f "$layout_backup/manifest.json" ]] || fail "latest backup manifest missing"
@@ -406,6 +407,7 @@ assert_dir "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark"
 assert_dir "$H5/.local/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop"
 assert_dir "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher"
 assert_dir "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.globalmenu"
+assert_dir "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.session"
 assert_file "$H5/.local/share/applications/unity-ambiance-configurator.desktop"
 assert_file "$H5/.local/share/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
 assert_grep "$H5/.config/plasma-workspace/env/unity-ambiance.sh" "QML_IMPORT_PATH" "env script exports QML_IMPORT_PATH"
@@ -439,6 +441,7 @@ run_script "$H5" uninstall.sh >"$SANDBOX/log/options-uninst.out" 2>&1 \
 assert_absent "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic-Dark"
 assert_absent "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher"
 assert_absent "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.globalmenu"
+assert_absent "$H5/.local/share/plasma/plasmoids/org.ambiance.unity.session"
 assert_absent "$H5/.local/share/applications/unity-ambiance-configurator.desktop"
 assert_absent "$H5/.local/share/unity-ambiance/qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so"
 assert_absent "$H5/.local/share/aurorae/themes/UnityAmbiance-Modern"
@@ -501,6 +504,78 @@ assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "compactView=
 run_script "$H5U" uninstall.sh >"$SANDBOX/log/unity-lim-uninst.out" 2>&1 || fail "uninstall after unity-lim failed"
 assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "plugin=org.kde.plasma.appmenu" "uninstall restores original org.kde.plasma.appmenu plugin"
 assert_grep "$H5U/.config/plasma-org.kde.plasma.desktop-appletsrc" "compactView=true" "uninstall restores original compactView=true"
+
+echo "== 5d. KDE Breeze base (--theme-base breeze) =="
+H5B="$SANDBOX/home-breeze"
+prepare_home "$H5B"
+cat >>"$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+
+[Containments][511][Applets][512]
+plugin=org.kde.plasma.kickerdash
+
+[Containments][511][Applets][512][Configuration][General]
+icon=start-here
+
+[Containments][511][Applets][513]
+plugin=com.github.antroids.application-title-bar
+
+[Containments][511][Applets][513][Configuration][Appearance]
+widgetButtonsIconsTheme=2
+widgetButtonsAuroraeTheme=UnityAmbiance-Modern
+
+[Containments][511][Applets][514]
+plugin=org.ambiance.unity.workspaceswitcher
+EOF
+: >"$SANDBOX/log/apply.log"
+run_install "$H5B" --apply dark --theme-base breeze --lim --menu-mode unity-lim --skip-validation >"$SANDBOX/log/breeze.out" 2>&1 \
+  || { cat "$SANDBOX/log/breeze.out" >&2; fail "install --theme-base breeze failed"; }
+assert_eq "$(ini_get "$H5B/.config/kdeglobals" General ColorScheme)" "BreezeDark" "breeze dark selects BreezeDark ColorScheme"
+assert_eq "$(ini_get "$H5B/.config/kdeglobals" KDE widgetStyle)" "Breeze" "breeze dark selects widgetStyle=Breeze"
+assert_eq "$(ini_get "$H5B/.config/kdeglobals" Icons Theme)" "breeze-dark" "breeze dark selects breeze-dark icons"
+assert_eq "$(ini_get "$H5B/.config/kcminputrc" Mouse cursorTheme)" "breeze_cursors" "breeze dark selects breeze_cursors"
+assert_eq "$(ini_get "$H5B/.config/kdecoration_unityambiancerc" Windeco UnityButtonStyle)" "ButtonBreeze" "breeze base sets UnityButtonStyle=ButtonBreeze"
+assert_eq "$(ini_get "$H5B/.config/kdecoration_unityambiancerc" Windeco TitleBarStyle)" "TitleBarSystemColors" "breeze base sets TitleBarStyle=TitleBarSystemColors"
+assert_eq "$(ini_get "$H5B/.config/gtk-3.0/settings.ini" Settings gtk-theme-name)" "Breeze" "breeze base sets GTK3 theme Breeze"
+assert_grep "$H5B/.config/gtk-3.0/gtk.css" "UnityBreeze-Dark/gtk-3.0.css" "breeze dark activates UnityBreeze-Dark GTK3 preset"
+assert_grep "$H5B/.config/gtk-4.0/gtk.css" "UnityBreeze-Dark/gtk-4.0.css" "breeze dark activates UnityBreeze-Dark GTK4 preset"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetButtonsIconsTheme=0" "breeze base switches Application Title Bar to native Breeze icons"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "icon=start-here-kde-plasma" "breeze base switches Dash icon to start-here-kde-plasma"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "tileStyle=5" "breeze base switches Workspace Switcher to System/Breeze style"
+
+# Switch to Breeze Twilight (light-classic) and verify BreezeClassic + light GTK
+run_script "$H5B" apply-theme.sh light-classic --theme-base breeze --no-backup >"$SANDBOX/log/breeze-classic.out" 2>&1 \
+  || { cat "$SANDBOX/log/breeze-classic.out" >&2; fail "apply-theme.sh light-classic --theme-base breeze failed"; }
+assert_eq "$(ini_get "$H5B/.config/kdeglobals" General ColorScheme)" "BreezeClassic" "breeze light-classic selects BreezeClassic ColorScheme"
+assert_eq "$(ini_get "$H5B/.config/kdeglobals" Icons Theme)" "breeze" "breeze light-classic selects breeze icons"
+assert_grep "$H5B/.config/gtk-4.0/gtk.css" "UnityBreeze-ClassicLight/gtk-4.0.css" "breeze light-classic activates UnityBreeze-ClassicLight GTK4 preset"
+
+# Switch back to Ambiance base via apply-theme.sh and verify everything switches back cleanly
+run_script "$H5B" apply-theme.sh dark --theme-base ambiance --button-style auto --no-backup >"$SANDBOX/log/breeze-to-ambiance.out" 2>&1 \
+  || { cat "$SANDBOX/log/breeze-to-ambiance.out" >&2; fail "switch back to --theme-base ambiance failed"; }
+assert_eq "$(ini_get "$H5B/.config/kdeglobals" General ColorScheme)" "UnityAmbiance-Dark" "switching back to ambiance restores UnityAmbiance-Dark ColorScheme"
+assert_eq "$(ini_get "$H5B/.config/kdecoration_unityambiancerc" Windeco UnityButtonStyle)" "ButtonModernFlat" "switching back to ambiance restores ButtonModernFlat"
+assert_eq "$(ini_get "$H5B/.config/kdecoration_unityambiancerc" Windeco TitleBarStyle)" "TitleBarDarkGraphite" "switching back to ambiance restores TitleBarDarkGraphite"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetButtonsIconsTheme=2" "switching back to ambiance restores Aurorae top-bar buttons"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "icon=start-here" "switching back to ambiance restores start-here Dash icon"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "tileStyle=1" "switching back to ambiance flat sets Workspace Switcher to Dark Graphite"
+
+run_script "$H5B" uninstall.sh >"$SANDBOX/log/breeze-uninst.out" 2>&1 || fail "uninstall after breeze failed"
+assert_eq "$(ini_get "$H5B/.config/gtk-3.0/settings.ini" Settings gtk-theme-name)" "Yaru-dark" "uninstall restores original GTK3 theme name"
+
+# Verify uninstall directly from active Breeze base also restores original KDE keys
+H5BU="$SANDBOX/home-breeze-uninst"
+prepare_home "$H5BU"
+python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" set "$H5BU/.config/kdeglobals" General ColorScheme Catppuccin
+python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" set "$H5BU/.config/kdeglobals" KDE widgetStyle Fusion
+python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" set "$H5BU/.config/kdeglobals" Icons Theme Papirus
+python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" set "$H5BU/.config/kcminputrc" Mouse cursorTheme Bibata
+run_install "$H5BU" --apply dark --theme-base breeze --lim --skip-validation >"$SANDBOX/log/breeze-uninst-prep.out" 2>&1 || fail "breeze install for uninstall failed"
+run_script "$H5BU" uninstall.sh >"$SANDBOX/log/breeze-uninst-direct.out" 2>&1 || fail "direct breeze uninstall failed"
+assert_eq "$(ini_get "$H5BU/.config/kdeglobals" General ColorScheme)" "Catppuccin" "direct breeze uninstall restores pre-install ColorScheme"
+assert_eq "$(ini_get "$H5BU/.config/kdeglobals" KDE widgetStyle)" "Fusion" "direct breeze uninstall restores pre-install widgetStyle"
+assert_eq "$(ini_get "$H5BU/.config/kdeglobals" Icons Theme)" "Papirus" "direct breeze uninstall restores pre-install icon theme"
+assert_eq "$(ini_get "$H5BU/.config/kcminputrc" Mouse cursorTheme)" "Bibata" "direct breeze uninstall restores pre-install cursor theme"
+assert_eq "$(ini_get "$H5BU/.config/gtk-3.0/settings.ini" Settings gtk-theme-name)" "Yaru-dark" "direct breeze uninstall restores pre-install GTK3 theme name"
 
 echo "== 6. backup.sh custom paths =="
 H4="$SANDBOX/home-backup"

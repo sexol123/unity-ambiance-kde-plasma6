@@ -16,7 +16,7 @@ INSTALL_MANIFEST="$STATE_DIR/install-manifest.json"
 if [[ -r "$PROJECT_ROOT/VERSION" ]]; then
   VERSION="$(tr -d '[:space:]' < "$PROJECT_ROOT/VERSION")"
 else
-  VERSION="1.4.0"
+  VERSION="1.5.0"
 fi
 
 log() { printf '==> %s\n' "$*" >&2; }
@@ -66,6 +66,7 @@ $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassic.desktop
 $XDG_DATA_HOME/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop
 $XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.workspaceswitcher
 $XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.globalmenu
+$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.session
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic
 $XDG_DATA_HOME/plasma/layout-templates/org.ambiance.modern
 $XDG_CONFIG_HOME/Kvantum/UnityAmbiance
@@ -84,6 +85,9 @@ $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
 $STATE_DIR/gtk/UnityAmbiance-ClassicLight
 $STATE_DIR/gtk/UnityAmbiance-Cream
+$STATE_DIR/gtk/UnityBreeze
+$STATE_DIR/gtk/UnityBreeze-Dark
+$STATE_DIR/gtk/UnityBreeze-ClassicLight
 $XDG_DATA_HOME/applications/unity-ambiance-configurator.desktop
 EOF
 }
@@ -134,6 +138,9 @@ $STATE_DIR/gtk/UnityAmbiance
 $STATE_DIR/gtk/UnityAmbiance-Dark
 $STATE_DIR/gtk/UnityAmbiance-ClassicLight
 $STATE_DIR/gtk/UnityAmbiance-Cream
+$STATE_DIR/gtk/UnityBreeze
+$STATE_DIR/gtk/UnityBreeze-Dark
+$STATE_DIR/gtk/UnityBreeze-ClassicLight
 $XDG_DATA_HOME/kwin/scripts/unity-ambiance-tiling
 $XDG_DATA_HOME/applications/unityambiancedecoration_kcm.desktop
 $XDG_DATA_HOME/metainfo/unityambiancedecoration_kcm.json

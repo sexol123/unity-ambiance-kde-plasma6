@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Name": "Send with LocalSend",
+        "Description": "Send files and folders over the local network",
+        "Icon": "localsend_app",
+        "Category": "Utilities",
+        "License": "GPL-2.0-or-later"
+    },
+    "X-Purpose-ActionDisplay": "Send with LocalSend",
+    "X-Purpose-PluginTypes": [
+        "Export"
+    ]
+}

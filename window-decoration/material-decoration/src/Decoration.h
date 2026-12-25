@@ -69,6 +69,8 @@ public:
     bool isNeutralVariant() const { return m_neutralVariant; }
     // True when window buttons must be drawn flat (Modern Flat Yaru style).
     bool useFlatButtons() const;
+    // True when window buttons must be drawn in KDE Breeze style.
+    bool useBreezeButtons() const;
     // True when the Close button should be filled with the active accent colour.
     // Always false for the "Unity Ambiance Neutral" plugin.
     bool useCloseAccent() const;
@@ -80,7 +82,11 @@ public:
     int overflowButtonStyle() const;
     bool overflowHoverEnabled() const;
     bool isLightCreamTitleBar() const;
+    bool isSystemColorTitleBar() const;
     qreal circleButtonDiameter() const;
+    QColor titleBarBackgroundColor() const { return m_titleBarBackgroundColor; }
+    QColor titleBarOpaqueBackgroundColor() const { return m_titleBarOpaqueBackgroundColor; }
+    QColor titleBarForegroundColor() const { return m_titleBarForegroundColor; }
 
 signals:
     void menuPaletteSettingsChanged();
@@ -211,9 +217,6 @@ private:
 
     QColor borderColor() const;
     void updateColors();
-    QColor titleBarBackgroundColor() const { return m_titleBarBackgroundColor; }
-    QColor titleBarOpaqueBackgroundColor() const { return m_titleBarOpaqueBackgroundColor; }
-    QColor titleBarForegroundColor() const { return m_titleBarForegroundColor; }
 
     void paintFrameBackground(QPainter *painter, const QRectF &repaintRegion) const;
     void paintTitleBarBackground(QPainter *painter, const QRectF &repaintRegion) const;

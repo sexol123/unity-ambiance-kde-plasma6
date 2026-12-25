@@ -14,8 +14,10 @@
   let selectedPresetId = "";
   let activeJobId = null;
   let activeJobOffset = 0;
+  let lastRunAction = "";
 
   const settings = {
+    themeBase: "ambiance",
     variant: "dark",
     style: "flat",
     buttonStyle: "modern",
@@ -39,6 +41,7 @@
     noSystemLim: false,
     harmonizeGtk: true,
     menuDensity: "comfortable",
+    toolbarArrows: "subtle",
     fontMode: "ubuntu",
     fontSize: 10,
     fontWeight: "regular",
@@ -92,11 +95,14 @@
     return data;
   }
 
-  function accentHex(accentId) {
-    if (!accentId || accentId === "default" || accentId === "orange") return "#e95420";
+  function accentHex(accentId, baseOverride = null) {
+    const base = baseOverride || settings.themeBase;
+    if (!accentId || accentId === "default") return base === "breeze" ? "#3daee9" : "#e95420";
+    if (accentId === "orange" || accentId === "ubuntu") return "#dd4814";
+    if (accentId === "breeze") return "#3daee9";
     if (accentId.startsWith("#") && accentId.length === 7) return accentId;
     const found = (appState?.accents || []).find((a) => a.id === accentId);
-    return found ? found.hex : "#e95420";
+    return found ? found.hex : (base === "breeze" ? "#3daee9" : "#e95420");
   }
 
   function presetText(p) {
@@ -186,7 +192,7 @@
     const vb = $("versionBadge");
     if (vb) {
       const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
-      vb.textContent = `v${vi.repoVersion || "1.4.0"}${sha}`;
+      vb.textContent = `v${vi.repoVersion || "1.5.0"}${sha}`;
     }
     const ub = $("updateBadge");
     const rem = vi.remote || {};
@@ -269,22 +275,54 @@
     }
   }
 
+  function applyThemeBase(nextBase) {
+    settings.themeBase = nextBase === "breeze" ? "breeze" : "ambiance";
+    if (settings.themeBase === "breeze") {
+      if (settings.buttonStyle === "modern" || settings.buttonStyle === "unity7") {
+        settings.buttonStyle = "breeze";
+      }
+    } else if (settings.buttonStyle === "breeze") {
+      settings.buttonStyle = settings.style === "classic" ? "unity7" : "modern";
+    }
+    if (settings.accent === "orange" && settings.themeBase !== "breeze") {
+      settings.accent = "default";
+    }
+    syncFormFromSettings();
+    renderAccents();
+  }
+
   function renderPresets() {
     const wfGrid = $("presetsWorkflowGrid");
     const visGrid = $("presetsVisualGrid");
     wfGrid.innerHTML = "";
     visGrid.innerHTML = "";
+    const activeBase = settings.themeBase === "breeze" ? "breeze" : "ambiance";
+    const btnAmb = $("baseSwitchAmbiance");
+    const btnBrz = $("baseSwitchBreeze");
+    if (btnAmb) btnAmb.classList.toggle("active", activeBase === "ambiance");
+    if (btnBrz) btnBrz.classList.toggle("active", activeBase === "breeze");
+
     for (const p of appState.presets || []) {
       const isVisual = p.category === "visual";
+      const s = p.settings;
+      const pBase = isVisual ? (s.themeBase || "ambiance") : activeBase;
+      if (isVisual && pBase !== activeBase) {
+        continue;
+      }
       const card = document.createElement("div");
       card.className = "preset-card " + (isVisual ? "cat-visual" : "cat-workflow") + (p.id === selectedPresetId ? " selected" : "");
-      const s = p.settings;
-      const ac = accentHex(s.accent);
-      const closeDot = s.noButtonAccent ? "#67655f" : ac;
-      const bgDot = s.variant === "cream" ? "#efece4" : ((s.variant === "light" || s.variant === "light-classic") ? "#f1eee8" : "#2f2e2b");
+      const effVariant = isVisual ? s.variant : settings.variant;
+      const effAccent = isVisual ? s.accent : settings.accent;
+      const effBtn = isVisual ? s.buttonStyle : settings.buttonStyle;
+      const effNoAccent = isVisual ? s.noButtonAccent : settings.noButtonAccent;
+      const ac = accentHex(effAccent, pBase);
+      const closeDot = effNoAccent ? "#67655f" : (pBase === "breeze" && effBtn === "breeze" ? "#da4453" : ac);
+      const bgDot = pBase === "breeze"
+        ? ((effVariant === "light" || effVariant === "light-classic" || effVariant === "cream") ? "#eff0f1" : "#202326")
+        : (effVariant === "cream" ? "#efece4" : ((effVariant === "light" || effVariant === "light-classic") ? "#f1eee8" : "#2f2e2b"));
       const [badge, name, desc] = presetText(p);
       const tags = isVisual
-        ? [s.variant, s.style, s.noButtonAccent ? "neutral" : s.buttonStyle]
+        ? [pBase === "breeze" ? "breeze" : "kvantum", s.variant, ...(pBase === "breeze" ? [] : [s.style]), s.noButtonAccent ? "neutral" : s.buttonStyle]
         : [s.menuMode, s.limHamburger ? "hamburger" : (s.layout === "keep" ? "keep panels" : s.layout)];
       card.innerHTML = `
         <div class="preset-top">
@@ -303,7 +341,18 @@
       `;
       card.addEventListener("click", () => {
         selectedPresetId = p.id;
-        Object.assign(settings, p.settings);
+        if (isVisual) {
+          Object.assign(settings, p.settings);
+        } else {
+          const workflowKeys = [
+            "menuMode", "globalMenuVisibility", "limVisibility",
+            "hideLimMaximized", "limHamburger", "limOverflowHover",
+            "layout", "unityMaximized", "unityWorkspaces", "lim", "harmonizeGtk",
+          ];
+          for (const k of workflowKeys) {
+            if (k in p.settings) settings[k] = p.settings[k];
+          }
+        }
         syncFormFromSettings();
         renderBadges();
         renderPresets();
@@ -319,15 +368,18 @@
     const box = $("accentSwatches");
     box.innerHTML = "";
     for (const a of appState.accents || []) {
+      if (a.id === "orange" && settings.themeBase !== "breeze") continue;
+      const dotHex = a.id === "default" ? accentHex("default") : a.hex;
+      const label = a.id === "default" && settings.themeBase === "breeze" ? t("accentBreezeDefault") : accentLabel(a);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "swatch-btn" + (settings.accent === a.id ? " active" : "");
-      btn.innerHTML = `<span class="swatch-dot" style="background:${a.hex}"></span><span>${accentLabel(a)}</span>`;
+      btn.innerHTML = `<span class="swatch-dot" style="background:${dotHex}"></span><span>${label}</span>`;
       btn.addEventListener("click", () => {
         settings.accent = a.id;
         selectedPresetId = "";
-        $("optAccentPicker").value = a.hex;
-        $("optCustomAccent").value = a.hex;
+        $("optAccentPicker").value = dotHex;
+        $("optCustomAccent").value = dotHex;
         renderAccents();
         renderPresets();
         renderPreview();
@@ -361,14 +413,24 @@
       [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
-      [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
-      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : "Optional", Boolean(st.trayIconsEnabled)],
+      [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), st.humanityInstalled],
+      [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : t("optionalBadge"), Boolean(st.trayIconsEnabled)],
+      [t("stLocalSend"), st.localSendPurposeInstalled ? `${st.localSendScope || "user"}` : t("optionalBadge"), Boolean(st.localSendPurposeInstalled)],
     ];
     if ($("optTrayIconsMode") && st.trayIconsMode) {
       $("optTrayIconsMode").value = st.trayIconsMode;
     }
     if ($("optTrayPadding") && st.trayPaddingPx !== undefined && st.trayPaddingPx !== null) {
       $("optTrayPadding").value = String(st.trayPaddingPx);
+    }
+    if ($("optLocalSendScope") && (st.localSendScope === "user" || st.localSendScope === "system")) {
+      $("optLocalSendScope").value = st.localSendScope;
+    }
+    if ($("localSendStatusLine")) {
+      const pTxt = `${t("lsPluginLabel")}: ${st.localSendPurposeInstalled ? st.localSendScope : "—"}`;
+      const bTxt = `${t("lsAppLabel")}: ${st.localSendBinary || t("lsNotDetected")}`;
+      const dTxt = st.localSendBuildReady ? t("lsBuildReady") : t("lsBuildMissing");
+      $("localSendStatusLine").textContent = `${pTxt}  •  ${bTxt}  •  ${dTxt}`;
     }
     const grid = $("statusGrid");
     grid.innerHTML = "";
@@ -389,7 +451,7 @@
         [t("stLimPlugin"), st.limPluginInstalled ? "OK" : "—", !!st.limPluginInstalled],
         [t("stGmPlugin"), st.globalMenuPluginInstalled ? "OK" : "—", !!st.globalMenuPluginInstalled],
         [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, !!(st.gtk3Active && st.gtk4Active)],
-        [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", !!st.humanityInstalled],
+        [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), !!st.humanityInstalled],
       ];
       setupGrid.innerHTML = "";
       for (const [label, val, isOk] of coreRows) {
@@ -418,17 +480,23 @@
     }
     for (const b of backups) {
       const fullPath = appState.backupRoot ? `${appState.backupRoot}/${b.name}` : b.name;
+      const isProtected = Boolean(b.protected);
+      const badgeHtml = isProtected
+        ? `<span class="backup-badge" title="${escapeHtml(t("protectedBackupHint"))}">${escapeHtml(t("protectedBackupBadge"))}</span>`
+        : "";
+      const delTitle = isProtected ? t("protectedBackupHint") : t("deleteBackupBtn");
       const row = document.createElement("div");
       row.className = "backup-row";
       row.innerHTML = `
         <div class="backup-meta">
-          <strong>${escapeHtml(b.name)}</strong>
-          <span>${escapeHtml(b.action)} • ${escapeHtml(b.entries)} ${escapeHtml(t("filesLabel"))}</span>
+          <strong>${escapeHtml(b.name)}${badgeHtml}</strong>
+          <span class="backup-sub">${escapeHtml(b.action)} • ${escapeHtml(b.entries)} ${escapeHtml(t("filesLabel"))}</span>
         </div>
         <div class="inline-actions">
           <button class="btn btn-ghost btn-xs" data-act="copy">${escapeHtml(t("copyPathShort"))}</button>
           <button class="btn btn-ghost btn-xs" data-act="dry">${escapeHtml(t("previewRestore"))}</button>
           <button class="btn btn-secondary btn-xs" data-act="run">${escapeHtml(t("restoreNow"))}</button>
+          <button class="btn btn-danger-ghost btn-xs" data-act="delete" ${isProtected ? "disabled" : ""} title="${escapeHtml(delTitle)}">${escapeHtml(t("deleteBackupBtn"))}</button>
         </div>
       `;
       row.querySelector('[data-act="copy"]').addEventListener("click", async (ev) => {
@@ -448,11 +516,35 @@
           runAction("restore", { backupName: b.name, dryRun: false });
         }
       });
+      row.querySelector('[data-act="delete"]').addEventListener("click", async () => {
+        if (isProtected) return;
+        if (!confirm(`${t("confirmDeleteBackup")} ${b.name} (${b.entries} ${t("filesLabel")})?`)) return;
+        try {
+          const res = await api("/api/backup/delete", "POST", { backupName: b.name });
+          if (res && res.state) {
+            appState = res.state;
+            renderBackups();
+            renderBadges();
+            renderStatus();
+          }
+        } catch (err) {
+          openConsole();
+          $("consoleOutput").textContent += `Delete backup failed: ${err.message}\n`;
+        }
+      });
       list.appendChild(row);
     }
   }
 
   function makeButtonsHtml() {
+    if (settings.buttonStyle === "breeze") {
+      const closeCls = settings.noButtonAccent ? "breeze neutral" : "breeze close";
+      return `
+        <span class="pv-btn-dot ${closeCls}">×</span>
+        <span class="pv-btn-dot breeze">⌄</span>
+        <span class="pv-btn-dot breeze">⌃</span>
+      `;
+    }
     const clsExtra = settings.buttonStyle === "unity7" ? " unity7" : "";
     const closeCls = settings.noButtonAccent ? "neutral" : "close";
     return `
@@ -463,22 +555,26 @@
   }
 
   function renderPreview() {
+    const isBreeze = settings.themeBase === "breeze";
     const hex = accentHex(settings.accent);
     document.documentElement.style.setProperty("--accent", hex);
 
     const stage = $("desktopStage");
+    stage.classList.toggle("breeze", isBreeze);
+    stage.classList.toggle("breeze-light-shell", isBreeze && (settings.variant === "light" || settings.variant === "cream"));
     stage.classList.toggle("light-wall", settings.variant === "light" || settings.variant === "light-classic" || settings.variant === "cream");
     stage.classList.toggle("bottom-layout", settings.layout === "ambiance-modern");
 
     const dock = $("pvDock");
-    dock.classList.toggle("classic", settings.style === "classic");
+    dock.classList.toggle("classic", !isBreeze && settings.style === "classic");
     const dockPx = Math.max(40, Math.min(64, Number(settings.dockSize) || 52));
     stage.style.setProperty("--pv-dock-w", `${dockPx}px`);
     $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
 
     const win = $("pvWindow");
-    win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic");
-    win.classList.toggle("cream", settings.variant === "cream");
+    win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic" || (isBreeze && settings.variant === "cream"));
+    win.classList.toggle("cream", !isBreeze && settings.variant === "cream");
+    win.classList.toggle("breeze-light-header", isBreeze && (settings.variant === "light" || settings.variant === "cream"));
     win.classList.toggle("maximized", previewMaximized);
 
     const isBottom = settings.layout === "ambiance-modern";
@@ -519,11 +615,12 @@
     $("prevNormal").classList.toggle("active", !previewMaximized);
     $("prevMaximized").classList.toggle("active", previewMaximized);
 
-    const cap = `${settings.variant.toUpperCase()} • ${settings.style} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
+    const cap = `${isBreeze ? "BREEZE" : "AMBIANCE"} • ${settings.variant.toUpperCase()} • ${isBreeze ? "Breeze" : settings.style} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
     $("previewCaption").textContent = cap;
   }
 
   function syncFormFromSettings() {
+    document.querySelectorAll('input[name="themeBase"]').forEach((i) => { i.checked = i.value === (settings.themeBase || "ambiance"); });
     document.querySelectorAll('input[name="variant"]').forEach((i) => { i.checked = i.value === settings.variant; });
     document.querySelectorAll('input[name="style"]').forEach((i) => { i.checked = i.value === settings.style; });
     document.querySelectorAll('input[name="buttonStyle"]').forEach((i) => { i.checked = i.value === settings.buttonStyle; });
@@ -548,6 +645,7 @@
     $("optNoSystemLim").checked = Boolean(settings.noSystemLim);
     $("optHarmonizeGtk").checked = Boolean(settings.harmonizeGtk);
     $("optMenuDensity").value = settings.menuDensity || "comfortable";
+    if ($("optToolbarArrows")) $("optToolbarArrows").value = settings.toolbarArrows || "subtle";
     $("optFontMode").value = settings.fontMode || "ubuntu";
     $("optFontSize").value = String(settings.fontSize || 10);
     $("optFontWeight").value = settings.fontWeight || "regular";
@@ -561,6 +659,18 @@
   }
 
   function updateConditionalCards() {
+    const isBreeze = settings.themeBase === "breeze";
+    const cardStyle = $("cardStyleEdition");
+    if (cardStyle) {
+      cardStyle.style.opacity = isBreeze ? "0.45" : "1";
+      cardStyle.classList.toggle("is-disabled", isBreeze);
+    }
+    document.querySelectorAll('input[name="style"]').forEach((el) => { el.disabled = isBreeze; });
+    if ($("optToolbarArrows")) {
+      $("optToolbarArrows").disabled = isBreeze;
+      $("rowToolbarArrows")?.classList.toggle("is-disabled", isBreeze);
+    }
+
     const isBottom = settings.layout === "ambiance-modern";
     const hasGlobal = !isBottom && ["both", "unity-lim", "global"].includes(settings.menuMode);
     const hasLim = ["both", "unity-lim", "lim"].includes(settings.menuMode);
@@ -589,10 +699,11 @@
     $("rowRebuildDeco")?.classList.toggle("is-disabled", noLimBuild);
     $("rowNoSystemLim")?.classList.toggle("is-disabled", noLimBuild);
 
+    const notUnityClassic = settings.layout !== "unity-classic";
     $("optDockSize").disabled = isBottom;
-    $("optUnityMaximized").disabled = isBottom;
+    $("optUnityMaximized").disabled = notUnityClassic;
     $("rowDockSize")?.classList.toggle("is-disabled", isBottom);
-    $("rowUnityMaximized")?.classList.toggle("is-disabled", isBottom);
+    $("rowUnityMaximized")?.classList.toggle("is-disabled", notUnityClassic);
   }
 
   async function updateCliPreview() {
@@ -609,7 +720,7 @@
     const ids = [
       "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
-      "btnTrayIconsOn", "btnTrayIconsOff",
+      "btnTrayIconsOn", "btnTrayIconsOff", "btnLocalSendOn", "btnLocalSendOff",
       "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
@@ -634,6 +745,7 @@
     setBusy(true);
 
     try {
+      lastRunAction = action;
       const res = await api("/api/run", "POST", { action, settings: payload || settings });
       activeJobId = res.jobId;
       activeJobOffset = 0;
@@ -674,6 +786,14 @@
         setBusy(false);
         if (data.state) {
           appState = data.state;
+          if (["restore", "uninstall", "upgrade"].includes(lastRunAction) && data.state.currentSettings) {
+            Object.assign(settings, data.state.currentSettings);
+            syncFormFromSettings();
+            updateConditionalCards();
+            renderPresets();
+            renderAccents();
+            renderPreview();
+          }
           renderBadges();
           renderStatus();
           renderBackups();
@@ -688,6 +808,13 @@
     }
   }
 
+  const PREVIEW_TABS = new Set(["presets", "appearance", "menus", "system"]);
+
+  function updatePreviewVisibility(tabId) {
+    const pv = $("previewCard");
+    if (pv) pv.classList.toggle("hidden", !PREVIEW_TABS.has(tabId));
+  }
+
   function wireEvents() {
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -695,6 +822,7 @@
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         $("tab-" + btn.dataset.tab).classList.add("active");
+        updatePreviewVisibility(btn.dataset.tab);
       });
     });
 
@@ -710,6 +838,17 @@
       updateCliPreview();
     };
 
+    document.querySelectorAll('input[name="themeBase"]').forEach((el) => el.addEventListener("change", (e) => {
+      applyThemeBase(e.target.value);
+      onChange();
+    }));
+    [$("baseSwitchAmbiance"), $("baseSwitchBreeze")].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        applyThemeBase(btn.dataset.base);
+        onChange();
+      });
+    });
     document.querySelectorAll('input[name="variant"]').forEach((el) => el.addEventListener("change", (e) => { settings.variant = e.target.value; onChange(); }));
     document.querySelectorAll('input[name="style"]').forEach((el) => el.addEventListener("change", (e) => { settings.style = e.target.value; onChange(); }));
     document.querySelectorAll('input[name="buttonStyle"]').forEach((el) => el.addEventListener("change", (e) => { settings.buttonStyle = e.target.value; onChange(); }));
@@ -747,6 +886,7 @@
     $("optNoSystemLim").addEventListener("change", (e) => { settings.noSystemLim = e.target.checked; onChange(); });
     $("optHarmonizeGtk").addEventListener("change", (e) => { settings.harmonizeGtk = e.target.checked; onChange(); });
     $("optMenuDensity").addEventListener("change", (e) => { settings.menuDensity = e.target.value; onChange(); });
+    $("optToolbarArrows")?.addEventListener("change", (e) => { settings.toolbarArrows = e.target.value; onChange(); });
     $("optFontMode").addEventListener("change", (e) => { settings.fontMode = e.target.value; onChange(); });
     $("optFontSize").addEventListener("change", (e) => { settings.fontSize = Number(e.target.value); onChange(); });
     $("optFontWeight").addEventListener("change", (e) => { settings.fontWeight = e.target.value; onChange(); });
@@ -831,6 +971,7 @@
     $("updateBadge")?.addEventListener("click", () => {
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "maintenance"));
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-maintenance"));
+      updatePreviewVisibility("maintenance");
     });
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
@@ -839,6 +980,11 @@
       paddingPx: $("optTrayPadding") ? Number($("optTrayPadding").value) : 3,
     }));
     $("btnTrayIconsOff").addEventListener("click", () => runAction("no-tray-icons", {}));
+    $("btnLocalSendOn")?.addEventListener("click", () => runAction("localsend-on", {
+      scope: $("optLocalSendScope")?.value || "user",
+      createWrapper: Boolean($("optLocalSendWrapper")?.checked),
+    }));
+    $("btnLocalSendOff")?.addEventListener("click", () => runAction("localsend-off", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
@@ -852,7 +998,9 @@
     $("btnToggleConsole").addEventListener("click", () => $("consoleDrawer").classList.toggle("collapsed"));
     $("btnClearConsole").addEventListener("click", () => { $("consoleOutput").textContent = ""; });
     $("btnCancelJob").addEventListener("click", async () => {
-      if (activeJobId) await api(`/api/job/${activeJobId}/cancel`, "POST", {});
+      if (activeJobId) {
+        try { await api(`/api/job/${activeJobId}/cancel`, "POST", {}); } catch (_) {}
+      }
     });
 
     $("btnCopyCli").addEventListener("click", async () => {
@@ -882,6 +1030,10 @@
       if (appState.setupHealth !== "ready") {
         document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "setup"));
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-setup"));
+        updatePreviewVisibility("setup");
+      } else {
+        const activeBtn = document.querySelector(".nav-item.active");
+        updatePreviewVisibility(activeBtn?.dataset?.tab || "presets");
       }
     }
     applyTranslations();

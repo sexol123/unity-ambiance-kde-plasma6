@@ -77,16 +77,25 @@ Setup options:
   --tray-padding PX       Optical margin in px on 22x22 tray slot (0-5, default 3; 0 = no padding).
   --no-tray-icons         Revert the optional tray icon tweak
                           (alias: --revert-tray-icons).
+  --localsend-purpose[=SCOPE]
+                          Build and enable optional LocalSend KDE Purpose plugin
+                          (Share -> Send with LocalSend in Dolphin; opt-in only).
+                          SCOPE: user (default, zero root via QT_PLUGIN_PATH) or
+                          system (/usr/lib/.../qt6/plugins/kf6/purpose).
+  --localsend-wrapper     With --localsend-purpose, create ~/.local/bin/localsend_app
+                          wrapper if missing (never overwrites existing wrapper).
+  --no-localsend-purpose  Disable and remove Unity-managed LocalSend Purpose plugin
+                          (alias: --revert-localsend-purpose).
   --dry-run               Preview changes when paired with --uninstall or --restore.
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
 
-All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --style,
---button-style, --no-button-accent, --button-accent, --accent, --menu-mode,
---global-menu-visibility, --lim-visibility, --hide-lim-maximized,
+All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --theme-base ambiance|breeze,
+--style, --button-style auto|modern|unity7|breeze, --no-button-accent, --button-accent,
+--accent, --menu-mode, --global-menu-visibility, --lim-visibility, --hide-lim-maximized,
 --lim-hamburger, --no-lim-hamburger, --lim-overflow-hover, --no-lim-overflow-hover,
 --layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
---full-topbar-preset, --menu-density, --font-mode, --keep-fonts, --font-size,
+--full-topbar-preset, --menu-density, --toolbar-arrows, --font-mode, --keep-fonts, --font-size,
 --font-weight, --launch-animation, --firefox-mode, --chromium-mode, --no-gtk,
 --rebuild-decoration, --skip-validation)
 are passed through to scripts/install.sh (or scripts/apply-theme.sh with --configure).
@@ -504,13 +513,30 @@ uninstall_system_lim_files() {
       "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
     )
   fi
+  local ls_state="${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/localsend-purpose-state.json"
+  local remove_ls=0
+  if [[ -n "$sys_qt_plugins" && -f "$ls_state" ]]; then
+    if python3 - "$ls_state" <<'PY' 2>/dev/null
+import json, sys
+from pathlib import Path
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+sys.exit(0 if data.get("installedSystemByUnity") else 1)
+PY
+    then
+      local sys_ls="$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      if [[ -f "$sys_ls" || -L "$sys_ls" ]]; then
+        targets+=("$sys_ls")
+        remove_ls=1
+      fi
+    fi
+  fi
   local existing=()
   local f
   for f in "${targets[@]}"; do
     [[ -e "$f" || -L "$f" ]] && existing+=("$f")
   done
   if [[ "${#existing[@]}" -eq 0 ]]; then
-    info "No project-owned system LIM/QML plugins present"
+    info "No project-owned system LIM/QML/Purpose plugins present"
     return 0
   fi
   if [[ "$dry" -eq 1 ]]; then
@@ -527,6 +553,9 @@ uninstall_system_lim_files() {
   run_sudo rm -f -- "${existing[@]}"
   if [[ -n "$sys_qt_qml" && -d "$sys_qt_qml/org/ambiance/unity/globalmenu" ]]; then
     run_sudo rmdir -p --ignore-fail-on-non-empty "$sys_qt_qml/org/ambiance/unity/globalmenu" 2>/dev/null || true
+  fi
+  if [[ "$remove_ls" -eq 1 ]]; then
+    info "Removed Unity-managed system LocalSend Purpose plugin"
   fi
   info "System Unity Ambiance plugins removed. System Material decoration was left untouched."
 }
@@ -730,7 +759,12 @@ run_interactive_wizard() {
   [[ "$action" == "2" ]] && is_reconf=1
 
   local ans=""
-  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — dark headers, windows & menus — default)\n  2) Light (Ambiance Light — dark headers, light windows & light menus)\n  3) Light Classic (Ubuntu 16.04 — dark headers, light windows & dark menus)\n  4) Pure Light Cream (Radiance — all-light cream headers, windows & light menus)\n'
+  printf '\nBase visual theme:\n  1) Unity Ambiance (warm Ubuntu graphite, Kvantum, Yaru — default)\n  2) KDE Breeze (Breeze colors, Plasma Style, icons, widgets & GTK)\n'
+  read -r -p "Theme base [1]: " ans
+  local w_base="ambiance"
+  [[ "${ans:-1}" == "2" ]] && w_base="breeze"
+
+  printf '\nTheme variant:\n  1) Dark (dark headers, windows & menus — default)\n  2) Light (light windows & light menus)\n  3) Light Classic (dark headers, light windows & menus)\n  4) Pure Light Cream (all-light cream / Breeze Light)\n'
   read -r -p "Variant [1]: " ans
   local w_variant="dark"
   case "${ans:-1}" in
@@ -740,20 +774,33 @@ run_interactive_wizard() {
     *) w_variant="dark" ;;
   esac
 
-  printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
-  read -r -p "Edition [1]: " ans
   local w_style="flat"
-  [[ "$ans" == "2" ]] && w_style="classic"
+  if [[ "$w_base" == "ambiance" ]]; then
+    printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
+    read -r -p "Edition [1]: " ans
+    [[ "$ans" == "2" ]] && w_style="classic"
+  fi
 
-  printf '\nWindow control buttons:\n  1) Modern Flat (Yaru circles) with accent Close button (default)\n  2) Modern Flat (Yaru circles) Neutral — NO accent colour\n  3) Classic Unity 7 (matte bevelled) with accent Close button\n  4) Classic Unity 7 (matte bevelled) Neutral — NO accent colour\n'
-  read -r -p "Buttons [1]: " ans
   local w_btn="modern" w_no_accent=0
-  case "${ans:-1}" in
-    2) w_btn="modern"; w_no_accent=1 ;;
-    3) w_btn="unity7"; w_no_accent=0 ;;
-    4) w_btn="unity7"; w_no_accent=1 ;;
-    *) w_btn="modern"; w_no_accent=0 ;;
-  esac
+  if [[ "$w_base" == "breeze" ]]; then
+    printf '\nWindow control buttons:\n  1) KDE Breeze (chevrons & X, red Close on hover — default)\n  2) KDE Breeze Neutral (no red Close hover)\n  3) Modern Flat (Yaru circles)\n  4) Classic Unity 7 (matte bevelled)\n'
+    read -r -p "Buttons [1]: " ans
+    case "${ans:-1}" in
+      2) w_btn="breeze"; w_no_accent=1 ;;
+      3) w_btn="modern"; w_no_accent=0 ;;
+      4) w_btn="unity7"; w_no_accent=0 ;;
+      *) w_btn="breeze"; w_no_accent=0 ;;
+    esac
+  else
+    printf '\nWindow control buttons:\n  1) Modern Flat (Yaru circles) with accent Close button (default)\n  2) Modern Flat (Yaru circles) Neutral — NO accent colour\n  3) Classic Unity 7 (matte bevelled) with accent Close button\n  4) Classic Unity 7 (matte bevelled) Neutral — NO accent colour\n'
+    read -r -p "Buttons [1]: " ans
+    case "${ans:-1}" in
+      2) w_btn="modern"; w_no_accent=1 ;;
+      3) w_btn="unity7"; w_no_accent=0 ;;
+      4) w_btn="unity7"; w_no_accent=1 ;;
+      *) w_btn="modern"; w_no_accent=0 ;;
+    esac
+  fi
 
   printf '\nAccent colour (default/orange, aubergine, purple, blue, teal, green, red, amber, pink, or #RRGGBB):\n'
   read -r -p "Accent [default]: " ans
@@ -816,7 +863,7 @@ run_interactive_wizard() {
     esac
   fi
 
-  local w_args=(--apply "$w_variant" --style "$w_style" --button-style "$w_btn" --accent "$w_accent" --menu-mode "$w_menu" --lim-visibility "$w_lim_vis")
+  local w_args=(--apply "$w_variant" --theme-base "$w_base" --style "$w_style" --button-style "$w_btn" --accent "$w_accent" --menu-mode "$w_menu" --lim-visibility "$w_lim_vis")
   [[ -n "$w_gm_vis" ]] && w_args+=(--global-menu-visibility "$w_gm_vis")
   [[ "$w_no_accent" -eq 1 ]] && w_args+=(--no-button-accent)
   [[ "$w_hide_max" -eq 1 ]] && w_args+=(--hide-lim-maximized)
@@ -888,6 +935,10 @@ tray_icons=0
 tray_icons_mode="padding"
 tray_padding="3"
 no_tray_icons=0
+localsend_purpose=0
+localsend_scope="user"
+localsend_wrapper=0
+no_localsend_purpose=0
 restore_mode=0
 restore_arg=""
 dry_run=0
@@ -927,6 +978,10 @@ while [[ $# -gt 0 ]]; do
       [[ "$tray_padding" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
       shift ;;
     --no-tray-icons|--revert-tray-icons) no_tray_icons=1; shift ;;
+    --localsend-purpose) localsend_purpose=1; localsend_scope="user"; shift ;;
+    --localsend-purpose=*) localsend_purpose=1; localsend_scope="${arg#*=}"; shift ;;
+    --localsend-wrapper) localsend_wrapper=1; shift ;;
+    --no-localsend-purpose|--revert-localsend-purpose) no_localsend_purpose=1; shift ;;
     --dry-run) dry_run=1; shift ;;
     --yes|-y) shift ;;
     --restore)
@@ -1046,11 +1101,16 @@ if [[ "$uninstall_all" -eq 1 ]]; then
   u_args=()
   [[ "$dry_run" -eq 1 ]] && u_args+=(--dry-run)
   if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/install-manifest.json" ]]; then
+    uninstall_system_lim_files "$dry_run"
     "$PROJECT_ROOT/scripts/uninstall.sh" "${u_args[@]}"
   else
     info "No user-local install manifest found; checking system LIM plugins."
+    uninstall_system_lim_files "$dry_run"
   fi
-  uninstall_system_lim_files "$dry_run"
+  if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/localsend-purpose-state.json" && "$dry_run" -eq 0 ]]; then
+    python3 "$PROJECT_ROOT/scripts/configure-localsend.py" disable \
+      --home "$HOME" --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" || true
+  fi
   exit 0
 fi
 
@@ -1111,21 +1171,119 @@ if [[ "$no_tray_icons" -eq 1 ]]; then
   fi
 fi
 
+apply_localsend_purpose() {
+  local ls_args=(--home "$HOME" --data-home "${XDG_DATA_HOME:-$HOME/.local/share}")
+  [[ "$localsend_wrapper" -eq 1 ]] && ls_args+=(--create-wrapper)
+  case "$localsend_scope" in
+    user)
+      say "Building & enabling LocalSend KDE Purpose plugin (user-local via QT_PLUGIN_PATH)"
+      python3 "$PROJECT_ROOT/scripts/configure-localsend.py" enable --scope user "${ls_args[@]}"
+      info "Restart Dolphin ('pkill dolphin') to see Share -> Send with LocalSend."
+      ;;
+    system)
+      local sys_qt_plugins
+      sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+      [[ -n "$sys_qt_plugins" ]] || die "Could not detect system Qt6 plugin directory."
+      if is_atomic_os; then
+        warn "Atomic OS detected: falling back to user-local LocalSend Purpose install."
+        python3 "$PROJECT_ROOT/scripts/configure-localsend.py" enable --scope user "${ls_args[@]}"
+        return 0
+      fi
+      say "Building LocalSend KDE Purpose plugin and installing into $sys_qt_plugins/kf6/purpose"
+      local built_so
+      built_so="$(python3 "$PROJECT_ROOT/scripts/configure-localsend.py" build)"
+      [[ -f "$built_so" ]] || die "Built plugin not found: $built_so"
+      run_sudo install -Dm644 "$built_so" "$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      python3 "$PROJECT_ROOT/scripts/configure-localsend.py" finalize --scope system --system-qt-plugin-dir "$sys_qt_plugins" "${ls_args[@]}"
+      info "Restart Dolphin ('pkill dolphin') to see Share -> Send with LocalSend."
+      ;;
+    *)
+      die "--localsend-purpose scope must be 'user' or 'system' (got: $localsend_scope)"
+      ;;
+  esac
+}
+
+revert_localsend_purpose() {
+  say "Disabling Unity-managed LocalSend KDE Purpose tweak"
+  local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  local ls_state="$data/unity-ambiance/localsend-purpose-state.json"
+  local sys_qt_plugins
+  sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+  if [[ -n "$sys_qt_plugins" && -f "$ls_state" ]]; then
+    if python3 - "$ls_state" <<'PY' 2>/dev/null
+import json, sys
+from pathlib import Path
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+sys.exit(0 if data.get("installedSystemByUnity") else 1)
+PY
+    then
+      local sys_ls="$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      if [[ -f "$sys_ls" && ! -w "$sys_ls" ]] && ! is_atomic_os; then
+        run_sudo rm -f -- "$sys_ls"
+      fi
+    fi
+  fi
+  python3 "$PROJECT_ROOT/scripts/configure-localsend.py" disable --home "$HOME" --data-home "$data"
+  info "Restart Dolphin ('pkill dolphin') to refresh Share menu."
+}
+
+if [[ "$localsend_purpose" -eq 1 && "$no_localsend_purpose" -eq 1 ]]; then
+  die "Cannot pass both --localsend-purpose and --no-localsend-purpose."
+fi
+
+if [[ "$localsend_purpose" -eq 1 ]]; then
+  check_not_root
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
+    apply_localsend_purpose
+    exit 0
+  fi
+fi
+
+if [[ "$no_localsend_purpose" -eq 1 ]]; then
+  check_not_root
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
+    revert_localsend_purpose
+    exit 0
+  fi
+fi
+
 check_not_root
 
 if [[ "$configure_only" -eq 1 ]]; then
   # Extract --apply variant (default dark or current scheme) and forward theme flags to apply-theme.sh.
   cfg_variant=""
+  cfg_has_base=0
+  cfg_accent=""
   cfg_args=()
   i=0
   while [[ "$i" -lt "${#forward_args[@]}" ]]; do
     a="${forward_args[$i]}"
     case "$a" in
       --apply)
-        cfg_variant="${forward_args[$((i + 1))]:-}"
+        next_a="${forward_args[$((i + 1))]:-}"
+        [[ -n "$next_a" && "$next_a" != -* ]] || die "--apply requires dark, light, light-classic, or cream"
+        cfg_variant="$next_a"
         i=$((i + 2)) ;;
       --apply=*)
         cfg_variant="${a#*=}"
+        i=$((i + 1)) ;;
+      --accent)
+        next_a="${forward_args[$((i + 1))]:-}"
+        [[ -n "$next_a" && "$next_a" != -* ]] || die "--accent requires a colour name or #RRGGBB"
+        cfg_accent="$next_a"
+        cfg_args+=("$a" "$next_a")
+        i=$((i + 2)) ;;
+      --accent=*)
+        cfg_accent="${a#*=}"
+        cfg_args+=("$a")
+        i=$((i + 1)) ;;
+      --theme-base|--base)
+        cfg_has_base=1
+        cfg_args+=("$a" "${forward_args[$((i + 1))]:-}")
+        i=$((i + 2)) ;;
+      --theme-base=*|--base=*)
+        cfg_has_base=1
+        cfg_args+=("$a")
         i=$((i + 1)) ;;
       light|light-classic|dark|cream|light-pure)
         cfg_variant="$a"
@@ -1135,11 +1293,24 @@ if [[ "$configure_only" -eq 1 ]]; then
         i=$((i + 1)) ;;
     esac
   done
+  if [[ "$cfg_has_base" -eq 0 ]]; then
+    cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
+    cur_ws="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" KDE widgetStyle 2>/dev/null || true)"
+    if [[ "$cur_s" == Breeze* || "$cur_ws" == "Breeze" ]]; then
+      cfg_args=(--theme-base breeze "${cfg_args[@]}")
+    fi
+  fi
   if [[ -z "$cfg_variant" ]]; then
     cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
     cur_tb="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
     cur_kv="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum/kvantum.kvconfig" General theme 2>/dev/null || true)"
-    if [[ "$cur_s" == "UnityAmbiance-Cream" || ( "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ) ]]; then
+    if [[ "$cur_s" == "BreezeLight" ]]; then
+      cfg_variant="light"
+    elif [[ "$cur_s" == "BreezeClassic" ]]; then
+      cfg_variant="light-classic"
+    elif [[ "$cur_s" == "BreezeDark" ]]; then
+      cfg_variant="dark"
+    elif [[ "$cur_s" == "UnityAmbiance-Cream" || ( "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ) ]]; then
       cfg_variant="cream"
     elif [[ "$cur_s" == "UnityAmbiance" && "$cur_kv" == "UnityAmbiance-ClassicLight" ]]; then
       cfg_variant="light-classic"
@@ -1151,15 +1322,24 @@ if [[ "$configure_only" -eq 1 ]]; then
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
   if [[ "$tray_icons" -eq 1 ]]; then
-    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
-      --mode "$tray_icons_mode" \
-      --padding "$tray_padding" \
-      --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
-      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+    cfg_tray_args=(enable --mode "$tray_icons_mode" --padding "$tray_padding" --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}")
+    if [[ -n "$cfg_accent" ]]; then
+      cfg_tray_accent="$(python3 "$PROJECT_ROOT/scripts/apply-accent.py" --check --accent "$cfg_accent" 2>/dev/null || true)"
+      if [[ -n "$cfg_tray_accent" ]]; then
+        IFS=',' read -r _r _g _b <<<"$cfg_tray_accent"
+        cfg_tray_args+=(--accent "$(printf '#%02X%02X%02X' "$_r" "$_g" "$_b")")
+      fi
+    fi
+    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" "${cfg_tray_args[@]}"
   elif [[ "$no_tray_icons" -eq 1 ]]; then
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
       --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
       --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+  fi
+  if [[ "$localsend_purpose" -eq 1 ]]; then
+    apply_localsend_purpose
+  elif [[ "$no_localsend_purpose" -eq 1 ]]; then
+    revert_localsend_purpose
   fi
   qdbus_bin="$(command -v qdbus6 2>/dev/null || command -v qdbus-qt6 2>/dev/null || command -v qdbus 2>/dev/null || true)"
   if [[ -n "$qdbus_bin" && -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
@@ -1275,6 +1455,12 @@ if [[ "$needs_lim" -eq 1 ]]; then
       warn "Could not install into system Qt6 plugin directory (missing dir or sudo); falling back to user-local plugin path only."
     fi
   fi
+fi
+
+if [[ "$localsend_purpose" -eq 1 ]]; then
+  apply_localsend_purpose
+elif [[ "$no_localsend_purpose" -eq 1 ]]; then
+  revert_localsend_purpose
 fi
 
 exec "$PROJECT_ROOT/scripts/install.sh" "${forward_args[@]}"

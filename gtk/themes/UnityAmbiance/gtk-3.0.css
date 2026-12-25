@@ -21,6 +21,7 @@
 @define-color unity_close_bg #DD4814;
 @define-color unity_close_hover #F07746;
 @define-color unity_close_fg #FFFFFF;
+@define-color unity_close_hover_fg #FFFFFF;
 @define-color unity_header_bg #3C3B37;
 @define-color unity_header_inactive_bg #42413C;
 @define-color unity_header_border #2E2D2A;
@@ -142,7 +143,13 @@ headerbar button.titlebutton.close image,
 headerbar button.titlebutton.close:hover,
 .titlebar button.titlebutton.close:hover {
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
+}
+
+headerbar button.titlebutton.close:hover image,
+.titlebar button.titlebutton.close:hover image {
+  background-image: none;
+  color: @unity_close_hover_fg;
 }
 
 headerbar button.titlebutton.close:backdrop,
@@ -154,7 +161,7 @@ headerbar button.titlebutton.close:backdrop,
 headerbar button.titlebutton.close:backdrop:hover,
 .titlebar button.titlebutton.close:backdrop:hover {
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
 }
 
 /* Menus, menubars and popovers */
@@ -174,7 +181,7 @@ menu, .menu, .context-menu, popover, popover.background {
   color: #333333;
   border: 1px solid #C6C1B8;
   border-radius: 5px;
-  padding: 4px 0;
+  padding: 4px;
 }
 
 menu menuitem, .menu menuitem, .context-menu menuitem {

@@ -127,7 +127,7 @@ directly inside the KCM configuration dialog. Re-running `./setup.sh --lim` (or
 
 ## Maximized Firefox or Chromium still shows its own Close/Min/Max buttons inside the tab bar
 
-Firefox and Chromium-based browsers enable Client-Side Decorations (CSD) by default, so KWin's `BorderlessMaximizedWindows=true` cannot hide their internal tab-bar buttons. Use the built-in reversible browser integration options (also available in `./unity-ambiance-configurator` under **Panels & System → Browsers**):
+Firefox and Chromium-based browsers enable Client-Side Decorations (CSD) by default, so KWin's `BorderlessMaximizedWindows=true` cannot hide their internal tab-bar buttons. Use the built-in reversible browser integration options (also available in `./unity-ambiance-configurator` under **Apps & Integrations → Browsers**):
 
 ```bash
 # Recommended: native Unity KWin titlebar (disappears completely when maximized)
@@ -196,7 +196,7 @@ existing window decoration without failing.
 
 - `./unity-ambiance-configurator` prints a localized localhost URL
   (`http://127.0.0.1:<port>/`) to the terminal. Copy and open it in any browser,
-  or pass `--port <N>` / `--no-open`.
+  or pass `--port <N>` / `--no-browser`.
 - For actions that need `sudo` (installing distro packages or copying system
   Qt6 plugins on Wayland `cap_sys_nice`), the configurator uses
   `configurator/askpass.sh` (`kdialog --password`). If `kdialog` is not

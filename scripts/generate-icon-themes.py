@@ -574,13 +574,14 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             f'<path d="{" ".join(teeth)}" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/>'
         )
     elif kind in ("pin", "unpin"):
+        # Classic diagonal 45-degree pushpin silhouette (matching Plasma header icons).
         body = (
-            '<path d="M 13.8 4.2 L 17.8 8.2 L 15.4 10.6 L 16.0 13.8 L 13.8 16.0 L 11.0 13.2 '
-            'L 6.0 18.2 M 11.0 13.2 L 8.2 10.4 L 10.4 8.2 L 13.6 8.8 Z" fill="none" '
-            'class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<path d="M 14.5 3.5 L 18.5 7.5 L 17.5 8.5 L 16.8 7.8 L 12.5 11.8 L 14.5 15.2 '
+            'L 13.5 16.2 L 10.1 12.8 L 5.2 17.7 L 4.3 16.8 L 9.2 11.9 L 5.8 8.5 L 6.8 7.5 '
+            'L 10.2 9.5 L 14.2 5.2 L 13.5 4.5 Z" class="ColorScheme-Text" fill="currentColor"/>'
         )
         if kind == "unpin":
-            body += '<path d="M 4.5 4.5 L 17.5 17.5" fill="none" class="ColorScheme-NegativeText" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>'
+            body += '<path d="M 4.5 4.5 L 17.5 17.5" fill="none" class="ColorScheme-NegativeText" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>'
     elif kind in ("brightness-high", "brightness-low"):
         rays = []
         r_out = 8.0 if kind == "brightness-high" else 7.2
@@ -670,14 +671,29 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
     elif kind == "media-next":
         body = '<rect x="15.0" y="5.6" width="2.0" height="10.8" rx="0.8" class="ColorScheme-Text" fill="currentColor"/><path d="M 5.2 5.6 L 13.8 11.0 L 5.2 16.4 Z" class="ColorScheme-Text" fill="currentColor"/>'
     elif kind == "view-grid":
-        body = (
-            '<g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.55">'
-            '<rect x="4.2" y="4.2" width="5.4" height="5.4" rx="1.0"/>'
-            '<rect x="12.4" y="4.2" width="5.4" height="5.4" rx="1.0"/>'
-            '<rect x="4.2" y="12.4" width="5.4" height="5.4" rx="1.0"/>'
-            '<rect x="12.4" y="12.4" width="5.4" height="5.4" rx="1.0"/>'
-            '</g>'
-        )
+        if size <= 16:
+            grid_path = (
+                "M 2 2 H 7 V 7 H 2 Z M 3 3 V 6 H 6 V 3 Z "
+                "M 9 2 H 14 V 7 H 9 Z M 10 3 V 6 H 13 V 3 Z "
+                "M 2 9 H 7 V 14 H 2 Z M 3 10 V 13 H 6 V 10 Z "
+                "M 9 9 H 14 V 14 H 9 Z M 10 10 V 13 H 13 V 10 Z"
+            )
+        elif size <= 22:
+            grid_path = (
+                "M 3 3 H 10 V 10 H 3 Z M 4 4 V 9 H 9 V 4 Z "
+                "M 12 3 H 19 V 10 H 12 Z M 13 4 V 9 H 18 V 4 Z "
+                "M 3 12 H 10 V 19 H 3 Z M 4 13 V 18 H 9 V 13 Z "
+                "M 12 12 H 19 V 19 H 12 Z M 13 13 V 18 H 18 V 13 Z"
+            )
+        else:
+            grid_path = (
+                "M 3 3 H 11 V 11 H 3 Z M 4 4 V 10 H 10 V 4 Z "
+                "M 13 3 H 21 V 11 H 13 Z M 14 4 V 10 H 20 V 4 Z "
+                "M 3 13 H 11 V 21 H 3 Z M 4 14 V 20 H 10 V 14 Z "
+                "M 13 13 H 21 V 21 H 13 Z M 14 14 V 20 H 20 V 14 Z"
+            )
+        body = f'<path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" d="{grid_path}"/>'
+        return wrap_colorscheme_svg(size, body, default_fg, accent, viewbox=size)
     elif kind == "view-list":
         body = (
             '<g class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">'
@@ -693,6 +709,30 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             '<path d="M 11.0 4.8 V 17.2" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55"/>'
         )
     return wrap_colorscheme_svg(size, body, default_fg, accent)
+
+
+def dialog_password_emblem_svg(accent: str) -> str:
+    """High-contrast 48x48 security padlock emblem for authentication dialogs (Polkit)."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="lock-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7b733"/>
+      <stop offset="100%" stop-color="{accent.lower()}"/>
+    </linearGradient>
+    <linearGradient id="shackle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8b3ab"/>
+      <stop offset="100%" stop-color="#7c7770"/>
+    </linearGradient>
+  </defs>
+  <path d="M 15.5 21 V 14.5 A 8.5 8.5 0 0 1 32.5 14.5 V 21" fill="none" stroke="#4a4742" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M 15.5 21 V 14.5 A 8.5 8.5 0 0 1 32.5 14.5 V 21" fill="none" stroke="url(#shackle)" stroke-width="4.0" stroke-linecap="round"/>
+  <rect x="9.5" y="20.5" width="29" height="22" rx="4.5" fill="url(#lock-body)" stroke="#5c2810" stroke-opacity="0.65" stroke-width="1.2"/>
+  <rect x="10.7" y="21.7" width="26.6" height="19.6" rx="3.4" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/>
+  <circle cx="24" cy="29.5" r="3.2" fill="#3a190a"/>
+  <path d="M 22.3 31.2 H 25.7 L 26.3 37.5 H 21.7 Z" fill="#3a190a"/>
+</svg>
+"""
 
 
 def folder_svg(front_top: str, front_bot: str, back_tab: str, emblem_markup: str = "") -> str:
@@ -833,7 +873,7 @@ def generate_aurorae_themes(accent: str) -> None:
                         "Name": title,
                         "Description": f"{title} circular window control buttons for top-panel applets and Aurorae",
                         "License": "MIT",
-                        "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.4.0",
+                        "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.5.0",
                     }
                 },
                 indent=2,
@@ -854,6 +894,8 @@ def index_theme(name: str, comment: str, inherits: str) -> str:
         "status/22",
         "status/24",
         "status/32",
+        "status/48",
+        "status/64",
         "status/scalable",
         "devices/16",
         "devices/22",
@@ -880,6 +922,10 @@ Directories={",".join(dirs)}"""
     )
     for sz in (16, 22, 24, 32):
         sections.append(f"[status/{sz}]\nSize={sz}\nContext=Status\nType=Fixed")
+    for sz in (48, 64):
+        sections.append(
+            f"[status/{sz}]\nSize={sz}\nContext=Status\nType=Scalable\nMinSize=32\nMaxSize=128"
+        )
     sections.append(
         "[status/scalable]\nSize=22\nContext=Status\nType=Scalable\nMinSize=16\nMaxSize=64"
     )
@@ -1303,6 +1349,17 @@ def emit_status_and_device_icons(out: Path, default_fg: str, accent: str) -> Non
             misc_monochrome_svg(sz, "suspend-uninhibited", default_fg, accent),
             ("system-suspend-uninhibited", "system-suspend-uninhibited-symbolic"),
         )
+        if sub_dir in ("status/16", "status/22", "status/24", "status/scalable"):
+            write_many(
+                out,
+                sub_dir,
+                misc_monochrome_svg(sz, "suspend-uninhibited", default_fg, accent),
+                ("dialog-password-symbolic",),
+            )
+
+    lock_emblem = dialog_password_emblem_svg(accent)
+    for lsub in ("status/32", "status/48", "status/64"):
+        (out / f"{lsub}/dialog-password.svg").write_text(lock_emblem, encoding="utf-8")
 
     for dev_dir, sz in (("devices/16", 16), ("devices/22", 22), ("devices/24", 24), ("devices/scalable", 22)):
         write_many(
@@ -1380,6 +1437,8 @@ def main() -> None:
             "status/22",
             "status/24",
             "status/32",
+            "status/48",
+            "status/64",
             "status/scalable",
             "devices/16",
             "devices/22",

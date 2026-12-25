@@ -8,7 +8,7 @@ desktop, legacy `~/.local/share/plasma/desktoptheme/UnityAmbiance`, system
 ## 1. Test commands
 
 ```bash
-# Run all 10 automated test suites in sequence
+# Run all 12 automated test suites in sequence
 ./tests/run-all.sh
 
 # Static & contract validation (read-only)
@@ -23,6 +23,8 @@ python3 ./tests/kvantum/test-kvantum.py
 ./tests/decoration/test-decoration.sh
 ./tests/integration/test-setup-and-packaging.sh
 python3 ./tests/test-configurator.py
+python3 ./tests/test-browser-integration.py
+python3 ./tests/test-versioning.py
 
 # Standalone Unity Global Menu build check (Plasma 6.0+ compatibility, no KDecoration3)
 ./scripts/build-decoration.sh --globalmenu-only
@@ -40,7 +42,7 @@ python3 ./tests/test-configurator.py
 ./scripts/build.sh
 ```
 
-## 2. Automated suites in `tests/run-all.sh` (10 suites)
+## 2. Automated suites in `tests/run-all.sh` (12 suites)
 
 1. **Static & contract validation (`scripts/validate.sh`):**
    - `bash -n` on `setup.sh`, `configurator/askpass.sh`, and all `scripts/*.sh`;
@@ -58,7 +60,9 @@ python3 ./tests/test-configurator.py
 7. **Isolated sandbox lifecycle tests (`tests/test-install-sandbox.sh`):** Runs full `install.sh` → `apply-theme.sh` → `apply-layout.sh` → `restore.sh` → `uninstall.sh` → `backup.sh` flows in a temp `HOME` with stubbed Plasma helpers and `qdbus6`, covering `--apply light|dark`, `--lim`, `--menu-mode unity-lim`, `--no-button-accent`, GTK3/GTK4 CSS, Aurorae, Workspace Switcher, Global Menu, uppercase `Kvantum/kvantum.kvconfig`, and legacy sentinel preservation.
 8. **Decoration & Global Menu build + CTest (`tests/decoration/test-decoration.sh`):** Builds `window-decoration/material-decoration` (`Unity Ambiance`, `Unity Ambiance Neutral`, `unityambiancedecoration_kcm`, and `libunityglobalmenuplugin.so`) and runs CTest (`GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, button/menu/titlebar unit tests; `tabletreply` skips offscreen).
 9. **Setup & Debian packaging tests (`tests/integration/test-setup-and-packaging.sh`):** Tests `setup.sh` flags (`--help`, `--print-deps`, `--lim`, `--install-humanity-icons`, Plasma version detection, distro mappings) and `packaging/debian/build-deb.sh` `.deb` archive contents (39 assertions).
-10. **Visual Configurator tests (`tests/test-configurator.py`):** Validates `configurator/state.py` preset definitions, CLI arg generation, Plasma `< 6.3` fallback, `detect_qdbus()`, 10-locale `i18n.js` completeness, localized terminal banner, HTTP API endpoints (`/api/state`, `/api/presets`, `/api/preview-command`, `/api/backups`, `/api/doctor`, static assets), and `.desktop.in` validity (83 assertions).
+10. **Visual Configurator tests (`tests/test-configurator.py`):** Validates `configurator/state.py` preset definitions, CLI arg generation, Plasma `< 6.3` fallback, `detect_qdbus()`, 10-locale `i18n.js` completeness, localized terminal banner, HTTP API endpoints (`/api/state`, `/api/presets`, `/api/preview-command`, `/api/backups`, `/api/doctor`, static assets), and `.desktop.in` validity.
+11. **Browser integration tests (`tests/test-browser-integration.py`):** Validates Firefox (`ssd`, `csd-hide-max`, `restore`), Chromium/Chrome/Brave/Edge/Vivaldi/Opera (`ssd`, `restore`), `UnityBreeze*` GTK CSS integration, and tray icon padding/monochrome generators (125 assertions).
+12. **Versioning, migrations & update check tests (`tests/test-versioning.py`):** Validates single-source `VERSION`, SemVer comparison, Plasma ABI/decoration hash drift detection, `--upgrade` migrations, and `metadata.json` parity (28 assertions).
 
 ## 3. Actual test results (2026-12-18, Release `1.1.0`)
 
