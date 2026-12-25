@@ -28,8 +28,9 @@ Installs (user-local only):
   - Unity Ambiance Configurator app launcher (desktop entry)
 
 Options:
-  --apply light|dark       Apply colours, Plasma style, Kvantum, GTK3/GTK4,
-                           icons/cursor, splash and wallpaper after installation.
+  --apply VARIANT          Apply colours, Plasma style, Kvantum, GTK3/GTK4,
+                           icons/cursor, splash and wallpaper after installation
+                           (dark, light, light-classic, or cream).
                            Does NOT change panel layout or KWin decoration.
   --theme-base BASE        Base visual theme when applying (--base alias):
                            ambiance (Ubuntu Unity Ambiance, default) or
@@ -172,7 +173,7 @@ explicit_button_accent=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --apply)
-      [[ $# -ge 2 && "$2" != -* ]] || die "--apply requires light or dark"
+      [[ $# -ge 2 && "$2" != -* ]] || die "--apply requires dark, light, light-classic, or cream"
       apply_variant="$2"; shift 2 ;;
     --apply=*)
       apply_variant="${1#*=}"; shift ;;
@@ -368,6 +369,16 @@ case "$menu_density" in
   compact|comfortable|spacious) ;;
   *) die "--menu-density must be compact, comfortable, or spacious" ;;
 esac
+case "$toolbar_arrows" in
+  subtle|hidden|standard) ;;
+  *) die "--toolbar-arrows must be subtle, hidden, or standard" ;;
+esac
+if [[ -n "$tray_icons_mode" ]]; then
+  case "$tray_icons_mode" in
+    padding|monochrome|disable) ;;
+    *) die "--tray-icons must be padding, monochrome, or disable (got: $tray_icons_mode)" ;;
+  esac
+fi
 case "$font_mode" in
   ubuntu|keep|noto) ;;
   *) die "--font-mode must be ubuntu, keep, or noto" ;;
@@ -572,23 +583,26 @@ if [[ "$tray_icons_mode" == "padding" || "$tray_icons_mode" == "monochrome" ]]; 
     --data-home "$XDG_DATA_HOME" \
     --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon tweak reported an error"
 elif [[ -z "$tray_icons_mode" && -f "$STATE_DIR/tray-icons-state.json" ]]; then
-  _saved_tray="$("$PYTHON_BIN" - "$STATE_DIR/tray-icons-state.json" <<'PY'
+  mapfile -t _saved_tray_fields < <("$PYTHON_BIN" - "$STATE_DIR/tray-icons-state.json" <<'PY'
 import json, sys
 try:
     d = json.loads(open(sys.argv[1], encoding="utf-8").read())
-    print(d.get("mode", "padding"), int(d.get("paddingPx", 3)))
+    print(d.get("mode", "padding"))
+    print(int(d.get("paddingPx", 3)))
+    print(d.get("accent") or "")
 except Exception:
-    print("padding 3")
+    print("padding")
+    print("3")
+    print("")
 PY
-)"
-  _saved_mode="${_saved_tray%% *}"
-  _saved_pad="${_saved_tray##* }"
+)
+  _saved_mode="${_saved_tray_fields[0]:-padding}"
+  _saved_pad="${_saved_tray_fields[1]:-3}"
+  _saved_acc="${_saved_tray_fields[2]:-}"
   log "Re-applying optional system tray icon tweak (mode=$_saved_mode, padding=${_saved_pad}px)"
-  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
-    --mode "$_saved_mode" \
-    --padding "$_saved_pad" \
-    --data-home "$XDG_DATA_HOME" \
-    --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" || warn "Tray icon tweak reported an error"
+  _tray_enable_args=(enable --mode "$_saved_mode" --padding "$_saved_pad" --data-home "$XDG_DATA_HOME" --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}")
+  [[ -n "$_saved_acc" ]] && _tray_enable_args+=(--accent "$_saved_acc")
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" "${_tray_enable_args[@]}" || warn "Tray icon tweak reported an error"
 elif [[ "$tray_icons_mode" == "disable" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
     --data-home "$XDG_DATA_HOME" \
@@ -686,11 +700,16 @@ if [[ "$lim" -eq 1 ]]; then
   esac
   if [[ ! -e "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
     install_one "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" file
-  elif [[ "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize 2>/dev/null || true)" == "ShadowSmall" ]]; then
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize "ShadowLarge"
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowColor "0,0,0"
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowStrength "255"
-    set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
+  else
+    if [[ -z "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco TitleAlignment 2>/dev/null || true)" ]]; then
+      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" 2>/dev/null || true
+    fi
+    if [[ "$(get_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize 2>/dev/null || true)" == "ShadowSmall" ]]; then
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowSize "ShadowLarge"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowColor "0,0,0"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco ShadowStrength "255"
+      set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco OutlineActive "true"
+    fi
   fi
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco UnityButtonStyle "$resolved_kdec_btn"
   set_ini "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" Windeco CloseButtonUsesAccent "$([[ "$no_button_accent" -eq 1 ]] && printf 'false' || printf 'true')"

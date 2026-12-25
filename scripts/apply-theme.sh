@@ -8,7 +8,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 usage() {
   cat <<'EOF'
-Usage: apply-theme.sh light|dark [options]
+Usage: apply-theme.sh dark|light|light-classic|cream [options]
 
 Installs nothing. Applies an already-installed variant:
   - KDE colour scheme (UnityAmbiance / UnityAmbiance-Dark)
@@ -501,7 +501,7 @@ if [[ -n "$accent_spec" ]]; then
       set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationFocus "$accent_rgb"
       set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationHover "$accent_rgb"
     fi
-    if command -v plasma-apply-colorscheme >/dev/null 2>&1 && ! is_sandbox; then
+    if can_run_plasma_apply plasma-apply-colorscheme; then
       timeout 10 plasma-apply-colorscheme --accent-color "rgb($accent_rgb)" >/dev/null 2>&1 || true
     fi
     info "Accent colour applied: $accent_spec ($accent_rgb)"
@@ -747,6 +747,10 @@ fi
 
 kdec_rc="$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
 if [[ -f "$kdec_rc" || "$theme_base" == "breeze" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_mode" || -n "$lim_overflow_icon" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
+  if [[ ! -f "$kdec_rc" && -f "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" ]]; then
+    mkdir -p -- "$(dirname -- "$kdec_rc")"
+    cp -a -- "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" "$kdec_rc"
+  fi
   if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$theme_base" == "breeze" ]]; then
     set_ini "$kdec_rc" Windeco UnityButtonStyle "$kdec_unity_style"
     info "Window button style: $resolved_button_style ($kdec_unity_style)"

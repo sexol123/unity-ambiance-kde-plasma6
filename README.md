@@ -12,11 +12,11 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 | Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM) | Visual Configurator — Curated Presets Studio |
 | :---: | :---: |
 | [![Unity Ambiance Dark Desktop on KDE Plasma 6](docs/screenshots/desktop-unity-dark.png)](docs/screenshots/desktop-unity-dark.png) | [![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png) |
-| *Top panel with Unity Global Menu, left backlit dock & 2×2 Expo switcher, and Visual Configurator with Live Desktop Preview and Titlebar LIM.* | *12 one-click Workflow & Visual presets, 10 European languages, Unity 7 matte buttons, live CLI preview, and streaming output console.* |
+| *Top panel with Unity Global Menu, Session Indicator, left backlit dock & 2×2 Expo switcher, and Visual Configurator with Live Desktop Preview and Titlebar LIM.* | *18 one-click Workflow & Visual presets (Ambiance + Breeze bases), 10 European languages, Unity 7 matte buttons, live CLI preview, and streaming output console.* |
 
 ## Highlights
 
-- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **15 ready-made presets** split into **Workflow** and **Visual** categories (including **KDE Breeze** presets), live interactive Normal/Maximized desktop preview, full settings tabs (Base Visual Theme: **Unity Ambiance** vs **KDE Breeze**, font size/weight, context menu density, dock width, Hamburger LIM, LIM overflow mode/icon/hover, launch animations, browser modes), **Version & Updates** panel (GitHub release/commit check, C++/Plasma ABI drift detection, one-click **Smart Upgrade**), Plasma Shell restart confirmation dialog, copyable backup paths, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
+- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **18 ready-made presets** split into **Workflow** and **Visual** categories (including **KDE Breeze** presets), live interactive Normal/Maximized desktop preview, full settings tabs (Base Visual Theme: **Unity Ambiance** vs **KDE Breeze**, font size/weight, context menu density, toolbar button arrows, dock width, Hamburger LIM, LIM overflow mode/icon/hover, launch animations, **Apps & Integrations** for Firefox/Chromium/Tray icons/LocalSend Purpose plugin), **Version & Updates** panel (GitHub release/commit check, C++/Plasma ABI drift detection, one-click **Smart Upgrade**), Plasma Shell restart confirmation dialog, copyable backup paths + safe non-baseline backup deletion, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
 - **Selectable Visual Base (`--theme-base ambiance|breeze`)**: choose between the default **Unity Ambiance** aesthetic (warm graphite/aubergine, Kvantum, `UnityAmbiance6` Plasma Style, Yaru-based icons & cursors) or native **KDE Breeze** (`BreezeDark`/`BreezeLight`/`BreezeClassic`, `widgetStyle=Breeze`, Breeze Plasma Style, `breeze`/`breeze-dark` icons, `breeze_cursors`, Breeze GTK3/GTK4 styling, and Breeze chevron/X window controls) while keeping **all Unity desktop features identical** (Global Menu, Titlebar LIM, `unity-classic` dock & top bar, 2×2 Expo workspaces, browser integration, fonts, and backups).
 - **Single-Source Versioning, ABI Drift Detection & Smart Upgrade (`VERSION`, `./setup.sh --check-update`, `./setup.sh --upgrade`)**: tracks installed version, git commit, C++ source hash, migration epoch, and KDE Plasma / Qt6 minor ABI in `install-manifest.json` (`schemaVersion: 2`); `--upgrade` preserves all active user settings, clears stale Plasma/icon caches, removes obsolete plugins, and automatically rebuilds C++ plugins whenever C++ sources or Plasma/Qt ABI changed.
 - **Cross-distro & cross-configuration support (`./setup.sh`)**: Debian KDE, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora KDE, Arch/EndeavourOS/CachyOS/Manjaro, openSUSE Tumbleweed/Slowroll/Leap, atomic/immutable OS detection (Kinoite/Bazzite/SteamOS), automatic `qdbus6`/`qdbus-qt6`/`qdbus` detection, Wayland & X11 session-aware GTK AppMenu, non-systemd `scripts/restart-plasma.sh` fallback, and graceful Plasma 6.0–6.2 fallback (`--globalmenu-only` + Aurorae).
@@ -44,7 +44,7 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 git clone <repo-url> unity-ambiance-plasma6
 cd unity-ambiance-plasma6
 
-# Option A: Visual GUI Configurator (easiest for beginners — 12 presets + 10 languages + live preview)
+# Option A: Visual GUI Configurator (easiest for beginners — 18 presets + 10 languages + live preview)
 ./unity-ambiance-configurator
 
 # Option B: Interactive terminal wizard (install, configure, doctor, restore, or uninstall)
@@ -129,6 +129,13 @@ LIM overflow modifiers:
 ./setup.sh --tray-icons=monochrome           # optional monochrome symbolic style
 ./setup.sh --no-tray-icons                   # revert tray tweak
 
+# Configure Kvantum toolbar dropdown arrows (subtle 5px tarrow, hidden, or standard 9px)
+./setup.sh --configure --toolbar-arrows hidden
+
+# Optional: install LocalSend KDE Purpose Share plugin (Share -> Send with LocalSend)
+./setup.sh --localsend-purpose=user
+./setup.sh --no-localsend-purpose
+
 # Preview or perform a complete, safe uninstall (user files + config rollback + system LIM .so)
 ./setup.sh --uninstall --dry-run
 ./setup.sh --uninstall
@@ -154,7 +161,8 @@ LIM overflow modifiers:
 | LIM Window Decorations (GPL-2.0+) | `org.ambiance.unity.decoration`, `org.ambiance.unity.neutral.decoration` | `window-decoration/` |
 | Aurorae top-panel button themes | `UnityAmbiance`, `-Modern`, `-Neutral`, `-Modern-Neutral` | `aurorae/` |
 | Application Title Bar preset | Unity top-bar buttons (synced with KWin) + title preset | `configs/application-title-bar.cfg` |
-| GTK3 & GTK4/libadwaita CSS | `UnityAmbiance`, `-Dark`, `-ClassicLight`, `-Cream` (+ `neutral-buttons.css`) | `gtk/themes/` |
+| GTK3 & GTK4/libadwaita CSS | `UnityAmbiance`, `-Dark`, `-ClassicLight`, `-Cream` + `UnityBreeze`, `-Dark`, `-ClassicLight` (+ `neutral-buttons.css`) | `gtk/themes/` |
+| LocalSend KDE Purpose plugin (GPL-2.0+) | Optional Share via LocalSend Dolphin/KDE context menu plugin | `integrations/localsend-purpose-kde/`, `scripts/configure-localsend.py` |
 | Unity 2×2 Workspace Switcher | `org.ambiance.unity.workspaceswitcher` | `plasmoids/` |
 | Unity Global Menu | `org.ambiance.unity.globalmenu` (+ Qt6 QML plugin) | `plasmoids/`, `window-decoration/` |
 | Unity Session Indicator | `org.ambiance.unity.session` | `plasmoids/` |
@@ -208,4 +216,4 @@ This suite builds upon and integrates with several open-source projects (full au
 
 ## Licensing
 
-Project-owned scripts, tokens, SVGs, Plasma Styles, Global Themes, plasmoids, Visual Configurator, wallpapers, splash artwork, and docs are **MIT** ([LICENSE](LICENSE)). Kvantum themes in `kvantum/` are **GPL-3.0-or-later** ([kvantum/NOTICE.md](kvantum/NOTICE.md)). The forked window decoration in `window-decoration/material-decoration/` is **GPL-2.0-or-later**, and its bundled `src/libdbusmenuqt/` is **LGPL-2.0-or-later**. See [THIRD_PARTY.md](THIRD_PARTY.md) for the complete attribution notice.
+Project-owned scripts, tokens, SVGs, Plasma Styles, Global Themes, plasmoids, Visual Configurator, wallpapers, splash artwork, and docs are **MIT** ([LICENSE](LICENSE)). Kvantum themes in `kvantum/` are **GPL-3.0-or-later** ([kvantum/NOTICE.md](kvantum/NOTICE.md)). The forked window decoration in `window-decoration/material-decoration/` and the optional LocalSend Purpose integration in `integrations/localsend-purpose-kde/` are **GPL-2.0-or-later**, and `window-decoration/material-decoration/src/libdbusmenuqt/` is **LGPL-2.0-or-later**. See [THIRD_PARTY.md](THIRD_PARTY.md) for the complete attribution notice.

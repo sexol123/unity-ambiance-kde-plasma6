@@ -117,8 +117,8 @@ Launch the zero-dependency GUI configurator (works out of the box with Python 3 
 ./setup.sh --gui
 ```
 
-The terminal prints a localized link (`http://127.0.0.1:<port>/`) and opens your default browser automatically (or pass `--no-open` / `--port <N>`). It provides:
-- **12 one-click presets** (split into Workflow and Visual categories, including `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
+The terminal prints a localized link (`http://127.0.0.1:<port>/`) and opens your default browser automatically (or pass `--no-browser` / `--port <N>`). It provides:
+- **18 one-click presets** (split into Workflow and Visual categories, covering both **Unity Ambiance** and **KDE Breeze** visual bases, plus `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
 - **Live Normal / Maximized desktop preview** that updates in real time
 - Full controls for colours, accents, buttons, Neutral mode, menus/LIM, layouts, 2×2 workspaces, GTK3/GTK4, Flatpak, dependencies, and Humanity icons
 - Live streaming console, diagnostics, timestamped backup restore, and safe complete uninstall (with dry-run preview and graphical KDE `kdialog` password prompt for system-level steps)
@@ -244,7 +244,7 @@ During `--apply light|dark`, Unity Ambiance automatically harmonises GTK3 and GT
 
 ### Optional Browser Integration (Firefox & Chromium)
 
-Browsers using Client-Side Decorations (CSD) normally keep their own window buttons inside the tab bar even when maximized under `BorderlessMaximizedWindows=true`. You can opt into clean, reversible browser integration via CLI or the Visual Configurator (**Panels & System → Browsers**):
+Browsers using Client-Side Decorations (CSD) normally keep their own window buttons inside the tab bar even when maximized under `BorderlessMaximizedWindows=true`. You can opt into clean, reversible browser integration via CLI or the Visual Configurator (**Apps & Integrations → Browsers**):
 
 ```bash
 # Firefox: native Unity KWin titlebar (disappears cleanly when maximized; zero duplicate buttons)

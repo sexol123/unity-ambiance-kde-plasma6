@@ -379,7 +379,7 @@ text.normal.color=#ebebeb
 text.focus.color=#ffffff
 text.press.color=#ffffff
 text.toggle.color=#ffffff
-text.toggle.inactive.color=#000000be
+text.toggle.inactive.color=#c9c5bcbe
 text.shadow=false
 frame.expansion=0
 

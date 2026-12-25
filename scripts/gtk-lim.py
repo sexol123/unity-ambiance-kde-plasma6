@@ -169,7 +169,7 @@ def set_css_import(
         if st in (PRESET_MARKER, NEUTRAL_MARKER):
             skip_next_import = True
             continue
-        if skip_next_import and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw):
+        if skip_next_import and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw or "UnityBreeze" in raw):
             skip_next_import = False
             continue
         skip_next_import = False

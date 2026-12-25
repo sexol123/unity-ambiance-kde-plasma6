@@ -513,13 +513,30 @@ uninstall_system_lim_files() {
       "$sys_qt_qml/org/ambiance/unity/globalmenu/qmldir"
     )
   fi
+  local ls_state="${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/localsend-purpose-state.json"
+  local remove_ls=0
+  if [[ -n "$sys_qt_plugins" && -f "$ls_state" ]]; then
+    if python3 - "$ls_state" <<'PY' 2>/dev/null
+import json, sys
+from pathlib import Path
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+sys.exit(0 if data.get("installedSystemByUnity") else 1)
+PY
+    then
+      local sys_ls="$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      if [[ -f "$sys_ls" || -L "$sys_ls" ]]; then
+        targets+=("$sys_ls")
+        remove_ls=1
+      fi
+    fi
+  fi
   local existing=()
   local f
   for f in "${targets[@]}"; do
     [[ -e "$f" || -L "$f" ]] && existing+=("$f")
   done
   if [[ "${#existing[@]}" -eq 0 ]]; then
-    info "No project-owned system LIM/QML plugins present"
+    info "No project-owned system LIM/QML/Purpose plugins present"
     return 0
   fi
   if [[ "$dry" -eq 1 ]]; then
@@ -537,21 +554,8 @@ uninstall_system_lim_files() {
   if [[ -n "$sys_qt_qml" && -d "$sys_qt_qml/org/ambiance/unity/globalmenu" ]]; then
     run_sudo rmdir -p --ignore-fail-on-non-empty "$sys_qt_qml/org/ambiance/unity/globalmenu" 2>/dev/null || true
   fi
-  local ls_state="${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/localsend-purpose-state.json"
-  if [[ -n "$sys_qt_plugins" && -f "$ls_state" ]]; then
-    if python3 - "$ls_state" <<'PY' 2>/dev/null
-import json, sys
-from pathlib import Path
-data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-sys.exit(0 if data.get("installedSystemByUnity") else 1)
-PY
-    then
-      local sys_ls="$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
-      if [[ -f "$sys_ls" ]] && ! is_atomic_os; then
-        run_sudo rm -f -- "$sys_ls"
-        info "Removed Unity-managed system LocalSend Purpose plugin: $sys_ls"
-      fi
-    fi
+  if [[ "$remove_ls" -eq 1 ]]; then
+    info "Removed Unity-managed system LocalSend Purpose plugin"
   fi
   info "System Unity Ambiance plugins removed. System Material decoration was left untouched."
 }
@@ -1249,16 +1253,29 @@ if [[ "$configure_only" -eq 1 ]]; then
   # Extract --apply variant (default dark or current scheme) and forward theme flags to apply-theme.sh.
   cfg_variant=""
   cfg_has_base=0
+  cfg_accent=""
   cfg_args=()
   i=0
   while [[ "$i" -lt "${#forward_args[@]}" ]]; do
     a="${forward_args[$i]}"
     case "$a" in
       --apply)
-        cfg_variant="${forward_args[$((i + 1))]:-}"
+        next_a="${forward_args[$((i + 1))]:-}"
+        [[ -n "$next_a" && "$next_a" != -* ]] || die "--apply requires dark, light, light-classic, or cream"
+        cfg_variant="$next_a"
         i=$((i + 2)) ;;
       --apply=*)
         cfg_variant="${a#*=}"
+        i=$((i + 1)) ;;
+      --accent)
+        next_a="${forward_args[$((i + 1))]:-}"
+        [[ -n "$next_a" && "$next_a" != -* ]] || die "--accent requires a colour name or #RRGGBB"
+        cfg_accent="$next_a"
+        cfg_args+=("$a" "$next_a")
+        i=$((i + 2)) ;;
+      --accent=*)
+        cfg_accent="${a#*=}"
+        cfg_args+=("$a")
         i=$((i + 1)) ;;
       --theme-base|--base)
         cfg_has_base=1
@@ -1305,11 +1322,15 @@ if [[ "$configure_only" -eq 1 ]]; then
   fi
   "$PROJECT_ROOT/scripts/apply-theme.sh" "$cfg_variant" "${cfg_args[@]}"
   if [[ "$tray_icons" -eq 1 ]]; then
-    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
-      --mode "$tray_icons_mode" \
-      --padding "$tray_padding" \
-      --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
-      --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+    cfg_tray_args=(enable --mode "$tray_icons_mode" --padding "$tray_padding" --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}")
+    if [[ -n "$cfg_accent" ]]; then
+      cfg_tray_accent="$(python3 "$PROJECT_ROOT/scripts/apply-accent.py" --check --accent "$cfg_accent" 2>/dev/null || true)"
+      if [[ -n "$cfg_tray_accent" ]]; then
+        IFS=',' read -r _r _g _b <<<"$cfg_tray_accent"
+        cfg_tray_args+=(--accent "$(printf '#%02X%02X%02X' "$_r" "$_g" "$_b")")
+      fi
+    fi
+    python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" "${cfg_tray_args[@]}"
   elif [[ "$no_tray_icons" -eq 1 ]]; then
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
       --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \

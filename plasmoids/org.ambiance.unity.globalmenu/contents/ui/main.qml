@@ -366,7 +366,10 @@ PlasmoidItem {
                 width: Math.min(16, parent.width - 4)
                 height: width
                 source: "application-menu"
-                color: Kirigami.Theme.textColor
+                isMask: true
+                color: root.activeMenuIndex >= 0
+                    ? Kirigami.Theme.highlightedTextColor
+                    : Kirigami.Theme.textColor
             }
 
             MouseArea {

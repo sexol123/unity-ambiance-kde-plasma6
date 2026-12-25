@@ -150,49 +150,51 @@ def main() -> int:
         print("ERROR: --project-root, --config-dir, and --state-dir are required unless --check is set", file=sys.stderr)
         return 2
 
-    mapping = derive_palette(base_hex)
-    breeze_mapping = derive_breeze_palette(base_hex)
     proj = args.project_root
-    kv_dst = args.config_dir / "Kvantum"
-    for rel in (
-        "UnityAmbiance/UnityAmbiance.kvconfig",
-        "UnityAmbiance/UnityAmbiance.svg",
-        "UnityAmbiance/UnityAmbianceDark.kvconfig",
-        "UnityAmbiance/UnityAmbianceDark.svg",
-        "UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig",
-        "UnityAmbiance-Dark/UnityAmbiance-Dark.svg",
-        "UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig",
-        "UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.svg",
-        "UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig",
-        "UnityAmbiance-Cream/UnityAmbiance-Cream.svg",
-    ):
-        if (kv_dst / rel).is_file() and (proj / "kvantum" / rel).is_file():
-            retint_file(proj / "kvantum" / rel, kv_dst / rel, mapping)
+    if args.theme_base == "ambiance":
+        mapping = derive_palette(base_hex)
+        kv_dst = args.config_dir / "Kvantum"
+        for rel in (
+            "UnityAmbiance/UnityAmbiance.kvconfig",
+            "UnityAmbiance/UnityAmbiance.svg",
+            "UnityAmbiance/UnityAmbianceDark.kvconfig",
+            "UnityAmbiance/UnityAmbianceDark.svg",
+            "UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig",
+            "UnityAmbiance-Dark/UnityAmbiance-Dark.svg",
+            "UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig",
+            "UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.svg",
+            "UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig",
+            "UnityAmbiance-Cream/UnityAmbiance-Cream.svg",
+        ):
+            if (kv_dst / rel).is_file() and (proj / "kvantum" / rel).is_file():
+                retint_file(proj / "kvantum" / rel, kv_dst / rel, mapping)
 
-    gtk_dst = args.state_dir / "gtk"
-    for rel in (
-        "UnityAmbiance/gtk-3.0.css",
-        "UnityAmbiance/gtk-4.0.css",
-        "UnityAmbiance-Dark/gtk-3.0.css",
-        "UnityAmbiance-Dark/gtk-4.0.css",
-        "UnityAmbiance-ClassicLight/gtk-3.0.css",
-        "UnityAmbiance-ClassicLight/gtk-4.0.css",
-        "UnityAmbiance-Cream/gtk-3.0.css",
-        "UnityAmbiance-Cream/gtk-4.0.css",
-    ):
-        if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
-            retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, mapping)
-
-    for rel in (
-        "UnityBreeze/gtk-3.0.css",
-        "UnityBreeze/gtk-4.0.css",
-        "UnityBreeze-Dark/gtk-3.0.css",
-        "UnityBreeze-Dark/gtk-4.0.css",
-        "UnityBreeze-ClassicLight/gtk-3.0.css",
-        "UnityBreeze-ClassicLight/gtk-4.0.css",
-    ):
-        if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
-            retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, breeze_mapping)
+        gtk_dst = args.state_dir / "gtk"
+        for rel in (
+            "UnityAmbiance/gtk-3.0.css",
+            "UnityAmbiance/gtk-4.0.css",
+            "UnityAmbiance-Dark/gtk-3.0.css",
+            "UnityAmbiance-Dark/gtk-4.0.css",
+            "UnityAmbiance-ClassicLight/gtk-3.0.css",
+            "UnityAmbiance-ClassicLight/gtk-4.0.css",
+            "UnityAmbiance-Cream/gtk-3.0.css",
+            "UnityAmbiance-Cream/gtk-4.0.css",
+        ):
+            if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
+                retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, mapping)
+    else:
+        breeze_mapping = derive_breeze_palette(base_hex)
+        gtk_dst = args.state_dir / "gtk"
+        for rel in (
+            "UnityBreeze/gtk-3.0.css",
+            "UnityBreeze/gtk-4.0.css",
+            "UnityBreeze-Dark/gtk-3.0.css",
+            "UnityBreeze-Dark/gtk-4.0.css",
+            "UnityBreeze-ClassicLight/gtk-3.0.css",
+            "UnityBreeze-ClassicLight/gtk-4.0.css",
+        ):
+            if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
+                retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, breeze_mapping)
 
     r, g, b = hex_to_rgb(base_hex)
     print(f"{r},{g},{b}")

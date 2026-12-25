@@ -448,8 +448,24 @@ def test_backup_deletion_safety() -> None:
                 json.dumps({"action": "install", "entries": [{"src": "kdeglobals"}]}),
                 encoding="utf-8",
             )
+            last_dir = backup_root / "20260101-120000-last"
+            last_dir.mkdir()
+            (last_dir / "manifest.json").write_text(
+                json.dumps({"action": "install", "entries": [{"src": "kwinrc"}]}),
+                encoding="utf-8",
+            )
+            entry_bp_dir = backup_root / "20260101-180000-entry"
+            entry_bp_dir.mkdir()
+            (entry_bp_dir / "manifest.json").write_text(
+                json.dumps({"action": "install", "entries": [{"src": "gtk.css"}]}),
+                encoding="utf-8",
+            )
             (data_home / "unity-ambiance" / "install-manifest.json").write_text(
-                json.dumps({"preInstallBackup": str(protected_dir)}),
+                json.dumps({
+                    "preInstallBackup": str(protected_dir),
+                    "lastInstallBackup": str(last_dir),
+                    "entries": [{"dst": "/tmp/x", "backupDir": str(entry_bp_dir)}],
+                }),
                 encoding="utf-8",
             )
 
@@ -473,10 +489,12 @@ def test_backup_deletion_safety() -> None:
             listed = state_mod.read_backups(ROOT)
             by_name = {b["name"]: b for b in listed}
             check(
-                set(by_name.keys()) == {"20260101-000000-baseline", "20260102-000000-regular"},
+                set(by_name.keys()) == {"20260101-000000-baseline", "20260101-120000-last", "20260101-180000-entry", "20260102-000000-regular"},
                 "read_backups ignores symlinks and directories without manifest.json",
             )
             check(by_name["20260101-000000-baseline"]["protected"] is True, "preInstallBackup is flagged protected=True")
+            check(by_name["20260101-120000-last"]["protected"] is True, "lastInstallBackup is flagged protected=True")
+            check(by_name["20260101-180000-entry"]["protected"] is True, "entry.backupDir is flagged protected=True")
             check(by_name["20260102-000000-regular"]["protected"] is False, "regular backup is flagged protected=False")
 
             # Direct state_mod.delete_backup validation checks
@@ -489,12 +507,17 @@ def test_backup_deletion_safety() -> None:
                 check(threw_val, f"delete_backup rejects invalid/untrusted backup target: {bad_name}")
             check(sym_target.exists() and (sym_target / "manifest.json").exists(), "symlink target outside backup root untouched")
 
-            threw_perm = False
-            try:
-                state_mod.delete_backup("20260101-000000-baseline", ROOT)
-            except PermissionError:
-                threw_perm = True
-            check(threw_perm and protected_dir.exists(), "delete_backup refuses to delete preInstallBackup")
+            for pname, pdir in (
+                ("20260101-000000-baseline", protected_dir),
+                ("20260101-120000-last", last_dir),
+                ("20260101-180000-entry", entry_bp_dir),
+            ):
+                threw_perm = False
+                try:
+                    state_mod.delete_backup(pname, ROOT)
+                except PermissionError:
+                    threw_perm = True
+                check(threw_perm and pdir.exists(), f"delete_backup refuses to delete protected backup {pname}")
 
             # HTTP API /api/backup/delete checks
             token = secrets.token_urlsafe(16)
@@ -547,7 +570,10 @@ def test_backup_deletion_safety() -> None:
                 check(resp.get("deleted") == "20260102-000000-regular", "POST /api/backup/delete returns deleted name")
                 check(not regular_dir.exists(), "POST /api/backup/delete removes regular backup directory")
                 rem_names = [b["name"] for b in (resp.get("state") or {}).get("backups", [])]
-                check(rem_names == ["20260101-000000-baseline"], "POST /api/backup/delete returns refreshed backups list")
+                check(
+                    rem_names == ["20260101-180000-entry", "20260101-120000-last", "20260101-000000-baseline"],
+                    "POST /api/backup/delete returns refreshed backups list",
+                )
             finally:
                 httpd.shutdown()
                 httpd.server_close()

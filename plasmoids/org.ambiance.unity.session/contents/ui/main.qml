@@ -103,7 +103,7 @@ PlasmoidItem {
             + "        if sh.endswith(('nologin', 'false', 'sync')):\n"
             + "            continue\n"
             + "        real = (p.pw_gecos or '').split(',')[0].strip() or p.pw_name\n"
-            + "        face = Path('/home') / p.pw_name / '.face.icon'\n"
+            + "        face = Path(p.pw_dir) / '.face.icon'\n"
             + "        face2 = Path('/var/lib/AccountsService/icons') / p.pw_name\n"
             + "        icon = str(face) if face.is_file() else (str(face2) if face2.is_file() else '')\n"
             + "        out.append({'name': p.pw_name, 'realName': real, 'icon': icon})\n"
@@ -341,7 +341,7 @@ PlasmoidItem {
             Kirigami.Icon {
                 id: powerIcon
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: Math.min(20, Math.max(15, compactBtn.height - 4))
+                Layout.preferredWidth: Math.min(20, Math.max(15, Math.min(compactBtn.width, compactBtn.height) - 4))
                 Layout.preferredHeight: Layout.preferredWidth
                 source: Qt.resolvedUrl("../icons/power-symbolic.svg")
                 fallback: "system-shutdown-symbolic"
@@ -391,7 +391,6 @@ PlasmoidItem {
             + (itemRoot.showChevron ? (8 + 12) : 0) + 10
 
         Layout.fillWidth: true
-        Layout.minimumWidth: naturalWidth
         implicitWidth: naturalWidth
         implicitHeight: 25
         radius: 4

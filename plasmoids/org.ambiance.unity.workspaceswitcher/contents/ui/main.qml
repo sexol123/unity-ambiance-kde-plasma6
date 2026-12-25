@@ -448,6 +448,8 @@ PlasmoidItem {
                     } else if (mode === 2) {
                         clickHint = i18n("Click for Present Windows");
                     } else if (mode === 3) {
+                        clickHint = i18n("Click for Present Windows (All)");
+                    } else if (mode === 4) {
                         clickHint = i18n("Click to Show Desktop");
                     } else {
                         clickHint = i18n("Click for Workspace Grid (Expo)");
@@ -474,6 +476,12 @@ PlasmoidItem {
                     visible: parent !== tooltipArea && parent !== previewTooltipLoader
                     implicitWidth: 236
                     implicitHeight: previewCol.implicitHeight + 12
+
+                    readonly property bool isDarkTooltipBg: (
+                        Kirigami.Theme.backgroundColor.r * 0.299
+                        + Kirigami.Theme.backgroundColor.g * 0.587
+                        + Kirigami.Theme.backgroundColor.b * 0.114
+                    ) < 0.5
 
                     ColumnLayout {
                     id: previewCol
@@ -531,13 +539,13 @@ PlasmoidItem {
                         implicitHeight: 112
                         radius: 6
                         clip: true
-                        color: root.isDarkPanelBg
+                        color: previewTooltipContent.isDarkTooltipBg
                             ? Qt.rgba(0.11, 0.13, 0.16, 0.92)
                             : Qt.rgba(0.84, 0.87, 0.91, 0.92)
                         border.width: 1
                         border.color: tooltipArea.previewIndex === root.currentIndex
                             ? root.activeCellColor
-                            : (root.isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.16))
+                            : (previewTooltipContent.isDarkTooltipBg ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.16))
 
                         Text {
                             visible: tooltipArea.previewWindows.length === 0
@@ -570,11 +578,11 @@ PlasmoidItem {
                                 radius: 3
                                 color: modelData.active
                                     ? Qt.rgba(root.activeCellColor.r, root.activeCellColor.g, root.activeCellColor.b, 0.34)
-                                    : (root.isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(1, 1, 1, 0.85))
+                                    : (previewTooltipContent.isDarkTooltipBg ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(1, 1, 1, 0.85))
                                 border.width: 1
                                 border.color: modelData.active
                                     ? root.activeCellColor
-                                    : (root.isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24))
+                                    : (previewTooltipContent.isDarkTooltipBg ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24))
 
                                 Kirigami.Icon {
                                     anchors.centerIn: parent

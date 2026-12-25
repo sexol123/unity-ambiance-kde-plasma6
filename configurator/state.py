@@ -566,16 +566,22 @@ def _resolve_backup_root(project_root: Path) -> Path:
 
 
 def _protected_backup_paths() -> set[Path]:
-    """Return resolved backup directories referenced as the baseline preInstallBackup."""
+    """Return resolved backup directories referenced by install-manifest.json."""
     data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
     manifest_file = data_home / "unity-ambiance" / "install-manifest.json"
     protected: set[Path] = set()
     if manifest_file.is_file():
         try:
             mdata = json.loads(manifest_file.read_text(encoding="utf-8"))
-            pre_bp = str(mdata.get("preInstallBackup") or "").strip()
-            if pre_bp:
-                protected.add(Path(pre_bp).resolve())
+            for key in ("preInstallBackup", "lastInstallBackup"):
+                bp = str(mdata.get(key) or "").strip()
+                if bp:
+                    protected.add(Path(bp).resolve())
+            for entry in mdata.get("entries") or []:
+                if isinstance(entry, dict):
+                    bp = str(entry.get("backupDir") or "").strip()
+                    if bp:
+                        protected.add(Path(bp).resolve())
         except Exception:
             pass
     return protected
@@ -1158,9 +1164,14 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
             if not BACKUP_NAME_RE.match(bname) or ".." in bname:
                 raise ValueError("Invalid backup name")
             backup_root = _resolve_backup_root(project_root)
-            target = (backup_root / bname).resolve()
+            raw_target = backup_root / bname
+            if raw_target.is_symlink():
+                raise ValueError("Refusing to restore symlinked backup entry")
+            target = raw_target.resolve()
             if not target.is_dir() or target.parent != backup_root.resolve():
                 raise ValueError(f"Backup not found: {bname}")
+            if not (target / "manifest.json").is_file():
+                raise ValueError("Backup directory is missing manifest.json")
             cmd.append(str(target))
         if payload.get("dryRun"):
             cmd.append("--dry-run")
@@ -1251,7 +1262,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     cmd.extend(["--apply", variant])
     if theme_base != "ambiance" or action == "configure":
         cmd.extend(["--theme-base", theme_base])
-    if theme_base == "ambiance" or style != "flat":
+    if theme_base == "ambiance":
         cmd.extend(["--style", style])
     cmd.extend(["--button-style", button_style])
 

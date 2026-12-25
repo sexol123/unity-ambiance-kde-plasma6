@@ -165,7 +165,6 @@ script_text="$(cat "$script_file")"
 if [[ "$layout" == "unity-classic" ]]; then
   if [[ "$theme_base" == "breeze" ]]; then
     script_text="${script_text/dash.writeConfig(\"icon\", \"start-here\");/dash.writeConfig(\"icon\", \"start-here-kde-plasma\");}"
-    script_text="${script_text/dock.addWidget(\"org.ambiance.unity.workspaceswitcher\");/var ws = dock.addWidget(\"org.ambiance.unity.workspaceswitcher\"); ws.currentConfigGroup = [\"General\"]; ws.writeConfig(\"tileStyle\", 5);}"
   fi
   if [[ "$dock_size" =~ ^[0-9]+$ ]] && (( dock_size >= 40 && dock_size <= 64 )); then
     script_text="${script_text/dock.height = 52;/dock.height = ${dock_size};}"
@@ -262,7 +261,11 @@ maxBar.writeConfig(\"windowTitleDragOnlyMaximized\", \"true\");"
 
   if [[ "$unity_workspaces" -eq 1 ]]; then
     "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
-    script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\ndock.addWidget("org.ambiance.unity.workspaceswitcher");|')"
+    if [[ "$theme_base" == "breeze" ]]; then
+      script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\nvar ws = dock.addWidget("org.ambiance.unity.workspaceswitcher"); ws.currentConfigGroup = ["General"]; ws.writeConfig("tileStyle", 5);|')"
+    else
+      script_text="$(printf '%s\n' "$script_text" | sed 's|tasks.writeConfig("indicateAudioStreams", "true");|tasks.writeConfig("indicateAudioStreams", "true");\ndock.addWidget("org.ambiance.unity.workspaceswitcher");|')"
+    fi
     info "Unity Workspace Switcher tile added to left dock (2x2 KWin grid)"
   fi
   if [[ -d "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.session" || -d "/usr/share/plasma/plasmoids/org.ambiance.unity.session" ]]; then
@@ -272,7 +275,11 @@ topPanel.addWidget(\"org.ambiance.unity.session\");"
   fi
 elif [[ "$unity_workspaces" -eq 1 ]]; then
   "$PROJECT_ROOT/scripts/configure-workspaces.sh" --enable --no-backup
-  script_text="$(printf '%s\n' "$script_text" | sed 's|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  if [[ "$theme_base" == "breeze" ]]; then
+    script_text="$(printf '%s\n' "$script_text" | sed 's|panel.addWidget("org.kde.plasma.pager");|var ws = panel.addWidget("org.ambiance.unity.workspaceswitcher"); ws.currentConfigGroup = ["General"]; ws.writeConfig("tileStyle", 5);|; s|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  else
+    script_text="$(printf '%s\n' "$script_text" | sed 's|org.kde.plasma.pager|org.ambiance.unity.workspaceswitcher|')"
+  fi
   info "Unity Workspace Switcher tile enabled on bottom panel (2x2 KWin grid)"
 fi
 if [[ "$layout" == "ambiance-modern" ]] && [[ -d "$XDG_DATA_HOME/plasma/plasmoids/org.ambiance.unity.session" || -d "/usr/share/plasma/plasmoids/org.ambiance.unity.session" ]]; then

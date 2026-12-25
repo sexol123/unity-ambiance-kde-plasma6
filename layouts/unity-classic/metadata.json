@@ -6,7 +6,7 @@
         "Name": "Unity Ambiance for KDE Plasma 6 contributors"
       }
     ],
-    "Description": "Unity Classic layout: 24 px dark top panel with dash, global menu, system tray and clock plus a 64 px left icon dock. Applied only on explicit request.",
+    "Description": "Unity Classic layout: 24 px dark top panel with global menu, system tray, clock and session indicator plus a 52 px left icon dock. Applied only on explicit request.",
     "Id": "org.ambiance.unity.classic",
     "License": "MIT",
     "Name": "Unity Classic",

@@ -262,6 +262,7 @@ DARK_CFG_KEY_OVERRIDES: dict[tuple[str, str], str] = {
     ("[MenuBarItem]", "text.normal.color"): "#ebebeb",
     ("[MenuBarItem]", "text.normal.inactive.color"): "#c9c5bcd2",
     ("[MenuBarItem]", "text.focus.color"): "#ffffff",
+    ("[ItemView]", "text.toggle.inactive.color"): "#c9c5bcbe",
 }
 
 # Light (Modern Ambiance Light): dark KWin headers + warm light windows + LIGHT context menus
@@ -437,6 +438,8 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
                 svg,
                 flags=re.IGNORECASE,
             )
+        for eid in ("spin-up-pressed", "rect5239", "rect5241", "rect5208"):
+            svg = _set_element_style_prop(svg, eid, "fill", "#d6d2c9")
     else:
         # Slightly strengthen Light button outer border alpha so buttons remain
         # clearly separated from #F2F1F0 / #F7F4EE windows (e.g. KCalc keypad).
@@ -524,6 +527,17 @@ def adapt_svg(text: str, mapping: dict[str, str], variant: str) -> str:
     # unchecked checkbox/radio outlines (matching Breeze / KvYaru modern menus).
     glyph = menu_spec["glyph"]
     svg = _set_element_style_prop(svg, "flat-arrow-down-normal", "fill", glyph)
+    if variant == "classiclight":
+        m_flat = re.search(r'<g\b[^>]*\bid="flat-arrow-down-normal"[^>]*>.*?</g>', svg, re.DOTALL)
+        if m_flat:
+            tarrow_src = m_flat.group(0).replace('id="flat-arrow-down-normal"', 'id="tarrow-glyph-classiclight"', 1)
+            tarrow_src = re.sub(r'fill:#[0-9a-fA-F]{3,8}', 'fill:#4a4742', tarrow_src, count=1)
+            svg = svg[: m_flat.end()] + "\n" + tarrow_src + svg[m_flat.end() :]
+            svg = re.sub(
+                r'(<use\b[^>]*?\bxlink:href=")#flat-arrow-down-normal("[^>]*?\bid="tarrow-[^"]+")',
+                r'\g<1>#tarrow-glyph-classiclight\g<2>',
+                svg,
+            )
     for hidden_outline_id in (
         "menu-radio-normal",
         "menu-radio-focused",

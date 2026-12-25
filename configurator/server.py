@@ -396,7 +396,7 @@ def ensure_desktop_entry() -> None:
     changed = False
     try:
         rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", str(launcher))
-        if not dst.is_file() or f"StartupWMClass={APP_WM_CLASS}" not in dst.read_text(encoding="utf-8", errors="ignore"):
+        if not dst.is_file() or dst.read_text(encoding="utf-8", errors="ignore") != rendered:
             apps_dir.mkdir(parents=True, exist_ok=True)
             dst.write_text(rendered, encoding="utf-8")
             changed = True

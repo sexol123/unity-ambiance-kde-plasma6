@@ -14,6 +14,7 @@
   let selectedPresetId = "";
   let activeJobId = null;
   let activeJobOffset = 0;
+  let lastRunAction = "";
 
   const settings = {
     themeBase: "ambiance",
@@ -450,7 +451,7 @@
         [t("stLimPlugin"), st.limPluginInstalled ? "OK" : "—", !!st.limPluginInstalled],
         [t("stGmPlugin"), st.globalMenuPluginInstalled ? "OK" : "—", !!st.globalMenuPluginInstalled],
         [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, !!(st.gtk3Active && st.gtk4Active)],
-        [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", !!st.humanityInstalled],
+        [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), !!st.humanityInstalled],
       ];
       setupGrid.innerHTML = "";
       for (const [label, val, isOk] of coreRows) {
@@ -698,10 +699,11 @@
     $("rowRebuildDeco")?.classList.toggle("is-disabled", noLimBuild);
     $("rowNoSystemLim")?.classList.toggle("is-disabled", noLimBuild);
 
+    const notUnityClassic = settings.layout !== "unity-classic";
     $("optDockSize").disabled = isBottom;
-    $("optUnityMaximized").disabled = isBottom;
+    $("optUnityMaximized").disabled = notUnityClassic;
     $("rowDockSize")?.classList.toggle("is-disabled", isBottom);
-    $("rowUnityMaximized")?.classList.toggle("is-disabled", isBottom);
+    $("rowUnityMaximized")?.classList.toggle("is-disabled", notUnityClassic);
   }
 
   async function updateCliPreview() {
@@ -743,6 +745,7 @@
     setBusy(true);
 
     try {
+      lastRunAction = action;
       const res = await api("/api/run", "POST", { action, settings: payload || settings });
       activeJobId = res.jobId;
       activeJobOffset = 0;
@@ -783,6 +786,14 @@
         setBusy(false);
         if (data.state) {
           appState = data.state;
+          if (["restore", "uninstall", "upgrade"].includes(lastRunAction) && data.state.currentSettings) {
+            Object.assign(settings, data.state.currentSettings);
+            syncFormFromSettings();
+            updateConditionalCards();
+            renderPresets();
+            renderAccents();
+            renderPreview();
+          }
           renderBadges();
           renderStatus();
           renderBackups();
@@ -960,6 +971,7 @@
     $("updateBadge")?.addEventListener("click", () => {
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === "maintenance"));
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-maintenance"));
+      updatePreviewVisibility("maintenance");
     });
     $("btnFlatpakOn").addEventListener("click", () => runAction("flatpak-gtk", {}));
     $("btnFlatpakOff").addEventListener("click", () => runAction("unflatpak-gtk", {}));
@@ -986,7 +998,9 @@
     $("btnToggleConsole").addEventListener("click", () => $("consoleDrawer").classList.toggle("collapsed"));
     $("btnClearConsole").addEventListener("click", () => { $("consoleOutput").textContent = ""; });
     $("btnCancelJob").addEventListener("click", async () => {
-      if (activeJobId) await api(`/api/job/${activeJobId}/cancel`, "POST", {});
+      if (activeJobId) {
+        try { await api(`/api/job/${activeJobId}/cancel`, "POST", {}); } catch (_) {}
+      }
     });
 
     $("btnCopyCli").addEventListener("click", async () => {
