@@ -341,10 +341,10 @@ PlasmoidItem {
             Kirigami.Icon {
                 id: powerIcon
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: Math.min(18, Math.max(14, compactBtn.height - 6))
+                Layout.preferredWidth: Math.min(20, Math.max(15, compactBtn.height - 4))
                 Layout.preferredHeight: Layout.preferredWidth
-                source: "system-shutdown-symbolic"
-                fallback: "system-shutdown"
+                source: Qt.resolvedUrl("../icons/power-symbolic.svg")
+                fallback: "system-shutdown-symbolic"
                 isMask: true
                 color: Kirigami.Theme.textColor
             }

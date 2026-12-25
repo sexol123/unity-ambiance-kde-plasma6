@@ -670,14 +670,29 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
     elif kind == "media-next":
         body = '<rect x="15.0" y="5.6" width="2.0" height="10.8" rx="0.8" class="ColorScheme-Text" fill="currentColor"/><path d="M 5.2 5.6 L 13.8 11.0 L 5.2 16.4 Z" class="ColorScheme-Text" fill="currentColor"/>'
     elif kind == "view-grid":
-        body = (
-            '<g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="1.55">'
-            '<rect x="4.2" y="4.2" width="5.4" height="5.4" rx="1.0"/>'
-            '<rect x="12.4" y="4.2" width="5.4" height="5.4" rx="1.0"/>'
-            '<rect x="4.2" y="12.4" width="5.4" height="5.4" rx="1.0"/>'
-            '<rect x="12.4" y="12.4" width="5.4" height="5.4" rx="1.0"/>'
-            '</g>'
-        )
+        if size <= 16:
+            grid_path = (
+                "M 2 2 H 7 V 7 H 2 Z M 3 3 V 6 H 6 V 3 Z "
+                "M 9 2 H 14 V 7 H 9 Z M 10 3 V 6 H 13 V 3 Z "
+                "M 2 9 H 7 V 14 H 2 Z M 3 10 V 13 H 6 V 10 Z "
+                "M 9 9 H 14 V 14 H 9 Z M 10 10 V 13 H 13 V 10 Z"
+            )
+        elif size <= 22:
+            grid_path = (
+                "M 3 3 H 10 V 10 H 3 Z M 4 4 V 9 H 9 V 4 Z "
+                "M 12 3 H 19 V 10 H 12 Z M 13 4 V 9 H 18 V 4 Z "
+                "M 3 12 H 10 V 19 H 3 Z M 4 13 V 18 H 9 V 13 Z "
+                "M 12 12 H 19 V 19 H 12 Z M 13 13 V 18 H 18 V 13 Z"
+            )
+        else:
+            grid_path = (
+                "M 3 3 H 11 V 11 H 3 Z M 4 4 V 10 H 10 V 4 Z "
+                "M 13 3 H 21 V 11 H 13 Z M 14 4 V 10 H 20 V 4 Z "
+                "M 3 13 H 11 V 21 H 3 Z M 4 14 V 20 H 10 V 14 Z "
+                "M 13 13 H 21 V 21 H 13 Z M 14 14 V 20 H 20 V 14 Z"
+            )
+        body = f'<path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" d="{grid_path}"/>'
+        return wrap_colorscheme_svg(size, body, default_fg, accent, viewbox=size)
     elif kind == "view-list":
         body = (
             '<g class="ColorScheme-Text" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">'
