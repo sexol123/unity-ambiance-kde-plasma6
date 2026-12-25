@@ -145,7 +145,7 @@ LIM overflow modifiers:
 | Component | Variants | Location |
 |---|---|---|
 | Versioning & Smart Upgrade | Single-source `VERSION`, ABI/C++ drift & GitHub update check | `VERSION`, `scripts/version-check.py`, `setup.sh` |
-| Visual Configurator GUI | 12 presets, 10 EU locales, live preview, updater, native dock icon (Firefox/Chromium), `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
+| Visual Configurator GUI | 18 presets (Ambiance + Breeze bases), 10 EU locales, live preview, safe backup deletion, Apps & Integrations tab, native dock icon (Firefox/Chromium), `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
 | Optional Tray Icon Tweak | Opt-in `0–5 px` optical padding (original icons preserved) or monochrome symbolic tray SVGs | `scripts/configure-tray-icons.py` |
 | KDE colour schemes | `UnityAmbiance`, `UnityAmbiance-Dark`, `UnityAmbiance-Cream` | `colors/` |
 | Plasma 6 Styles | `UnityAmbiance6[-Dark]`, `UnityAmbiance6-Classic[-Dark]` | `plasma/` |

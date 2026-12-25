@@ -1112,7 +1112,7 @@ def read_version_info(
     mod = _load_version_module(project_root)
     if mod is None:
         return {
-            "repoVersion": "1.4.0",
+            "repoVersion": "1.5.0",
             "installed": False,
             "status": "not-installed",
             "upgradeAvailable": False,
