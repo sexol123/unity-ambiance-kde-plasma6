@@ -10,7 +10,7 @@
     "Id": "org.ambiance.unity.classic",
     "License": "MIT",
     "Name": "Unity Classic",
-    "Version": "1.5.0"
+    "Version": "1.5.1"
   },
   "X-Plasma-ContainmentCategories": [
     "panel"

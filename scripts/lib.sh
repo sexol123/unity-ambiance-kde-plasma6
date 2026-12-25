@@ -16,7 +16,7 @@ INSTALL_MANIFEST="$STATE_DIR/install-manifest.json"
 if [[ -r "$PROJECT_ROOT/VERSION" ]]; then
   VERSION="$(tr -d '[:space:]' < "$PROJECT_ROOT/VERSION")"
 else
-  VERSION="1.5.0"
+  VERSION="1.5.1"
 fi
 
 log() { printf '==> %s\n' "$*" >&2; }

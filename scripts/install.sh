@@ -1056,14 +1056,57 @@ if is_upgrade and cache_home.is_dir():
     if cleared:
         migrations_applied.append(f"cleared {cleared} stale Plasma/icon cache file(s)")
     if prev_epoch < cur_epoch:
+        cfg_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
         if prev_epoch < 3:
-            kdec_rc_path = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "kdecoration_unityambiancerc"
+            kdec_rc_path = cfg_home / "kdecoration_unityambiancerc"
             if kdec_rc_path.is_file():
                 try:
                     kdec_txt = kdec_rc_path.read_text(encoding="utf-8")
                     if "OutlineActive=true" in kdec_txt and "UseCustomBorderColors=false" in kdec_txt:
                         kdec_rc_path.write_text(kdec_txt.replace("OutlineActive=true", "OutlineActive=false"), encoding="utf-8")
                         migrations_applied.append("disabled white window outline (OutlineActive=false)")
+                except OSError:
+                    pass
+        if prev_epoch < 4:
+            kdec_rc_path = cfg_home / "kdecoration_unityambiancerc"
+            kdeglobals_path = cfg_home / "kdeglobals"
+            is_breeze_setup = False
+            for cfg_p, needle in (
+                (kdec_rc_path, "UnityButtonStyle=ButtonBreeze"),
+                (kdeglobals_path, "ColorScheme=Breeze"),
+            ):
+                if cfg_p.is_file():
+                    try:
+                        if needle in cfg_p.read_text(encoding="utf-8"):
+                            is_breeze_setup = True
+                            break
+                    except OSError:
+                        pass
+            applets_rc = cfg_home / "plasma-org.kde.plasma.desktop-appletsrc"
+            if is_breeze_setup and applets_rc.is_file():
+                try:
+                    lines = applets_rc.read_text(encoding="utf-8").splitlines(keepends=True)
+                    titlebar_prefixes = set()
+                    cur_sec = None
+                    for ln in lines:
+                        st = ln.strip()
+                        if st.startswith("[") and st.endswith("]"):
+                            cur_sec = st[1:-1]
+                        elif st == "plugin=com.github.antroids.application-title-bar" and cur_sec:
+                            titlebar_prefixes.add(f"{cur_sec}][Configuration][Appearance")
+                    if titlebar_prefixes:
+                        changed_tb = False
+                        cur_sec = None
+                        for idx, ln in enumerate(lines):
+                            st = ln.strip()
+                            if st.startswith("[") and st.endswith("]"):
+                                cur_sec = st[1:-1]
+                            elif cur_sec in titlebar_prefixes and st == "widgetButtonsIconsTheme=0":
+                                lines[idx] = ln.replace("widgetButtonsIconsTheme=0", "widgetButtonsIconsTheme=1", 1)
+                                changed_tb = True
+                        if changed_tb:
+                            applets_rc.write_text("".join(lines), encoding="utf-8")
+                            migrations_applied.append("switched Breeze top-bar buttons to Breeze source (widgetButtonsIconsTheme=1)")
                 except OSError:
                     pass
         migrations_applied.append(f"schema/migration epoch {prev_epoch} -> {cur_epoch}")

@@ -1002,7 +1002,7 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
           titleBarId = String(w.id);
           w.currentConfigGroup = ['Appearance'];
           if ('${topbar_btn_mode}' === 'breeze') {
-            w.writeConfig('widgetButtonsIconsTheme', 0);
+            w.writeConfig('widgetButtonsIconsTheme', 1);
             w.writeConfig('widgetButtonsAuroraeTheme', '');
           } else {
             w.writeConfig('widgetButtonsIconsTheme', 2);

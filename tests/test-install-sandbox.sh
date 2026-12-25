@@ -538,7 +538,7 @@ assert_eq "$(ini_get "$H5B/.config/kdecoration_unityambiancerc" Windeco TitleBar
 assert_eq "$(ini_get "$H5B/.config/gtk-3.0/settings.ini" Settings gtk-theme-name)" "Breeze" "breeze base sets GTK3 theme Breeze"
 assert_grep "$H5B/.config/gtk-3.0/gtk.css" "UnityBreeze-Dark/gtk-3.0.css" "breeze dark activates UnityBreeze-Dark GTK3 preset"
 assert_grep "$H5B/.config/gtk-4.0/gtk.css" "UnityBreeze-Dark/gtk-4.0.css" "breeze dark activates UnityBreeze-Dark GTK4 preset"
-assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetButtonsIconsTheme=0" "breeze base switches Application Title Bar to native Breeze icons"
+assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "widgetButtonsIconsTheme=1" "breeze base switches Application Title Bar to native Breeze icons"
 assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "icon=start-here-kde-plasma" "breeze base switches Dash icon to start-here-kde-plasma"
 assert_grep "$H5B/.config/plasma-org.kde.plasma.desktop-appletsrc" "tileStyle=5" "breeze base switches Workspace Switcher to System/Breeze style"
 

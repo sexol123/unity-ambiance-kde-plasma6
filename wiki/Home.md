@@ -1,6 +1,6 @@
 # Unity Ambiance for KDE Plasma 6 — Wiki
 
-Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** (`v1.5.0`) — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **Kvantum/Ambiance** and **KDE Breeze** bases, **4 coordinated theme/menu variants** (`Dark`, `Light`, `Light Classic`, `Pure Light Cream`), **Visual Configurator (18 presets, 10 European languages, built-in updater, Apps & Integrations, safe backup management)**, **Unity Session Indicator**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, **Firefox/Chromium** integration, and an **optional System Tray Icon Padding Tweak**.
+Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** (`v1.5.1`) — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **Kvantum/Ambiance** and **KDE Breeze** bases, **4 coordinated theme/menu variants** (`Dark`, `Light`, `Light Classic`, `Pure Light Cream`), **Visual Configurator (18 presets, 10 European languages, built-in updater, Apps & Integrations, safe backup management)**, **Unity Session Indicator**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, **Firefox/Chromium** integration, and an **optional System Tray Icon Padding Tweak**.
 
 | Unity Ambiance Desktop (Dark + Global Menu & LIM) | Visual Configurator — Presets Studio |
 | :---: | :---: |

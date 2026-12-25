@@ -187,6 +187,12 @@ def main() -> int:
             "widgetElementsMaximized=windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle" in rc_txt2,
             "configure-top-bar mirrors custom KWin XAI (Maximize before Minimize) order onto maximized top bar",
         )
+        topbar.configure(app_rc, tb_dir / "state.json", "UnityAmbiance-Modern", kwinrc=kwin_xian, buttons_theme="breeze")
+        rc_txt3 = app_rc.read_text(encoding="utf-8")
+        check(
+            "widgetButtonsIconsTheme=1" in rc_txt3 and "widgetButtonsAuroraeTheme=" in rc_txt3,
+            "configure-top-bar selects implicit Breeze icon source (1) rather than Plasma (0) for Breeze base",
+        )
 
         # 9. Optional System Tray Icon Padding & Monochrome Tweak (isolated sandbox)
         import xml.etree.ElementTree as ET

@@ -140,7 +140,7 @@ def main() -> None:
                 "Id": theme_id,
                 "License": "MIT",
                 "Name": display_name,
-                "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.5.0",
+                "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.5.1",
             },
             "X-Plasma-APIVersion": "2",
         }

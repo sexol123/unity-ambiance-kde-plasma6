@@ -93,5 +93,5 @@ See [docs/installation.md](https://github.com/sexol123/unity-ambiance-kde-plasma
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Output: packaging/dist/unity-ambiance-plasma6_1.5.0_all.deb
+# Output: packaging/dist/unity-ambiance-plasma6_1.5.1_all.deb
 ```

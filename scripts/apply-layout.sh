@@ -216,7 +216,7 @@ print(sys.argv[1].replace(old, sys.argv[2]))' "$script_text" "$gm_js")"
     if [[ -n "$max_applet" ]]; then
       if [[ "$max_applet" == "com.github.antroids.application-title-bar" ]]; then
         if [[ "$topbar_btn_mode" == "breeze" || "$theme_base" == "breeze" ]]; then
-          tb_icons_theme="0"
+          tb_icons_theme="1"
           tb_aurorae=""
           tb_label="Breeze"
         else

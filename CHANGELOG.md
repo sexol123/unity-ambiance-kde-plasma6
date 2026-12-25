@@ -4,6 +4,26 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.5.1] — 2026-12-25 — Breeze Maximized Button Fix, Yaru Icon Fallback & Polish
+
+### Added
+
+- **User-Local Yaru Icon Installer & Cursor Fallback (`setup.sh --install-yaru-icons`, `scripts/apply-theme.sh`, Configurator UI):**
+  - Added user-local Ubuntu Yaru icon theme installer fallback (`~/.local/share/icons/Yaru` / `Yaru-dark`) with clean cursor fallback (`Yaru` -> `DMZ-White` -> `breeze_cursors`) and a one-click install action in the Visual Configurator across all 10 locales.
+
+### Fixed & Improved
+
+- **Breeze Maximized Top-Panel Maximize Button Highlight (`scripts/apply-theme.sh`, `scripts/apply-layout.sh`, `scripts/configure-top-bar.py`, `scripts/version-check.py` `MIGRATION_EPOCH=4`):**
+  - Switched Breeze top-bar `com.github.antroids.application-title-bar` `widgetButtonsIconsTheme` from `0` (*Plasma: Global icon theme*, which renders a white radial glow and blur on checked/maximized `windowMaximizeButton`) to `1` (*Breeze: Implicit Breeze icons*, matching Breeze KDecoration buttons with no spurious maximized highlight), and added an automatic epoch 4 upgrade migration for existing Breeze setups.
+- **Window Decoration Outline Default & Migration (`configs/kdecoration_unityambiancerc`, `scripts/install.sh`, `scripts/version-check.py`):**
+  - Disabled the default thin white active window outline (`OutlineActive=false`) with automatic upgrade migration for existing non-custom-border configurations.
+- **Configurator Standalone Firefox Profile Stability (`configurator/server.py`):**
+  - Suppressed Firefox's *Troubleshoot Mode* crash recovery dialog in the isolated Visual Configurator profile.
+- **Plasmoid Config Alignment & Session Log Out Icon (`plasmoids/org.ambiance.unity.*`):**
+  - Fixed SpinBox padding and label vertical alignment across plasmoid settings pages and centered the `logout-symbolic.svg` icon inside `Unity Session Indicator`.
+- **Full-Project Audit Fixes (`scripts/`, `kvantum/`, `layouts/`, `configurator/`, `docs/`):**
+  - Resolved Breeze/Kvantum, accent applier, layout, backup restore, validator, and configurator edge cases and synchronized documentation.
+
 ## [1.5.0] — 2026-12-25 — KDE Breeze Base, Unity Session Indicator, Apps & Integrations, Configurator Backup Management & Kvantum/Light Polish
 
 ### Added
