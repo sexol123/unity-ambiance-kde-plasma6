@@ -69,8 +69,29 @@ PlasmoidItem {
         }
     }
 
-    function loadOtherLocalUsers() {
+    function toHex(str) {
+        const encoded = encodeURIComponent(String(str || ""));
+        let out = "";
+        for (let i = 0; i < encoded.length; ++i) {
+            if (encoded[i] === "%") {
+                out += encoded.slice(i + 1, i + 3).toLowerCase();
+                i += 2;
+            } else {
+                const code = encoded.charCodeAt(i);
+                out += (code < 16 ? "0" : "") + code.toString(16);
+            }
+        }
+        return out;
+    }
+
+    function runPython(pyBody, targetDataSource) {
         root.execCounter += 1;
+        const ds = targetDataSource || runner;
+        const cmd = "python3 -c 'exec(bytes.fromhex(\"" + toHex(pyBody) + "\").decode())' # " + root.execCounter;
+        ds.connectSource(cmd);
+    }
+
+    function loadOtherLocalUsers() {
         const me = JSON.stringify(String(currentUser.loginName || ""));
         const py = "import json, os, pwd\n"
             + "from pathlib import Path\n"
@@ -87,7 +108,7 @@ PlasmoidItem {
             + "        icon = str(face) if face.is_file() else (str(face2) if face2.is_file() else '')\n"
             + "        out.append({'name': p.pw_name, 'realName': real, 'icon': icon})\n"
             + "print(json.dumps(out))\n";
-        userProbe.connectSource("python3 -c " + JSON.stringify(py) + " # " + root.execCounter);
+        runPython(py, userProbe);
     }
 
     function switchToNamedUser(userName) {
@@ -132,9 +153,7 @@ PlasmoidItem {
     }
 
     function launchDetached(pyBody) {
-        root.execCounter += 1;
-        const cmd = "python3 -c " + JSON.stringify(pyBody) + " # " + root.execCounter;
-        runner.connectSource(cmd);
+        runPython(pyBody, runner);
     }
 
     function openAboutComputer() {
@@ -166,7 +185,7 @@ PlasmoidItem {
             "    if df.is_file():\n" +
             "        for ln in df.read_text(encoding='utf-8', errors='replace').splitlines():\n" +
             "            if ln.startswith('Exec='):\n" +
-            "                parts = shlex.split(ln[5:].strip())\n" +
+            "                parts = [p for p in shlex.split(ln[5:].strip()) if p not in ('%f', '%F', '%u', '%U', '%i', '%c', '%k')]\n" +
             "                if parts:\n" +
             "                    candidates.append(parts)\n" +
             "manifest = xdg_data / 'unity-ambiance/install-manifest.json'\n" +
@@ -368,16 +387,22 @@ PlasmoidItem {
         property int leftPad: 6
         signal triggered()
 
+        readonly property real naturalWidth: itemRoot.leftPad + 16 + 8 + Math.ceil(labelText.implicitWidth)
+            + (itemRoot.showChevron ? (8 + 12) : 0) + 10
+
         Layout.fillWidth: true
+        Layout.minimumWidth: naturalWidth
+        implicitWidth: naturalWidth
         implicitHeight: 25
         radius: 4
         color: (itemEnabled && rowMouse.containsMouse) ? Kirigami.Theme.highlightColor : "transparent"
         opacity: itemEnabled ? 1.0 : 0.45
 
         RowLayout {
+            id: rowLayout
             anchors.fill: parent
             anchors.leftMargin: itemRoot.leftPad
-            anchors.rightMargin: 6
+            anchors.rightMargin: 8
             spacing: 8
 
             Item {
@@ -406,6 +431,7 @@ PlasmoidItem {
             }
 
             Text {
+                id: labelText
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 verticalAlignment: Text.AlignVCenter
@@ -456,8 +482,17 @@ PlasmoidItem {
         Kirigami.Theme.inherit: false
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
 
-        implicitWidth: 204
-        implicitHeight: menuCol.implicitHeight
+        readonly property int targetWidth: Math.max(156, Math.min(320, Math.ceil(menuCol.implicitWidth) + 2))
+        readonly property int targetHeight: Math.ceil(menuCol.implicitHeight)
+
+        implicitWidth: targetWidth
+        implicitHeight: targetHeight
+        Layout.minimumWidth: targetWidth
+        Layout.preferredWidth: targetWidth
+        Layout.maximumWidth: targetWidth
+        Layout.minimumHeight: targetHeight
+        Layout.preferredHeight: targetHeight
+        Layout.maximumHeight: targetHeight
 
         readonly property bool hasSystemGroup: Plasmoid.configuration.showAboutComputer
             || Plasmoid.configuration.showHelpItem
@@ -466,6 +501,9 @@ PlasmoidItem {
         readonly property bool hasSessionGroup: Plasmoid.configuration.showUserEntry
             || Plasmoid.configuration.showLockScreen
             || sm.canLogout
+        readonly property bool hasPowerGroup: (Plasmoid.configuration.showSuspend && sm.canSuspend)
+            || (Plasmoid.configuration.showRestart && sm.canReboot)
+            || sm.canShutdown
 
         ColumnLayout {
             id: menuCol
@@ -617,7 +655,7 @@ PlasmoidItem {
             }
 
             SessionDivider {
-                visible: menuRoot.hasSessionGroup || menuRoot.hasSystemGroup || menuRoot.hasSettingsGroup
+                visible: (menuRoot.hasSessionGroup || menuRoot.hasSystemGroup || menuRoot.hasSettingsGroup) && menuRoot.hasPowerGroup
             }
 
             SessionMenuItem {
