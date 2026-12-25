@@ -380,7 +380,7 @@ Requires the application menu to be always visible.</string>
           <string>Window button style</string>
          </property>
          <property name="toolTip">
-          <string>Selects classic Unity 7 matte bevelled circles or modern flat Ubuntu Yaru circles.</string>
+          <string>Selects classic Unity 7 matte circles, modern flat Ubuntu Yaru circles, or KDE Breeze chevron/X controls.</string>
          </property>
         </widget>
        </item>
@@ -393,8 +393,8 @@ Requires the application menu to be always visible.</string>
           <string>Use accent color for Close button</string>
          </property>
          <property name="toolTip">
-          <string>Highlights the Close button with the active accent color.
-Disable (or select Unity Ambiance Neutral) for neutral graphite buttons.</string>
+          <string>Highlights the Close button with the active accent color (or red hover in Breeze mode).
+Disable (or select Unity Ambiance Neutral) for neutral monochrome buttons.</string>
          </property>
         </widget>
        </item>
@@ -404,7 +404,7 @@ Disable (or select Unity Ambiance Neutral) for neutral graphite buttons.</string
           <string>Titlebar surface</string>
          </property>
          <property name="toolTip">
-          <string>Selects classic Unity dark graphite titlebars or pure light warm cream titlebars.</string>
+          <string>Selects classic Unity dark graphite titlebars, pure light warm cream titlebars, or KDE system/Breeze colors.</string>
          </property>
         </widget>
        </item>

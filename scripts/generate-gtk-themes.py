@@ -15,6 +15,8 @@ TOKENS = json.loads((ROOT / "design" / "tokens" / "colors.json").read_text(encod
 
 
 def _palette(variant: str) -> dict[str, str]:
+    if variant.startswith("breeze-"):
+        return _breeze_palette(variant)
     if variant == "cream":
         meta = TOKENS["variants"]["light"]
         c = meta["colors"]
@@ -123,8 +125,155 @@ def _palette(variant: str) -> dict[str, str]:
         "btnGlyph": "#F4F3F1",
         "btnGlyphHover": "#FFFFFF",
         "btnGlyphBackdrop": "#BEB9B2",
+        "closeBg": c["accent"],
+        "closeHover": c["accentHover"],
+        "closeFg": "#FFFFFF",
+        "closeHoverFg": "#FFFFFF",
         "headerHoverBg": "rgba(255, 255, 255, 0.12)",
         "headerActiveBg": "rgba(255, 255, 255, 0.18)",
+    }
+
+
+def _breeze_palette(variant: str) -> dict[str, str]:
+    if variant == "breeze-dark":
+        return {
+            "schemeName": "BreezeDark",
+            "window": "#202326",
+            "windowAlternate": "#292C30",
+            "base": "#141618",
+            "textPrimary": "#FCFCFC",
+            "textSecondary": "#A1A9B1",
+            "textDisabled": "#686E74",
+            "textOnHeader": "#FCFCFC",
+            "textOnHeaderSecondary": "#A1A9B1",
+            "textOnDark": "#FCFCFC",
+            "selection": "#3DAEE9",
+            "selectionText": "#FCFCFC",
+            "accent": "#3DAEE9",
+            "accentHover": "#67C0EF",
+            "focusRing": "#3DAEE9",
+            "border": "#3B4045",
+            "panel": "#202326",
+            "dock": "#202326",
+            "tooltip": "#292C30",
+            "tooltipAlternate": "#3B4045",
+            "headerBg": "#292C30",
+            "headerInactiveBg": "#202326",
+            "headerBorder": "#3B4045",
+            "sidebarBg": "#25282C",
+            "sidebarInactiveBg": "#202326",
+            "cardBg": "#292C30",
+            "popoverBg": "#292C30",
+            "popoverFg": "#FCFCFC",
+            "popoverBorder": "#3B4045",
+            "popoverSeparator": "#3B4045",
+            "preferDark": "true",
+            "btnPillBg": "transparent",
+            "btnPillHover": "rgba(252, 252, 252, 0.15)",
+            "btnPillActive": "rgba(252, 252, 252, 0.25)",
+            "btnBackdropBg": "transparent",
+            "btnGlyph": "#FCFCFC",
+            "btnGlyphHover": "#FFFFFF",
+            "btnGlyphBackdrop": "#A1A9B1",
+            "closeBg": "transparent",
+            "closeHover": "#DA4453",
+            "closeFg": "#FCFCFC",
+            "closeHoverFg": "#FFFFFF",
+            "headerHoverBg": "rgba(252, 252, 252, 0.11)",
+            "headerActiveBg": "rgba(252, 252, 252, 0.18)",
+        }
+    if variant == "breeze-classiclight":
+        return {
+            "schemeName": "BreezeClassic",
+            "window": "#EFF0F1",
+            "windowAlternate": "#E3E5E7",
+            "base": "#FFFFFF",
+            "textPrimary": "#232629",
+            "textSecondary": "#7F8C8D",
+            "textDisabled": "#A1A9B1",
+            "textOnHeader": "#EFF0F1",
+            "textOnHeaderSecondary": "#A1A9B1",
+            "textOnDark": "#FCFCFC",
+            "selection": "#3DAEE9",
+            "selectionText": "#FCFCFC",
+            "accent": "#3DAEE9",
+            "accentHover": "#67C0EF",
+            "focusRing": "#3DAEE9",
+            "border": "#C7CCD1",
+            "panel": "#31363B",
+            "dock": "#31363B",
+            "tooltip": "#31363B",
+            "tooltipAlternate": "#434A51",
+            "headerBg": "#31363B",
+            "headerInactiveBg": "#2C3136",
+            "headerBorder": "#232629",
+            "sidebarBg": "#E6E8EA",
+            "sidebarInactiveBg": "#EFF0F1",
+            "cardBg": "#FFFFFF",
+            "popoverBg": "#FCFCFC",
+            "popoverFg": "#232629",
+            "popoverBorder": "#C7CCD1",
+            "popoverSeparator": "#DCE0E3",
+            "preferDark": "false",
+            "btnPillBg": "transparent",
+            "btnPillHover": "rgba(239, 240, 241, 0.16)",
+            "btnPillActive": "rgba(239, 240, 241, 0.26)",
+            "btnBackdropBg": "transparent",
+            "btnGlyph": "#EFF0F1",
+            "btnGlyphHover": "#FFFFFF",
+            "btnGlyphBackdrop": "#A1A9B1",
+            "closeBg": "transparent",
+            "closeHover": "#DA4453",
+            "closeFg": "#EFF0F1",
+            "closeHoverFg": "#FFFFFF",
+            "headerHoverBg": "rgba(239, 240, 241, 0.12)",
+            "headerActiveBg": "rgba(239, 240, 241, 0.20)",
+        }
+    return {
+        "schemeName": "BreezeLight",
+        "window": "#EFF0F1",
+        "windowAlternate": "#E3E5E7",
+        "base": "#FFFFFF",
+        "textPrimary": "#232629",
+        "textSecondary": "#7F8C8D",
+        "textDisabled": "#A1A9B1",
+        "textOnHeader": "#232629",
+        "textOnHeaderSecondary": "#7F8C8D",
+        "textOnDark": "#FCFCFC",
+        "selection": "#3DAEE9",
+        "selectionText": "#FCFCFC",
+        "accent": "#3DAEE9",
+        "accentHover": "#67C0EF",
+        "focusRing": "#3DAEE9",
+        "border": "#C7CCD1",
+        "panel": "#EFF0F1",
+        "dock": "#EFF0F1",
+        "tooltip": "#31363B",
+        "tooltipAlternate": "#434A51",
+        "headerBg": "#E3E5E7",
+        "headerInactiveBg": "#EFF0F1",
+        "headerBorder": "#C7CCD1",
+        "sidebarBg": "#E6E8EA",
+        "sidebarInactiveBg": "#EFF0F1",
+        "cardBg": "#FFFFFF",
+        "popoverBg": "#FCFCFC",
+        "popoverFg": "#232629",
+        "popoverBorder": "#C7CCD1",
+        "popoverSeparator": "#DCE0E3",
+        "preferDark": "false",
+        "btnPillBg": "transparent",
+        "btnPillHover": "rgba(35, 38, 41, 0.12)",
+        "btnPillActive": "rgba(35, 38, 41, 0.22)",
+        "btnBackdropBg": "transparent",
+        "btnGlyph": "#232629",
+        "btnGlyphHover": "#232629",
+        "btnGlyphBackdrop": "#7F8C8D",
+        "closeBg": "transparent",
+        "closeHover": "#DA4453",
+        "closeFg": "#232629",
+        "closeHoverFg": "#FFFFFF",
+        "headerHoverBg": "rgba(35, 38, 41, 0.08)",
+        "headerActiveBg": "rgba(35, 38, 41, 0.14)",
     }
 
 
@@ -150,9 +299,10 @@ def gtk3_css_for(variant: str) -> str:
 @define-color accent_fg_color {p['selectionText']};
 @define-color unity_accent {p['accent']};
 @define-color unity_accent_hover {p['accentHover']};
-@define-color unity_close_bg {p['accent']};
-@define-color unity_close_hover {p['accentHover']};
-@define-color unity_close_fg #FFFFFF;
+@define-color unity_close_bg {p.get('closeBg', p['accent'])};
+@define-color unity_close_hover {p.get('closeHover', p['accentHover'])};
+@define-color unity_close_fg {p.get('closeFg', '#FFFFFF')};
+@define-color unity_close_hover_fg {p.get('closeHoverFg', '#FFFFFF')};
 @define-color unity_header_bg {p['headerBg']};
 @define-color unity_header_inactive_bg {p['headerInactiveBg']};
 @define-color unity_header_border {p['headerBorder']};
@@ -274,7 +424,13 @@ headerbar button.titlebutton.close image,
 headerbar button.titlebutton.close:hover,
 .titlebar button.titlebutton.close:hover {{
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
+}}
+
+headerbar button.titlebutton.close:hover image,
+.titlebar button.titlebutton.close:hover image {{
+  background-image: none;
+  color: @unity_close_hover_fg;
 }}
 
 headerbar button.titlebutton.close:backdrop,
@@ -286,7 +442,7 @@ headerbar button.titlebutton.close:backdrop,
 headerbar button.titlebutton.close:backdrop:hover,
 .titlebar button.titlebutton.close:backdrop:hover {{
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
 }}
 
 /* Menus, menubars and popovers */
@@ -451,9 +607,10 @@ def gtk4_css_for(variant: str) -> str:
 @define-color borders {p['border']};
 @define-color unity_accent {p['accent']};
 @define-color unity_accent_hover {p['accentHover']};
-@define-color unity_close_bg {p['accent']};
-@define-color unity_close_hover {p['accentHover']};
-@define-color unity_close_fg #FFFFFF;
+@define-color unity_close_bg {p.get('closeBg', p['accent'])};
+@define-color unity_close_hover {p.get('closeHover', p['accentHover'])};
+@define-color unity_close_fg {p.get('closeFg', '#FFFFFF')};
+@define-color unity_close_hover_fg {p.get('closeHoverFg', '#FFFFFF')};
 @define-color unity_header_bg {p['headerBg']};
 @define-color unity_header_inactive_bg {p['headerInactiveBg']};
 @define-color unity_header_fg {p['textOnHeader']};
@@ -562,7 +719,7 @@ windowcontrols > button.close > image {{
 
 windowcontrols > button.close:hover > image {{
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
 }}
 
 windowcontrols > button.close:backdrop > image {{
@@ -572,7 +729,7 @@ windowcontrols > button.close:backdrop > image {{
 
 windowcontrols > button.close:backdrop:hover > image {{
   background-color: @unity_close_hover;
-  color: @unity_close_fg;
+  color: @unity_close_hover_fg;
 }}
 
 popover, popover.background {{
@@ -687,14 +844,21 @@ entry:focus-within, spinbutton:focus-within, textview:focus {{
 """
 
 
+def _resolve_palette(variant: str) -> dict[str, str]:
+    if variant.startswith("breeze-"):
+        return _breeze_palette(variant)
+    return _palette(variant)
+
+
 def neutral_buttons_css(variant: str = "dark") -> str:
-    p = _palette(variant)
+    p = _resolve_palette(variant)
     return f"""/* Generated by scripts/generate-gtk-themes.py.
- * Neutral (no accent color) Close button override for Unity Ambiance GTK3/GTK4.
+ * Neutral (no accent color) Close button override for Unity Ambiance / Breeze GTK3/GTK4.
  */
 @define-color unity_close_bg {p['btnPillBg']};
 @define-color unity_close_hover {p['btnPillHover']};
 @define-color unity_close_fg {p['btnGlyph']};
+@define-color unity_close_hover_fg {p['btnGlyphHover']};
 """
 
 
@@ -704,6 +868,9 @@ def main() -> None:
         ("dark", "UnityAmbiance-Dark"),
         ("classiclight", "UnityAmbiance-ClassicLight"),
         ("cream", "UnityAmbiance-Cream"),
+        ("breeze-light", "UnityBreeze"),
+        ("breeze-dark", "UnityBreeze-Dark"),
+        ("breeze-classiclight", "UnityBreeze-ClassicLight"),
     )
     for variant, folder in targets:
         out = ROOT / "gtk" / "themes" / folder
@@ -713,7 +880,7 @@ def main() -> None:
         (out / "neutral-buttons.css").write_text(neutral_buttons_css(variant), encoding="utf-8")
         for obsolete_svg in ("close.svg", "maximize.svg", "restore.svg"):
             (out / obsolete_svg).unlink(missing_ok=True)
-    print("generate-gtk-themes: wrote Light, Dark, ClassicLight, and Cream GTK3/GTK4/libadwaita CSS presets")
+    print("generate-gtk-themes: wrote Ambiance and Breeze GTK3/GTK4/libadwaita CSS presets")
 
 
 if __name__ == "__main__":

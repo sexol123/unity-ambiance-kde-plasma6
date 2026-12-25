@@ -28,9 +28,10 @@ PlasmoidItem {
     property int hoveredQuadrant: -1
     property int execCounter: 0
 
-    // Per-desktop window counts and urgency flags computed from a single root TasksModel.
+    // Per-desktop window counts, urgency flags, and window preview items computed from a single root TasksModel.
     property var desktopWindowCounts: ({})
     property var desktopUrgentFlags: ({})
+    property var desktopWindowsMap: ({})
     property int currentDesktopWindowCount: 0
 
     TaskManager.VirtualDesktopInfo {
@@ -67,10 +68,12 @@ PlasmoidItem {
     function refreshWindowStats() {
         const counts = {};
         const urgent = {};
+        const winMap = {};
         const ids = vdi.desktopIds;
         if (!ids || ids.length === 0) {
             root.desktopWindowCounts = counts;
             root.desktopUrgentFlags = urgent;
+            root.desktopWindowsMap = winMap;
             root.currentDesktopWindowCount = 0;
             return;
         }
@@ -78,6 +81,7 @@ PlasmoidItem {
             const key = String(ids[d]);
             counts[key] = 0;
             urgent[key] = false;
+            winMap[key] = [];
         }
         const total = allTasks.count;
         for (let i = 0; i < total; ++i) {
@@ -91,10 +95,42 @@ PlasmoidItem {
             }
             const onAll = Boolean(allTasks.data(idx, TaskManager.AbstractTasksModel.IsOnAllVirtualDesktops));
             const demanding = Boolean(allTasks.data(idx, TaskManager.AbstractTasksModel.IsDemandingAttention));
+            const rawTitle = String(allTasks.data(idx, Qt.DisplayRole) || allTasks.data(idx, TaskManager.AbstractTasksModel.AppName) || "");
+            const appName = String(allTasks.data(idx, TaskManager.AbstractTasksModel.AppName) || "");
+            const iconVal = allTasks.data(idx, Qt.DecorationRole);
+            const isActiveWin = Boolean(allTasks.data(idx, TaskManager.AbstractTasksModel.IsActive));
+            const isMinWin = Boolean(allTasks.data(idx, TaskManager.AbstractTasksModel.IsMinimized));
+            const geom = allTasks.data(idx, TaskManager.AbstractTasksModel.Geometry);
+            const sgeom = allTasks.data(idx, TaskManager.AbstractTasksModel.ScreenGeometry);
+
+            let hasGeom = false;
+            let rx = 0.08, ry = 0.08, rw = 0.72, rh = 0.72;
+            if (geom && sgeom && sgeom.width > 0 && sgeom.height > 0 && geom.width > 0 && geom.height > 0) {
+                hasGeom = true;
+                rx = Math.max(0.0, Math.min(0.92, (geom.x - sgeom.x) / sgeom.width));
+                ry = Math.max(0.0, Math.min(0.90, (geom.y - sgeom.y) / sgeom.height));
+                rw = Math.max(0.14, Math.min(1.0 - rx, geom.width / sgeom.width));
+                rh = Math.max(0.14, Math.min(1.0 - ry, geom.height / sgeom.height));
+            }
+
+            const winEntry = {
+                title: rawTitle || appName || i18n("Window"),
+                appName: appName,
+                icon: iconVal,
+                hasGeom: hasGeom,
+                rx: rx,
+                ry: ry,
+                rw: rw,
+                rh: rh,
+                active: isActiveWin,
+                minimized: isMinWin
+            };
+
             if (onAll) {
                 for (let d = 0; d < ids.length; ++d) {
                     const key = String(ids[d]);
                     counts[key] = (counts[key] || 0) + 1;
+                    winMap[key].push(winEntry);
                     if (demanding) urgent[key] = true;
                 }
             } else {
@@ -104,6 +140,7 @@ PlasmoidItem {
                         const key = String(vds[j]);
                         if (counts[key] !== undefined) {
                             counts[key] += 1;
+                            winMap[key].push(winEntry);
                             if (demanding) urgent[key] = true;
                         }
                     }
@@ -112,6 +149,7 @@ PlasmoidItem {
         }
         root.desktopWindowCounts = counts;
         root.desktopUrgentFlags = urgent;
+        root.desktopWindowsMap = winMap;
         const curKey = String(vdi.currentDesktop);
         root.currentDesktopWindowCount = counts[curKey] !== undefined ? counts[curKey] : 0;
     }
@@ -121,6 +159,21 @@ PlasmoidItem {
         if (!ids || idx < 0 || idx >= ids.length) return 0;
         const key = String(ids[idx]);
         return root.desktopWindowCounts[key] || 0;
+    }
+
+    function windowsForIndex(idx) {
+        const ids = vdi.desktopIds;
+        if (!ids || idx < 0 || idx >= ids.length) return [];
+        const key = String(ids[idx]);
+        return root.desktopWindowsMap[key] || [];
+    }
+
+    function desktopNameForIndex(idx) {
+        const names = vdi.desktopNames;
+        if (names && idx >= 0 && idx < names.length && names[idx]) {
+            return names[idx];
+        }
+        return i18n("Workspace %1", idx + 1);
     }
 
     function isUrgentForIndex(idx) {
@@ -180,10 +233,19 @@ PlasmoidItem {
 
     readonly property int tileStyle: Plasmoid.configuration.tileStyle
     readonly property bool isTransparentTile: tileStyle === 3
-    readonly property bool isFlatTile: tileStyle === 2
+    readonly property bool isFlatTile: tileStyle === 2 || tileStyle === 5
+    readonly property bool isSystemBreezeTile: tileStyle === 5
     readonly property real tileBgAlpha: isTransparentTile ? 0.0 : Math.max(0.2, Math.min(1.0, Plasmoid.configuration.tileOpacity / 100.0))
     readonly property color safeCustomTileColor: Plasmoid.configuration.customTileColor ? Plasmoid.configuration.customTileColor : "#301A2D"
     readonly property color safeCustomActiveColor: Plasmoid.configuration.customActiveColor ? Plasmoid.configuration.customActiveColor : "#DD4814"
+    readonly property color panelBgColor: Kirigami.Theme.backgroundColor
+    readonly property bool isDarkPanelBg: (panelBgColor.r * 0.299 + panelBgColor.g * 0.587 + panelBgColor.b * 0.114) < 0.5
+    readonly property bool isLightTile: {
+        if (isSystemBreezeTile) return !isDarkPanelBg;
+        if (tileStyle === 4) return (safeCustomTileColor.r * 0.299 + safeCustomTileColor.g * 0.587 + safeCustomTileColor.b * 0.114) >= 0.5;
+        if (isTransparentTile) return !isDarkPanelBg;
+        return false;
+    }
 
     readonly property color activeCellColor: {
         switch (Plasmoid.configuration.activeHighlightStyle) {
@@ -205,9 +267,11 @@ PlasmoidItem {
         case 2:
             return "#383733";
         case 3:
-            return Qt.rgba(1, 1, 1, 0.16);
+            return isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14);
         case 4:
-            return Qt.lighter(safeCustomTileColor, 1.32);
+            return isLightTile ? Qt.darker(safeCustomTileColor, 1.16) : Qt.lighter(safeCustomTileColor, 1.32);
+        case 5:
+            return isDarkPanelBg ? "#3D434B" : "#B8C0C8";
         default:
             return "#463042";
         }
@@ -220,9 +284,11 @@ PlasmoidItem {
         case 2:
             return "#4E4D47";
         case 3:
-            return Qt.rgba(1, 1, 1, 0.30);
+            return isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24);
         case 4:
-            return Qt.lighter(safeCustomTileColor, 1.60);
+            return isLightTile ? Qt.darker(safeCustomTileColor, 1.28) : Qt.lighter(safeCustomTileColor, 1.60);
+        case 5:
+            return isDarkPanelBg ? "#4D545E" : "#A2ADB9";
         default:
             return "#5F435A";
         }
@@ -356,14 +422,22 @@ PlasmoidItem {
         }
 
         PlasmaCore.ToolTipArea {
+            id: tooltipArea
             anchors.fill: parent
             active: Plasmoid.configuration.showTooltip
+
+            readonly property int previewIndex: (Plasmoid.configuration.showHoverWorkspacePreview && root.hoveredQuadrant >= 0)
+                ? root.hoveredQuadrant
+                : root.currentIndex
+            readonly property string previewName: root.desktopNameForIndex(previewIndex)
+            readonly property var previewWindows: root.windowsForIndex(previewIndex)
+            readonly property int previewWinCount: root.windowCountForIndex(previewIndex)
+
             mainText: {
                 if (Plasmoid.configuration.showWindowCountInTooltip) {
-                    const wc = root.currentDesktopWindowCount;
-                    return i18np("%2 — %1 window", "%2 — %1 windows", wc, root.currentDesktopName);
+                    return i18np("%2 — %1 window", "%2 — %1 windows", previewWinCount, previewName);
                 }
-                return i18n("Workspaces — %1", root.currentDesktopName);
+                return i18n("Workspaces — %1", previewName);
             }
             subText: {
                 let clickHint = i18n("Click quadrant to switch workspaces");
@@ -382,6 +456,174 @@ PlasmoidItem {
                 return Plasmoid.configuration.scrollSwitchesWorkspace
                     ? i18n("%1 • Scroll to switch", clickHint)
                     : clickHint;
+            }
+            mainItem: Plasmoid.configuration.showHoverWorkspacePreview ? previewTooltipContent : null
+
+            Item {
+                id: previewTooltipContent
+                implicitWidth: 236
+                implicitHeight: previewCol.implicitHeight + 12
+
+                ColumnLayout {
+                    id: previewCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 6
+                    spacing: 6
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: tooltipArea.previewName
+                            color: Kirigami.Theme.textColor
+                            font.bold: true
+                            font.pixelSize: Kirigami.Theme.defaultFont.pixelSize
+                            elide: Text.ElideRight
+                        }
+
+                        Rectangle {
+                            visible: tooltipArea.previewIndex === root.currentIndex
+                            color: Qt.rgba(root.activeCellColor.r, root.activeCellColor.g, root.activeCellColor.b, 0.22)
+                            border.width: 1
+                            border.color: root.activeCellColor
+                            radius: 4
+                            implicitWidth: activeLbl.implicitWidth + 10
+                            implicitHeight: activeLbl.implicitHeight + 4
+
+                            Text {
+                                id: activeLbl
+                                anchors.centerIn: parent
+                                text: i18n("Active")
+                                color: Kirigami.Theme.textColor
+                                font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize)
+                                font.bold: true
+                            }
+                        }
+
+                        Text {
+                            visible: Plasmoid.configuration.showWindowCountInTooltip
+                            text: i18np("%1 win", "%1 wins", tooltipArea.previewWinCount)
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.72
+                            font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize)
+                        }
+                    }
+
+                    // Mini desktop spatial preview canvas
+                    Rectangle {
+                        id: miniCanvas
+                        Layout.fillWidth: true
+                        implicitHeight: 112
+                        radius: 6
+                        clip: true
+                        color: root.isDarkPanelBg
+                            ? Qt.rgba(0.11, 0.13, 0.16, 0.92)
+                            : Qt.rgba(0.84, 0.87, 0.91, 0.92)
+                        border.width: 1
+                        border.color: tooltipArea.previewIndex === root.currentIndex
+                            ? root.activeCellColor
+                            : (root.isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.16))
+
+                        Text {
+                            visible: tooltipArea.previewWindows.length === 0
+                            anchors.centerIn: parent
+                            text: i18n("Empty workspace")
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.55
+                            font.pixelSize: Math.max(10, Kirigami.Theme.smallFont.pixelSize)
+                        }
+
+                        Repeater {
+                            model: tooltipArea.previewWindows.slice(0, 6)
+
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+
+                                readonly property real fallbackX: 0.08 + (index % 3) * 0.16
+                                readonly property real fallbackY: 0.10 + Math.floor(index / 3) * 0.24
+                                readonly property real useX: modelData.hasGeom ? modelData.rx : fallbackX
+                                readonly property real useY: modelData.hasGeom ? modelData.ry : fallbackY
+                                readonly property real useW: modelData.hasGeom ? modelData.rw : 0.56
+                                readonly property real useH: modelData.hasGeom ? modelData.rh : 0.58
+
+                                visible: !modelData.minimized
+                                x: Math.round(6 + useX * (miniCanvas.width - 12))
+                                y: Math.round(6 + useY * (miniCanvas.height - 12))
+                                width: Math.max(24, Math.round(useW * (miniCanvas.width - 12)))
+                                height: Math.max(18, Math.round(useH * (miniCanvas.height - 12)))
+                                radius: 3
+                                color: modelData.active
+                                    ? Qt.rgba(root.activeCellColor.r, root.activeCellColor.g, root.activeCellColor.b, 0.34)
+                                    : (root.isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(1, 1, 1, 0.85))
+                                border.width: 1
+                                border.color: modelData.active
+                                    ? root.activeCellColor
+                                    : (root.isDarkPanelBg ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24))
+
+                                Kirigami.Icon {
+                                    anchors.centerIn: parent
+                                    width: Math.min(20, Math.max(12, Math.min(parent.width, parent.height) * 0.52))
+                                    height: width
+                                    source: modelData.icon || "window"
+                                }
+                            }
+                        }
+                    }
+
+                    // Compact list of up to 4 open windows on the hovered workspace
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 3
+                        visible: tooltipArea.previewWindows.length > 0
+
+                        Repeater {
+                            model: tooltipArea.previewWindows.slice(0, 4)
+
+                            delegate: RowLayout {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 5
+
+                                Kirigami.Icon {
+                                    Layout.preferredWidth: 14
+                                    Layout.preferredHeight: 14
+                                    source: modelData.icon || "window"
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.title
+                                    color: Kirigami.Theme.textColor
+                                    opacity: modelData.minimized ? 0.55 : 0.92
+                                    font.pixelSize: Math.max(10, Kirigami.Theme.smallFont.pixelSize)
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+
+                        Text {
+                            visible: tooltipArea.previewWindows.length > 4
+                            text: i18n("+%1 more", tooltipArea.previewWindows.length - 4)
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.65
+                            font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize)
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: tooltipArea.subText
+                        color: Kirigami.Theme.textColor
+                        opacity: 0.65
+                        font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize)
+                        elide: Text.ElideRight
+                    }
+                }
             }
 
             MouseArea {
@@ -441,7 +683,9 @@ PlasmoidItem {
                 ? Math.min(Math.round(width / 2), Plasmoid.configuration.cornerRadius)
                 : Math.max(4, Math.round(width * 0.16))
             border.width: (!root.isTransparentTile && Plasmoid.configuration.showBorder) ? 1 : 0
-            border.color: Qt.rgba(1, 1, 1, mouseArea.containsMouse ? 0.44 : 0.24)
+            border.color: root.isLightTile
+                ? Qt.rgba(0, 0, 0, mouseArea.containsMouse ? 0.30 : 0.18)
+                : Qt.rgba(1, 1, 1, mouseArea.containsMouse ? 0.44 : 0.24)
             color: "transparent"
 
             Behavior on scale {
@@ -466,6 +710,10 @@ PlasmoidItem {
                         return mouseArea.containsMouse
                             ? Qt.lighter(root.safeCustomTileColor, 1.32)
                             : Qt.lighter(root.safeCustomTileColor, 1.18);
+                    case 5:
+                        return root.isDarkPanelBg
+                            ? (mouseArea.containsMouse ? "#373D44" : "#2E3339")
+                            : (mouseArea.containsMouse ? "#D2D9E1" : "#DCE1E7");
                     default:
                         return mouseArea.containsMouse ? "#522F4D" : "#42243E";
                     }
@@ -480,6 +728,10 @@ PlasmoidItem {
                         return mouseArea.containsMouse
                             ? Qt.lighter(root.safeCustomTileColor, 1.12)
                             : root.safeCustomTileColor;
+                    case 5:
+                        return root.isDarkPanelBg
+                            ? (mouseArea.containsMouse ? "#2D3238" : "#25292E")
+                            : (mouseArea.containsMouse ? "#C6CFD9" : "#CFD6DE");
                     default:
                         return mouseArea.containsMouse ? "#3B2037" : "#301A2D";
                     }
@@ -492,6 +744,8 @@ PlasmoidItem {
                         return topStop;
                     case 4:
                         return Qt.darker(root.safeCustomTileColor, 1.25);
+                    case 5:
+                        return midStop;
                     default:
                         return mouseArea.containsMouse ? "#281526" : "#21101F";
                     }
@@ -525,7 +779,7 @@ PlasmoidItem {
                         readonly property real cellW: (gridContainer.width - (root.gridCols - 1) * gridContainer.gap) / root.gridCols
                         readonly property real cellH: (gridContainer.height - (root.gridRows - 1) * gridContainer.gap) / root.gridRows
                         readonly property bool isCurrent: index === root.currentIndex
-                        readonly property bool isHovered: index === root.hoveredQuadrant && mouseArea.containsMouse
+                        readonly property bool isHovered: Plasmoid.configuration.highlightHoveredCell && index === root.hoveredQuadrant && mouseArea.containsMouse
                         readonly property int winCount: root.windowCountForIndex(index)
                         readonly property bool urgent: Plasmoid.configuration.highlightDemandingAttention && root.isUrgentForIndex(index)
 
@@ -542,8 +796,10 @@ PlasmoidItem {
                         border.color: urgent
                             ? "#FFD166"
                             : (isCurrent
-                                ? Qt.rgba(1, 1, 1, 0.80)
-                                : Qt.rgba(1, 1, 1, isHovered ? 0.34 : 0.14))
+                                ? Qt.rgba(1, 1, 1, 0.85)
+                                : (root.isLightTile
+                                    ? Qt.rgba(0, 0, 0, isHovered ? 0.38 : 0.18)
+                                    : Qt.rgba(1, 1, 1, isHovered ? 0.34 : 0.14)))
 
                         // Live window indicators (mode 1) or classic static miniature (mode 2)
                         Rectangle {
@@ -561,8 +817,8 @@ PlasmoidItem {
                             height: Math.max(2, Math.round(cell.height * (cell.winCount > 1 && Plasmoid.configuration.windowPreviewMode === 1 ? 0.42 : 0.48)))
                             radius: 1
                             color: cell.isCurrent
-                                ? Qt.rgba(1, 1, 1, 0.42)
-                                : Qt.rgba(1, 1, 1, 0.24)
+                                ? Qt.rgba(1, 1, 1, 0.44)
+                                : (root.isLightTile ? Qt.rgba(0.14, 0.15, 0.16, 0.28) : Qt.rgba(1, 1, 1, 0.24))
                         }
 
                         // Second overlapping miniature when 2+ windows are open (live mode)
@@ -577,8 +833,8 @@ PlasmoidItem {
                             height: Math.max(2, Math.round(cell.height * 0.42))
                             radius: 1
                             color: cell.isCurrent
-                                ? Qt.rgba(1, 1, 1, 0.62)
-                                : Qt.rgba(1, 1, 1, 0.38)
+                                ? Qt.rgba(1, 1, 1, 0.64)
+                                : (root.isLightTile ? Qt.rgba(0.14, 0.15, 0.16, 0.44) : Qt.rgba(1, 1, 1, 0.38))
                         }
 
                         // Optional workspace number label (1, 2, 3, 4)
@@ -586,7 +842,11 @@ PlasmoidItem {
                             visible: Plasmoid.configuration.showWorkspaceNumbers && cell.width >= 8 && cell.height >= 8
                             anchors.centerIn: parent
                             text: String(cell.index + 1)
-                            color: cell.isCurrent ? "#FFFFFF" : Qt.rgba(1, 1, 1, cell.winCount > 0 ? 0.90 : 0.60)
+                            color: cell.isCurrent
+                                ? "#FFFFFF"
+                                : (root.isLightTile
+                                    ? Qt.rgba(0.14, 0.15, 0.16, cell.winCount > 0 ? 0.92 : 0.65)
+                                    : Qt.rgba(1, 1, 1, cell.winCount > 0 ? 0.90 : 0.60))
                             font.pixelSize: Math.max(7, Math.min(13, Math.round(Math.min(cell.width, cell.height) * 0.62)))
                             font.bold: cell.isCurrent
                             renderType: Text.QtRendering

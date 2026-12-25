@@ -154,15 +154,40 @@ PY
   b_def_kwin="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/kwinrc")"
   b_def_pkg="$(cfg_backup_for "$XDG_CONFIG_HOME/kdedefaults/package")"
 
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
-  restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Wallpaper Image UnityAmbiance UnityAmbiance-Dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru
-  restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-ClassicLight UnityAmbiance-Cream
-  restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
+  was_breeze=0
+  if [[ -f "$STATE_DIR/theme-state.json" ]]; then
+    was_breeze="$("$PYTHON_BIN" - "$STATE_DIR/theme-state.json" <<'PY'
+import json, sys
+try:
+    d = json.loads(open(sys.argv[1], encoding="utf-8").read())
+    print(1 if d.get("themeBase") == "breeze" else 0)
+except Exception:
+    print(0)
+PY
+)"
+  fi
+
+  if [[ "$was_breeze" -eq 1 ]]; then
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream BreezeDark BreezeLight BreezeClassic
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop org.kde.breeze.desktop org.kde.breezedark.desktop org.kde.breezetwilight.desktop
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark Breeze
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark breeze breeze-dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance breeze-light breeze-dark default
+    restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Wallpaper Image UnityAmbiance UnityAmbiance-Dark Next
+    restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru breeze_cursors
+    restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-ClassicLight UnityAmbiance-Cream
+    restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop org.kde.breeze.desktop org.kde.breezedark.desktop org.kde.breezetwilight.desktop
+  else
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE LookAndFeelPackage org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" KDE widgetStyle kvantum kvantum-dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
+    restore_key_if_ours "$XDG_CONFIG_HOME/plasmarc" "$b_plasmarc" Wallpaper Image UnityAmbiance UnityAmbiance-Dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/kcminputrc" "$b_kcminput" Mouse cursorTheme Yaru
+    restore_key_if_ours "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" "$b_kv" General theme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-ClassicLight UnityAmbiance-Cream
+    restore_key_if_ours "$XDG_CONFIG_HOME/ksplashrc" "$b_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
+  fi
 
   # Restore AccentColor and Ubuntu/Noto font keys if modified during apply.
   restore_key_if_changed "$XDG_CONFIG_HOME/kdeglobals" "$b_kde" General AccentColor
@@ -189,23 +214,34 @@ PY
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows BorderlessMaximizedWindows true
 
   # Sync kdedefaults rollback so System Settings Global Theme stays clean after uninstall.
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" "$b_def_kcminput" Mouse cursorTheme Yaru
-  restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
+  if [[ "$was_breeze" -eq 1 ]]; then
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream BreezeDark BreezeLight BreezeClassic
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark Breeze
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark breeze breeze-dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance breeze-light breeze-dark default
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" "$b_def_kcminput" Mouse cursorTheme Yaru breeze_cursors
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop org.kde.breeze.desktop org.kde.breezedark.desktop org.kde.breezetwilight.desktop
+  else
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" General ColorScheme UnityAmbiance UnityAmbiance-Dark UnityAmbiance-Cream
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" KDE widgetStyle kvantum kvantum-dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" "$b_def_kde" Icons Theme UnityAmbiance UnityAmbiance-Dark Yaru Yaru-dark
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/plasmarc" "$b_def_plasma" Theme name UnityAmbiance6 UnityAmbiance6-Dark UnityAmbiance6-Classic UnityAmbiance6-Classic-Dark UnityAmbiance
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" "$b_def_kcminput" Mouse cursorTheme Yaru
+    restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" "$b_def_ksplash" KSplash Theme org.ambiance.unity.desktop org.ambiance.unitydark.desktop org.ambiance.unityclassic.desktop org.ambiance.unityclassicdark.desktop
+  fi
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 library org.ambiance.unity.decoration org.ambiance.unity.neutral.decoration org.ambiance.unity.flat.decoration
   restore_key_if_ours "$XDG_CONFIG_HOME/kdedefaults/kwinrc" "$b_def_kwin" org.kde.kdecoration2 theme "Unity Ambiance" "Unity Ambiance Neutral" "Unity Ambiance Flat"
 
   if [[ "$dry_run" -eq 0 && -f "$XDG_CONFIG_HOME/kdedefaults/package" ]]; then
     cur_pkg="$(tr -d '[:space:]' < "$XDG_CONFIG_HOME/kdedefaults/package" 2>/dev/null || true)"
     case "$cur_pkg" in
-      org.ambiance.unity.desktop|org.ambiance.unitydark.desktop|org.ambiance.unityclassic.desktop|org.ambiance.unityclassicdark.desktop)
-        if [[ -n "$b_def_pkg" && -f "$b_def_pkg" ]]; then
-          cp -a -- "$b_def_pkg" "$XDG_CONFIG_HOME/kdedefaults/package"
-        else
-          rm -f -- "$XDG_CONFIG_HOME/kdedefaults/package"
+      org.ambiance.unity.desktop|org.ambiance.unitydark.desktop|org.ambiance.unityclassic.desktop|org.ambiance.unityclassicdark.desktop|org.kde.breeze.desktop|org.kde.breezedark.desktop|org.kde.breezetwilight.desktop)
+        if [[ "$cur_pkg" == org.ambiance.* || "$was_breeze" -eq 1 ]]; then
+          if [[ -n "$b_def_pkg" && -f "$b_def_pkg" ]]; then
+            cp -a -- "$b_def_pkg" "$XDG_CONFIG_HOME/kdedefaults/package"
+          else
+            rm -f -- "$XDG_CONFIG_HOME/kdedefaults/package"
+          fi
         fi
         ;;
     esac

@@ -97,7 +97,9 @@ QColor AppMenuButton::backgroundColor() const
             return resolveMenuHighlight(decoratedClient);
         }
         if (this->isHovered()) {
-            const QColor hoveredColor = deco->isLightCreamTitleBar()
+            const bool lightHeader = deco->isLightCreamTitleBar()
+                || deco->titleBarOpaqueBackgroundColor().lightness() >= 128;
+            const QColor hoveredColor = lightHeader
                 ? QColor(45, 42, 38, 28)
                 : QColor(255, 255, 255, 34);
             QColor normalColor = hoveredColor;

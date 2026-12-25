@@ -1209,6 +1209,14 @@ bool Decoration::isLightCreamTitleBar() const
     return m_internalSettings->titleBarStyle() == InternalSettings::TitleBarLightCream;
 }
 
+bool Decoration::isSystemColorTitleBar() const
+{
+    if (!m_internalSettings) {
+        return false;
+    }
+    return m_internalSettings->titleBarStyle() == InternalSettings::TitleBarSystemColors;
+}
+
 bool Decoration::searchEnabled() const
 {
     return m_internalSettings ? m_internalSettings->searchEnabled() : true;
@@ -1282,6 +1290,11 @@ qreal Decoration::buttonPadding() const
 bool Decoration::useFlatButtons() const
 {
     return m_internalSettings && m_internalSettings->unityButtonStyle() == InternalSettings::ButtonModernFlat;
+}
+
+bool Decoration::useBreezeButtons() const
+{
+    return m_internalSettings && m_internalSettings->unityButtonStyle() == InternalSettings::ButtonBreeze;
 }
 
 bool Decoration::useCloseAccent() const
@@ -1639,7 +1652,19 @@ void Decoration::updateColors()
     // match the dark header rather than a light client Window palette.
     QColor titleBg;
     QColor titleFg;
-    if (isLightCreamTitleBar()) {
+    if (isSystemColorTitleBar()) {
+        const auto group = active
+            ? KDecoration3::ColorGroup::Active
+            : KDecoration3::ColorGroup::Inactive;
+        titleBg = decoratedClient->color(group, KDecoration3::ColorRole::TitleBar);
+        titleFg = decoratedClient->color(group, KDecoration3::ColorRole::Foreground);
+        if (!titleBg.isValid()) {
+            titleBg = decoratedClient->palette().color(active ? QPalette::Active : QPalette::Inactive, QPalette::Window);
+        }
+        if (!titleFg.isValid()) {
+            titleFg = decoratedClient->palette().color(active ? QPalette::Active : QPalette::Inactive, QPalette::WindowText);
+        }
+    } else if (isLightCreamTitleBar()) {
         titleBg = QColor(active ? QStringLiteral("#EFECE4") : QStringLiteral("#F5F2EB"));
         titleFg = QColor(active ? QStringLiteral("#2F2D2A") : QStringLiteral("#6A655D"));
     } else if (darkScheme) {
@@ -1662,12 +1687,18 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
         return;
     }
 
-    // Flat matte dark graphite titlebar (no vertical gradient or bright top glow).
+    // Flat matte titlebar following active TitleBarStyle (Unity Graphite, Light Cream, or KDE System Colors).
     const bool darkScheme = window()->palette().color(QPalette::Window).lightness() < 128;
     const bool active = window()->isActive();
     const bool lightCream = isLightCreamTitleBar();
+    const bool sysColors = isSystemColorTitleBar();
     QColor fill;
-    if (lightCream) {
+    if (sysColors) {
+        fill = m_titleBarOpaqueBackgroundColor;
+        if (!fill.isValid()) {
+            fill = window()->palette().color(active ? QPalette::Active : QPalette::Inactive, QPalette::Window);
+        }
+    } else if (lightCream) {
         fill = QColor(active ? QStringLiteral("#EFECE4") : QStringLiteral("#F5F2EB"));
     } else if (darkScheme) {
         fill = QColor(active ? QStringLiteral("#353430") : QStringLiteral("#302F2C"));
@@ -1697,10 +1728,17 @@ void Decoration::paintTitleBarBackground(QPainter *painter, const QRectF &repain
         const qreal px = 1.0 / scale;
         painter->setClipPath(m_titleBarPath);
         painter->setRenderHint(QPainter::Antialiasing, false);
+        QColor sepColor;
+        if (sysColors) {
+            const bool lightSysHeader = fill.lightness() >= 128;
+            sepColor = QColor(0, 0, 0, lightSysHeader ? (active ? 36 : 24) : (active ? 72 : 48));
+        } else {
+            sepColor = lightCream ? QColor(186, 178, 165, active ? 180 : 120)
+                                  : QColor(22, 21, 19, active ? 90 : 55);
+        }
         painter->fillRect(QRectF(titleRect.left(), titleRect.bottom() - px,
                                  titleRect.width(), px),
-                          lightCream ? QColor(186, 178, 165, active ? 180 : 120)
-                                     : QColor(22, 21, 19, active ? 90 : 55));
+                          sepColor);
     }
 
     painter->restore();

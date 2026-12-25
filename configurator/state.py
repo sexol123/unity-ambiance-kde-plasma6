@@ -18,6 +18,7 @@ BACKUP_NAME_RE = re.compile(r"^[0-9A-Za-z._-]+$")
 
 ACCENT_SWATCHES: list[dict[str, str]] = [
     {"id": "default", "hex": "#DD4814", "name_en": "Ubuntu Orange", "name_ru": "Ubuntu Оранжевый"},
+    {"id": "orange", "hex": "#DD4814", "name_en": "Ubuntu Orange", "name_ru": "Ubuntu Оранжевый"},
     {"id": "aubergine", "hex": "#8C2D73", "name_en": "Aubergine", "name_ru": "Баклажановый"},
     {"id": "purple", "hex": "#7B4CE2", "name_en": "Purple", "name_ru": "Фиолетовый"},
     {"id": "blue", "hex": "#1E78D6", "name_en": "Blue", "name_ru": "Синий"},
@@ -29,6 +30,7 @@ ACCENT_SWATCHES: list[dict[str, str]] = [
 ]
 
 RGB_TO_ACCENT: dict[str, str] = {
+    "61,174,233": "breeze",
     "233,84,32": "default",
     "221,72,20": "default",
     "140,45,115": "aubergine",
@@ -60,6 +62,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Always-on LIM in normal window titlebars; top-panel Global Menu appears ONLY when a window is maximized or fullscreen (zero duplication).",
         "desc_ru": "LIM всегда виден в заголовках обычных окон; глобальное меню в верхней панели появляется ТОЛЬКО у развёрнутых и полноэкранных окон (без дублирования).",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -88,6 +91,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Full horizontal Global Menu in the top panel paired with a single clean hamburger menu button (☰) in window titlebars.",
         "desc_ru": "Полноценное Global Menu в верхней панели и компактная кнопка-гамбургер (☰) LIM в заголовке окна вместо длинной строки меню.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -116,6 +120,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Replaces panels with 24 px top bar + 52 px 3D backlit left dock, matte Unity 7 buttons, hover LIM + Global Menu & 2×2 Expo grid.",
         "desc_ru": "Ставит верхнюю панель 24 px + левый док 52 px с 3D-подсветкой, матовые кнопки Unity 7, LIM по наведению, Global Menu и сетку 2×2.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "classic",
             "buttonStyle": "unity7",
@@ -144,6 +149,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "All app menus live exclusively in the top bar; window titlebars stay completely clean and draggable with LIM turned off.",
         "desc_ru": "Все меню приложений находятся только в верхней панели; заголовки окон остаются полностью чистыми и легко перетаскиваются без LIM.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -172,6 +178,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Familiar 40 px bottom panel layout with LIM inside window titlebars and calm Teal accents.",
         "desc_ru": "Привычная нижняя панель 40 px с меню LIM прямо в заголовках окон и спокойным бирюзовым акцентом.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -200,6 +207,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Full Unity Ambiance colours, Plasma Style, Kvantum, and GTK3/GTK4 look while keeping standard in-window menubars.",
         "desc_ru": "Полное оформление Unity Ambiance (цвета, Plasma, Kvantum, GTK3/GTK4), но с обычными меню внутри окон.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -229,6 +237,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Clean flat Unity 7.4+ dark graphite aesthetic with crisp Yaru flat circular buttons and Ubuntu Orange accent.",
         "desc_ru": "Чистый плоский тёмно-графитовый стиль Unity 7.4+ с чёткими кнопками Yaru и оранжевым акцентом Ubuntu.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -246,6 +255,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Warm light windows & light context menus (high-contrast icons in Qt & GTK) with classic dark graphite window headers.",
         "desc_ru": "Светлые окна и светлые контекстные меню (высокий контраст иконок в Qt и GTK) в сочетании с тёмной графитовой шапкой окон.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "light",
             "style": "flat",
             "buttonStyle": "modern",
@@ -263,6 +273,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "All-light warm cream titlebars (#EFECE4), warm cream windows, light cream Qt & GTK context menus, and Ubuntu orange Close button.",
         "desc_ru": "Полностью светлая тема: кремовая шапка окон (#EFECE4), кремовые окна, светлые контекстные меню в Qt и GTK и оранжевая кнопка закрытия.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "cream",
             "style": "flat",
             "buttonStyle": "modern",
@@ -280,6 +291,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Authentic Ubuntu 14.04–16.04 Ambiance: dark headers, light windows, dark graphite menus, 3D backlit dock tiles & matte Unity 7 buttons.",
         "desc_ru": "Аутентичный Ubuntu 14.04–16.04 Ambiance: тёмные шапки, светлые окна, тёмные меню, 3D-плитки дока и матовые кнопки Unity 7.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "light-classic",
             "style": "classic",
             "buttonStyle": "unity7",
@@ -297,6 +309,7 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Uses the Neutral window decoration (monochrome graphite Close button with zero orange) and flat modern style.",
         "desc_ru": "Декорация Neutral с монохромной графитовой кнопкой закрытия (без оранжевого цвета) и плоским стилем.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
@@ -314,11 +327,120 @@ PRESETS: list[dict[str, Any]] = [
         "desc_en": "Deep Ubuntu Aubergine (#77216F) accent across Plasma, Kvantum, GTK3/GTK4, and Close button with 3D backlit dock.",
         "desc_ru": "Глубокий баклажановый акцент Ubuntu (#77216F) во всём интерфейсе: Plasma, Kvantum, GTK3/GTK4 и кнопки окон.",
         "settings": {
+            "themeBase": "ambiance",
             "variant": "dark",
             "style": "classic",
             "buttonStyle": "modern",
             "noButtonAccent": False,
             "accent": "aubergine",
+        },
+    },
+    {
+        "id": "breeze-unity-dark",
+        "category": "visual",
+        "badge_en": "Visual · KDE Breeze Dark",
+        "badge_ru": "Визуал · KDE Breeze Тёмная",
+        "name_en": "KDE Breeze Dark (Native Breeze + Unity)",
+        "name_ru": "KDE Breeze Тёмная (Breeze + функции Unity)",
+        "desc_en": "Native KDE Breeze Dark colours, Plasma Style, Breeze widgets/icons/GTK & chevron window controls while keeping Global Menu, LIM & Unity layout.",
+        "desc_ru": "Нативная тёмная тема KDE Breeze (цвета, Plasma, виджеты, иконки, GTK и кнопки Breeze) со всеми функциями Unity (Global Menu, LIM, док).",
+        "settings": {
+            "themeBase": "breeze",
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "breeze",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "breeze-unity-light",
+        "category": "visual",
+        "badge_en": "Visual · KDE Breeze Light",
+        "badge_ru": "Визуал · KDE Breeze Светлая",
+        "name_en": "KDE Breeze Light (Native Breeze + Unity)",
+        "name_ru": "KDE Breeze Светлая (Breeze + функции Unity)",
+        "desc_en": "Crisp KDE Breeze Light windows, panels, icons, widgets, and GTK with native Breeze titlebar buttons and full Unity LIM/Global Menu.",
+        "desc_ru": "Светлая тема KDE Breeze (светлые окна, панели, иконки, виджеты и GTK) с кнопками Breeze, Global Menu и LIM.",
+        "settings": {
+            "themeBase": "breeze",
+            "variant": "light",
+            "style": "flat",
+            "buttonStyle": "breeze",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "breeze-twilight-classic",
+        "category": "visual",
+        "badge_en": "Visual · KDE Breeze Twilight",
+        "badge_ru": "Визуал · KDE Breeze Сумерки",
+        "name_en": "KDE Breeze Twilight (Dark Headers, Light Apps)",
+        "name_ru": "KDE Breeze Twilight (тёмные панели, светлые окна)",
+        "desc_en": "Breeze Classic/Twilight hybrid: dark Breeze panels & window headers paired with bright Breeze Light application windows.",
+        "desc_ru": "Гибрид Breeze Classic/Twilight: тёмная панель и шапки окон Breeze в сочетании со светлыми окнами Breeze Light.",
+        "settings": {
+            "themeBase": "breeze",
+            "variant": "light-classic",
+            "style": "flat",
+            "buttonStyle": "breeze",
+            "noButtonAccent": False,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "breeze-neutral-dark",
+        "category": "visual",
+        "badge_en": "Visual · Breeze Neutral",
+        "badge_ru": "Визуал · Breeze Нейтральный",
+        "name_en": "KDE Breeze Neutral Dark (Accent-Free)",
+        "name_ru": "KDE Breeze Нейтральный тёмный (без красного)",
+        "desc_en": "Dark KDE Breeze with monochrome accent-free window controls (no red Close hover) and subtle Breeze Blue selection.",
+        "desc_ru": "Тёмный KDE Breeze с монохромными кнопками без красной подсветки закрытия и спокойным акцентом Breeze.",
+        "settings": {
+            "themeBase": "breeze",
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "breeze",
+            "noButtonAccent": True,
+            "accent": "default",
+        },
+    },
+    {
+        "id": "breeze-teal-light",
+        "category": "visual",
+        "badge_en": "Visual · Breeze Teal Light",
+        "badge_ru": "Визуал · Breeze Бирюзовая светлая",
+        "name_en": "KDE Breeze Light Teal (Calm Minimal)",
+        "name_ru": "KDE Breeze Светлая бирюзовая (минимализм)",
+        "desc_en": "Crisp KDE Breeze Light paired with serene Teal accents and monochrome neutral window controls.",
+        "desc_ru": "Светлый KDE Breeze в сочетании со спокойным бирюзовым акцентом и нейтральными монохромными кнопками.",
+        "settings": {
+            "themeBase": "breeze",
+            "variant": "light",
+            "style": "flat",
+            "buttonStyle": "breeze",
+            "noButtonAccent": True,
+            "accent": "teal",
+        },
+    },
+    {
+        "id": "breeze-ubuntu-orange",
+        "category": "visual",
+        "badge_en": "Visual · Breeze + Ubuntu",
+        "badge_ru": "Визуал · Breeze + Ubuntu",
+        "name_en": "KDE Breeze Unity Orange (Hybrid)",
+        "name_ru": "KDE Breeze + Оранжевый Ubuntu (гибрид)",
+        "desc_en": "Native KDE Breeze Dark surfaces, Breeze Plasma Style & chevron controls tinted with signature Ubuntu Orange accent.",
+        "desc_ru": "Нативная тёмная тема KDE Breeze, виджеты и кнопки Breeze с фирменным оранжевым акцентом Ubuntu.",
+        "settings": {
+            "themeBase": "breeze",
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "breeze",
+            "noButtonAccent": False,
+            "accent": "orange",
         },
     },
 ]
@@ -483,8 +605,36 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     appletsrc = cfg_home / "plasma-org.kde.plasma.desktop-appletsrc"
 
     color_scheme = _read_ini_key(kdeglobals, "General", "ColorScheme")
+    widget_style = _read_ini_key(kdeglobals, "KDE", "widgetStyle")
     kv_active_theme = _read_ini_key(cfg_home / "Kvantum" / "kvantum.kvconfig", "General", "theme")
-    if color_scheme == "UnityAmbiance-Cream":
+    titlebar_style = _read_ini_key(kdecrc, "Windeco", "TitleBarStyle")
+
+    theme_state_file = state_dir / "theme-state.json"
+    recorded_theme_state: dict[str, Any] = {}
+    if theme_state_file.is_file():
+        try:
+            loaded_ts = json.loads(theme_state_file.read_text(encoding="utf-8"))
+            if isinstance(loaded_ts, dict):
+                recorded_theme_state = loaded_ts
+        except Exception:
+            recorded_theme_state = {}
+
+    has_project_config = installed or theme_state_file.is_file() or kdecrc.is_file()
+    if recorded_theme_state.get("themeBase") in ("ambiance", "breeze"):
+        theme_base = str(recorded_theme_state["themeBase"])
+    elif has_project_config and (color_scheme.startswith("Breeze") or widget_style == "Breeze" or titlebar_style == "TitleBarSystemColors"):
+        theme_base = "breeze"
+    else:
+        theme_base = "ambiance"
+
+    if theme_base == "breeze":
+        if color_scheme == "BreezeLight":
+            variant = "cream" if recorded_theme_state.get("variant") == "cream" else "light"
+        elif color_scheme == "BreezeClassic":
+            variant = "light-classic"
+        else:
+            variant = "dark"
+    elif color_scheme == "UnityAmbiance-Cream":
         variant = "cream"
     elif color_scheme == "UnityAmbiance":
         variant = "light-classic" if kv_active_theme == "UnityAmbiance-ClassicLight" else "light"
@@ -502,7 +652,11 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     accent_rgb = _read_ini_key(kdeglobals, "General", "AccentColor")
     accent = "default"
     if accent_rgb:
-        if accent_rgb in RGB_TO_ACCENT:
+        if theme_base == "breeze" and accent_rgb == "61,174,233":
+            accent = "default"
+        elif theme_base == "breeze" and accent_rgb in ("233,84,32", "221,72,20"):
+            accent = "orange"
+        elif accent_rgb in RGB_TO_ACCENT:
             accent = RGB_TO_ACCENT[accent_rgb]
         else:
             parts = [p.strip() for p in accent_rgb.split(",")]
@@ -511,7 +665,14 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                 accent = f"#{r:02x}{g:02x}{b:02x}"
 
     btn_kdec = _read_ini_key(kdecrc, "Windeco", "UnityButtonStyle")
-    button_style = "unity7" if btn_kdec == "ButtonUnityClassic" else "modern"
+    if btn_kdec == "ButtonBreeze":
+        button_style = "breeze"
+    elif btn_kdec == "ButtonUnityClassic":
+        button_style = "unity7"
+    elif not btn_kdec and theme_base == "breeze":
+        button_style = "breeze"
+    else:
+        button_style = "modern"
 
     deco_lib = _read_ini_key(kwinrc, "org.kde.kdecoration2", "library")
     close_accent_cfg = _read_ini_key(kdecrc, "Windeco", "CloseButtonUsesAccent").lower()
@@ -529,8 +690,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     lim_overflow_icon = "hamburger" if ov_icon_raw in ("OverflowHamburger", "1") else "ellipsis"
     ov_hover_raw = _read_ini_key(kdecrc, "Windeco", "OverflowHoverEnabled").lower()
     lim_overflow_hover = (ov_hover_raw != "false")
-    titlebar_style = _read_ini_key(kdecrc, "Windeco", "TitleBarStyle")
-    if variant == "light" and titlebar_style == "TitleBarLightCream":
+    if theme_base == "ambiance" and variant == "light" and titlebar_style == "TitleBarLightCream":
         variant = "cream"
     borderless_max = _read_ini_key(kwinrc, "Windows", "BorderlessMaximizedWindows").lower() == "true"
     ws_num = _read_ini_key(kwinrc, "Desktops", "Number")
@@ -758,6 +918,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "plasmaVersion": plasma_info["version"],
             "sessionType": plasma_info["sessionType"],
             "supportsKDecoration3": plasma_info["supportsKDecoration3"],
+            "themeBase": theme_base,
             "colorScheme": color_scheme or "default",
             "plasmaTheme": plasma_theme or "default",
             "decorationLibrary": deco_lib or "default",
@@ -781,6 +942,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "chromiumMode": chromium_mode,
         },
         "currentSettings": {
+            "themeBase": theme_base,
             "variant": variant,
             "style": style,
             "buttonStyle": button_style,
@@ -952,9 +1114,11 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     if action not in ("install", "configure"):
         raise ValueError(f"Unsupported action: {action}")
 
+    theme_base = _validate_choice(payload.get("themeBase"), ("ambiance", "breeze"), "ambiance")
     variant = _validate_choice(payload.get("variant"), ("dark", "light", "light-classic", "cream"), "dark")
     style = _validate_choice(payload.get("style"), ("flat", "classic", "legacy"), "flat")
-    button_style = _validate_choice(payload.get("buttonStyle"), ("auto", "modern", "unity7"), "modern")
+    default_btn_style = "breeze" if theme_base == "breeze" else "modern"
+    button_style = _validate_choice(payload.get("buttonStyle"), ("auto", "modern", "unity7", "breeze"), default_btn_style)
     accent = _validate_accent(payload.get("accent"))
     menu_mode = _validate_choice(payload.get("menuMode"), ("both", "unity-lim", "global", "lim", "none"), "both")
     gm_vis = _validate_choice(
@@ -980,7 +1144,12 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         if payload.get("installHumanity"):
             cmd.append("--install-humanity-icons")
 
-    cmd.extend(["--apply", variant, "--style", style, "--button-style", button_style])
+    cmd.extend(["--apply", variant])
+    if theme_base != "ambiance" or action == "configure":
+        cmd.extend(["--theme-base", theme_base])
+    if theme_base == "ambiance" or style != "flat":
+        cmd.extend(["--style", style])
+    cmd.extend(["--button-style", button_style])
 
     if payload.get("noButtonAccent"):
         cmd.append("--no-button-accent")

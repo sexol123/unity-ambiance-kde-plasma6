@@ -138,7 +138,15 @@ def main() -> int:
                 arr = ROOT / "icons" / variant_dir / "actions/16" / f"{arrow}.svg"
                 acontent = arr.read_text(encoding="utf-8")
                 check("stroke=" not in acontent and 'fill="none"' not in acontent, f"{variant_dir} {arrow}.svg uses pure filled chevron (no solid-square rect in GTK4)")
-        for gtk_dir in ("UnityAmbiance", "UnityAmbiance-Dark", "UnityAmbiance-ClassicLight", "UnityAmbiance-Cream"):
+        for gtk_dir in (
+            "UnityAmbiance",
+            "UnityAmbiance-Dark",
+            "UnityAmbiance-ClassicLight",
+            "UnityAmbiance-Cream",
+            "UnityBreeze",
+            "UnityBreeze-Dark",
+            "UnityBreeze-ClassicLight",
+        ):
             gtk3 = (ROOT / "gtk/themes" / gtk_dir / "gtk-3.0.css").read_text(encoding="utf-8")
             gtk4 = (ROOT / "gtk/themes" / gtk_dir / "gtk-4.0.css").read_text(encoding="utf-8")
             check("headerbar windowcontrols > button:hover" in gtk4 and "background-color: transparent;" in gtk4, f"{gtk_dir} gtk-4.0.css keeps outer windowcontrols button transparent on hover")
@@ -194,7 +202,7 @@ def main() -> int:
         tray_cache = home / "tray-cache"
         tray_src = home / "tray-mock-icons"
         tray_cache.mkdir()
-        for tname in ("UnityAmbiance", "UnityAmbiance-Dark"):
+        for tname in ("UnityAmbiance", "UnityAmbiance-Dark", "breeze", "breeze-dark"):
             (tray_data / "icons" / tname / "status" / "22").mkdir(parents=True)
 
         # Create mock full-bleed SVG (like Yaru steam_tray_mono), already-padded SVG, and full-bleed PNG (like nvidia-settings)
@@ -237,6 +245,16 @@ def main() -> int:
         s_root = ET.fromstring(steam_txt)
         vb_vals = [float(v) for v in s_root.attrib["viewBox"].split()]
         check(vb_vals[0] < -40 and vb_vals[2] > 340, "padding mode expands viewBox to enforce 3 px margin on 22x22")
+        breeze_steam = tray_data / "icons/breeze/status/22/steam_tray_mono.svg"
+        check(
+            breeze_steam.is_file() and "#232629" in breeze_steam.read_text(encoding="utf-8"),
+            "padding mode recolours hardcoded white tray SVG to dark #232629 on light breeze panel",
+        )
+        breeze_dark_steam = tray_data / "icons/breeze-dark/status/22/steam_tray_mono.svg"
+        check(
+            breeze_dark_steam.is_file() and "#F9F9F9" in breeze_dark_steam.read_text(encoding="utf-8"),
+            "padding mode preserves light tray SVG on breeze-dark panel",
+        )
 
         nv_out = tray_data / "icons/UnityAmbiance-Dark/status/22/nvidia-settings.png"
         check(nv_out.is_file(), "padding mode writes margin-normalised nvidia-settings.png")
@@ -317,6 +335,10 @@ def main() -> int:
         check(
             not (tray_data / "icons/UnityAmbiance-Dark/status/22/steam_tray_mono.svg").exists(),
             "disable removes steam_tray_mono.svg override",
+        )
+        check(
+            not (tray_data / "icons/breeze").exists() and not (tray_data / "icons/breeze-dark").exists(),
+            "disable removes empty breeze/breeze-dark tray override directories",
         )
         check(
             not (tray_data / "unity-ambiance/tray-icons-state.json").exists(),

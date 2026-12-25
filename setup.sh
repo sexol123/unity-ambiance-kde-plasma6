@@ -81,9 +81,9 @@ Setup options:
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
 
-All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --style,
---button-style, --no-button-accent, --button-accent, --accent, --menu-mode,
---global-menu-visibility, --lim-visibility, --hide-lim-maximized,
+All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --theme-base ambiance|breeze,
+--style, --button-style auto|modern|unity7|breeze, --no-button-accent, --button-accent,
+--accent, --menu-mode, --global-menu-visibility, --lim-visibility, --hide-lim-maximized,
 --lim-hamburger, --no-lim-hamburger, --lim-overflow-hover, --no-lim-overflow-hover,
 --layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
 --full-topbar-preset, --menu-density, --font-mode, --keep-fonts, --font-size,
@@ -730,7 +730,12 @@ run_interactive_wizard() {
   [[ "$action" == "2" ]] && is_reconf=1
 
   local ans=""
-  printf '\nTheme variant:\n  1) Dark (Ubuntu Ambiance Dark — dark headers, windows & menus — default)\n  2) Light (Ambiance Light — dark headers, light windows & light menus)\n  3) Light Classic (Ubuntu 16.04 — dark headers, light windows & dark menus)\n  4) Pure Light Cream (Radiance — all-light cream headers, windows & light menus)\n'
+  printf '\nBase visual theme:\n  1) Unity Ambiance (warm Ubuntu graphite, Kvantum, Yaru — default)\n  2) KDE Breeze (Breeze colors, Plasma Style, icons, widgets & GTK)\n'
+  read -r -p "Theme base [1]: " ans
+  local w_base="ambiance"
+  [[ "${ans:-1}" == "2" ]] && w_base="breeze"
+
+  printf '\nTheme variant:\n  1) Dark (dark headers, windows & menus — default)\n  2) Light (light windows & light menus)\n  3) Light Classic (dark headers, light windows & menus)\n  4) Pure Light Cream (all-light cream / Breeze Light)\n'
   read -r -p "Variant [1]: " ans
   local w_variant="dark"
   case "${ans:-1}" in
@@ -740,20 +745,33 @@ run_interactive_wizard() {
     *) w_variant="dark" ;;
   esac
 
-  printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
-  read -r -p "Edition [1]: " ans
   local w_style="flat"
-  [[ "$ans" == "2" ]] && w_style="classic"
+  if [[ "$w_base" == "ambiance" ]]; then
+    printf '\nPlasma Style edition:\n  1) Modern Flat (clean Unity 7.4+ flat — default)\n  2) Classic Backlit (3D backlit Launcher tiles & smoky glass)\n'
+    read -r -p "Edition [1]: " ans
+    [[ "$ans" == "2" ]] && w_style="classic"
+  fi
 
-  printf '\nWindow control buttons:\n  1) Modern Flat (Yaru circles) with accent Close button (default)\n  2) Modern Flat (Yaru circles) Neutral — NO accent colour\n  3) Classic Unity 7 (matte bevelled) with accent Close button\n  4) Classic Unity 7 (matte bevelled) Neutral — NO accent colour\n'
-  read -r -p "Buttons [1]: " ans
   local w_btn="modern" w_no_accent=0
-  case "${ans:-1}" in
-    2) w_btn="modern"; w_no_accent=1 ;;
-    3) w_btn="unity7"; w_no_accent=0 ;;
-    4) w_btn="unity7"; w_no_accent=1 ;;
-    *) w_btn="modern"; w_no_accent=0 ;;
-  esac
+  if [[ "$w_base" == "breeze" ]]; then
+    printf '\nWindow control buttons:\n  1) KDE Breeze (chevrons & X, red Close on hover — default)\n  2) KDE Breeze Neutral (no red Close hover)\n  3) Modern Flat (Yaru circles)\n  4) Classic Unity 7 (matte bevelled)\n'
+    read -r -p "Buttons [1]: " ans
+    case "${ans:-1}" in
+      2) w_btn="breeze"; w_no_accent=1 ;;
+      3) w_btn="modern"; w_no_accent=0 ;;
+      4) w_btn="unity7"; w_no_accent=0 ;;
+      *) w_btn="breeze"; w_no_accent=0 ;;
+    esac
+  else
+    printf '\nWindow control buttons:\n  1) Modern Flat (Yaru circles) with accent Close button (default)\n  2) Modern Flat (Yaru circles) Neutral — NO accent colour\n  3) Classic Unity 7 (matte bevelled) with accent Close button\n  4) Classic Unity 7 (matte bevelled) Neutral — NO accent colour\n'
+    read -r -p "Buttons [1]: " ans
+    case "${ans:-1}" in
+      2) w_btn="modern"; w_no_accent=1 ;;
+      3) w_btn="unity7"; w_no_accent=0 ;;
+      4) w_btn="unity7"; w_no_accent=1 ;;
+      *) w_btn="modern"; w_no_accent=0 ;;
+    esac
+  fi
 
   printf '\nAccent colour (default/orange, aubergine, purple, blue, teal, green, red, amber, pink, or #RRGGBB):\n'
   read -r -p "Accent [default]: " ans
@@ -816,7 +834,7 @@ run_interactive_wizard() {
     esac
   fi
 
-  local w_args=(--apply "$w_variant" --style "$w_style" --button-style "$w_btn" --accent "$w_accent" --menu-mode "$w_menu" --lim-visibility "$w_lim_vis")
+  local w_args=(--apply "$w_variant" --theme-base "$w_base" --style "$w_style" --button-style "$w_btn" --accent "$w_accent" --menu-mode "$w_menu" --lim-visibility "$w_lim_vis")
   [[ -n "$w_gm_vis" ]] && w_args+=(--global-menu-visibility "$w_gm_vis")
   [[ "$w_no_accent" -eq 1 ]] && w_args+=(--no-button-accent)
   [[ "$w_hide_max" -eq 1 ]] && w_args+=(--hide-lim-maximized)
@@ -1116,6 +1134,7 @@ check_not_root
 if [[ "$configure_only" -eq 1 ]]; then
   # Extract --apply variant (default dark or current scheme) and forward theme flags to apply-theme.sh.
   cfg_variant=""
+  cfg_has_base=0
   cfg_args=()
   i=0
   while [[ "$i" -lt "${#forward_args[@]}" ]]; do
@@ -1127,6 +1146,14 @@ if [[ "$configure_only" -eq 1 ]]; then
       --apply=*)
         cfg_variant="${a#*=}"
         i=$((i + 1)) ;;
+      --theme-base|--base)
+        cfg_has_base=1
+        cfg_args+=("$a" "${forward_args[$((i + 1))]:-}")
+        i=$((i + 2)) ;;
+      --theme-base=*|--base=*)
+        cfg_has_base=1
+        cfg_args+=("$a")
+        i=$((i + 1)) ;;
       light|light-classic|dark|cream|light-pure)
         cfg_variant="$a"
         i=$((i + 1)) ;;
@@ -1135,11 +1162,24 @@ if [[ "$configure_only" -eq 1 ]]; then
         i=$((i + 1)) ;;
     esac
   done
+  if [[ "$cfg_has_base" -eq 0 ]]; then
+    cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
+    cur_ws="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" KDE widgetStyle 2>/dev/null || true)"
+    if [[ "$cur_s" == Breeze* || "$cur_ws" == "Breeze" ]]; then
+      cfg_args=(--theme-base breeze "${cfg_args[@]}")
+    fi
+  fi
   if [[ -z "$cfg_variant" ]]; then
     cur_s="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" General ColorScheme 2>/dev/null || true)"
     cur_tb="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/kdecoration_unityambiancerc" Windeco TitleBarStyle 2>/dev/null || true)"
     cur_kv="$(python3 "$PROJECT_ROOT/scripts/kde-config-merge.py" get "${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum/kvantum.kvconfig" General theme 2>/dev/null || true)"
-    if [[ "$cur_s" == "UnityAmbiance-Cream" || ( "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ) ]]; then
+    if [[ "$cur_s" == "BreezeLight" ]]; then
+      cfg_variant="light"
+    elif [[ "$cur_s" == "BreezeClassic" ]]; then
+      cfg_variant="light-classic"
+    elif [[ "$cur_s" == "BreezeDark" ]]; then
+      cfg_variant="dark"
+    elif [[ "$cur_s" == "UnityAmbiance-Cream" || ( "$cur_s" == "UnityAmbiance" && "$cur_tb" == "TitleBarLightCream" ) ]]; then
       cfg_variant="cream"
     elif [[ "$cur_s" == "UnityAmbiance" && "$cur_kv" == "UnityAmbiance-ClassicLight" ]]; then
       cfg_variant="light-classic"

@@ -606,6 +606,18 @@ html, body {
 .section-head h2 { margin: 0 0 3px; font-size: 17px; }
 .section-head p { margin: 0; color: var(--muted); font-size: 13px; }
 
+.presets-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+.presets-visual-head .preset-section-title {
+  margin: 0;
+}
+
 /* Presets Grid */
 .presets-grid {
   display: grid;
@@ -1097,6 +1109,94 @@ select, input[type="text"] {
 }
 .pv-window.cream .pv-menu-strip {
   color: #2f2d2a;
+}
+
+/* KDE Breeze desktop & window preview */
+.desktop-stage.breeze {
+  background: radial-gradient(circle at 72% 28%, #2c6d99 0%, #1d3549 52%, #131c26 100%);
+}
+.desktop-stage.breeze.light-wall {
+  background: radial-gradient(circle at 72% 28%, #67b6e3 0%, #3a7ca5 54%, #204661 100%);
+}
+.desktop-stage.breeze .pv-topbar {
+  background: #202326;
+  border-bottom: 1px solid #3b4045;
+  color: #fcfcfc;
+}
+.desktop-stage.breeze.breeze-light-shell .pv-topbar {
+  background: #eff0f1;
+  border-bottom: 1px solid #c7ccd1;
+  color: #232629;
+}
+.desktop-stage.breeze.breeze-light-shell .pv-menu-strip {
+  color: #232629;
+}
+.desktop-stage.breeze .pv-dock {
+  background: rgba(32, 35, 38, 0.88);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+.desktop-stage.breeze.breeze-light-shell .pv-dock {
+  background: rgba(239, 240, 241, 0.88);
+  border-right: 1px solid #c7ccd1;
+}
+.desktop-stage.breeze .pv-dock-tile.pv-dash {
+  background: linear-gradient(145deg, var(--accent), #1b5c8a);
+}
+.desktop-stage.breeze .pv-bottombar {
+  background: #202326;
+  border-top: 1px solid #3b4045;
+  color: #fcfcfc;
+}
+.desktop-stage.breeze.breeze-light-shell .pv-bottombar {
+  background: #eff0f1;
+  border-top: 1px solid #c7ccd1;
+  color: #232629;
+}
+.desktop-stage.breeze .pv-window {
+  background: #202326;
+  color: #fcfcfc;
+  border-color: #3b4045;
+}
+.desktop-stage.breeze .pv-window .pv-win-header {
+  background: #292c30;
+  color: #fcfcfc;
+  border-bottom: 1px solid #3b4045;
+}
+.desktop-stage.breeze .pv-window.light {
+  background: #eff0f1;
+  color: #232629;
+  border-color: #c7ccd1;
+}
+.desktop-stage.breeze .pv-window.light.breeze-light-header .pv-win-header {
+  background: #e3e5e7;
+  color: #232629;
+  border-bottom: 1px solid #c7ccd1;
+}
+.desktop-stage.breeze .pv-window.light.breeze-light-header .pv-menu-strip {
+  color: #232629;
+}
+.desktop-stage.breeze .pv-window.light:not(.breeze-light-header) .pv-win-header {
+  background: #31363b;
+  color: #eff0f1;
+  border-bottom: 1px solid #232629;
+}
+.pv-btn-dot.breeze {
+  background: transparent;
+  color: currentColor;
+  font-size: 10px;
+}
+.pv-btn-dot.breeze.close:hover {
+  background: #da4453;
+  color: #fff;
+}
+.pv-btn-dot.breeze:not(.close):hover {
+  background: rgba(128, 128, 128, 0.25);
+}
+.desktop-stage.breeze.breeze-light-shell .pv-expo-grid span:not(.on) {
+  background: rgba(35, 38, 41, 0.28);
+}
+.desktop-stage.breeze:not(.breeze-light-shell) .pv-expo-grid span:not(.on) {
+  background: rgba(252, 252, 252, 0.24);
 }
 
 /* Restart confirmation modal */

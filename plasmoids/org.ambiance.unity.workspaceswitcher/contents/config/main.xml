@@ -30,6 +30,12 @@
     <entry name="showWindowCountInTooltip" type="Bool">
       <default>true</default>
     </entry>
+    <entry name="showHoverWorkspacePreview" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="highlightHoveredCell" type="Bool">
+      <default>true</default>
+    </entry>
     <entry name="customGridRows" type="Int">
       <default>0</default>
       <min>0</min>

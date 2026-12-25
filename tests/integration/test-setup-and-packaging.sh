@@ -56,6 +56,7 @@ for expected in \
   "usr/share/plasma/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json" \
   "usr/share/plasma/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json" \
   "usr/share/plasma/plasmoids/org.ambiance.unity.globalmenu/metadata.json" \
+  "usr/share/plasma/plasmoids/org.ambiance.unity.session/metadata.json" \
   "usr/share/plasma/layout-templates/org.ambiance.unity.classic/metadata.json" \
   "usr/share/plasma/layout-templates/org.ambiance.modern/metadata.json" \
   "usr/share/wallpapers/UnityAmbiance/metadata.json" \
@@ -70,6 +71,12 @@ for expected in \
   "usr/share/unity-ambiance/gtk/UnityAmbiance-Dark/gtk-4.0.css" \
   "usr/share/unity-ambiance/gtk/UnityAmbiance-Cream/gtk-3.0.css" \
   "usr/share/unity-ambiance/gtk/UnityAmbiance-Cream/gtk-4.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityBreeze/gtk-3.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityBreeze/gtk-4.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityBreeze-Dark/gtk-3.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityBreeze-Dark/gtk-4.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityBreeze-ClassicLight/gtk-3.0.css" \
+  "usr/share/unity-ambiance/gtk/UnityBreeze-ClassicLight/gtk-4.0.css" \
   "usr/share/doc/unity-ambiance-plasma6/THIRD_PARTY.md" \
   "usr/share/doc/unity-ambiance-plasma6/application-title-bar.cfg" \
   "usr/share/plasma/look-and-feel/org.ambiance.unitydark.desktop/contents/colors" \

@@ -52,6 +52,11 @@ def test_presets_and_commands() -> None:
     check("--lim-visibility always" in preview, "unity-lim preset preview includes --lim-visibility always")
     check("--hide-lim-maximized" in preview, "unity-lim preset preview includes --hide-lim-maximized")
 
+    breeze_dark = next(p for p in state_mod.PRESETS if p["id"] == "breeze-unity-dark")
+    breeze_preview = state_mod.format_cli_preview("install", breeze_dark["settings"], ROOT)
+    check("--theme-base breeze" in breeze_preview, "breeze preset preview includes --theme-base breeze")
+    check("--button-style breeze" in breeze_preview, "breeze preset preview includes --button-style breeze")
+
     # Verify security rejection of invalid actions and path traversal
     for bad_name in ("../etc", "a/b", "..", "nonexistent-backup"):
         failed = False
@@ -131,6 +136,7 @@ def test_state_reader_isolated() -> None:
         check(st["installed"] is True, "detects installed manifest")
         check(st["status"]["trayIconsEnabled"] is False, "detects trayIconsEnabled=False when opt-in state absent")
         check(cs["variant"] == "dark", "detects dark variant")
+        check(cs["themeBase"] == "ambiance", "detects ambiance themeBase")
         check(cs["style"] == "classic", "detects classic style")
         check(cs["buttonStyle"] == "unity7", "detects unity7 button style")
         check(cs["noButtonAccent"] is True, "detects neutral decoration / close button")
@@ -141,6 +147,41 @@ def test_state_reader_isolated() -> None:
         check(cs["hideLimMaximized"] is True, "detects HideMenuWhenMaximized=true")
         check(cs["unityWorkspaces"] is True, "detects 2x2 workspace grid")
         check(len(st["backups"]) == 1 and st["backups"][0]["name"] == "2026-12-18_11-00-00", "lists timestamped backup")
+
+        # Verify Breeze base state detection
+        (cfg / "kdeglobals").write_text("[General]\nColorScheme=BreezeClassic\n[KDE]\nwidgetStyle=Breeze\n", encoding="utf-8")
+        (cfg / "kdecoration_unityambiancerc").write_text("[Windeco]\nUnityButtonStyle=ButtonBreeze\nTitleBarStyle=TitleBarSystemColors\n", encoding="utf-8")
+        try:
+            os.environ["XDG_CONFIG_HOME"] = str(cfg)
+            os.environ["XDG_DATA_HOME"] = str(data)
+            st_breeze = state_mod.read_system_state(ROOT)
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        check(st_breeze["currentSettings"]["themeBase"] == "breeze", "detects breeze themeBase from BreezeClassic/Breeze")
+        check(st_breeze["currentSettings"]["variant"] == "light-classic", "detects light-classic from BreezeClassic")
+        check(st_breeze["currentSettings"]["buttonStyle"] == "breeze", "detects breeze buttonStyle from ButtonBreeze")
+
+        # When nothing is installed yet, stock KDE Breeze should still default themeBase to ambiance for fresh install
+        fresh_cfg = base / "fresh-cfg"
+        fresh_data = base / "fresh-data"
+        fresh_cfg.mkdir()
+        fresh_data.mkdir()
+        (fresh_cfg / "kdeglobals").write_text("[General]\nColorScheme=BreezeDark\n[KDE]\nwidgetStyle=Breeze\n", encoding="utf-8")
+        try:
+            os.environ["XDG_CONFIG_HOME"] = str(fresh_cfg)
+            os.environ["XDG_DATA_HOME"] = str(fresh_data)
+            st_fresh = state_mod.read_system_state(ROOT)
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        check(st_fresh["currentSettings"]["themeBase"] == "ambiance", "uninstalled stock BreezeDark defaults themeBase to ambiance")
 
 
 def test_http_api() -> None:
@@ -186,6 +227,7 @@ def test_http_api() -> None:
         )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")
+        check("presetsBaseSwitcher" in html and "baseSwitchBreeze" in html, "Presets tab exposes Kvantum vs Breeze base switcher")
         check("loadInitialState" in js and "unity-lim" in js, "GET /assets/app.js serves frontend logic")
 
         # 3. API rejects requests without token
@@ -206,6 +248,10 @@ def test_http_api() -> None:
         check(cats == {"workflow", "visual"}, "presets are categorized into workflow and visual")
         ids = {p.get("id") for p in data["presets"]}
         check("global-menu-hamburger-lim" in ids and "pure-light-cream" in ids, "new hamburger LIM and pure cream light presets exist")
+        check("breeze-unity-dark" in ids and "breeze-unity-light" in ids and "breeze-twilight-classic" in ids, "KDE Breeze-based presets exist")
+        check("breeze-neutral-dark" in ids and "breeze-teal-light" in ids and "breeze-ubuntu-orange" in ids, "expanded KDE Breeze preset variations exist")
+        breeze_vis = [p for p in data["presets"] if p.get("category") == "visual" and (p.get("settings") or {}).get("themeBase") == "breeze"]
+        check(len(breeze_vis) >= 6, f"at least 6 KDE Breeze visual variations exist ({len(breeze_vis)})")
         check("plasma" in data and "version" in data["plasma"], "GET /api/state reports detected Plasma version")
         restart_cmd = state_mod.build_command("restart-plasma", {}, ROOT)
         check(restart_cmd[0].endswith("/scripts/restart-plasma.sh"), "restart-plasma uses cross-init restart-plasma.sh")

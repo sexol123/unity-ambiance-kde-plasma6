@@ -124,6 +124,7 @@ if [[ "$check_packages" -eq 1 ]] && command -v kpackagetool6 >/dev/null 2>&1; th
     "Plasma/LookAndFeel:$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" \
+    "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/unity-classic" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ambiance-modern"; do
     ptype="${spec%%:*}"; ppath="${spec#*:}"

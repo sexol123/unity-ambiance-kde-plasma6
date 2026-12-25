@@ -1,0 +1,19 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 Contributors"
+      }
+    ],
+    "Category": "System Information",
+    "Description": "Unity 7 style top-panel session & power indicator menu (About This Computer, System Settings, User, Lock, Log Out, Suspend, Restart, Shut Down)",
+    "Icon": "system-shutdown",
+    "Id": "org.ambiance.unity.session",
+    "License": "MIT",
+    "Name": "Unity Session Indicator",
+    "Version": "1.4.0",
+    "Website": "https://kde.org"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

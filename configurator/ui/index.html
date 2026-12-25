@@ -234,7 +234,13 @@
           </div>
           <h3 class="preset-section-title" data-i18n="presetsWorkflowHeading">Desktop &amp; Menu Workflows</h3>
           <div id="presetsWorkflowGrid" class="presets-grid"></div>
-          <h3 class="preset-section-title" data-i18n="presetsVisualHeading">Visual &amp; Colour Themes (preserves menu workflow)</h3>
+          <div class="presets-visual-head">
+            <h3 class="preset-section-title" data-i18n="presetsVisualHeading">Visual &amp; Colour Themes (preserves menu workflow)</h3>
+            <div class="seg-group" id="presetsBaseSwitcher" role="group" aria-label="Base Visual Theme">
+              <button type="button" class="seg-btn active" id="baseSwitchAmbiance" data-base="ambiance" data-i18n="baseSwitchAmbiance">Unity Ambiance (Kvantum)</button>
+              <button type="button" class="seg-btn" id="baseSwitchBreeze" data-base="breeze" data-i18n="baseSwitchBreeze">KDE Breeze (Native)</button>
+            </div>
+          </div>
           <div id="presetsVisualGrid" class="presets-grid"></div>
         </section>
 
@@ -246,6 +252,26 @@
           </div>
 
           <div class="card-grid">
+            <div class="card card-wide">
+              <h3 data-i18n="themeBaseTitle">Base Visual Theme</h3>
+              <div class="radio-cards cols-2">
+                <label class="rcard">
+                  <input type="radio" name="themeBase" value="ambiance" />
+                  <div>
+                    <strong data-i18n="baseAmbiance">Unity Ambiance (Ubuntu style — current)</strong>
+                    <span data-i18n="baseAmbianceDesc">Warm graphite/aubergine surfaces, Kvantum, UnityAmbiance6 Plasma Style &amp; Yaru-based icons</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="themeBase" value="breeze" />
+                  <div>
+                    <strong data-i18n="baseBreeze">KDE Breeze (Native KDE style)</strong>
+                    <span data-i18n="baseBreezeDesc">KDE Breeze colours, Breeze Plasma Style, Breeze widgets/icons/cursors &amp; GTK with full Unity menus &amp; dock</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
             <div class="card">
               <h3 data-i18n="variantTitle">Colour Variant</h3>
               <div class="radio-cards">
@@ -280,7 +306,7 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="cardStyleEdition">
               <h3 data-i18n="styleTitle">Plasma 6 Style Edition</h3>
               <div class="radio-cards">
                 <label class="rcard">
@@ -322,6 +348,13 @@
                   <div>
                     <strong data-i18n="buttonsUnity7">Classic Unity 7 (Matte)</strong>
                     <span data-i18n="buttonsUnity7Desc">Bevelled matte Unity 7 circular controls</span>
+                  </div>
+                </label>
+                <label class="rcard">
+                  <input type="radio" name="buttonStyle" value="breeze" />
+                  <div>
+                    <strong data-i18n="buttonsBreeze">KDE Breeze (Chevron &amp; X)</strong>
+                    <span data-i18n="buttonsBreezeDesc">Native KDE Breeze monochrome chevrons &amp; X with red Close on hover</span>
                   </div>
                 </label>
               </div>

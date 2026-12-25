@@ -21,6 +21,7 @@
             <choices>
                 <choice name="ButtonUnityClassic" />
                 <choice name="ButtonModernFlat" />
+                <choice name="ButtonBreeze" />
             </choices>
             <default>ButtonUnityClassic</default>
         </entry>
@@ -33,6 +34,7 @@
             <choices>
                 <choice name="TitleBarDarkGraphite" />
                 <choice name="TitleBarLightCream" />
+                <choice name="TitleBarSystemColors" />
             </choices>
             <default>TitleBarDarkGraphite</default>
         </entry>

@@ -290,6 +290,8 @@ def cmd_configure(args: argparse.Namespace) -> None:
     settings3 = gtk3 / "settings.ini"
     set_key_preserving(settings3, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
     set_key_preserving(settings3, "Settings", "gtk-decoration-layout", deco_layout)
+    if args.gtk_theme:
+        set_key_preserving(settings3, "Settings", "gtk-theme-name", args.gtk_theme)
     if font:
         set_key_preserving(settings3, "Settings", "gtk-font-name", font)
     if args.icon_theme:
@@ -308,6 +310,8 @@ def cmd_configure(args: argparse.Namespace) -> None:
     settings4 = gtk4 / "settings.ini"
     set_key_preserving(settings4, "Settings", "gtk-application-prefer-dark-theme", prefer_dark)
     set_key_preserving(settings4, "Settings", "gtk-decoration-layout", deco_layout)
+    if args.gtk_theme:
+        set_key_preserving(settings4, "Settings", "gtk-theme-name", args.gtk_theme)
     if font:
         set_key_preserving(settings4, "Settings", "gtk-font-name", font)
     if args.icon_theme:
@@ -343,7 +347,7 @@ def remove_css_import(css_path: Path) -> bool:
             removed = True
             skip_next = True
             continue
-        if skip_next and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw):
+        if skip_next and "@import" in raw and ("unity-ambiance" in raw or "neutral-buttons" in raw or "UnityAmbiance" in raw or "UnityBreeze" in raw):
             skip_next = False
             continue
         skip_next = False
@@ -442,8 +446,9 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
             lambda v: v.startswith("Ubuntu ") or v.startswith("Noto Sans "),
         )
         restore_key_if_ours(settings, backup, "gtk-application-prefer-dark-theme", {"true", "false"})
-        restore_key_if_ours(settings, backup, "gtk-icon-theme-name", {"UnityAmbiance", "UnityAmbiance-Dark", "Yaru", "Yaru-dark"})
-        restore_key_if_ours(settings, backup, "gtk-cursor-theme-name", {"Yaru"})
+        restore_key_if_ours(settings, backup, "gtk-theme-name", {"Breeze", "Breeze-Dark"})
+        restore_key_if_ours(settings, backup, "gtk-icon-theme-name", {"UnityAmbiance", "UnityAmbiance-Dark", "Yaru", "Yaru-dark", "breeze", "breeze-dark"})
+        restore_key_if_ours(settings, backup, "gtk-cursor-theme-name", {"Yaru", "breeze_cursors"})
         restore_key_if_ours(settings, backup, "gtk-shell-shows-menubar", {"0", "1"})
     state_dir = Path(args.state_dir).expanduser() if getattr(args, "state_dir", "") else None
     restore_gsettings_button_layout(state_dir)
@@ -481,6 +486,7 @@ def main() -> None:
     p_cfg.add_argument("--menu-density", default="", choices=["", "compact", "comfortable", "spacious"])
     p_cfg.add_argument("--icon-theme", default="")
     p_cfg.add_argument("--cursor-theme", default="")
+    p_cfg.add_argument("--gtk-theme", default="")
     p_cfg.add_argument("--menu-mode", default="", choices=["", "both", "unity-lim", "global", "lim", "none"])
     p_cfg.add_argument("--neutral-buttons", action="store_true")
     p_cfg.add_argument("--keep-x11-appmenu", action="store_true")

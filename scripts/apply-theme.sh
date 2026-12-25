@@ -25,9 +25,14 @@ Installs nothing. Applies an already-installed variant:
   - original wallpaper, when a running Plasma session accepts it
 
 Options:
+  --theme-base ambiance|breeze      Base visual theme: ambiance (Ubuntu Unity Ambiance,
+                                    default) or breeze (KDE Breeze colors, Plasma Style,
+                                    icons, cursors, widgets & GTK; alias: --base)
   --style flat|classic|legacy       Select Plasma Style / Global Theme design edition (alias: --design)
-  --button-style auto|modern|unity7 Window button style: modern (flat Ubuntu Yaru), unity7/classic
-                                    (matte Unity 7), or auto (matches --style; default)
+  --button-style auto|modern|unity7|breeze
+                                    Window button style: modern (flat Ubuntu Yaru), unity7/classic
+                                    (matte Unity 7), breeze (KDE Breeze chevrons/X), or auto
+                                    (matches --theme-base and --style; default)
   --no-button-accent                Use Neutral (no accent colour) Close button in decoration,
                                     top-panel Aurorae theme, and GTK3/GTK4 CSD (alias: --neutral-buttons)
   --accent NAME|#RRGGBB             Apply custom or preset accent colour across KDE, Kvantum and GTK
@@ -65,6 +70,7 @@ EOF
 }
 
 variant=""
+theme_base="ambiance"
 style_edition="flat"
 button_style="auto"
 explicit_button_style=""
@@ -94,13 +100,18 @@ no_backup=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     light|light-classic|dark|cream|light-pure) variant="$1"; shift ;;
+    --theme-base|--base)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires ambiance or breeze"
+      theme_base="$2"; shift 2 ;;
+    --theme-base=*|--base=*)
+      theme_base="${1#*=}"; shift ;;
     --style|--design)
       [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires flat, classic, or legacy"
       style_edition="$2"; shift 2 ;;
     --style=*|--design=*)
       style_edition="${1#*=}"; shift ;;
     --button-style|--buttons)
-      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, or unity7"
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, modern, unity7, or breeze"
       button_style="$2"; explicit_button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; explicit_button_style="$button_style"; shift ;;
@@ -194,6 +205,11 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$variant" ]] || { usage >&2; exit 2; }
 
+case "$theme_base" in
+  ambiance|unity) theme_base="ambiance" ;;
+  breeze|kde|kde-breeze) theme_base="breeze" ;;
+  *) die "--theme-base must be 'ambiance' or 'breeze' (got: $theme_base)" ;;
+esac
 case "$style_edition" in
   flat|modern) style_edition="flat" ;;
   classic|backlit) style_edition="classic" ;;
@@ -226,7 +242,9 @@ fi
 
 case "$button_style" in
   auto)
-    if [[ "$style_edition" == "flat" ]]; then
+    if [[ "$theme_base" == "breeze" ]]; then
+      resolved_button_style="breeze"
+    elif [[ "$style_edition" == "flat" ]]; then
       resolved_button_style="modern"
     else
       resolved_button_style="classic"
@@ -234,7 +252,8 @@ case "$button_style" in
     ;;
   modern|flat|yaru) resolved_button_style="modern" ;;
   classic|unity7|unity) resolved_button_style="classic" ;;
-  *) die "--button-style must be 'auto', 'modern' (or flat), or 'unity7' (or classic)" ;;
+  breeze|kde) resolved_button_style="breeze" ;;
+  *) die "--button-style must be 'auto', 'modern' (or flat), 'unity7' (or classic), or 'breeze'" ;;
 esac
 
 if [[ -n "$menu_mode" ]]; then
@@ -276,52 +295,98 @@ if [[ -n "$lim_visibility" ]]; then
   esac
 fi
 
-case "$variant" in
-  light|light-classic|cream)
-    if [[ "$variant" == "cream" ]]; then
-      scheme="UnityAmbiance-Cream"
-      kvantum_theme="UnityAmbiance-Cream"
-      gtk_preset_name="UnityAmbiance-Cream"
-    elif [[ "$variant" == "light-classic" ]]; then
-      scheme="UnityAmbiance"
-      kvantum_theme="UnityAmbiance-ClassicLight"
-      gtk_preset_name="UnityAmbiance-ClassicLight"
-    else
-      scheme="UnityAmbiance"
+kvantum_theme=""
+cursor_target="Yaru"
+if [[ "$theme_base" == "breeze" ]]; then
+  widget_style="Breeze"
+  wallpaper_id="Next"
+  cursor_target="breeze_cursors"
+  case "$variant" in
+    light|cream)
+      scheme="BreezeLight"
+      gtk_preset_name="UnityBreeze"
+      icons="breeze"
+      fallback_icons="breeze-dark"
+      lfe_id="org.kde.breeze.desktop"
+      if [[ -d "/usr/share/plasma/desktoptheme/breeze-light" || -d "$XDG_DATA_HOME/plasma/desktoptheme/breeze-light" ]]; then
+        plasma_style="breeze-light"
+      else
+        plasma_style="default"
+      fi
+      ;;
+    light-classic)
+      scheme="BreezeClassic"
+      gtk_preset_name="UnityBreeze-ClassicLight"
+      icons="breeze"
+      fallback_icons="breeze-dark"
+      lfe_id="org.kde.breezetwilight.desktop"
+      if [[ -d "/usr/share/plasma/desktoptheme/breeze-dark" || -d "$XDG_DATA_HOME/plasma/desktoptheme/breeze-dark" ]]; then
+        plasma_style="breeze-dark"
+      else
+        plasma_style="default"
+      fi
+      ;;
+    dark)
+      scheme="BreezeDark"
+      gtk_preset_name="UnityBreeze-Dark"
+      icons="breeze-dark"
+      fallback_icons="breeze"
+      lfe_id="org.kde.breezedark.desktop"
+      if [[ -d "/usr/share/plasma/desktoptheme/breeze-dark" || -d "$XDG_DATA_HOME/plasma/desktoptheme/breeze-dark" ]]; then
+        plasma_style="breeze-dark"
+      else
+        plasma_style="default"
+      fi
+      ;;
+  esac
+else
+  case "$variant" in
+    light|light-classic|cream)
+      if [[ "$variant" == "cream" ]]; then
+        scheme="UnityAmbiance-Cream"
+        kvantum_theme="UnityAmbiance-Cream"
+        gtk_preset_name="UnityAmbiance-Cream"
+      elif [[ "$variant" == "light-classic" ]]; then
+        scheme="UnityAmbiance"
+        kvantum_theme="UnityAmbiance-ClassicLight"
+        gtk_preset_name="UnityAmbiance-ClassicLight"
+      else
+        scheme="UnityAmbiance"
+        kvantum_theme="UnityAmbiance"
+        gtk_preset_name="UnityAmbiance"
+      fi
+      widget_style="kvantum"
+      wallpaper_id="UnityAmbiance"
+      icons="UnityAmbiance"
+      fallback_icons="Yaru"
+      if [[ "$style_edition" == "flat" ]]; then
+        plasma_style="UnityAmbiance6"
+        lfe_id="org.ambiance.unity.desktop"
+      else
+        plasma_style="UnityAmbiance6-Classic"
+        lfe_id="org.ambiance.unityclassic.desktop"
+      fi
+      ;;
+    dark)
+      scheme="UnityAmbiance-Dark"
       kvantum_theme="UnityAmbiance"
-      gtk_preset_name="UnityAmbiance"
-    fi
-    widget_style="kvantum"
-    wallpaper_id="UnityAmbiance"
-    icons="UnityAmbiance"
-    fallback_icons="Yaru"
-    if [[ "$style_edition" == "flat" ]]; then
-      plasma_style="UnityAmbiance6"
-      lfe_id="org.ambiance.unity.desktop"
-    else
-      plasma_style="UnityAmbiance6-Classic"
-      lfe_id="org.ambiance.unityclassic.desktop"
-    fi
-    ;;
-  dark)
-    scheme="UnityAmbiance-Dark"
-    kvantum_theme="UnityAmbiance"
-    widget_style="kvantum-dark"
-    wallpaper_id="UnityAmbiance-Dark"
-    icons="UnityAmbiance-Dark"
-    fallback_icons="Yaru-dark"
-    gtk_preset_name="UnityAmbiance-Dark"
-    if [[ "$style_edition" == "flat" ]]; then
-      plasma_style="UnityAmbiance6-Dark"
-      lfe_id="org.ambiance.unitydark.desktop"
-    else
-      plasma_style="UnityAmbiance6-Classic-Dark"
-      lfe_id="org.ambiance.unityclassicdark.desktop"
-    fi
-    ;;
-esac
+      widget_style="kvantum-dark"
+      wallpaper_id="UnityAmbiance-Dark"
+      icons="UnityAmbiance-Dark"
+      fallback_icons="Yaru-dark"
+      gtk_preset_name="UnityAmbiance-Dark"
+      if [[ "$style_edition" == "flat" ]]; then
+        plasma_style="UnityAmbiance6-Dark"
+        lfe_id="org.ambiance.unitydark.desktop"
+      else
+        plasma_style="UnityAmbiance6-Classic-Dark"
+        lfe_id="org.ambiance.unityclassicdark.desktop"
+      fi
+      ;;
+  esac
+fi
 
-if [[ "$style_edition" == "legacy" ]]; then
+if [[ "$theme_base" == "ambiance" && "$style_edition" == "legacy" ]]; then
   legacy_theme_id="UnityAmbiance"
   if [[ -d "$XDG_DATA_HOME/plasma/desktoptheme/$legacy_theme_id" || -d "/usr/share/plasma/desktoptheme/$legacy_theme_id" ]]; then
     plasma_style="$legacy_theme_id"
@@ -330,14 +395,21 @@ if [[ "$style_edition" == "legacy" ]]; then
   fi
 fi
 
-scheme_file="$XDG_DATA_HOME/color-schemes/$scheme.colors"
-[[ -f "$scheme_file" ]] || die "Colour scheme not installed: $scheme_file (run install.sh first)"
-[[ -d "$XDG_DATA_HOME/plasma/desktoptheme/$plasma_style" || -d "/usr/share/plasma/desktoptheme/$plasma_style" ]] || die "Plasma style not installed: $plasma_style"
-[[ -d "$XDG_CONFIG_HOME/Kvantum/$kvantum_theme" ]] || die "Kvantum theme not installed: $kvantum_theme"
+scheme_file=""
+if [[ -f "$XDG_DATA_HOME/color-schemes/$scheme.colors" ]]; then
+  scheme_file="$XDG_DATA_HOME/color-schemes/$scheme.colors"
+elif [[ -f "/usr/share/color-schemes/$scheme.colors" ]]; then
+  scheme_file="/usr/share/color-schemes/$scheme.colors"
+fi
+if [[ "$theme_base" == "ambiance" ]]; then
+  [[ -n "$scheme_file" ]] || die "Colour scheme not installed: $XDG_DATA_HOME/color-schemes/$scheme.colors (run install.sh first)"
+  [[ -d "$XDG_DATA_HOME/plasma/desktoptheme/$plasma_style" || -d "/usr/share/plasma/desktoptheme/$plasma_style" ]] || die "Plasma style not installed: $plasma_style"
+  [[ -d "$XDG_CONFIG_HOME/Kvantum/$kvantum_theme" ]] || die "Kvantum theme not installed: $kvantum_theme"
+fi
 
 accent_rgb=""
 if [[ -n "$accent_spec" ]]; then
-  accent_rgb="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" --check --accent "$accent_spec")" \
+  accent_rgb="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" --check --theme-base "$theme_base" --accent "$accent_spec")" \
     || die "Invalid --accent value: $accent_spec"
 fi
 
@@ -368,12 +440,12 @@ merged=0
 if can_run_plasma_apply plasma-apply-colorscheme; then
   if timeout 10 plasma-apply-colorscheme "$scheme" >/dev/null 2>&1; then
     info "Applied colour scheme via plasma-apply-colorscheme: $scheme"
-  else
+  elif [[ -n "$scheme_file" ]]; then
     warn "plasma-apply-colorscheme did not complete; merging $scheme into kdeglobals"
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
     merged=1
   fi
-else
+elif [[ -n "$scheme_file" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
   merged=1
 fi
@@ -383,40 +455,44 @@ set_ini "$XDG_CONFIG_HOME/kdeglobals" General ColorScheme "$scheme"
 mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
 if [[ -n "$accent_spec" ]]; then
   accent_rgb="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/apply-accent.py" \
+    --theme-base "$theme_base" \
     --accent "$accent_spec" \
     --project-root "$PROJECT_ROOT" \
     --config-dir "$XDG_CONFIG_HOME" \
     --state-dir "$STATE_DIR")"
   accent_lc="$(printf '%s' "$accent_spec" | tr '[:upper:]' '[:lower:]')"
-  case "$accent_lc" in
-    default|orange|ubuntu)
-      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General AccentColor 2>/dev/null || true
-      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor 2>/dev/null || true
-      # Re-apply colour scheme after clearing AccentColor so [Colors:*] sections drop any old custom tint.
-      if can_run_plasma_apply plasma-apply-colorscheme; then
-        timeout 10 plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 \
-          || "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
-      else
-        "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
-      fi
-      info "Accent colour: Ubuntu Orange (default)"
-      ;;
-    *)
-      set_ini "$XDG_CONFIG_HOME/kdeglobals" General AccentColor "$accent_rgb"
-      set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor "$accent_rgb"
-      if [[ "$merged" -eq 1 ]]; then
-        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Selection" BackgroundNormal "$accent_rgb"
-        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Button" DecorationFocus "$accent_rgb"
-        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Button" DecorationHover "$accent_rgb"
-        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationFocus "$accent_rgb"
-        set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationHover "$accent_rgb"
-      fi
-      if command -v plasma-apply-colorscheme >/dev/null 2>&1 && ! is_sandbox; then
-        timeout 10 plasma-apply-colorscheme --accent-color "rgb($accent_rgb)" >/dev/null 2>&1 || true
-      fi
-      info "Accent colour applied: $accent_spec ($accent_rgb)"
-      ;;
-  esac
+  is_default_accent=0
+  if [[ "$theme_base" == "breeze" ]]; then
+    case "$accent_lc" in default|breeze|kde) is_default_accent=1 ;; esac
+  else
+    case "$accent_lc" in default|orange|ubuntu) is_default_accent=1 ;; esac
+  fi
+  if [[ "$is_default_accent" -eq 1 ]]; then
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General AccentColor 2>/dev/null || true
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor 2>/dev/null || true
+    # Re-apply colour scheme after clearing AccentColor so [Colors:*] sections drop any old custom tint.
+    if can_run_plasma_apply plasma-apply-colorscheme; then
+      timeout 10 plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 \
+        || { [[ -n "$scheme_file" ]] && "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"; }
+    elif [[ -n "$scheme_file" ]]; then
+      "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" merge "$XDG_CONFIG_HOME/kdeglobals" "$scheme_file"
+    fi
+    info "Accent colour: $([[ "$theme_base" == "breeze" ]] && printf 'Breeze Blue (default)' || printf 'Ubuntu Orange (default)')"
+  else
+    set_ini "$XDG_CONFIG_HOME/kdeglobals" General AccentColor "$accent_rgb"
+    set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General AccentColor "$accent_rgb"
+    if [[ "$merged" -eq 1 ]]; then
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Selection" BackgroundNormal "$accent_rgb"
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Button" DecorationFocus "$accent_rgb"
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:Button" DecorationHover "$accent_rgb"
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationFocus "$accent_rgb"
+      set_ini "$XDG_CONFIG_HOME/kdeglobals" "Colors:View" DecorationHover "$accent_rgb"
+    fi
+    if command -v plasma-apply-colorscheme >/dev/null 2>&1 && ! is_sandbox; then
+      timeout 10 plasma-apply-colorscheme --accent-color "rgb($accent_rgb)" >/dev/null 2>&1 || true
+    fi
+    info "Accent colour applied: $accent_spec ($accent_rgb)"
+  fi
 fi
 
 # 2. Plasma Style (clear stale SVG/color caches for our theme IDs before applying).
@@ -429,42 +505,51 @@ if can_run_plasma_apply plasma-apply-desktoptheme; then
   fi
 fi
 
-# 3. Kvantum (UnityAmbiance bundles both Light and UnityAmbianceDark so Qt6
-#    widgetStyle=kvantum vs widgetStyle=kvantum-dark switches via System Settings).
-set_ini "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" General theme "$kvantum_theme"
+# 3. Widget style: native KDE Breeze (for --theme-base breeze) or Kvantum (for Ambiance).
 has_kvantum_plugin=0
-if find_in_lib_dirs -path '*qt6*styles/libkvantum.so'; then
-  has_kvantum_plugin=1
+if [[ "$theme_base" == "breeze" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General widgetStyle 2>/dev/null || true
   set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE widgetStyle "$widget_style"
-  info "Kvantum theme selected: $kvantum_theme (widgetStyle=$widget_style)"
-else
-  warn "Qt6 Kvantum style plugin (libkvantum.so) not found; leaving widgetStyle unchanged"
-fi
-
-# 3a. Context & dropdown menu item density in installed Kvantum themes.
-case "$menu_density" in
-  compact)     kv_mt=2; kv_ft=1 ;;
-  spacious)    kv_mt=6; kv_ft=2 ;;
-  *)           kv_mt=4; kv_ft=1 ;;
-esac
-for kv_file in \
-  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
-  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" \
-  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig" \
-  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig" \
-  "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig"; do
-  if [[ -f "$kv_file" ]]; then
-    set_ini "$kv_file" MenuItem text.margin.top "$kv_mt"
-    set_ini "$kv_file" MenuItem text.margin.bottom "$kv_mt"
-    set_ini "$kv_file" MenuItem frame.top "$kv_ft"
-    set_ini "$kv_file" MenuItem frame.bottom "$kv_ft"
+  set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" KDE widgetStyle "$widget_style"
+  info "Qt widget style selected: $widget_style (KDE Breeze)"
+  if ! is_sandbox && command -v dbus-send >/dev/null 2>&1; then
+    timeout 3 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0 >/dev/null 2>&1 || true
   fi
-done
-info "Context menu density: $menu_density (Kvantum MenuItem margin=${kv_mt}px)"
-# Notify running Qt6/KDE processes (including kwin_wayland and plasmashell) to
-# reload the updated Kvantum .svg/.kvconfig immediately (KGlobalSettings::StyleChanged=2).
-if [[ "$has_kvantum_plugin" -eq 1 ]] && ! is_sandbox && command -v dbus-send >/dev/null 2>&1; then
-  timeout 3 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0 >/dev/null 2>&1 || true
+else
+  set_ini "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" General theme "$kvantum_theme"
+  if find_in_lib_dirs -path '*qt6*styles/libkvantum.so'; then
+    has_kvantum_plugin=1
+    set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE widgetStyle "$widget_style"
+    info "Kvantum theme selected: $kvantum_theme (widgetStyle=$widget_style)"
+  else
+    warn "Qt6 Kvantum style plugin (libkvantum.so) not found; leaving widgetStyle unchanged"
+  fi
+
+  # 3a. Context & dropdown menu item density in installed Kvantum themes.
+  case "$menu_density" in
+    compact)     kv_mt=2; kv_ft=1 ;;
+    spacious)    kv_mt=6; kv_ft=2 ;;
+    *)           kv_mt=4; kv_ft=1 ;;
+  esac
+  for kv_file in \
+    "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbiance.kvconfig" \
+    "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance/UnityAmbianceDark.kvconfig" \
+    "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Dark/UnityAmbiance-Dark.kvconfig" \
+    "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-ClassicLight/UnityAmbiance-ClassicLight.kvconfig" \
+    "$XDG_CONFIG_HOME/Kvantum/UnityAmbiance-Cream/UnityAmbiance-Cream.kvconfig"; do
+    if [[ -f "$kv_file" ]]; then
+      set_ini "$kv_file" MenuItem text.margin.top "$kv_mt"
+      set_ini "$kv_file" MenuItem text.margin.bottom "$kv_mt"
+      set_ini "$kv_file" MenuItem frame.top "$kv_ft"
+      set_ini "$kv_file" MenuItem frame.bottom "$kv_ft"
+    fi
+  done
+  info "Context menu density: $menu_density (Kvantum MenuItem margin=${kv_mt}px)"
+  # Notify running Qt6/KDE processes (including kwin_wayland and plasmashell) to
+  # reload the updated Kvantum .svg/.kvconfig immediately (KGlobalSettings::StyleChanged=2).
+  if [[ "$has_kvantum_plugin" -eq 1 ]] && ! is_sandbox && command -v dbus-send >/dev/null 2>&1; then
+    timeout 3 dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0 >/dev/null 2>&1 || true
+  fi
 fi
 
 # 3b. Typography: optional Ubuntu (Unity 7 default), Noto Sans, or keep user's existing fonts.
@@ -573,47 +658,67 @@ else
   warn "Icon theme '$icons' is not installed; keeping the current icon theme"
 fi
 chosen_cursor=""
-if [[ -f "/usr/share/icons/Yaru/cursor.theme" || -f "/usr/share/icons/Yaru/index.theme" || -d "$XDG_DATA_HOME/icons/Yaru/cursors" ]]; then
-  chosen_cursor="Yaru"
-  set_ini "$XDG_CONFIG_HOME/kcminputrc" Mouse cursorTheme Yaru
-  set_ini "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" Mouse cursorTheme Yaru
+if [[ -f "/usr/share/icons/$cursor_target/cursor.theme" || -f "/usr/share/icons/$cursor_target/index.theme" || -d "$XDG_DATA_HOME/icons/$cursor_target/cursors" || -d "/usr/share/icons/$cursor_target/cursors" ]]; then
+  chosen_cursor="$cursor_target"
+  set_ini "$XDG_CONFIG_HOME/kcminputrc" Mouse cursorTheme "$cursor_target"
+  set_ini "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" Mouse cursorTheme "$cursor_target"
   if can_run_plasma_apply plasma-apply-cursortheme; then
-    timeout 10 plasma-apply-cursortheme Yaru >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not complete; kcminputrc already updated"
+    timeout 10 plasma-apply-cursortheme "$cursor_target" >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not complete; kcminputrc already updated"
   fi
 else
-  warn "Cursor theme 'Yaru' not found; keeping the current cursor theme"
+  warn "Cursor theme '$cursor_target' not found; keeping the current cursor theme"
 fi
 
 # 5. Splash, Look-and-Feel marker, kdedefaults sync and wallpaper.
-set_ini "$XDG_CONFIG_HOME/ksplashrc" KSplash Theme "$lfe_id"
-set_ini "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" KSplash Theme "$lfe_id"
+ksplash_theme="$lfe_id"
+if [[ "$theme_base" == "breeze" ]]; then
+  ksplash_theme="org.kde.breeze.desktop"
+fi
+set_ini "$XDG_CONFIG_HOME/ksplashrc" KSplash Theme "$ksplash_theme"
+set_ini "$XDG_CONFIG_HOME/kdedefaults/ksplashrc" KSplash Theme "$ksplash_theme"
 set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE LookAndFeelPackage "$lfe_id"
 set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" General ColorScheme "$scheme"
 set_ini "$XDG_CONFIG_HOME/kdedefaults/plasmarc" Theme name "$plasma_style"
 printf '%s\n' "$lfe_id" > "$XDG_CONFIG_HOME/kdedefaults/package"
 
+wallpaper_path=""
 if [[ -d "$XDG_DATA_HOME/wallpapers/$wallpaper_id" ]]; then
+  wallpaper_path="$XDG_DATA_HOME/wallpapers/$wallpaper_id"
+elif [[ -d "/usr/share/wallpapers/$wallpaper_id" ]]; then
+  wallpaper_path="/usr/share/wallpapers/$wallpaper_id"
+fi
+if [[ -n "$wallpaper_path" ]]; then
   if can_run_plasma_apply plasma-apply-wallpaperimage; then
-    if ! timeout 12 plasma-apply-wallpaperimage "$XDG_DATA_HOME/wallpapers/$wallpaper_id" >/dev/null 2>&1; then
+    if ! timeout 12 plasma-apply-wallpaperimage "$wallpaper_path" >/dev/null 2>&1; then
       warn "plasma-apply-wallpaperimage did not complete (no running Plasma session?); wallpaper package is installed but not confirmed applied"
     else
       info "Wallpaper applied: $wallpaper_id"
     fi
   fi
+  set_ini "$XDG_CONFIG_HOME/plasmarc" Wallpaper Image "$wallpaper_id"
+elif [[ "$theme_base" == "ambiance" ]]; then
+  set_ini "$XDG_CONFIG_HOME/plasmarc" Wallpaper Image "$wallpaper_id"
 fi
-set_ini "$XDG_CONFIG_HOME/plasmarc" Wallpaper Image "$wallpaper_id"
 
 # Re-assert the Qt style at the end: some Plasma helpers refresh kdeglobals and
-# otherwise restore Breeze/widget defaults after we selected Kvantum.
-if [[ -f "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" && "$has_kvantum_plugin" -eq 1 ]]; then
+# otherwise restore defaults after we selected Kvantum or Breeze.
+if [[ "$theme_base" == "breeze" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General widgetStyle 2>/dev/null || true
+  set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE widgetStyle "$widget_style"
+  set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" KDE widgetStyle "$widget_style"
+elif [[ -f "$XDG_CONFIG_HOME/Kvantum/kvantum.kvconfig" && "$has_kvantum_plugin" -eq 1 ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" unset "$XDG_CONFIG_HOME/kdeglobals" General widgetStyle 2>/dev/null || true
   set_ini "$XDG_CONFIG_HOME/kdeglobals" KDE widgetStyle "$widget_style"
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kdeglobals" KDE widgetStyle "$widget_style"
 fi
 
-# 6. Window button style (Modern Flat Ubuntu vs Unity 7 Matte), Close accent,
+# 6. Window button style (Modern Flat Ubuntu vs Unity 7 Matte vs KDE Breeze), Close accent,
 #    LIM visibility conditions, and top-panel Application Title Bar / Global Menu sync.
-kdec_unity_style="$([[ "$resolved_button_style" == "modern" ]] && printf 'ButtonModernFlat' || printf 'ButtonUnityClassic')"
+case "$resolved_button_style" in
+  breeze) kdec_unity_style="ButtonBreeze" ;;
+  modern) kdec_unity_style="ButtonModernFlat" ;;
+  *)      kdec_unity_style="ButtonUnityClassic" ;;
+esac
 aurorae_base="$([[ "$resolved_button_style" == "modern" ]] && printf 'UnityAmbiance-Modern' || printf 'UnityAmbiance')"
 aurorae_btn_theme="$aurorae_base"
 if [[ "$no_button_accent" -eq 1 ]]; then
@@ -621,12 +726,14 @@ if [[ "$no_button_accent" -eq 1 ]]; then
 fi
 
 kdec_rc="$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
-if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_mode" || -n "$lim_overflow_icon" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
-  if [[ -f "$kdec_rc" || -n "$explicit_button_style" ]]; then
+if [[ -f "$kdec_rc" || "$theme_base" == "breeze" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_mode" || -n "$lim_overflow_icon" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
+  if [[ -f "$kdec_rc" || -n "$explicit_button_style" || "$theme_base" == "breeze" ]]; then
     set_ini "$kdec_rc" Windeco UnityButtonStyle "$kdec_unity_style"
     info "Window button style: $resolved_button_style ($kdec_unity_style)"
   fi
-  if [[ "$variant" == "cream" ]]; then
+  if [[ "$theme_base" == "breeze" ]]; then
+    set_ini "$kdec_rc" Windeco TitleBarStyle TitleBarSystemColors
+  elif [[ "$variant" == "cream" ]]; then
     set_ini "$kdec_rc" Windeco TitleBarStyle TitleBarLightCream
   else
     set_ini "$kdec_rc" Windeco TitleBarStyle TitleBarDarkGraphite
@@ -746,7 +853,7 @@ fi
 
 if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
    && { [[ "$menu_mode" == "both" || "$menu_mode" == "unity-lim" || "$menu_mode" == "global" || "$menu_mode" == "lim" || "$menu_mode" == "none" || -n "$global_menu_visibility" || -n "$dock_size" ]] \
-        || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
+        || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu|org\.kde\.plasma\.kickerdash|org\.ambiance\.unity\.workspaceswitcher)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
   # Detect active KWin Minimize/Maximize order so top-panel maximized buttons and
   # GTK3/GTK4 CSD buttons stay 100% synchronized with windowed KWin titlebars.
   kwin_btn_first="windowMinimizeButton"
@@ -769,12 +876,24 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
     done
   fi
 
+  topbar_btn_mode="$([[ "$theme_base" == "breeze" || "$resolved_button_style" == "breeze" ]] && printf 'breeze' || printf 'aurorae')"
+  topbar_dash_icon="$([[ "$theme_base" == "breeze" ]] && printf 'start-here-kde-plasma' || printf 'start-here')"
+  if [[ "$theme_base" == "breeze" ]]; then
+    ws_tile_style="5"
+  elif [[ "$style_edition" == "classic" ]]; then
+    ws_tile_style="0"
+  else
+    ws_tile_style="1"
+  fi
   mkdir -p "$STATE_DIR"
   topbar_args=(
     configure
     --appletsrc "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc"
     --state-file "$STATE_DIR/topbar-prev.json"
     --aurorae-theme "$aurorae_btn_theme"
+    --buttons-theme "$topbar_btn_mode"
+    --dash-icon "$topbar_dash_icon"
+    --workspace-tile-style "$ws_tile_style"
     --kwinrc "$XDG_CONFIG_HOME/kwinrc"
   )
   if [[ "$full_topbar_preset" -eq 1 ]]; then
@@ -784,7 +903,9 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
     topbar_args+=(--global-menu-visibility "$global_menu_visibility")
   fi
   "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-top-bar.py" "${topbar_args[@]}"
-  if [[ -n "$global_menu_visibility" ]]; then
+  if [[ "$topbar_btn_mode" == "breeze" ]]; then
+    info "Synced top-panel applets: KDE Breeze buttons + horizontal Global Menu"
+  elif [[ -n "$global_menu_visibility" ]]; then
     info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + Unity Global Menu (visibility=$global_menu_visibility)"
   else
     info "Synced top-panel applets: $aurorae_btn_theme SVG buttons + horizontal Global Menu"
@@ -835,11 +956,22 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
       live_js="${live_js} w.writeConfig('visibilityMode', ${gm_vis_num});"
     fi
     live_js="${live_js}
+        } else if (w.type === 'org.kde.plasma.kickerdash') {
+          w.currentConfigGroup = ['General'];
+          w.writeConfig('icon', '${topbar_dash_icon}');
+        } else if (w.type === 'org.ambiance.unity.workspaceswitcher') {
+          w.currentConfigGroup = ['General'];
+          w.writeConfig('tileStyle', ${ws_tile_style});
         } else if (w.type === 'com.github.antroids.application-title-bar') {
           titleBarId = String(w.id);
           w.currentConfigGroup = ['Appearance'];
-          w.writeConfig('widgetButtonsIconsTheme', 2);
-          w.writeConfig('widgetButtonsAuroraeTheme', '${aurorae_btn_theme}');
+          if ('${topbar_btn_mode}' === 'breeze') {
+            w.writeConfig('widgetButtonsIconsTheme', 0);
+            w.writeConfig('widgetButtonsAuroraeTheme', '');
+          } else {
+            w.writeConfig('widgetButtonsIconsTheme', 2);
+            w.writeConfig('widgetButtonsAuroraeTheme', '${aurorae_btn_theme}');
+          }
           var syncBtnList = function(raw) {
             var arr = String(raw || '').split(',').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
             var i1 = arr.indexOf('${kwin_btn_first}');
@@ -911,6 +1043,7 @@ if [[ "$no_gtk" -eq 0 && -d "$gtk_preset_dir" ]]; then
   )
   [[ -n "$chosen_icons" ]] && gtk_args+=(--icon-theme "$chosen_icons")
   [[ -n "$chosen_cursor" ]] && gtk_args+=(--cursor-theme "$chosen_cursor")
+  [[ "$theme_base" == "breeze" ]] && gtk_args+=(--gtk-theme Breeze)
   [[ -n "$menu_mode" ]] && gtk_args+=(--menu-mode "$menu_mode")
   [[ -n "$menu_density" ]] && gtk_args+=(--menu-density "$menu_density")
   [[ -n "${gtk_deco_layout:-}" ]] && gtk_args+=(--decoration-layout "$gtk_deco_layout")
@@ -931,8 +1064,53 @@ if [[ "$firefox_mode" != "keep" || "$chromium_mode" != "keep" ]]; then
     --chromium "$chromium_mode"
 fi
 
-info "Plasma Style selected: $plasma_style (edition=$style_edition)"
-log "Applied Unity Ambiance ($variant, style=$style_edition). Panel layout and KWin decoration were NOT changed."
+mkdir -p "$STATE_DIR"
+"$PYTHON_BIN" - "$STATE_DIR/theme-state.json" "$theme_base" "$variant" "$style_edition" "$resolved_button_style" <<'PY'
+import json, sys
+from pathlib import Path
+Path(sys.argv[1]).write_text(
+    json.dumps({
+        "themeBase": sys.argv[2],
+        "variant": sys.argv[3],
+        "style": sys.argv[4],
+        "buttonStyle": sys.argv[5],
+    }, indent=2) + "\n",
+    encoding="utf-8",
+)
+PY
+
+if [[ -f "$STATE_DIR/tray-icons-state.json" && -f "$PROJECT_ROOT/scripts/configure-tray-icons.py" ]]; then
+  _tray_refresh_args="$("$PYTHON_BIN" - "$STATE_DIR/tray-icons-state.json" "$accent_rgb" "$theme_base" <<'PY'
+import json, sys
+from pathlib import Path
+try:
+    st = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+except Exception:
+    sys.exit(0)
+if not st.get("enabled"):
+    sys.exit(0)
+mode = st.get("mode") or "padding"
+pad = st.get("paddingPx", 3)
+rgb = sys.argv[2].strip()
+base = sys.argv[3].strip()
+accent_hex = st.get("accent") or ("#3DAEE9" if base == "breeze" else "#DD4814")
+if rgb:
+    parts = [p.strip() for p in rgb.split(",")]
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
+        accent_hex = "#{:02X}{:02X}{:02X}".format(*(max(0, min(255, int(p))) for p in parts))
+print(f"{mode} {pad} {accent_hex}")
+PY
+)"
+  if [[ -n "$_tray_refresh_args" ]]; then
+    read -r _tr_mode _tr_pad _tr_acc <<<"$_tray_refresh_args"
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
+      --mode "$_tr_mode" --padding "$_tr_pad" --accent "$_tr_acc" \
+      --data-home "$XDG_DATA_HOME" --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" >/dev/null 2>&1 || true
+  fi
+fi
+
+info "Plasma Style selected: $plasma_style (base=$theme_base, edition=$style_edition)"
+log "Applied Unity desktop theme ($variant, base=$theme_base, style=$style_edition). Panel layout and KWin decoration were NOT changed."
 if [[ -n "$backup_dir" ]]; then
   info "Rollback: scripts/restore.sh $backup_dir"
 fi

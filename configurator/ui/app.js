@@ -16,6 +16,7 @@
   let activeJobOffset = 0;
 
   const settings = {
+    themeBase: "ambiance",
     variant: "dark",
     style: "flat",
     buttonStyle: "modern",
@@ -92,11 +93,14 @@
     return data;
   }
 
-  function accentHex(accentId) {
-    if (!accentId || accentId === "default" || accentId === "orange") return "#e95420";
+  function accentHex(accentId, baseOverride = null) {
+    const base = baseOverride || settings.themeBase;
+    if (!accentId || accentId === "default") return base === "breeze" ? "#3daee9" : "#e95420";
+    if (accentId === "orange" || accentId === "ubuntu") return "#dd4814";
+    if (accentId === "breeze") return "#3daee9";
     if (accentId.startsWith("#") && accentId.length === 7) return accentId;
     const found = (appState?.accents || []).find((a) => a.id === accentId);
-    return found ? found.hex : "#e95420";
+    return found ? found.hex : (base === "breeze" ? "#3daee9" : "#e95420");
   }
 
   function presetText(p) {
@@ -269,22 +273,54 @@
     }
   }
 
+  function applyThemeBase(nextBase) {
+    settings.themeBase = nextBase === "breeze" ? "breeze" : "ambiance";
+    if (settings.themeBase === "breeze") {
+      if (settings.buttonStyle === "modern" || settings.buttonStyle === "unity7") {
+        settings.buttonStyle = "breeze";
+      }
+    } else if (settings.buttonStyle === "breeze") {
+      settings.buttonStyle = settings.style === "classic" ? "unity7" : "modern";
+    }
+    if (settings.accent === "orange" && settings.themeBase !== "breeze") {
+      settings.accent = "default";
+    }
+    syncFormFromSettings();
+    renderAccents();
+  }
+
   function renderPresets() {
     const wfGrid = $("presetsWorkflowGrid");
     const visGrid = $("presetsVisualGrid");
     wfGrid.innerHTML = "";
     visGrid.innerHTML = "";
+    const activeBase = settings.themeBase === "breeze" ? "breeze" : "ambiance";
+    const btnAmb = $("baseSwitchAmbiance");
+    const btnBrz = $("baseSwitchBreeze");
+    if (btnAmb) btnAmb.classList.toggle("active", activeBase === "ambiance");
+    if (btnBrz) btnBrz.classList.toggle("active", activeBase === "breeze");
+
     for (const p of appState.presets || []) {
       const isVisual = p.category === "visual";
+      const s = p.settings;
+      const pBase = isVisual ? (s.themeBase || "ambiance") : activeBase;
+      if (isVisual && pBase !== activeBase) {
+        continue;
+      }
       const card = document.createElement("div");
       card.className = "preset-card " + (isVisual ? "cat-visual" : "cat-workflow") + (p.id === selectedPresetId ? " selected" : "");
-      const s = p.settings;
-      const ac = accentHex(s.accent);
-      const closeDot = s.noButtonAccent ? "#67655f" : ac;
-      const bgDot = s.variant === "cream" ? "#efece4" : ((s.variant === "light" || s.variant === "light-classic") ? "#f1eee8" : "#2f2e2b");
+      const effVariant = isVisual ? s.variant : settings.variant;
+      const effAccent = isVisual ? s.accent : settings.accent;
+      const effBtn = isVisual ? s.buttonStyle : settings.buttonStyle;
+      const effNoAccent = isVisual ? s.noButtonAccent : settings.noButtonAccent;
+      const ac = accentHex(effAccent, pBase);
+      const closeDot = effNoAccent ? "#67655f" : (pBase === "breeze" && effBtn === "breeze" ? "#da4453" : ac);
+      const bgDot = pBase === "breeze"
+        ? ((effVariant === "light" || effVariant === "light-classic" || effVariant === "cream") ? "#eff0f1" : "#202326")
+        : (effVariant === "cream" ? "#efece4" : ((effVariant === "light" || effVariant === "light-classic") ? "#f1eee8" : "#2f2e2b"));
       const [badge, name, desc] = presetText(p);
       const tags = isVisual
-        ? [s.variant, s.style, s.noButtonAccent ? "neutral" : s.buttonStyle]
+        ? [pBase === "breeze" ? "breeze" : "kvantum", s.variant, ...(pBase === "breeze" ? [] : [s.style]), s.noButtonAccent ? "neutral" : s.buttonStyle]
         : [s.menuMode, s.limHamburger ? "hamburger" : (s.layout === "keep" ? "keep panels" : s.layout)];
       card.innerHTML = `
         <div class="preset-top">
@@ -303,7 +339,18 @@
       `;
       card.addEventListener("click", () => {
         selectedPresetId = p.id;
-        Object.assign(settings, p.settings);
+        if (isVisual) {
+          Object.assign(settings, p.settings);
+        } else {
+          const workflowKeys = [
+            "menuMode", "globalMenuVisibility", "limVisibility",
+            "hideLimMaximized", "limHamburger", "limOverflowHover",
+            "layout", "unityMaximized", "unityWorkspaces", "lim", "harmonizeGtk",
+          ];
+          for (const k of workflowKeys) {
+            if (k in p.settings) settings[k] = p.settings[k];
+          }
+        }
         syncFormFromSettings();
         renderBadges();
         renderPresets();
@@ -319,15 +366,18 @@
     const box = $("accentSwatches");
     box.innerHTML = "";
     for (const a of appState.accents || []) {
+      if (a.id === "orange" && settings.themeBase !== "breeze") continue;
+      const dotHex = a.id === "default" ? accentHex("default") : a.hex;
+      const label = a.id === "default" && settings.themeBase === "breeze" ? t("accentBreezeDefault") : accentLabel(a);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "swatch-btn" + (settings.accent === a.id ? " active" : "");
-      btn.innerHTML = `<span class="swatch-dot" style="background:${a.hex}"></span><span>${accentLabel(a)}</span>`;
+      btn.innerHTML = `<span class="swatch-dot" style="background:${dotHex}"></span><span>${label}</span>`;
       btn.addEventListener("click", () => {
         settings.accent = a.id;
         selectedPresetId = "";
-        $("optAccentPicker").value = a.hex;
-        $("optCustomAccent").value = a.hex;
+        $("optAccentPicker").value = dotHex;
+        $("optCustomAccent").value = dotHex;
         renderAccents();
         renderPresets();
         renderPreview();
@@ -453,6 +503,14 @@
   }
 
   function makeButtonsHtml() {
+    if (settings.buttonStyle === "breeze") {
+      const closeCls = settings.noButtonAccent ? "breeze neutral" : "breeze close";
+      return `
+        <span class="pv-btn-dot ${closeCls}">×</span>
+        <span class="pv-btn-dot breeze">⌄</span>
+        <span class="pv-btn-dot breeze">⌃</span>
+      `;
+    }
     const clsExtra = settings.buttonStyle === "unity7" ? " unity7" : "";
     const closeCls = settings.noButtonAccent ? "neutral" : "close";
     return `
@@ -463,22 +521,26 @@
   }
 
   function renderPreview() {
+    const isBreeze = settings.themeBase === "breeze";
     const hex = accentHex(settings.accent);
     document.documentElement.style.setProperty("--accent", hex);
 
     const stage = $("desktopStage");
+    stage.classList.toggle("breeze", isBreeze);
+    stage.classList.toggle("breeze-light-shell", isBreeze && (settings.variant === "light" || settings.variant === "cream"));
     stage.classList.toggle("light-wall", settings.variant === "light" || settings.variant === "light-classic" || settings.variant === "cream");
     stage.classList.toggle("bottom-layout", settings.layout === "ambiance-modern");
 
     const dock = $("pvDock");
-    dock.classList.toggle("classic", settings.style === "classic");
+    dock.classList.toggle("classic", !isBreeze && settings.style === "classic");
     const dockPx = Math.max(40, Math.min(64, Number(settings.dockSize) || 52));
     stage.style.setProperty("--pv-dock-w", `${dockPx}px`);
     $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
 
     const win = $("pvWindow");
-    win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic");
-    win.classList.toggle("cream", settings.variant === "cream");
+    win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic" || (isBreeze && settings.variant === "cream"));
+    win.classList.toggle("cream", !isBreeze && settings.variant === "cream");
+    win.classList.toggle("breeze-light-header", isBreeze && (settings.variant === "light" || settings.variant === "cream"));
     win.classList.toggle("maximized", previewMaximized);
 
     const isBottom = settings.layout === "ambiance-modern";
@@ -519,11 +581,12 @@
     $("prevNormal").classList.toggle("active", !previewMaximized);
     $("prevMaximized").classList.toggle("active", previewMaximized);
 
-    const cap = `${settings.variant.toUpperCase()} • ${settings.style} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
+    const cap = `${isBreeze ? "BREEZE" : "AMBIANCE"} • ${settings.variant.toUpperCase()} • ${isBreeze ? "Breeze" : settings.style} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
     $("previewCaption").textContent = cap;
   }
 
   function syncFormFromSettings() {
+    document.querySelectorAll('input[name="themeBase"]').forEach((i) => { i.checked = i.value === (settings.themeBase || "ambiance"); });
     document.querySelectorAll('input[name="variant"]').forEach((i) => { i.checked = i.value === settings.variant; });
     document.querySelectorAll('input[name="style"]').forEach((i) => { i.checked = i.value === settings.style; });
     document.querySelectorAll('input[name="buttonStyle"]').forEach((i) => { i.checked = i.value === settings.buttonStyle; });
@@ -561,6 +624,14 @@
   }
 
   function updateConditionalCards() {
+    const isBreeze = settings.themeBase === "breeze";
+    const cardStyle = $("cardStyleEdition");
+    if (cardStyle) {
+      cardStyle.style.opacity = isBreeze ? "0.45" : "1";
+      cardStyle.classList.toggle("is-disabled", isBreeze);
+    }
+    document.querySelectorAll('input[name="style"]').forEach((el) => { el.disabled = isBreeze; });
+
     const isBottom = settings.layout === "ambiance-modern";
     const hasGlobal = !isBottom && ["both", "unity-lim", "global"].includes(settings.menuMode);
     const hasLim = ["both", "unity-lim", "lim"].includes(settings.menuMode);
@@ -710,6 +781,17 @@
       updateCliPreview();
     };
 
+    document.querySelectorAll('input[name="themeBase"]').forEach((el) => el.addEventListener("change", (e) => {
+      applyThemeBase(e.target.value);
+      onChange();
+    }));
+    [$("baseSwitchAmbiance"), $("baseSwitchBreeze")].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        applyThemeBase(btn.dataset.base);
+        onChange();
+      });
+    });
     document.querySelectorAll('input[name="variant"]').forEach((el) => el.addEventListener("change", (e) => { settings.variant = e.target.value; onChange(); }));
     document.querySelectorAll('input[name="style"]').forEach((el) => el.addEventListener("change", (e) => { settings.style = e.target.value; onChange(); }));
     document.querySelectorAll('input[name="buttonStyle"]').forEach((el) => el.addEventListener("change", (e) => { settings.buttonStyle = e.target.value; onChange(); }));

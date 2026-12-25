@@ -16,6 +16,7 @@ KCM.SimpleKCM {
     property alias cfg_invertScrollDirection: invertScrollCheck.checked
     property alias cfg_showTooltip: showTooltipCheck.checked
     property alias cfg_showWindowCountInTooltip: showWindowCountCheck.checked
+    property alias cfg_showHoverWorkspacePreview: showHoverPreviewCheck.checked
     property alias cfg_customGridRows: customGridRowsSpin.value
 
     property bool cfg_clickOpensExpoDefault
@@ -26,6 +27,7 @@ KCM.SimpleKCM {
     property bool cfg_invertScrollDirectionDefault
     property bool cfg_showTooltipDefault
     property bool cfg_showWindowCountInTooltipDefault
+    property bool cfg_showHoverWorkspacePreviewDefault
     property int cfg_customGridRowsDefault
 
     onCfg_expoModeChanged: {
@@ -132,6 +134,12 @@ KCM.SimpleKCM {
             id: showWindowCountCheck
             enabled: showTooltipCheck.checked
             text: i18n("Show open window count in tooltip")
+        }
+
+        QQC2.CheckBox {
+            id: showHoverPreviewCheck
+            enabled: showTooltipCheck.checked
+            text: i18n("Preview hovered workspace and its open windows")
         }
 
         QQC2.SpinBox {

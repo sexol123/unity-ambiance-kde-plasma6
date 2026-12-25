@@ -42,6 +42,7 @@ for req in \
   "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop/metadata.json" \
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher/metadata.json" \
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu/metadata.json" \
+  "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session/metadata.json" \
   "$PROJECT_ROOT/layouts/unity-classic/metadata.json" \
   "$PROJECT_ROOT/layouts/ambiance-modern/metadata.json" \
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json" \
@@ -61,7 +62,13 @@ for req in \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight/gtk-3.0.css" \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight/gtk-4.0.css" \
   "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-3.0.css" \
-  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-4.0.css"; do
+  "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream/gtk-4.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze/gtk-3.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze/gtk-4.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze-Dark/gtk-3.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze-Dark/gtk-4.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze-ClassicLight/gtk-3.0.css" \
+  "$PROJECT_ROOT/gtk/themes/UnityBreeze-ClassicLight/gtk-4.0.css"; do
   [[ -e "$req" ]] || die "Required build artifact missing: $req (run ./scripts/build.sh first)"
 done
 
@@ -99,6 +106,7 @@ cp -a -- "$PROJECT_ROOT/look-and-feel/org.ambiance.unityclassicdark.desktop" "$s
 
 cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.workspaceswitcher" "$share/plasma/plasmoids/"
 cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" "$share/plasma/plasmoids/"
+cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" "$share/plasma/plasmoids/"
 
 cp -a -- "$PROJECT_ROOT/layouts/unity-classic" "$share/plasma/layout-templates/org.ambiance.unity.classic"
 cp -a -- "$PROJECT_ROOT/layouts/ambiance-modern" "$share/plasma/layout-templates/org.ambiance.modern"
@@ -123,6 +131,9 @@ cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance" "$share/unity-ambiance/gtk/"
 cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Dark" "$share/unity-ambiance/gtk/"
 cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-ClassicLight" "$share/unity-ambiance/gtk/"
 cp -a -- "$PROJECT_ROOT/gtk/themes/UnityAmbiance-Cream" "$share/unity-ambiance/gtk/"
+cp -a -- "$PROJECT_ROOT/gtk/themes/UnityBreeze" "$share/unity-ambiance/gtk/"
+cp -a -- "$PROJECT_ROOT/gtk/themes/UnityBreeze-Dark" "$share/unity-ambiance/gtk/"
+cp -a -- "$PROJECT_ROOT/gtk/themes/UnityBreeze-ClassicLight" "$share/unity-ambiance/gtk/"
 
 cp -a -- "$PROJECT_ROOT/README.md" "$share/doc/unity-ambiance-plasma6/README.md"
 cp -a -- "$PROJECT_ROOT/LICENSE" "$share/doc/unity-ambiance-plasma6/LICENSE"

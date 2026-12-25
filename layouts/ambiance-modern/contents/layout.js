@@ -14,4 +14,7 @@ tasks.writeConfig("iconSpacing", "0");
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.kde.plasma.systemtray");
 panel.addWidget("org.kde.plasma.digitalclock");
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.ambiance.unity.session") !== -1) {
+    panel.addWidget("org.ambiance.unity.session");
+}
 panel.addWidget("org.kde.plasma.showdesktop");

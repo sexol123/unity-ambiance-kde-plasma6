@@ -21,6 +21,7 @@ from pathlib import Path
 
 PRESETS: dict[str, str] = {
     "default": "#DD4814",
+    "breeze": "#3DAEE9",
     "orange": "#DD4814",
     "ubuntu": "#DD4814",
     "aubergine": "#8C2D73",
@@ -32,6 +33,11 @@ PRESETS: dict[str, str] = {
     "amber": "#D97706",
     "pink": "#C83E7B",
 }
+
+BREEZE_SOURCE_SHADES = (
+    "#3daee9",
+    "#67c0ef",
+)
 
 # Source orange family emitted by generate-kvantum-themes.py / generate-gtk-themes.py.
 SOURCE_SHADES = (
@@ -95,6 +101,16 @@ def derive_palette(accent_hex: str) -> dict[str, str]:
     }
 
 
+def derive_breeze_palette(accent_hex: str) -> dict[str, str]:
+    base = accent_hex.lower()
+    if base == "#3daee9":
+        return {k: k for k in BREEZE_SOURCE_SHADES}
+    return {
+        "#3daee9": base,
+        "#67c0ef": adjust_hls(base, dl=+0.12, ds_scale=0.95),
+    }
+
+
 def retint_file(src: Path, dst: Path, mapping: dict[str, str]) -> None:
     if not src.is_file():
         return
@@ -108,14 +124,19 @@ def retint_file(src: Path, dst: Path, mapping: dict[str, str]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Apply preset or #RRGGBB accent colour.")
     ap.add_argument("--accent", required=True, help="Preset name or #RRGGBB")
+    ap.add_argument("--theme-base", choices=["ambiance", "breeze"], default="ambiance", help="Base theme (ambiance or breeze)")
     ap.add_argument("--check", action="store_true", help="Validate --accent and print R,G,B without editing files")
     ap.add_argument("--project-root", type=Path, default=None)
     ap.add_argument("--config-dir", type=Path, default=None)
     ap.add_argument("--state-dir", type=Path, default=None)
     args = ap.parse_args()
 
+    effective_spec = args.accent
+    if args.theme_base == "breeze" and effective_spec.strip().lower() == "default":
+        effective_spec = "breeze"
+
     try:
-        base_hex = parse_hex(args.accent)
+        base_hex = parse_hex(effective_spec)
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
@@ -130,6 +151,7 @@ def main() -> int:
         return 2
 
     mapping = derive_palette(base_hex)
+    breeze_mapping = derive_breeze_palette(base_hex)
     proj = args.project_root
     kv_dst = args.config_dir / "Kvantum"
     for rel in (
@@ -160,6 +182,17 @@ def main() -> int:
     ):
         if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
             retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, mapping)
+
+    for rel in (
+        "UnityBreeze/gtk-3.0.css",
+        "UnityBreeze/gtk-4.0.css",
+        "UnityBreeze-Dark/gtk-3.0.css",
+        "UnityBreeze-Dark/gtk-4.0.css",
+        "UnityBreeze-ClassicLight/gtk-3.0.css",
+        "UnityBreeze-ClassicLight/gtk-4.0.css",
+    ):
+        if (gtk_dst / rel).is_file() and (proj / "gtk" / "themes" / rel).is_file():
+            retint_file(proj / "gtk" / "themes" / rel, gtk_dst / rel, breeze_mapping)
 
     r, g, b = hex_to_rgb(base_hex)
     print(f"{r},{g},{b}")

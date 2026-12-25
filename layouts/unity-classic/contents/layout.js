@@ -62,3 +62,6 @@ var clock = topPanel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("dateDisplayFormat", "BesideTime");
 clock.writeConfig("showSeconds", "Never");
+if (typeof knownWidgetTypes !== "undefined" && knownWidgetTypes.indexOf("org.ambiance.unity.session") !== -1) {
+    topPanel.addWidget("org.ambiance.unity.session");
+}
