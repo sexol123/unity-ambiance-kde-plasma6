@@ -162,6 +162,8 @@ def main() -> int:
         stale_cache.write_bytes(b"stale")
         stale_flat = st_dir / "qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
         stale_flat.write_bytes(b"old")
+        kdec_rc = cfg / "kdecoration_unityambiancerc"
+        kdec_rc.write_text("[Windeco]\nOutlineActive=true\nUseCustomBorderColors=false\n", encoding="utf-8")
         (st_dir / "install-manifest.json").write_text(
             json.dumps({"schemaVersion": 1, "version": "1.2.0", "targets": []}),
             encoding="utf-8",
@@ -186,6 +188,7 @@ def main() -> int:
         check(proc.returncode == 0, f"sandboxed upgrade install.sh exits 0 (rc={proc.returncode})")
         check(not stale_cache.exists(), "upgrade migration cleared stale Plasma theme cache")
         check(not stale_flat.exists(), "upgrade migration removed obsolete user-local flat plugin")
+        check("OutlineActive=false" in kdec_rc.read_text(encoding="utf-8"), "upgrade migration disabled default white window OutlineActive")
         new_mf = json.loads((st_dir / "install-manifest.json").read_text(encoding="utf-8"))
         check(new_mf.get("schemaVersion") == 2 and new_mf.get("version") == repo_ver, "install-manifest upgraded to schemaVersion=2 with current VERSION")
         check(new_mf.get("previousVersion") == "1.2.0", "install-manifest records previousVersion=1.2.0")
