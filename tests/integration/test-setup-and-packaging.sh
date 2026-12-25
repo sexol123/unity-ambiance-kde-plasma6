@@ -15,7 +15,8 @@ fail() { printf '  [FAIL] %s\n' "$*" >&2; exit 1; }
 bash -n "$PROJECT_ROOT/setup.sh"
 pass "bash -n setup.sh"
 
-"$PROJECT_ROOT/setup.sh" --help >/dev/null
+help_txt="$("$PROJECT_ROOT/setup.sh" --help)"
+grep -qF -- "--install-yaru-icons" <<<"$help_txt" || fail "setup.sh --help missing --install-yaru-icons"
 pass "setup.sh --help"
 
 deps_theme="$("$PROJECT_ROOT/setup.sh" --print-deps)"

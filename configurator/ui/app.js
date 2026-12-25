@@ -172,6 +172,12 @@
     if (smartBtn) {
       smartBtn.textContent = mode === "configure" ? t("btnApplyChanges") : t("btnInstallApply");
     }
+    const yaruBtn = $("btnYaruNow");
+    if (yaruBtn && appState.status) {
+      yaruBtn.textContent = appState.status.yaruInstalled
+        ? `${t("installed")} ✓`
+        : t("installYaruNow");
+    }
     const humBtn = $("btnHumanityNow");
     if (humBtn && appState.status) {
       humBtn.textContent = appState.status.humanityInstalled
@@ -413,6 +419,7 @@
       [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
+      [t("stYaru"), st.yaruInstalled ? "OK" : t("optionalBadge"), st.yaruInstalled],
       [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), st.humanityInstalled],
       [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : t("optionalBadge"), Boolean(st.trayIconsEnabled)],
       [t("stLocalSend"), st.localSendPurposeInstalled ? `${st.localSendScope || "user"}` : t("optionalBadge"), Boolean(st.localSendPurposeInstalled)],
@@ -451,6 +458,7 @@
         [t("stLimPlugin"), st.limPluginInstalled ? "OK" : "—", !!st.limPluginInstalled],
         [t("stGmPlugin"), st.globalMenuPluginInstalled ? "OK" : "—", !!st.globalMenuPluginInstalled],
         [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, !!(st.gtk3Active && st.gtk4Active)],
+        [t("stYaru"), st.yaruInstalled ? "OK" : t("optionalBadge"), !!st.yaruInstalled],
         [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), !!st.humanityInstalled],
       ];
       setupGrid.innerHTML = "";
@@ -721,7 +729,7 @@
       "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
       "btnTrayIconsOn", "btnTrayIconsOff", "btnLocalSendOn", "btnLocalSendOff",
-      "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
+      "btnApplyBrowsersNow", "btnYaruNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
       const el = $(id);
@@ -986,6 +994,7 @@
     }));
     $("btnLocalSendOff")?.addEventListener("click", () => runAction("localsend-off", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
+    $("btnYaruNow")?.addEventListener("click", () => runAction("yaru", {}));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
     $("btnRestartPlasma").addEventListener("click", () => runAction("restart-plasma", {}));

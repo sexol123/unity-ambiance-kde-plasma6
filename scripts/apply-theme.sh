@@ -678,12 +678,24 @@ else
   warn "Icon theme '$icons' is not installed; keeping the current icon theme"
 fi
 chosen_cursor=""
-if [[ -f "/usr/share/icons/$cursor_target/cursor.theme" || -f "/usr/share/icons/$cursor_target/index.theme" || -d "$XDG_DATA_HOME/icons/$cursor_target/cursors" || -d "/usr/share/icons/$cursor_target/cursors" ]]; then
-  chosen_cursor="$cursor_target"
-  set_ini "$XDG_CONFIG_HOME/kcminputrc" Mouse cursorTheme "$cursor_target"
-  set_ini "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" Mouse cursorTheme "$cursor_target"
+_cursor_targets=("$cursor_target")
+if [[ "$cursor_target" == "Yaru" ]]; then
+  _cursor_targets+=("breeze_cursors")
+fi
+for _cand_cur in "${_cursor_targets[@]}"; do
+  if [[ -f "/usr/share/icons/$_cand_cur/cursor.theme" || -f "/usr/share/icons/$_cand_cur/index.theme" || -d "$XDG_DATA_HOME/icons/$_cand_cur/cursors" || -d "/usr/share/icons/$_cand_cur/cursors" ]]; then
+    chosen_cursor="$_cand_cur"
+    break
+  fi
+done
+if [[ -n "$chosen_cursor" ]]; then
+  set_ini "$XDG_CONFIG_HOME/kcminputrc" Mouse cursorTheme "$chosen_cursor"
+  set_ini "$XDG_CONFIG_HOME/kdedefaults/kcminputrc" Mouse cursorTheme "$chosen_cursor"
   if can_run_plasma_apply plasma-apply-cursortheme; then
-    timeout 10 plasma-apply-cursortheme "$cursor_target" >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not complete; kcminputrc already updated"
+    timeout 10 plasma-apply-cursortheme "$chosen_cursor" >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not complete; kcminputrc already updated"
+  fi
+  if [[ "$chosen_cursor" != "$cursor_target" ]]; then
+    info "Cursor theme '$cursor_target' not found; using '$chosen_cursor' fallback"
   fi
 else
   warn "Cursor theme '$cursor_target' not found; keeping the current cursor theme"

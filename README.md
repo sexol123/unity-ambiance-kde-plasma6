@@ -120,6 +120,9 @@ LIM overflow modifiers:
 # Diagnose environment, plugins, top panel, Kvantum, and GTK conflicts
 ./setup.sh --doctor
 
+# Optional: install Yaru icons & cursors (via distro package or user-local ubuntu/yaru GitHub fallback)
+./setup.sh --install-yaru-icons
+
 # Optional: allow Flatpak GTK3/GTK4 apps to adopt Unity Ambiance CSS
 ./setup.sh --flatpak-gtk
 

@@ -88,6 +88,9 @@ def test_presets_and_commands() -> None:
     tb_hidden = state_mod.format_cli_preview("install", {"themeBase": "ambiance", "toolbarArrows": "hidden"}, ROOT)
     check("--toolbar-arrows hidden" in tb_hidden, "includes --toolbar-arrows hidden in install preview")
 
+    yaru_cmd = state_mod.build_command("yaru", {}, ROOT)
+    check(yaru_cmd == [str(ROOT / "setup.sh"), "--install-yaru-icons"], "builds --install-yaru-icons command")
+
     ls_user = state_mod.build_command("localsend-on", {"scope": "user", "createWrapper": True}, ROOT)
     ls_sys = state_mod.build_command("localsend-on", {"scope": "system", "createWrapper": False}, ROOT)
     ls_off = state_mod.build_command("localsend-off", {}, ROOT)

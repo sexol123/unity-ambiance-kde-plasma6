@@ -257,7 +257,7 @@ PY
   fi
 fi
 
-for _hum_theme in Humanity Humanity-Dark; do
+for _hum_theme in Humanity Humanity-Dark Yaru Yaru-dark; do
   _hum_dir="$XDG_DATA_HOME/icons/$_hum_theme"
   if [[ -f "$_hum_dir/.unity-ambiance-managed" ]] \
      || { [[ -f "$_hum_dir/index.theme" ]] && grep -qF "Unity Ambiance user-local fallback shim" "$_hum_dir/index.theme" 2>/dev/null; }; then
