@@ -29,20 +29,18 @@ APP_URL_PATH = f"/{APP_WM_CLASS}"
 CHROMIUM_WAYLAND_APP_ID = f"chrome-127.0.0.1__{APP_WM_CLASS}-Default"
 CHROMIUM_X11_WM_CLASS = f"127.0.0.1__{APP_WM_CLASS}"
 
-FAVICON_SVG = (
+_FALLBACK_FAVICON_SVG = (
     '<?xml version="1.0" encoding="UTF-8"?>'
     '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    '<stop offset="0%" stop-color="#6B2163"/>'
-    '<stop offset="48%" stop-color="#B93B6B"/>'
-    '<stop offset="100%" stop-color="#E95420"/>'
-    '</linearGradient></defs>'
-    '<rect x="4" y="8" width="56" height="48" rx="9" fill="url(#g)"/>'
-    '<rect x="4" y="8" width="14" height="48" rx="9" fill="#3B1237" fill-opacity="0.35"/>'
-    '<path d="M44 8 H51 A9 9 0 0 1 60 17 V24 H51 A7 7 0 0 1 44 17 Z" fill="#F4F3F1"/>'
-    '<path d="M44 8 L60 24 H51 A7 7 0 0 1 44 17 Z" fill="#4A4843"/>'
+    '<rect x="4" y="6" width="56" height="52" rx="11" fill="#E95420"/>'
     '</svg>'
 ).encode("utf-8")
+_ICON_SVG_PATH = CONFIGURATOR_DIR / "unity-ambiance-configurator.svg"
+FAVICON_SVG = (
+    _ICON_SVG_PATH.read_bytes()
+    if _ICON_SVG_PATH.is_file()
+    else _FALLBACK_FAVICON_SVG
+)
 
 sys.path.insert(0, str(CONFIGURATOR_DIR))
 import state as state_mod  # noqa: E402
@@ -391,10 +389,21 @@ def ensure_desktop_entry() -> None:
         return
     data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share"))
     apps_dir = data_home / "applications"
+    icon_dir = data_home / "icons" / "hicolor" / "scalable" / "apps"
+    icon_dst = icon_dir / f"{APP_WM_CLASS}.svg"
     dst = apps_dir / f"{APP_WM_CLASS}.desktop"
     chromium_alias = apps_dir / f"{CHROMIUM_WAYLAND_APP_ID}.desktop"
     changed = False
+    icon_changed = False
     try:
+        if _ICON_SVG_PATH.is_file():
+            svg_bytes = _ICON_SVG_PATH.read_bytes()
+            if not icon_dst.is_file() or icon_dst.read_bytes() != svg_bytes:
+                icon_dir.mkdir(parents=True, exist_ok=True)
+                icon_dst.write_bytes(svg_bytes)
+                icon_changed = True
+                changed = True
+
         rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", str(launcher))
         if not dst.is_file() or dst.read_text(encoding="utf-8", errors="ignore") != rendered:
             apps_dir.mkdir(parents=True, exist_ok=True)
@@ -410,7 +419,7 @@ def ensure_desktop_entry() -> None:
             "Version=1.0\n"
             "Name=Unity Ambiance Configurator\n"
             f"Exec={launcher}\n"
-            "Icon=preferences-desktop-theme\n"
+            f"Icon={APP_WM_CLASS}\n"
             "Terminal=false\n"
             "NoDisplay=true\n"
             f"StartupWMClass={CHROMIUM_X11_WM_CLASS}\n"
@@ -421,6 +430,22 @@ def ensure_desktop_entry() -> None:
             changed = True
     except OSError:
         return
+
+    if icon_changed:
+        gtk_cache = shutil.which("gtk-update-icon-cache")
+        hicolor_root = data_home / "icons" / "hicolor"
+        if gtk_cache and hicolor_root.is_dir():
+            try:
+                subprocess.run(
+                    [gtk_cache, "-f", "-t", str(hicolor_root)],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    check=False,
+                )
+            except Exception:
+                pass
 
     if changed:
         kbuild = shutil.which("kbuildsycoca6") or shutil.which("kbuildsycoca5")
@@ -507,11 +532,17 @@ def build_firefox_window_command(exe: str, url: str) -> list[str]:
             'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);\n'
             'user_pref("browser.startup.homepage_override.mstone", "ignore");\n'
             'user_pref("browser.sessionstore.resume_from_crash", false);\n'
+            'user_pref("browser.sessionstore.max_resumed_crashes", 0);\n'
+            'user_pref("toolkit.startup.max_resumed_crashes", -1);\n'
+            'user_pref("toolkit.startup.recent_crashes", 0);\n'
             'user_pref("browser.tabs.warnOnClose", false);\n'
             'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);\n'
         )
         if not user_js.is_file() or user_js.read_text(encoding="utf-8", errors="ignore") != user_js_content:
             user_js.write_text(user_js_content, encoding="utf-8")
+        lock_file = profile_dir / "lock"
+        if not lock_file.is_symlink() and not lock_file.exists():
+            (profile_dir / ".startup-incomplete").unlink(missing_ok=True)
         user_chrome = chrome_dir / "userChrome.css"
         user_chrome_content = (
             "#TabsToolbar, #nav-bar, #PersonalToolbar, #titlebar {\n"

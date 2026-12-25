@@ -11,7 +11,7 @@
     "Id": "org.ambiance.unity.globalmenu",
     "License": "GPL-2.0-or-later",
     "Name": "Unity Global Menu",
-    "Version": "1.5.0"
+    "Version": "1.5.2"
   },
   "KPackageStructure": "Plasma/Applet",
   "X-Plasma-API-Minimum-Version": "6.0",

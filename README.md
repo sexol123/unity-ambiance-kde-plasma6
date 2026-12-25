@@ -9,10 +9,20 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 
 ## Preview
 
-| Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM) | Visual Configurator — Curated Presets Studio |
+| Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM) | Visual Configurator — Workflows & Ambiance Presets |
 | :---: | :---: |
-| [![Unity Ambiance Dark Desktop on KDE Plasma 6](docs/screenshots/desktop-unity-dark.png)](docs/screenshots/desktop-unity-dark.png) | [![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png) |
-| *Top panel with Unity Global Menu, Session Indicator, left backlit dock & 2×2 Expo switcher, and Visual Configurator with Live Desktop Preview and Titlebar LIM.* | *18 one-click Workflow & Visual presets (Ambiance + Breeze bases), 10 European languages, Unity 7 matte buttons, live CLI preview, and streaming output console.* |
+| [![Unity Ambiance Dark Desktop on KDE Plasma 6](docs/screenshots/desktop-unity-dark.png)](docs/screenshots/desktop-unity-dark.png) | [![Unity Ambiance Visual Configurator — Workflows & Ambiance Presets](docs/screenshots/configurator-ambiance-presets.png)](docs/screenshots/configurator-ambiance-presets.png) |
+| *Top panel with Unity Global Menu, left classic backlit dock, Unity 7 matte controls, LIM window menubar, and Visual Configurator Setup view.* | *Live Normal/Maximized desktop preview, Ambiance Modern Flat with Hamburger LIM workflow, 10 European languages, and Apps & Integrations.* |
+
+| KDE Breeze Base + Unity Session Indicator Menu | Visual Configurator — KDE Breeze (Native) Base |
+| :---: | :---: |
+| [![KDE Breeze Base with Unity Top Panel and Unity Session Indicator](docs/screenshots/desktop-breeze-session.png)](docs/screenshots/desktop-breeze-session.png) | [![Visual Configurator — KDE Breeze Base & Maximized Top-Bar Controls](docs/screenshots/configurator-breeze-presets.png)](docs/screenshots/configurator-breeze-presets.png) |
+| *Native Breeze styling paired with Unity top bar, left dock, 2×2 workspace switcher, and open Unity Session Indicator menu.* | *KDE Breeze (Native) preset switcher (`× ⌄ ◇` Breeze top-bar buttons in maximized window mode), 6 Breeze visual themes, and live Breeze preview.* |
+
+| 2×2 Virtual Desktop Grid (Expo View) | Visual Configurator — Full Presets Catalog |
+| :---: | :---: |
+| [![Unity 2x2 Virtual Desktop Grid (Expo)](docs/screenshots/desktop-workspaces-expo.png)](docs/screenshots/desktop-workspaces-expo.png) | [![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png) |
+| *KWin 2×2 Workspace Grid across 4 virtual desktops with custom aubergine/orange Unity Ambiance wallpaper.* | *Curated 18-preset grid separating desktop/menu workflows from visual colour & button styles with streaming CLI output console.* |
 
 ## Highlights
 
@@ -119,6 +129,9 @@ LIM overflow modifiers:
 
 # Diagnose environment, plugins, top panel, Kvantum, and GTK conflicts
 ./setup.sh --doctor
+
+# Optional: install Yaru icons & cursors (via distro package or user-local ubuntu/yaru GitHub fallback)
+./setup.sh --install-yaru-icons
 
 # Optional: allow Flatpak GTK3/GTK4 apps to adopt Unity Ambiance CSS
 ./setup.sh --flatpak-gtk

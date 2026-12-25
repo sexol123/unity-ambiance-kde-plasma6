@@ -939,6 +939,10 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                 else:
                     font_weight = "regular"
 
+    yaru_installed = (
+        Path("/usr/share/icons/Yaru/index.theme").is_file()
+        or (data_home / "icons/Yaru/index.theme").is_file()
+    )
     humanity_installed = (
         Path("/usr/share/icons/Humanity").is_dir()
         or (data_home / "icons/Humanity/index.theme").is_file()
@@ -1014,6 +1018,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "workspaces2x2": workspaces_2x2,
             "gtk3Active": gtk3_active,
             "gtk4Active": gtk4_active,
+            "yaruInstalled": yaru_installed,
             "humanityInstalled": humanity_installed,
             "trayIconsEnabled": tray_icons_enabled,
             "trayIconsMode": tray_icons_mode,
@@ -1118,7 +1123,7 @@ def read_version_info(
     mod = _load_version_module(project_root)
     if mod is None:
         return {
-            "repoVersion": "1.5.0",
+            "repoVersion": "1.5.2",
             "installed": False,
             "status": "not-installed",
             "upgradeAvailable": False,
@@ -1176,6 +1181,9 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         if payload.get("dryRun"):
             cmd.append("--dry-run")
         return cmd
+
+    if action == "yaru":
+        return [setup_sh, "--install-yaru-icons"]
 
     if action == "humanity":
         return [setup_sh, "--install-humanity-icons"]

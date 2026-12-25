@@ -88,6 +88,9 @@ def test_presets_and_commands() -> None:
     tb_hidden = state_mod.format_cli_preview("install", {"themeBase": "ambiance", "toolbarArrows": "hidden"}, ROOT)
     check("--toolbar-arrows hidden" in tb_hidden, "includes --toolbar-arrows hidden in install preview")
 
+    yaru_cmd = state_mod.build_command("yaru", {}, ROOT)
+    check(yaru_cmd == [str(ROOT / "setup.sh"), "--install-yaru-icons"], "builds --install-yaru-icons command")
+
     ls_user = state_mod.build_command("localsend-on", {"scope": "user", "createWrapper": True}, ROOT)
     ls_sys = state_mod.build_command("localsend-on", {"scope": "system", "createWrapper": False}, ROOT)
     ls_off = state_mod.build_command("localsend-off", {}, ROOT)
@@ -237,6 +240,13 @@ def test_http_api() -> None:
             and "--no-remote" in ff_cmd
             and "--profile" in ff_cmd,
             "Firefox standalone window sets dedicated --class, --no-remote, and chromeless --profile",
+        )
+        ff_profile_dir = Path(ff_cmd[ff_cmd.index("--profile") + 1])
+        ff_user_js = (ff_profile_dir / "user.js").read_text(encoding="utf-8")
+        check(
+            'user_pref("toolkit.startup.max_resumed_crashes", -1);' in ff_user_js
+            and 'user_pref("toolkit.startup.recent_crashes", 0);' in ff_user_js,
+            "Firefox configurator profile disables Troubleshoot Mode crash prompt",
         )
         for code in ("en", "ru", "uk", "de", "fr", "es", "it", "pl", "pt", "nl"):
             check(f'code: "{code}"' in i18n, f"i18n.js defines European locale {code}")

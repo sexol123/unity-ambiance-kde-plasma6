@@ -163,7 +163,15 @@ def main() -> int:
         stale_flat = st_dir / "qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.flat.decoration.so"
         stale_flat.write_bytes(b"old")
         kdec_rc = cfg / "kdecoration_unityambiancerc"
-        kdec_rc.write_text("[Windeco]\nOutlineActive=true\nUseCustomBorderColors=false\n", encoding="utf-8")
+        kdec_rc.write_text("[Windeco]\nUnityButtonStyle=ButtonBreeze\nOutlineActive=true\nUseCustomBorderColors=false\n", encoding="utf-8")
+        applets_rc = cfg / "plasma-org.kde.plasma.desktop-appletsrc"
+        applets_rc.write_text(
+            "[Containments][1][Applets][2]\n"
+            "plugin=com.github.antroids.application-title-bar\n\n"
+            "[Containments][1][Applets][2][Configuration][Appearance]\n"
+            "widgetButtonsIconsTheme=0\n",
+            encoding="utf-8",
+        )
         (st_dir / "install-manifest.json").write_text(
             json.dumps({"schemaVersion": 1, "version": "1.2.0", "targets": []}),
             encoding="utf-8",
@@ -189,6 +197,7 @@ def main() -> int:
         check(not stale_cache.exists(), "upgrade migration cleared stale Plasma theme cache")
         check(not stale_flat.exists(), "upgrade migration removed obsolete user-local flat plugin")
         check("OutlineActive=false" in kdec_rc.read_text(encoding="utf-8"), "upgrade migration disabled default white window OutlineActive")
+        check("widgetButtonsIconsTheme=1" in applets_rc.read_text(encoding="utf-8"), "upgrade migration switched Breeze top-bar buttons from Plasma (0) to Breeze (1)")
         new_mf = json.loads((st_dir / "install-manifest.json").read_text(encoding="utf-8"))
         check(new_mf.get("schemaVersion") == 2 and new_mf.get("version") == repo_ver, "install-manifest upgraded to schemaVersion=2 with current VERSION")
         check(new_mf.get("previousVersion") == "1.2.0", "install-manifest records previousVersion=1.2.0")

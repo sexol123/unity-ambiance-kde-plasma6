@@ -61,6 +61,11 @@ Setup options:
                           ignores user QT_PLUGIN_PATH).
   --build-gtk-appmenu     Best-effort build/install of guiodic/appmenu-gtk-module-wayland
                           if missing on the host (requires git, meson, ninja, gtk3 dev).
+  --install-yaru-icons
+                          Install Yaru & Yaru-dark icon/cursor themes if missing
+                          (via distro package or ubuntu/yaru GitHub into ~/.local/share/icons;
+                          alias: --yaru-icons). Automatically invoked by --install-deps
+                          when Yaru is absent from distro repositories (e.g. Arch).
   --install-humanity-icons
                           Install optional humanity-icon-theme package via distro package
                           manager (silences Yaru's 'Icon theme "Humanity" not found' log;
@@ -288,6 +293,132 @@ EOF
   fi
 }
 
+install_yaru_from_github() {
+  local icons_root="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+  local repo_url="https://github.com/ubuntu/yaru"
+  local tmp_dir="" src_dir="" installed_any=0
+  tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/unity-ambiance-yaru.XXXXXX")"
+
+  say "Downloading Ubuntu Yaru icon & cursor themes from $repo_url"
+  if command -v git >/dev/null 2>&1 \
+     && git clone --depth 1 --filter=blob:none --sparse "${repo_url}.git" "$tmp_dir/repo" >/dev/null 2>&1 \
+     && git -C "$tmp_dir/repo" sparse-checkout set icons/Yaru icons/Yaru-dark icons/src >/dev/null 2>&1; then
+    src_dir="$tmp_dir/repo"
+  elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+    for _branch in master main; do
+      if curl -fsSL "${repo_url}/archive/refs/heads/${_branch}.tar.gz" -o "$tmp_dir/yaru.tar.gz" 2>/dev/null \
+         && tar --wildcards -xzf "$tmp_dir/yaru.tar.gz" -C "$tmp_dir" \
+              '*/icons/Yaru/*' '*/icons/Yaru-dark/*' '*/icons/src/*' 2>/dev/null; then
+        src_dir="$(find "$tmp_dir" -mindepth 1 -maxdepth 1 -type d -name 'yaru-*' | head -n1)"
+        [[ -n "$src_dir" ]] && break
+      fi
+    done
+  fi
+
+  if [[ -n "$src_dir" ]]; then
+    mkdir -p "$icons_root"
+    local gen_idx="$src_dir/icons/src/generate-index-theme.py"
+    for theme_name in Yaru Yaru-dark; do
+      if [[ -d "$src_dir/icons/$theme_name" ]]; then
+        local dst="$icons_root/$theme_name"
+        if [[ ! -e "$dst" || -f "$dst/.unity-ambiance-managed" ]]; then
+          rm -rf -- "$dst"
+          cp -a -- "$src_dir/icons/$theme_name" "$dst"
+          if [[ -f "$gen_idx" ]]; then
+            local inherits_args=(--inherits Humanity --inherits hicolor)
+            [[ "$theme_name" == "Yaru-dark" ]] && inherits_args=(--inherits Yaru --inherits Humanity --inherits hicolor)
+            python3 "$gen_idx" "$theme_name" \
+              "${inherits_args[@]}" \
+              --exclude-directory cursors \
+              --exclude-directory cursors_scalable \
+              --source-dir "$dst" \
+              --output-dir "$dst" \
+              --output-name index.theme >/dev/null 2>&1 || true
+          fi
+          if [[ ! -f "$dst/index.theme" ]]; then
+            python3 - "$dst" "$theme_name" <<'PY'
+import configparser, sys
+from pathlib import Path
+dst, name = Path(sys.argv[1]), sys.argv[2]
+ctx_map = {"apps": "Applications", "actions": "Actions", "categories": "Categories",
+           "devices": "Devices", "emblems": "Emblems", "legacy": "Legacy",
+           "mimetypes": "MimeTypes", "panel": "Status", "places": "Places",
+           "status": "Status", "animations": "Animations"}
+dirs = []
+for p in sorted(dst.glob("*/*")):
+    if not p.is_dir() or p.name.startswith("cursors") or p.parent.name.startswith("cursors"):
+        continue
+    if any(p.glob("*.png")) or any(p.glob("*.svg")):
+        dirs.append((f"{p.parent.name}/{p.name}", p.parent.name, p.name))
+cp = configparser.ConfigParser()
+cp.optionxform = str
+inherits = "Yaru,Humanity,hicolor" if name == "Yaru-dark" else "Humanity,hicolor"
+cp["Icon Theme"] = {"Name": name, "Comment": "Ubuntu Yaru icon theme", "Inherits": inherits,
+                    "Example": "folder", "Directories": ",".join(d[0] for d in dirs)}
+for rel, sz_str, ctx in dirs:
+    sz = sz_str.split("x")[0] if "x" in sz_str else "48"
+    is_sc = sz_str.startswith("scalable")
+    sec = {"Context": ctx_map.get(ctx, "Stock"), "Size": sz if sz.isdigit() else "48",
+           "Type": "Scalable" if is_sc else "Fixed"}
+    if is_sc:
+        sec["MinSize"], sec["MaxSize"] = "8", "512"
+    cp[rel] = sec
+with open(dst / "index.theme", "w", encoding="utf-8") as fh:
+    cp.write(fh, space_around_delimiters=False)
+PY
+          fi
+          touch "$dst/.unity-ambiance-managed"
+          if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -f -t "$dst" >/dev/null 2>&1 || true
+          fi
+          installed_any=1
+          info "Installed user-local icon theme: $dst"
+        fi
+      fi
+    done
+  fi
+
+  rm -rf -- "$tmp_dir"
+  [[ "$installed_any" -eq 1 ]]
+}
+
+install_yaru_icons() {
+  local fam="$1"
+  local user_idx="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Yaru/index.theme"
+  if [[ -f /usr/share/icons/Yaru/index.theme ]]; then
+    info "Yaru icon theme is already installed (/usr/share/icons/Yaru)."
+    return 0
+  fi
+  if [[ -f "$user_idx" ]]; then
+    info "User-local Yaru icon theme is already installed ($user_idx)."
+    return 0
+  fi
+  local pkg_installed=0
+  if ! is_atomic_os && command -v sudo >/dev/null 2>&1; then
+    case "$fam" in
+      debian)
+        if apt-cache policy yaru-theme-icon 2>/dev/null | grep -qE 'Candidate:\s*[^(\s]'; then
+          say "Installing yaru-theme-icon via apt-get"
+          run_sudo apt-get update && run_sudo apt-get install -y yaru-theme-icon && pkg_installed=1 || true
+        fi
+        ;;
+      fedora)
+        if dnf list --available yaru-icon-theme >/dev/null 2>&1; then
+          say "Installing yaru-icon-theme via dnf"
+          run_sudo dnf install -y yaru-icon-theme && pkg_installed=1 || true
+        fi
+        ;;
+      opensuse)
+        say "Installing yaru-icon-theme via zypper"
+        run_sudo zypper --non-interactive install yaru-icon-theme && pkg_installed=1 || true
+        ;;
+    esac
+  fi
+  if [[ "$pkg_installed" -eq 0 && ! -f /usr/share/icons/Yaru/index.theme ]]; then
+    install_yaru_from_github || warn "Could not download Yaru icon theme from GitHub (offline or missing git/curl); Breeze fallback will be used."
+  fi
+}
+
 install_humanity_shim() {
   local shim_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity"
   local shim_idx="$shim_dir/index.theme"
@@ -403,6 +534,9 @@ install_deps_for_family() {
     warn "Automatic system package installation is skipped. Layer packages with rpm-ostree or build inside distrobox/toolbox."
     info "Reference packages:"
     print_cmd_for_family "$fam" "$with_lim" "$with_gtk_appmenu" >&2
+    if [[ ! -f /usr/share/icons/Yaru/index.theme && ! -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Yaru/index.theme" ]]; then
+      install_yaru_from_github || warn "Could not download Yaru icons user-locally (continuing with Breeze fallback)."
+    fi
     return 0
   fi
   command -v sudo >/dev/null 2>&1 || die "'sudo' is required for --install-deps. Run --print-deps and install packages manually."
@@ -487,6 +621,10 @@ install_deps_for_family() {
       die "Unsupported distribution for --install-deps. Run './setup.sh --print-deps --lim' to see required packages."
       ;;
   esac
+  if [[ ! -f /usr/share/icons/Yaru/index.theme && ! -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Yaru/index.theme" ]]; then
+    info "System Yaru icon theme still absent after package install; fetching user-local Yaru from GitHub."
+    install_yaru_from_github || warn "Could not download Yaru icon theme from GitHub (continuing with Breeze fallback)."
+  fi
 }
 
 uninstall_system_lim_files() {
@@ -928,6 +1066,7 @@ uninstall_all=0
 no_system_lim=0
 uninstall_system_lim=0
 build_gtk_appmenu=0
+install_yaru=0
 install_humanity=0
 flatpak_gtk=0
 unflatpak_gtk=0
@@ -964,6 +1103,7 @@ while [[ $# -gt 0 ]]; do
     --no-system-lim) no_system_lim=1; shift ;;
     --uninstall-system-lim) uninstall_system_lim=1; shift ;;
     --build-gtk-appmenu) build_gtk_appmenu=1; shift ;;
+    --install-yaru-icons|--yaru-icons) install_yaru=1; shift ;;
     --install-humanity-icons|--humanity-icons) install_humanity=1; shift ;;
     --flatpak-gtk) flatpak_gtk=1; shift ;;
     --unflatpak-gtk) unflatpak_gtk=1; shift ;;
@@ -1141,7 +1281,7 @@ if [[ "$tray_icons" -eq 1 ]]; then
     padding|monochrome) ;;
     *) die "--tray-icons mode must be 'padding' or 'monochrome' (got: $tray_icons_mode)" ;;
   esac
-  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_yaru" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
     say "Enabling optional system tray icon tweak (mode=$tray_icons_mode, padding=${tray_padding}px)"
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
       --mode "$tray_icons_mode" \
@@ -1158,7 +1298,7 @@ fi
 
 if [[ "$no_tray_icons" -eq 1 ]]; then
   check_not_root
-  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_yaru" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
     say "Disabling optional monochrome system tray icon tweak"
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
       --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
@@ -1233,7 +1373,7 @@ fi
 
 if [[ "$localsend_purpose" -eq 1 ]]; then
   check_not_root
-  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_yaru" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
     apply_localsend_purpose
     exit 0
   fi
@@ -1241,7 +1381,7 @@ fi
 
 if [[ "$no_localsend_purpose" -eq 1 ]]; then
   check_not_root
-  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_yaru" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
     revert_localsend_purpose
     exit 0
   fi
@@ -1376,6 +1516,13 @@ fi
 
 if [[ "$install_deps" -eq 1 ]]; then
   install_deps_for_family "$family" "$effective_deps_lim" "$build_gtk_appmenu"
+fi
+
+if [[ "$install_yaru" -eq 1 ]]; then
+  install_yaru_icons "$family"
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 ]]; then
+    exit 0
+  fi
 fi
 
 if [[ "$install_humanity" -eq 1 ]]; then

@@ -21,7 +21,10 @@ from pathlib import Path
 from typing import Any
 
 # Bump when an upgrade adds automatic cleanup/cache/config migrations.
-MIGRATION_EPOCH = 3
+# Epoch 4 switches Breeze top-bar Application Title Bar button source from
+# index 0 (Plasma icons, which add a glowing highlight to checked Maximize)
+# to index 1 (implicit Breeze icons).
+MIGRATION_EPOCH = 4
 MANIFEST_SCHEMA_VERSION = 2
 DEFAULT_GITHUB_REPO = "sexol123/unity-ambiance-kde-plasma6"
 REMOTE_CACHE_TTL_SECONDS = 6 * 3600

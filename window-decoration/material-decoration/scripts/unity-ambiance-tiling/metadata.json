@@ -4,7 +4,7 @@
         "Id": "unity-ambiance-tiling",
         "Name": "Unity Ambiance Tiling Popup",
         "Description": "Native tiling for the Material window decoration popup",
-        "Version": "1.5.0",
+        "Version": "1.5.2",
         "License": "GPL-2.0+",
         "EnabledByDefault": true,
         "Authors": [

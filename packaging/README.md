@@ -9,7 +9,7 @@ Visual Configurator GUI (`./unity-ambiance-configurator` / `./setup.sh --gui`)
 or the root [`setup.sh`](../setup.sh) CLI script:
 
 ```bash
-# Visual Configurator GUI (12 presets, 10 European locales, live preview)
+# Visual Configurator GUI (18 presets, 10 European locales, live preview)
 ./unity-ambiance-configurator
 
 # Install runtime + LIM build dependencies and apply Dark + Unity Classic + LIM
@@ -27,7 +27,7 @@ documentation:
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Output: packaging/dist/unity-ambiance-plasma6_1.5.0_all.deb
+# Output: packaging/dist/unity-ambiance-plasma6_1.5.2_all.deb
 ```
 
 ## 3. LIM Window Decoration & Unity Global Menu package (`unity-ambiance-decoration`)

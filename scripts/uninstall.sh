@@ -257,7 +257,7 @@ PY
   fi
 fi
 
-for _hum_theme in Humanity Humanity-Dark; do
+for _hum_theme in Humanity Humanity-Dark Yaru Yaru-dark; do
   _hum_dir="$XDG_DATA_HOME/icons/$_hum_theme"
   if [[ -f "$_hum_dir/.unity-ambiance-managed" ]] \
      || { [[ -f "$_hum_dir/index.theme" ]] && grep -qF "Unity Ambiance user-local fallback shim" "$_hum_dir/index.theme" 2>/dev/null; }; then
@@ -321,6 +321,11 @@ if [[ "$dry_run" -eq 0 ]]; then
   if [[ -f "$_cfg_alias" ]]; then
     rm -f -- "$_cfg_alias"
     info "Removed configurator Chromium Wayland desktop alias: $_cfg_alias"
+  fi
+  _cfg_icon="$XDG_DATA_HOME/icons/hicolor/scalable/apps/unity-ambiance-configurator.svg"
+  if [[ -f "$_cfg_icon" ]]; then
+    rm -f -- "$_cfg_icon"
+    info "Removed configurator app icon: $_cfg_icon"
   fi
   if [[ -f "$XDG_CONFIG_HOME/kdecoration_unityambiancerc" ]]; then
     rm -f -- "$XDG_CONFIG_HOME/kdecoration_unityambiancerc"

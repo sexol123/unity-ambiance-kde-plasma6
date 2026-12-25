@@ -107,8 +107,8 @@ if _find_lib -path '*qt6*styles/libkvantum.so'; then
 else
   missing "Qt6 Kvantum style plugin (libkvantum.so) not found"
 fi
-if [[ -d /usr/share/icons/Yaru ]]; then ok "Yaru icon/cursor theme available"; else missing "Yaru icon/cursor theme not found (installer keeps current theme)"; fi
-if [[ -d /usr/share/icons/Yaru-dark ]]; then ok "Yaru-dark icon theme available"; else missing "Yaru-dark icon theme not found (dark variant keeps current icon theme)"; fi
+if [[ -d /usr/share/icons/Yaru || -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Yaru/index.theme" ]]; then ok "Yaru icon/cursor theme available"; else missing "Yaru icon/cursor theme not found (install via ./setup.sh --install-yaru-icons or uses Breeze fallback)"; fi
+if [[ -d /usr/share/icons/Yaru-dark || -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Yaru-dark/index.theme" ]]; then ok "Yaru-dark icon theme available"; else missing "Yaru-dark icon theme not found (install via ./setup.sh --install-yaru-icons or uses Breeze fallback)"; fi
 if [[ -d /usr/share/icons/Humanity || -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Humanity/index.theme" ]]; then ok "Humanity fallback icon theme available"; else say "  [info] Optional humanity-icon-theme not installed (install via ./setup.sh --install-humanity-icons to silence Yaru fallback logs)"; fi
 if command -v fc-match >/dev/null 2>&1 && fc-match -f '%{family}' Ubuntu 2>/dev/null | grep -q 'Ubuntu'; then
   ok "Ubuntu font available"

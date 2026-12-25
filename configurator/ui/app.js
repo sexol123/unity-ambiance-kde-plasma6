@@ -172,6 +172,12 @@
     if (smartBtn) {
       smartBtn.textContent = mode === "configure" ? t("btnApplyChanges") : t("btnInstallApply");
     }
+    const yaruBtn = $("btnYaruNow");
+    if (yaruBtn && appState.status) {
+      yaruBtn.textContent = appState.status.yaruInstalled
+        ? `${t("installed")} ✓`
+        : t("installYaruNow");
+    }
     const humBtn = $("btnHumanityNow");
     if (humBtn && appState.status) {
       humBtn.textContent = appState.status.humanityInstalled
@@ -192,7 +198,7 @@
     const vb = $("versionBadge");
     if (vb) {
       const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
-      vb.textContent = `v${vi.repoVersion || "1.5.0"}${sha}`;
+      vb.textContent = `v${vi.repoVersion || "1.5.2"}${sha}`;
     }
     const ub = $("updateBadge");
     const rem = vi.remote || {};
@@ -321,8 +327,11 @@
         ? ((effVariant === "light" || effVariant === "light-classic" || effVariant === "cream") ? "#eff0f1" : "#202326")
         : (effVariant === "cream" ? "#efece4" : ((effVariant === "light" || effVariant === "light-classic") ? "#f1eee8" : "#2f2e2b"));
       const [badge, name, desc] = presetText(p);
+      const rawStyleTag = pBase === "breeze"
+        ? (s.noButtonAccent ? "neutral" : "accented")
+        : (s.noButtonAccent ? "neutral" : s.buttonStyle);
       const tags = isVisual
-        ? [pBase === "breeze" ? "breeze" : "kvantum", s.variant, ...(pBase === "breeze" ? [] : [s.style]), s.noButtonAccent ? "neutral" : s.buttonStyle]
+        ? [pBase === "breeze" ? "breeze" : "kvantum", s.variant, ...(pBase === "breeze" ? [] : [s.style]), rawStyleTag]
         : [s.menuMode, s.limHamburger ? "hamburger" : (s.layout === "keep" ? "keep panels" : s.layout)];
       card.innerHTML = `
         <div class="preset-top">
@@ -413,6 +422,7 @@
       [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, st.gtk3Active && st.gtk4Active],
       [t("stWorkspaces"), st.workspaces2x2 ? "4 (2×2)" : "—", st.workspaces2x2],
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
+      [t("stYaru"), st.yaruInstalled ? "OK" : t("optionalBadge"), st.yaruInstalled],
       [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), st.humanityInstalled],
       [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : t("optionalBadge"), Boolean(st.trayIconsEnabled)],
       [t("stLocalSend"), st.localSendPurposeInstalled ? `${st.localSendScope || "user"}` : t("optionalBadge"), Boolean(st.localSendPurposeInstalled)],
@@ -451,6 +461,7 @@
         [t("stLimPlugin"), st.limPluginInstalled ? "OK" : "—", !!st.limPluginInstalled],
         [t("stGmPlugin"), st.globalMenuPluginInstalled ? "OK" : "—", !!st.globalMenuPluginInstalled],
         [t("stGtkCss"), `${st.gtk3Active ? "GTK3" : "—"} / ${st.gtk4Active ? "GTK4" : "—"}`, !!(st.gtk3Active && st.gtk4Active)],
+        [t("stYaru"), st.yaruInstalled ? "OK" : t("optionalBadge"), !!st.yaruInstalled],
         [t("stHumanity"), st.humanityInstalled ? "OK" : t("optionalBadge"), !!st.humanityInstalled],
       ];
       setupGrid.innerHTML = "";
@@ -536,13 +547,18 @@
     }
   }
 
-  function makeButtonsHtml() {
+  function makeButtonsHtml(isMaximized = false) {
     if (settings.buttonStyle === "breeze") {
       const closeCls = settings.noButtonAccent ? "breeze neutral" : "breeze close";
+      const svgClose = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.2 3.2L8.8 8.8M8.8 3.2L3.2 8.8"/></svg>';
+      const svgMin = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 4.4L6 7.8L9.4 4.4"/></svg>';
+      const svgMax = isMaximized
+        ? '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><polygon points="6,2.4 9.6,6 6,9.6 2.4,6"/></svg>'
+        : '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 7.6L6 4.2L9.4 7.6"/></svg>';
       return `
-        <span class="pv-btn-dot ${closeCls}">×</span>
-        <span class="pv-btn-dot breeze">⌄</span>
-        <span class="pv-btn-dot breeze">⌃</span>
+        <span class="pv-btn-dot ${closeCls}">${svgClose}</span>
+        <span class="pv-btn-dot breeze">${svgMin}</span>
+        <span class="pv-btn-dot breeze">${svgMax}</span>
       `;
     }
     const clsExtra = settings.buttonStyle === "unity7" ? " unity7" : "";
@@ -580,9 +596,8 @@
     const isBottom = settings.layout === "ambiance-modern";
     const borderlessMax = previewMaximized && !isBottom && settings.unityMaximized;
 
-    const btnHtml = makeButtonsHtml();
-    $("pvWinButtons").innerHTML = btnHtml;
-    $("pvTopButtons").innerHTML = btnHtml;
+    $("pvWinButtons").innerHTML = makeButtonsHtml(false);
+    $("pvTopButtons").innerHTML = makeButtonsHtml(previewMaximized);
     $("pvTopButtons").classList.toggle("hidden", !borderlessMax);
     $("pvWinHeader").classList.toggle("hidden", borderlessMax);
 
@@ -721,7 +736,7 @@
       "btnSmartApply", "btnSetupInstallNow", "btnRunDoctor",
       "btnUninstallDry", "btnUninstallNow", "btnFlatpakOn", "btnFlatpakOff",
       "btnTrayIconsOn", "btnTrayIconsOff", "btnLocalSendOn", "btnLocalSendOff",
-      "btnApplyBrowsersNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
+      "btnApplyBrowsersNow", "btnYaruNow", "btnHumanityNow", "btnCheckUpdates", "btnSmartUpgrade",
     ];
     for (const id of ids) {
       const el = $(id);
@@ -986,6 +1001,7 @@
     }));
     $("btnLocalSendOff")?.addEventListener("click", () => runAction("localsend-off", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
+    $("btnYaruNow")?.addEventListener("click", () => runAction("yaru", {}));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));
     $("btnRestartPlasma").addEventListener("click", () => runAction("restart-plasma", {}));

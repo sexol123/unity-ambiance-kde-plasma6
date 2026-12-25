@@ -299,7 +299,7 @@ PlasmoidItem {
 
         Layout.fillHeight: !verticalPanel
         Layout.fillWidth: verticalPanel
-        Layout.minimumWidth: showLabel ? Math.max(30, compactRow.implicitWidth + 10) : (verticalPanel ? -1 : Math.max(24, height + 2))
+        Layout.minimumWidth: showLabel ? Math.max(30, compactRow.implicitWidth + 10) : (verticalPanel ? -1 : Math.max(26, height + 2))
         Layout.preferredWidth: Layout.minimumWidth
         Layout.minimumHeight: verticalPanel ? Math.max(24, width) : 20
         Layout.preferredHeight: verticalPanel ? Layout.minimumHeight : -1
@@ -341,7 +341,7 @@ PlasmoidItem {
             Kirigami.Icon {
                 id: powerIcon
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: Math.min(20, Math.max(15, Math.min(compactBtn.width, compactBtn.height) - 4))
+                Layout.preferredWidth: Math.min(18, Math.max(14, Math.min(compactBtn.width, compactBtn.height) - 6))
                 Layout.preferredHeight: Layout.preferredWidth
                 source: Qt.resolvedUrl("../icons/power-symbolic.svg")
                 fallback: "system-shutdown-symbolic"

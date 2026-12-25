@@ -249,7 +249,7 @@ def configure(
             updates = dict(UNITY_TITLEBAR_DEFAULTS)
             updates["widgetElementsMaximized"] = synced_max_default
             if buttons_theme == "breeze":
-                updates["widgetButtonsIconsTheme"] = "0"
+                updates["widgetButtonsIconsTheme"] = "1"
                 updates["widgetButtonsAuroraeTheme"] = ""
             else:
                 updates["widgetButtonsIconsTheme"] = "2"
@@ -257,7 +257,7 @@ def configure(
         else:
             if buttons_theme == "breeze":
                 updates = {
-                    "widgetButtonsIconsTheme": "0",
+                    "widgetButtonsIconsTheme": "1",
                     "widgetButtonsAuroraeTheme": "",
                     "widgetButtonsMargins": kv.get("widgetButtonsMargins", "0"),
                 }
