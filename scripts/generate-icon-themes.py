@@ -574,13 +574,14 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
             f'<path d="{" ".join(teeth)}" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/>'
         )
     elif kind in ("pin", "unpin"):
+        # Classic diagonal 45-degree pushpin silhouette (matching Plasma header icons).
         body = (
-            '<path d="M 13.8 4.2 L 17.8 8.2 L 15.4 10.6 L 16.0 13.8 L 13.8 16.0 L 11.0 13.2 '
-            'L 6.0 18.2 M 11.0 13.2 L 8.2 10.4 L 10.4 8.2 L 13.6 8.8 Z" fill="none" '
-            'class="ColorScheme-Text" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<path d="M 14.5 3.5 L 18.5 7.5 L 17.5 8.5 L 16.8 7.8 L 12.5 11.8 L 14.5 15.2 '
+            'L 13.5 16.2 L 10.1 12.8 L 5.2 17.7 L 4.3 16.8 L 9.2 11.9 L 5.8 8.5 L 6.8 7.5 '
+            'L 10.2 9.5 L 14.2 5.2 L 13.5 4.5 Z" class="ColorScheme-Text" fill="currentColor"/>'
         )
         if kind == "unpin":
-            body += '<path d="M 4.5 4.5 L 17.5 17.5" fill="none" class="ColorScheme-NegativeText" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>'
+            body += '<path d="M 4.5 4.5 L 17.5 17.5" fill="none" class="ColorScheme-NegativeText" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>'
     elif kind in ("brightness-high", "brightness-low"):
         rays = []
         r_out = 8.0 if kind == "brightness-high" else 7.2

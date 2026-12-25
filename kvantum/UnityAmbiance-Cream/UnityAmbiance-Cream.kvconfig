@@ -4,9 +4,9 @@ comment=Unity Ambiance for KDE Plasma 6 (adapted from KvAmbiance, GPL-3.0+)
 x11drag=menubar_and_primary_toolbar
 alt_mnemonic=true
 left_tabs=true
-attach_active_tab=true
+attach_active_tab=false
 no_active_tab_separator=true
-mirror_doc_tabs=true
+mirror_doc_tabs=false
 group_toolbar_buttons=false
 spread_progressbar=true
 spread_header=true
@@ -39,7 +39,7 @@ large_icon_size=32
 button_icon_size=16
 toolbar_icon_size=24
 combo_as_lineedit=true
-layout_spacing=6
+layout_spacing=5
 tooltip_delay=-1
 submenu_overlap=0
 animate_states=false
@@ -48,7 +48,7 @@ hide_combo_checkboxes=true
 combo_focus_rect=true
 groupbox_top_label=true
 joined_inactive_tabs=true
-layout_margin=9
+layout_margin=6
 respect_DE=true
 scrollbar_in_view=true
 transient_scrollbar=true
@@ -157,6 +157,7 @@ frame.left=1
 frame.right=1
 text.normal.color=#2f2d2a
 
+frame.expansion=0
 [DockTitle]
 inherits=PanelButtonCommand
 frame.top=3
@@ -172,6 +173,7 @@ text.shadow=false
 text.margin.top=2
 text.margin.bottom=2
 
+frame.expansion=0
 [IndicatorSpinBox]
 inherits=PanelButtonCommand
 frame.element=lineedit
@@ -219,11 +221,12 @@ frame=true
 interior=false
 frame.element=common
 interior.element=common
-frame.top=4
-frame.bottom=4
-frame.left=4
-frame.right=4
+frame.top=1
+frame.bottom=1
+frame.left=1
+frame.right=1
 
+frame.expansion=0
 [LineEdit]
 inherits=PanelButtonCommand
 frame.element=lineedit
@@ -252,21 +255,30 @@ text.shadow=false
 
 [Tab]
 inherits=PanelButtonCommand
-interior.element=tab
+interior.element=button
 text.margin.left=8
 text.margin.right=8
 text.margin.top=3
 text.margin.bottom=3
-frame.element=tab
+frame.element=button
 indicator.element=tab
-text.normal.color=#2f2d2a
+text.normal.color=#524d46
 text.focus.color=#2f2d2a
 text.toggle.color=#2f2d2a
 text.toggle.inactive.color=#6a655dd7
 
+frame.expandedElement=ebutton
+focusFrame=false
+focusRectElement=none
+indicator.size=12
+frame.top=3
+frame.bottom=3
+frame.left=3
+frame.right=3
+frame.expansion=0
 [TabFrame]
 inherits=PanelButtonCommand
-frame=true
+frame=false
 frame.element=dock
 interior=false
 frame.top=1
@@ -274,6 +286,7 @@ frame.bottom=1
 frame.left=1
 frame.right=1
 
+frame.expansion=0
 [TreeExpander]
 inherits=PanelButtonCommand
 frame=false
@@ -493,15 +506,16 @@ text.focus.color=#2f2d2a
 text.bold=true
 
 [TabBarFrame]
-inherits=PanelButtonCommand
+inherits=GenericFrame
 frame=true
 frame.element=tabBarFrame
 interior=false
-frame.top=6
-frame.bottom=6
-frame.left=6
-frame.right=6
+frame.top=2
+frame.bottom=2
+frame.left=2
+frame.right=2
 
+frame.expansion=0
 [ToolTip]
 inherits=GenericFrame
 frame.top=3
@@ -513,7 +527,9 @@ text.margin=0
 interior.element=tooltip
 frame.element=tooltip
 
+frame.expansion=0
 [StatusBar]
 inherits=GenericFrame
 frame=false
 interior=false
+frame.expansion=0
