@@ -113,6 +113,8 @@ KCM.SimpleKCM {
             enabled: !compactViewCheck.checked
             from: -2
             to: 4
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 6
         }
 
         QQC2.SpinBox {
@@ -121,6 +123,8 @@ KCM.SimpleKCM {
             enabled: !compactViewCheck.checked
             from: 3
             to: 14
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 6
         }
 
         QQC2.CheckBox {

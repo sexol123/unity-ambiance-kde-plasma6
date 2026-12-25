@@ -209,6 +209,8 @@ KCM.SimpleKCM {
             to: 64
             stepSize: 2
             editable: true
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value === 0 ? i18n("Auto") : value + " px";
             }
@@ -224,6 +226,8 @@ KCM.SimpleKCM {
             from: -1
             to: 24
             editable: true
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value < 0 ? i18n("Auto") : value + " px";
             }
@@ -239,6 +243,8 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Cell spacing:")
             from: 0
             to: 6
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value + " px";
             }

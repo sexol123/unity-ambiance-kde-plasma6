@@ -148,6 +148,8 @@ KCM.SimpleKCM {
             from: 0
             to: 4
             editable: false
+            leftPadding: 8
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 7
             textFromValue: function(value, locale) {
                 return value === 0 ? i18n("Auto (from KWin)") : i18np("%1 row", "%1 rows", value);
             }

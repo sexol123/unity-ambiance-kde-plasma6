@@ -649,7 +649,7 @@ PlasmoidItem {
             SessionMenuItem {
                 visible: Plasmoid.configuration.showLogout && sm.canLogout
                 label: i18n("Log Out...")
-                iconSource: "system-log-out-symbolic"
+                iconSource: Qt.resolvedUrl("../icons/logout-symbolic.svg")
                 itemEnabled: sm.canLogout
                 onTriggered: root.triggerLogout()
             }
