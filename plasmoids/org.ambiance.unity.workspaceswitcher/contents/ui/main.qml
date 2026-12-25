@@ -457,14 +457,25 @@ PlasmoidItem {
                     ? i18n("%1 • Scroll to switch", clickHint)
                     : clickHint;
             }
-            mainItem: Plasmoid.configuration.showHoverWorkspacePreview ? previewTooltipContent : null
+            mainItem: Plasmoid.configuration.showHoverWorkspacePreview ? previewTooltipLoader.item : null
 
-            Item {
-                id: previewTooltipContent
-                implicitWidth: 236
-                implicitHeight: previewCol.implicitHeight + 12
+            Loader {
+                id: previewTooltipLoader
+                visible: false
+                active: Plasmoid.configuration.showHoverWorkspacePreview
+                sourceComponent: previewTooltipComponent
+            }
 
-                ColumnLayout {
+            Component {
+                id: previewTooltipComponent
+
+                Item {
+                    id: previewTooltipContent
+                    visible: parent !== tooltipArea && parent !== previewTooltipLoader
+                    implicitWidth: 236
+                    implicitHeight: previewCol.implicitHeight + 12
+
+                    ColumnLayout {
                     id: previewCol
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -615,13 +626,14 @@ PlasmoidItem {
                         }
                     }
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: tooltipArea.subText
-                        color: Kirigami.Theme.textColor
-                        opacity: 0.65
-                        font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize)
-                        elide: Text.ElideRight
+                        Text {
+                            Layout.fillWidth: true
+                            text: tooltipArea.subText
+                            color: Kirigami.Theme.textColor
+                            opacity: 0.65
+                            font.pixelSize: Math.max(9, Kirigami.Theme.smallFont.pixelSize)
+                            elide: Text.ElideRight
+                        }
                     }
                 }
             }
