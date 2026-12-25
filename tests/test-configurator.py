@@ -85,6 +85,16 @@ def test_presets_and_commands() -> None:
         "builds tray-icons (padding/monochrome + 0..5 paddingPx) and no-tray-icons commands",
     )
 
+    ls_user = state_mod.build_command("localsend-on", {"scope": "user", "createWrapper": True}, ROOT)
+    ls_sys = state_mod.build_command("localsend-on", {"scope": "system", "createWrapper": False}, ROOT)
+    ls_off = state_mod.build_command("localsend-off", {}, ROOT)
+    check(
+        "--localsend-purpose=user" in ls_user and "--localsend-wrapper" in ls_user
+        and "--localsend-purpose=system" in ls_sys and "--localsend-wrapper" not in ls_sys
+        and ls_off[-1] == "--no-localsend-purpose",
+        "builds localsend-on (user/system + wrapper) and localsend-off commands",
+    )
+
 
 def test_state_reader_isolated() -> None:
     with tempfile.TemporaryDirectory(prefix="unity-cfg-state-") as td:
@@ -354,10 +364,68 @@ def test_http_api() -> None:
         httpd.server_close()
 
 
+def test_localsend_purpose_isolated() -> None:
+    ls_mod = state_mod._load_localsend_module(ROOT)
+    check(ls_mod is not None, "configure-localsend.py loads cleanly")
+    if ls_mod is None:
+        return
+    with tempfile.TemporaryDirectory(prefix="unity-localsend-test-") as td:
+        base = Path(td)
+        fake_home = base / "home"
+        fake_data = base / "data"
+        fake_sys_qt = base / "sys-qt"
+        fake_build = base / "build"
+        (fake_home / ".local" / "bin").mkdir(parents=True)
+        # Ensure pre-existing custom wrapper is never overwritten
+        custom_wrapper = fake_home / ".local" / "bin" / "localsend_app"
+        custom_wrapper.write_text("#!/bin/sh\necho custom-user-wrapper\n", encoding="utf-8")
+        custom_wrapper.chmod(0o755)
+
+        binfo = ls_mod.detect_build_readiness()
+        check(bool(binfo.get("sourcePresent")), "integrations/localsend-purpose-kde source present")
+        if binfo.get("ready"):
+            old_sandbox = os.environ.get("UNITY_AMBIANCE_SANDBOX")
+            os.environ["UNITY_AMBIANCE_SANDBOX"] = "1"
+            try:
+                res_en = ls_mod.enable_plugin(
+                    scope="user",
+                    create_wrapper=True,
+                    home=fake_home,
+                    data_home=fake_data,
+                    system_qt_plugin_dir=fake_sys_qt,
+                    build_dir=fake_build,
+                )
+            finally:
+                if old_sandbox is None:
+                    os.environ.pop("UNITY_AMBIANCE_SANDBOX", None)
+                else:
+                    os.environ["UNITY_AMBIANCE_SANDBOX"] = old_sandbox
+
+            installed_so = fake_data / "unity-ambiance" / "qt6" / "plugins" / "kf6" / "purpose" / "liblocalsendpurpose.so"
+            check(installed_so.is_file(), "built and installed liblocalsendpurpose.so user-locally")
+            check(res_en["createdWrapper"] is False, "preserved pre-existing ~/.local/bin/localsend_app wrapper")
+            check("custom-user-wrapper" in custom_wrapper.read_text(encoding="utf-8"), "custom wrapper contents intact")
+
+            st = ls_mod.inspect_state(home=fake_home, data_home=fake_data, system_qt_plugin_dir=fake_sys_qt)
+            check(st["userInstalled"] is True and st["scope"] == "user", "inspect_state reports userInstalled=True")
+
+            os.environ["UNITY_AMBIANCE_SANDBOX"] = "1"
+            try:
+                ls_mod.disable_plugin(home=fake_home, data_home=fake_data, system_qt_plugin_dir=fake_sys_qt)
+            finally:
+                if old_sandbox is None:
+                    os.environ.pop("UNITY_AMBIANCE_SANDBOX", None)
+                else:
+                    os.environ["UNITY_AMBIANCE_SANDBOX"] = old_sandbox
+            check(not installed_so.exists(), "disable removes user-local liblocalsendpurpose.so")
+            check(custom_wrapper.is_file(), "disable keeps user-owned wrapper")
+
+
 def main() -> int:
     test_presets_and_commands()
     test_state_reader_isolated()
     test_http_api()
+    test_localsend_purpose_isolated()
     print(f"Configurator tests: PASS ({assertions} assertions)")
     return 0
 

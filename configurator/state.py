@@ -887,6 +887,18 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                 tray_padding_px = max(0, min(5, int(tdata["paddingPx"])))
         except Exception:
             tray_icons_enabled = False
+    localsend_info: dict[str, Any] = {
+        "installed": False,
+        "scope": "none",
+        "localSend": {"detectedBinary": "", "wrapperExists": False},
+        "build": {"ready": False, "missing": []},
+    }
+    ls_mod = _load_localsend_module(project_root)
+    if ls_mod is not None:
+        try:
+            localsend_info = ls_mod.inspect_state(data_home=data_home)
+        except Exception:
+            pass
     backup_root_path = str(_resolve_backup_root(project_root).resolve())
 
     lang_env = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "en").lower()
@@ -936,6 +948,11 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "trayIconsEnabled": tray_icons_enabled,
             "trayIconsMode": tray_icons_mode,
             "trayPaddingPx": tray_padding_px,
+            "localSendPurposeInstalled": bool(localsend_info.get("installed", False)),
+            "localSendScope": str(localsend_info.get("scope") or "none"),
+            "localSendBinary": str((localsend_info.get("localSend") or {}).get("detectedBinary") or ""),
+            "localSendWrapperExists": bool((localsend_info.get("localSend") or {}).get("wrapperExists", False)),
+            "localSendBuildReady": bool((localsend_info.get("build") or {}).get("ready", False)),
             "kvantumAvailable": kvantum_available,
             "flatpakAvailable": flatpak_available,
             "firefoxMode": firefox_mode,
@@ -995,6 +1012,18 @@ def _validate_accent(value: Any) -> str:
     if HEX_RE.match(s):
         return s.lower()
     return "default"
+
+
+def _load_localsend_module(project_root: Path) -> Any:
+    ls_path = project_root / "scripts" / "configure-localsend.py"
+    if not ls_path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("unity_ambiance_configure_localsend", str(ls_path))
+    if not spec or not spec.loader:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _load_version_module(project_root: Path) -> Any:
@@ -1092,6 +1121,16 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
 
     if action == "no-tray-icons":
         return [setup_sh, "--no-tray-icons"]
+
+    if action == "localsend-on":
+        scope = _validate_choice(payload.get("scope"), ("user", "system"), "user")
+        cmd = [setup_sh, f"--localsend-purpose={scope}"]
+        if payload.get("createWrapper"):
+            cmd.append("--localsend-wrapper")
+        return cmd
+
+    if action == "localsend-off":
+        return [setup_sh, "--no-localsend-purpose"]
 
     if action == "restart-plasma":
         return [str(project_root / "scripts" / "restart-plasma.sh")]

@@ -306,6 +306,16 @@ if [[ -f "$STATE_DIR/tray-icons-state.json" ]]; then
   fi
 fi
 
+if [[ -f "$STATE_DIR/localsend-purpose-state.json" ]]; then
+  if [[ "$dry_run" -eq 1 ]]; then
+    info "[dry-run] would remove optional LocalSend KDE Purpose tweak from $STATE_DIR/localsend-purpose-state.json"
+  else
+    "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-localsend.py" disable \
+      --home "$HOME" \
+      --data-home "$XDG_DATA_HOME" || warn "LocalSend Purpose cleanup reported an error"
+  fi
+fi
+
 if [[ "$dry_run" -eq 0 ]]; then
   _cfg_alias="$XDG_DATA_HOME/applications/chrome-127.0.0.1__unity-ambiance-configurator-Default.desktop"
   if [[ -f "$_cfg_alias" ]]; then

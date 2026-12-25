@@ -413,12 +413,22 @@
       [t("stBrowsers"), `FF: ${st.firefoxMode || "keep"} · CR: ${st.chromiumMode || "keep"}`, (st.firefoxMode && st.firefoxMode !== "keep") || (st.chromiumMode && st.chromiumMode !== "keep")],
       [t("stHumanity"), st.humanityInstalled ? "OK" : "Optional", st.humanityInstalled],
       [t("stTrayTweak"), st.trayIconsEnabled ? `${st.trayIconsMode || "padding"} · ${st.trayPaddingPx ?? 3} px` : "Optional", Boolean(st.trayIconsEnabled)],
+      [t("stLocalSend"), st.localSendPurposeInstalled ? `${st.localSendScope || "user"}` : "Optional", Boolean(st.localSendPurposeInstalled)],
     ];
     if ($("optTrayIconsMode") && st.trayIconsMode) {
       $("optTrayIconsMode").value = st.trayIconsMode;
     }
     if ($("optTrayPadding") && st.trayPaddingPx !== undefined && st.trayPaddingPx !== null) {
       $("optTrayPadding").value = String(st.trayPaddingPx);
+    }
+    if ($("optLocalSendScope") && (st.localSendScope === "user" || st.localSendScope === "system")) {
+      $("optLocalSendScope").value = st.localSendScope;
+    }
+    if ($("localSendStatusLine")) {
+      const pTxt = st.localSendPurposeInstalled ? `Plugin: ${st.localSendScope}` : "Plugin: —";
+      const bTxt = st.localSendBinary ? `App: ${st.localSendBinary}` : "App: not detected";
+      const dTxt = st.localSendBuildReady ? "CMake/KF6Purpose: ready" : "CMake/KF6Purpose: missing dev pkg";
+      $("localSendStatusLine").textContent = `${pTxt}  •  ${bTxt}  •  ${dTxt}`;
     }
     const grid = $("statusGrid");
     grid.innerHTML = "";
@@ -921,6 +931,11 @@
       paddingPx: $("optTrayPadding") ? Number($("optTrayPadding").value) : 3,
     }));
     $("btnTrayIconsOff").addEventListener("click", () => runAction("no-tray-icons", {}));
+    $("btnLocalSendOn")?.addEventListener("click", () => runAction("localsend-on", {
+      scope: $("optLocalSendScope")?.value || "user",
+      createWrapper: Boolean($("optLocalSendWrapper")?.checked),
+    }));
+    $("btnLocalSendOff")?.addEventListener("click", () => runAction("localsend-off", {}));
     $("btnApplyBrowsersNow").addEventListener("click", () => runAction("browsers", { firefoxMode: settings.firefoxMode, chromiumMode: settings.chromiumMode }));
     $("btnHumanityNow").addEventListener("click", () => runAction("humanity", {}));
     $("btnReloadKwin").addEventListener("click", () => runAction("reload-kwin", {}));

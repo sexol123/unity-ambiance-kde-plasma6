@@ -57,6 +57,10 @@
           <span class="nav-icon">⊞</span>
           <span data-i18n="tabSystem">Panels &amp; System</span>
         </button>
+        <button class="nav-item" data-tab="integrations">
+          <span class="nav-icon">🧩</span>
+          <span data-i18n="tabIntegrations">Apps &amp; Integrations</span>
+        </button>
         <button class="nav-item" data-tab="maintenance">
           <span class="nav-icon">⚙</span>
           <span data-i18n="tabMaintenance">Backups &amp; Uninstall</span>
@@ -557,8 +561,8 @@
         <!-- TAB 4: PANELS & SYSTEM -->
         <section id="tab-system" class="tab-panel">
           <div class="section-head">
-            <h2 data-i18n="systemHeading">Panels, Workspaces, GTK &amp; Browsers</h2>
-            <p data-i18n="systemSub">Configure panel layout, dock thickness, 2×2 Expo workspaces, GTK3/GTK4 harmonisation, and browser titlebars.</p>
+            <h2 data-i18n="systemHeading">Panels, Workspaces &amp; GTK</h2>
+            <p data-i18n="systemSub">Configure panel layout, dock thickness, 2×2 Expo workspaces, and GTK3/GTK4/Flatpak harmonisation.</p>
           </div>
 
           <div class="card-grid">
@@ -625,29 +629,38 @@
                 <button id="btnFlatpakOff" class="btn btn-ghost btn-sm" data-i18n="flatpakOff">Revert Flatpak Override</button>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div class="card">
-              <h3 data-i18n="browsersTitle">Browsers (Firefox &amp; Chromium)</h3>
+        <!-- TAB 5: APPS & INTEGRATIONS -->
+        <section id="tab-integrations" class="tab-panel">
+          <div class="section-head">
+            <h2 data-i18n="integrationsHeading">App Integrations &amp; Optional Tweaks</h2>
+            <p data-i18n="integrationsSub">Optional, non-mandatory tweaks for third-party apps, Dolphin Share actions, tray icons, and browser titlebars.</p>
+          </div>
+
+          <div class="card-grid">
+            <div class="card card-wide">
+              <h3 data-i18n="localSendTitle">LocalSend → KDE Dolphin Share Menu (Optional Tweak)</h3>
+              <p class="hint" data-i18n="localSendDesc">Optional opt-in C++ KF6::Purpose Export plugin (sexol123/localsend-purpose-kde) that adds Share → Send with LocalSend to Dolphin's right-click menu. Supports ~/.local/bin/localsend_app wrapper, system binary, and Flatpak. Restart Dolphin after applying.</p>
+              <p class="hint" id="localSendStatusLine"></p>
               <div class="field-group">
-                <label for="optFirefoxMode" data-i18n="firefoxModeLabel">Firefox / LibreWolf / Floorp</label>
-                <select id="optFirefoxMode">
-                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
-                  <option value="ssd" data-i18n="firefoxSsd">Native Unity titlebar (clean maximized top bar)</option>
-                  <option value="csd-hide-max" data-i18n="firefoxCsdHideMax">Compact tabs floating, hide CSD buttons maximized (userChrome.css)</option>
-                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                <label for="optLocalSendScope" data-i18n="localSendScopeLabel">Install location</label>
+                <select id="optLocalSendScope">
+                  <option value="user" data-i18n="localSendScopeUser">User-local (QT_PLUGIN_PATH, no password required — Recommended)</option>
+                  <option value="system" data-i18n="localSendScopeSystem">System Qt6 plugins (/usr/lib/.../qt6/plugins/kf6/purpose, password prompt)</option>
                 </select>
               </div>
-              <div class="field-group">
-                <label for="optChromiumMode" data-i18n="chromiumModeLabel">Chromium / Chrome / Brave / Edge / Vivaldi</label>
-                <select id="optChromiumMode">
-                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
-                  <option value="ssd" data-i18n="chromiumSsd">Use system Unity titlebar (clean maximized top bar)</option>
-                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
-                </select>
-              </div>
-              <p class="hint" data-i18n="browsersHint">Restart Firefox after applying. Close Chromium/Chrome before applying so it does not overwrite Preferences on exit.</p>
+              <label class="toggle-row">
+                <input type="checkbox" id="optLocalSendWrapper" />
+                <span>
+                  <strong data-i18n="localSendWrapperLabel">Create ~/.local/bin/localsend_app wrapper if missing</strong>
+                  <small data-i18n="localSendWrapperDesc">Generates launcher wrapper for /opt/localsend_app (sets GDK_BACKEND=x11) or Flatpak without overwriting existing wrappers</small>
+                </span>
+              </label>
               <div class="inline-actions">
-                <button id="btnApplyBrowsersNow" class="btn btn-secondary btn-sm" data-i18n="applyBrowsersNow">Apply Browser Settings Now</button>
+                <button id="btnLocalSendOn" class="btn btn-secondary btn-sm" data-i18n="localSendEnable">Build &amp; Enable LocalSend Share</button>
+                <button id="btnLocalSendOff" class="btn btn-ghost btn-sm" data-i18n="localSendDisable">Remove LocalSend Tweak</button>
               </div>
             </div>
 
@@ -679,10 +692,35 @@
                 <button id="btnTrayIconsOff" class="btn btn-ghost btn-sm" data-i18n="trayIconsDisable">Revert Tray Tweak</button>
               </div>
             </div>
+
+            <div class="card card-wide">
+              <h3 data-i18n="browsersTitle">Browsers (Firefox &amp; Chromium)</h3>
+              <div class="field-group">
+                <label for="optFirefoxMode" data-i18n="firefoxModeLabel">Firefox / LibreWolf / Floorp</label>
+                <select id="optFirefoxMode">
+                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
+                  <option value="ssd" data-i18n="firefoxSsd">Native Unity titlebar (clean maximized top bar)</option>
+                  <option value="csd-hide-max" data-i18n="firefoxCsdHideMax">Compact tabs floating, hide CSD buttons maximized (userChrome.css)</option>
+                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="optChromiumMode" data-i18n="chromiumModeLabel">Chromium / Chrome / Brave / Edge / Vivaldi</label>
+                <select id="optChromiumMode">
+                  <option value="keep" data-i18n="browserKeep">Do not modify (keep browser default)</option>
+                  <option value="ssd" data-i18n="chromiumSsd">Use system Unity titlebar (clean maximized top bar)</option>
+                  <option value="restore" data-i18n="browserRestore">Revert Unity browser tweaks</option>
+                </select>
+              </div>
+              <p class="hint" data-i18n="browsersHint">Restart Firefox after applying. Close Chromium/Chrome before applying so it does not overwrite Preferences on exit.</p>
+              <div class="inline-actions">
+                <button id="btnApplyBrowsersNow" class="btn btn-secondary btn-sm" data-i18n="applyBrowsersNow">Apply Browser Settings Now</button>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- TAB 5: MAINTENANCE, BACKUPS & UNINSTALL -->
+        <!-- TAB 6: MAINTENANCE, BACKUPS & UNINSTALL -->
         <section id="tab-maintenance" class="tab-panel">
           <div class="section-head">
             <h2 data-i18n="maintHeading">Status, Diagnostics, Backups &amp; Safe Uninstall</h2>

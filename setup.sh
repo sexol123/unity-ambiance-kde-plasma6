@@ -77,6 +77,15 @@ Setup options:
   --tray-padding PX       Optical margin in px on 22x22 tray slot (0-5, default 3; 0 = no padding).
   --no-tray-icons         Revert the optional tray icon tweak
                           (alias: --revert-tray-icons).
+  --localsend-purpose[=SCOPE]
+                          Build and enable optional LocalSend KDE Purpose plugin
+                          (Share -> Send with LocalSend in Dolphin; opt-in only).
+                          SCOPE: user (default, zero root via QT_PLUGIN_PATH) or
+                          system (/usr/lib/.../qt6/plugins/kf6/purpose).
+  --localsend-wrapper     With --localsend-purpose, create ~/.local/bin/localsend_app
+                          wrapper if missing (never overwrites existing wrapper).
+  --no-localsend-purpose  Disable and remove Unity-managed LocalSend Purpose plugin
+                          (alias: --revert-localsend-purpose).
   --dry-run               Preview changes when paired with --uninstall or --restore.
   --yes, -y               Non-interactive mode (accept defaults without prompting).
   -h, --help              Show this help (and scripts/install.sh options).
@@ -528,6 +537,22 @@ uninstall_system_lim_files() {
   if [[ -n "$sys_qt_qml" && -d "$sys_qt_qml/org/ambiance/unity/globalmenu" ]]; then
     run_sudo rmdir -p --ignore-fail-on-non-empty "$sys_qt_qml/org/ambiance/unity/globalmenu" 2>/dev/null || true
   fi
+  local ls_state="${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/localsend-purpose-state.json"
+  if [[ -n "$sys_qt_plugins" && -f "$ls_state" ]]; then
+    if python3 - "$ls_state" <<'PY' 2>/dev/null
+import json, sys
+from pathlib import Path
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+sys.exit(0 if data.get("installedSystemByUnity") else 1)
+PY
+    then
+      local sys_ls="$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      if [[ -f "$sys_ls" ]] && ! is_atomic_os; then
+        run_sudo rm -f -- "$sys_ls"
+        info "Removed Unity-managed system LocalSend Purpose plugin: $sys_ls"
+      fi
+    fi
+  fi
   info "System Unity Ambiance plugins removed. System Material decoration was left untouched."
 }
 
@@ -906,6 +931,10 @@ tray_icons=0
 tray_icons_mode="padding"
 tray_padding="3"
 no_tray_icons=0
+localsend_purpose=0
+localsend_scope="user"
+localsend_wrapper=0
+no_localsend_purpose=0
 restore_mode=0
 restore_arg=""
 dry_run=0
@@ -945,6 +974,10 @@ while [[ $# -gt 0 ]]; do
       [[ "$tray_padding" =~ ^[0-5]$ ]] || die "--tray-padding requires an integer (0-5)"
       shift ;;
     --no-tray-icons|--revert-tray-icons) no_tray_icons=1; shift ;;
+    --localsend-purpose) localsend_purpose=1; localsend_scope="user"; shift ;;
+    --localsend-purpose=*) localsend_purpose=1; localsend_scope="${arg#*=}"; shift ;;
+    --localsend-wrapper) localsend_wrapper=1; shift ;;
+    --no-localsend-purpose|--revert-localsend-purpose) no_localsend_purpose=1; shift ;;
     --dry-run) dry_run=1; shift ;;
     --yes|-y) shift ;;
     --restore)
@@ -1064,11 +1097,16 @@ if [[ "$uninstall_all" -eq 1 ]]; then
   u_args=()
   [[ "$dry_run" -eq 1 ]] && u_args+=(--dry-run)
   if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/install-manifest.json" ]]; then
+    uninstall_system_lim_files "$dry_run"
     "$PROJECT_ROOT/scripts/uninstall.sh" "${u_args[@]}"
   else
     info "No user-local install manifest found; checking system LIM plugins."
+    uninstall_system_lim_files "$dry_run"
   fi
-  uninstall_system_lim_files "$dry_run"
+  if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/unity-ambiance/localsend-purpose-state.json" && "$dry_run" -eq 0 ]]; then
+    python3 "$PROJECT_ROOT/scripts/configure-localsend.py" disable \
+      --home "$HOME" --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" || true
+  fi
   exit 0
 fi
 
@@ -1126,6 +1164,82 @@ if [[ "$no_tray_icons" -eq 1 ]]; then
   fi
   if [[ "$configure_only" -eq 0 ]]; then
     forward_args+=(--no-tray-icons)
+  fi
+fi
+
+apply_localsend_purpose() {
+  local ls_args=(--home "$HOME" --data-home "${XDG_DATA_HOME:-$HOME/.local/share}")
+  [[ "$localsend_wrapper" -eq 1 ]] && ls_args+=(--create-wrapper)
+  case "$localsend_scope" in
+    user)
+      say "Building & enabling LocalSend KDE Purpose plugin (user-local via QT_PLUGIN_PATH)"
+      python3 "$PROJECT_ROOT/scripts/configure-localsend.py" enable --scope user "${ls_args[@]}"
+      info "Restart Dolphin ('pkill dolphin') to see Share -> Send with LocalSend."
+      ;;
+    system)
+      local sys_qt_plugins
+      sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+      [[ -n "$sys_qt_plugins" ]] || die "Could not detect system Qt6 plugin directory."
+      if is_atomic_os; then
+        warn "Atomic OS detected: falling back to user-local LocalSend Purpose install."
+        python3 "$PROJECT_ROOT/scripts/configure-localsend.py" enable --scope user "${ls_args[@]}"
+        return 0
+      fi
+      say "Building LocalSend KDE Purpose plugin and installing into $sys_qt_plugins/kf6/purpose"
+      local built_so
+      built_so="$(python3 "$PROJECT_ROOT/scripts/configure-localsend.py" build)"
+      [[ -f "$built_so" ]] || die "Built plugin not found: $built_so"
+      run_sudo install -Dm644 "$built_so" "$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      python3 "$PROJECT_ROOT/scripts/configure-localsend.py" finalize --scope system --system-qt-plugin-dir "$sys_qt_plugins" "${ls_args[@]}"
+      info "Restart Dolphin ('pkill dolphin') to see Share -> Send with LocalSend."
+      ;;
+    *)
+      die "--localsend-purpose scope must be 'user' or 'system' (got: $localsend_scope)"
+      ;;
+  esac
+}
+
+revert_localsend_purpose() {
+  say "Disabling Unity-managed LocalSend KDE Purpose tweak"
+  local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  local ls_state="$data/unity-ambiance/localsend-purpose-state.json"
+  local sys_qt_plugins
+  sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
+  if [[ -n "$sys_qt_plugins" && -f "$ls_state" ]]; then
+    if python3 - "$ls_state" <<'PY' 2>/dev/null
+import json, sys
+from pathlib import Path
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+sys.exit(0 if data.get("installedSystemByUnity") else 1)
+PY
+    then
+      local sys_ls="$sys_qt_plugins/kf6/purpose/liblocalsendpurpose.so"
+      if [[ -f "$sys_ls" && ! -w "$sys_ls" ]] && ! is_atomic_os; then
+        run_sudo rm -f -- "$sys_ls"
+      fi
+    fi
+  fi
+  python3 "$PROJECT_ROOT/scripts/configure-localsend.py" disable --home "$HOME" --data-home "$data"
+  info "Restart Dolphin ('pkill dolphin') to refresh Share menu."
+}
+
+if [[ "$localsend_purpose" -eq 1 && "$no_localsend_purpose" -eq 1 ]]; then
+  die "Cannot pass both --localsend-purpose and --no-localsend-purpose."
+fi
+
+if [[ "$localsend_purpose" -eq 1 ]]; then
+  check_not_root
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
+    apply_localsend_purpose
+    exit 0
+  fi
+fi
+
+if [[ "$no_localsend_purpose" -eq 1 ]]; then
+  check_not_root
+  if [[ "${#forward_args[@]}" -eq 0 && "$install_deps" -eq 0 && "$configure_only" -eq 0 && "$install_humanity" -eq 0 && "$build_gtk_appmenu" -eq 0 && "$tray_icons" -eq 0 && "$no_tray_icons" -eq 0 ]]; then
+    revert_localsend_purpose
+    exit 0
   fi
 fi
 
@@ -1200,6 +1314,11 @@ if [[ "$configure_only" -eq 1 ]]; then
     python3 "$PROJECT_ROOT/scripts/configure-tray-icons.py" disable \
       --data-home "${XDG_DATA_HOME:-$HOME/.local/share}" \
       --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}"
+  fi
+  if [[ "$localsend_purpose" -eq 1 ]]; then
+    apply_localsend_purpose
+  elif [[ "$no_localsend_purpose" -eq 1 ]]; then
+    revert_localsend_purpose
   fi
   qdbus_bin="$(command -v qdbus6 2>/dev/null || command -v qdbus-qt6 2>/dev/null || command -v qdbus 2>/dev/null || true)"
   if [[ -n "$qdbus_bin" && -z "${UNITY_AMBIANCE_SANDBOX:-}" ]]; then
@@ -1315,6 +1434,12 @@ if [[ "$needs_lim" -eq 1 ]]; then
       warn "Could not install into system Qt6 plugin directory (missing dir or sudo); falling back to user-local plugin path only."
     fi
   fi
+fi
+
+if [[ "$localsend_purpose" -eq 1 ]]; then
+  apply_localsend_purpose
+elif [[ "$no_localsend_purpose" -eq 1 ]]; then
+  revert_localsend_purpose
 fi
 
 exec "$PROJECT_ROOT/scripts/install.sh" "${forward_args[@]}"
