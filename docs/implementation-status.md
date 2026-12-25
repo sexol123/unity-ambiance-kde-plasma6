@@ -1,6 +1,6 @@
 # Implementation Status — Unity Ambiance for KDE Plasma 6
 
-Last updated: 2026-12-18 (Release `1.1.0` — Full Suite + Visual Configurator + Unity Global Menu + Plasma 6.0–6.8+ Compatibility)
+Last updated: 2026-12-25 (Release `1.5.2` — Full Suite + Visual Configurator + KDE Breeze Base + Unity Session Indicator + Unity Global Menu)
 
 Status values: `Not Started`, `In Progress`, `Blocked`, `Implemented`, `Tested`,
 `Verified`. `Tested` means automated static, CTest, packaging, or isolated
@@ -15,7 +15,7 @@ multi-monitor live acceptance is completed.
 | Phase 1 | Design system, ADRs, tokens, SVG prototypes, contrast checks | Tested | `design/tokens/*.json`, `design/svg/*.svg`, `scripts/contrast-check.py`, `docs/contrast-report.md` (36 pairs, 0 failures), ADRs 0001–0010. |
 | Phase 2 | Core theme suite: colour schemes, 4 dark-shell Plasma 6 Styles (Modern Flat & Classic Backlit), Kvantum, 4 Global Themes, wallpapers/splash/previews, FollowsColorScheme icons, Aurorae themes, layouts, installer/backup/restore/validate | Tested | `scripts/validate.sh` (3420+ checks PASS), `test-plasma-theme.py`, `test-kvantum.py`, `test-kpackages.sh`, `test-install-sandbox.sh`. |
 | Phase 3 | KDecoration3 LIM decorations (`Unity Ambiance` + `Unity Ambiance Neutral`), Unity Global Menu (`org.ambiance.unity.globalmenu` + `libunityglobalmenuplugin.so`, `--menu-mode unity-lim`), full GTK3 & GTK4/libadwaita CSS + `--flatpak-gtk`, Wayland/X11 session-aware GTK3 AppMenu | Tested | Full CMake + `--globalmenu-only` builds pass; CTest (`GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, etc.) pass; `test-gtk-lim.sh` (11 assertions) & `test-install-sandbox.sh` pass. |
-| Phase 4 | Visual Configurator GUI (`unity-ambiance-configurator`, 12 presets, 10 EU locales, Version & Updates), cross-distro `setup.sh` (Debian/Ubuntu/PikaOS, Fedora, Arch, openSUSE, atomic OS, Plasma 6.0–6.8+ fallback, `qdbus-qt6`, `restart-plasma.sh`, `--install-humanity-icons`, `--check-update`, `--upgrade`), Debian `.deb` packaging, unified `tests/run-all.sh` (12 suites) | Tested | All 12 automated suites pass (`validate.sh` 11,773+ checks, `test-install-sandbox.sh` 206 assertions, `test-configurator.py`, `test-browser-integration.py`, `test-versioning.py`). Live multi-scale (100–200%) & multi-monitor manual checklist in `docs/testing.md` remains optional manual verification. |
+| Phase 4 | Visual Configurator GUI (`unity-ambiance-configurator`, 18 presets, 10 EU locales, Version & Updates), cross-distro `setup.sh` (Debian/Ubuntu/PikaOS, Fedora, Arch, openSUSE, atomic OS, Plasma 6.0–6.8+ fallback, `qdbus-qt6`, `restart-plasma.sh`, `--install-humanity-icons`, `--install-yaru-icons`, `--check-update`, `--upgrade`), Debian `.deb` packaging, unified `tests/run-all.sh` (12 suites) | Tested | All 12 automated suites pass (`validate.sh` 10,637+ checks, `test-install-sandbox.sh`, `test-configurator.py`, `test-browser-integration.py`, `test-versioning.py`). Live multi-scale (100–200%) & multi-monitor manual checklist in `docs/testing.md` remains optional manual verification. |
 
 ## 2. Component status table
 

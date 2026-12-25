@@ -12,7 +12,7 @@
     "Id": "org.ambiance.unity.workspaceswitcher",
     "License": "MIT",
     "Name": "Unity Workspace Switcher",
-    "Version": "1.5.1",
+    "Version": "1.5.2",
     "Website": "https://kde.org"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

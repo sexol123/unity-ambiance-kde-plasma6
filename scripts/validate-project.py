@@ -572,6 +572,7 @@ for cfg_req in (
     ROOT / "configurator" / "state.py",
     ROOT / "configurator" / "askpass.sh",
     ROOT / "configurator" / "unity-ambiance-configurator.desktop.in",
+    ROOT / "configurator" / "unity-ambiance-configurator.svg",
     ROOT / "configurator" / "ui" / "index.html",
     ROOT / "configurator" / "ui" / "style.css",
     ROOT / "configurator" / "ui" / "i18n.js",

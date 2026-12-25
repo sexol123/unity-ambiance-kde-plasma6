@@ -4,6 +4,22 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.5.2] — 2026-12-25 — Dedicated Configurator App Icon, Breeze Preview & Panel Polish
+
+### Added
+
+- **Dedicated Visual Configurator Application Icon (`configurator/unity-ambiance-configurator.svg`):**
+  - Added a dedicated Unity Ambiance Configurator vector icon installed into `~/.local/share/icons/hicolor/scalable/apps/unity-ambiance-configurator.svg` (tracked by `install.sh` / `lib.sh`, created automatically at launch by `configurator/server.py`, and cleaned up on `uninstall.sh`) and switched `Icon=unity-ambiance-configurator` in both `.desktop` entries so the Configurator always displays its own icon in Kickoff/Dash and the dock — including under KDE Breeze (`breeze` / `breeze-dark`).
+
+### Fixed & Improved
+
+- **Configurator Breeze Live Preview & Preset Card Tags (`configurator/ui/app.js`, `configurator/ui/style.css`):**
+  - Replaced misaligned Unicode glyphs (`⌄` / `⌃`) in the Live Desktop Preview Breeze window controls with crisp vertically centered inline SVGs (including the restored diamond glyph in `Maximized` mode) and deduplicated repeated `breeze` tags on Breeze preset cards (`breeze · dark · accented` instead of `breeze · dark · breeze`).
+- **Unity Session Indicator Top-Panel Icon Proportion (`plasmoids/org.ambiance.unity.session/contents/ui/main.qml`):**
+  - Refined the compact panel power icon sizing (`18×18` max with 3 px top/bottom clearance on 24 px top bars) so it aligns visually with neighboring tray icons and the panel clock.
+- **Documentation Sync (`packaging/README.md`, `docs/implementation-status.md`):**
+  - Updated stale `12 presets` references to `18 presets`.
+
 ## [1.5.1] — 2026-12-25 — Breeze Maximized Button Fix, Yaru Icon Fallback & Polish
 
 ### Added

@@ -630,6 +630,13 @@ for breeze_gtk in UnityBreeze UnityBreeze-Dark UnityBreeze-ClassicLight; do
   fi
 done
 
+if [[ -f "$PROJECT_ROOT/configurator/unity-ambiance-configurator.svg" ]]; then
+  install_one \
+    "$PROJECT_ROOT/configurator/unity-ambiance-configurator.svg" \
+    "$XDG_DATA_HOME/icons/hicolor/scalable/apps/unity-ambiance-configurator.svg" \
+    file
+fi
+
 if [[ -f "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" && -x "$PROJECT_ROOT/unity-ambiance-configurator" ]]; then
   cfg_desktop_tmp="$(mktemp)"
   sed "s|@EXEC_PATH@|$PROJECT_ROOT/unity-ambiance-configurator|g" \

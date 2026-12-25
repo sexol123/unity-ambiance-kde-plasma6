@@ -873,7 +873,7 @@ def generate_aurorae_themes(accent: str) -> None:
                         "Name": title,
                         "Description": f"{title} circular window control buttons for top-panel applets and Aurorae",
                         "License": "MIT",
-                        "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.5.1",
+                        "Version": (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").is_file() else "1.5.2",
                     }
                 },
                 indent=2,
