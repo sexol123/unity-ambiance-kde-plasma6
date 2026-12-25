@@ -711,6 +711,30 @@ def misc_monochrome_svg(size: int, kind: str, default_fg: str, accent: str) -> s
     return wrap_colorscheme_svg(size, body, default_fg, accent)
 
 
+def dialog_password_emblem_svg(accent: str) -> str:
+    """High-contrast 48x48 security padlock emblem for authentication dialogs (Polkit)."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="lock-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7b733"/>
+      <stop offset="100%" stop-color="{accent.lower()}"/>
+    </linearGradient>
+    <linearGradient id="shackle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8b3ab"/>
+      <stop offset="100%" stop-color="#7c7770"/>
+    </linearGradient>
+  </defs>
+  <path d="M 15.5 21 V 14.5 A 8.5 8.5 0 0 1 32.5 14.5 V 21" fill="none" stroke="#4a4742" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M 15.5 21 V 14.5 A 8.5 8.5 0 0 1 32.5 14.5 V 21" fill="none" stroke="url(#shackle)" stroke-width="4.0" stroke-linecap="round"/>
+  <rect x="9.5" y="20.5" width="29" height="22" rx="4.5" fill="url(#lock-body)" stroke="#5c2810" stroke-opacity="0.65" stroke-width="1.2"/>
+  <rect x="10.7" y="21.7" width="26.6" height="19.6" rx="3.4" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/>
+  <circle cx="24" cy="29.5" r="3.2" fill="#3a190a"/>
+  <path d="M 22.3 31.2 H 25.7 L 26.3 37.5 H 21.7 Z" fill="#3a190a"/>
+</svg>
+"""
+
+
 def folder_svg(front_top: str, front_bot: str, back_tab: str, emblem_markup: str = "") -> str:
     """Original 64x64 two-tone Yaru-inspired rounded folder SVG (MIT)."""
     emblem_group = (
@@ -870,6 +894,8 @@ def index_theme(name: str, comment: str, inherits: str) -> str:
         "status/22",
         "status/24",
         "status/32",
+        "status/48",
+        "status/64",
         "status/scalable",
         "devices/16",
         "devices/22",
@@ -896,6 +922,10 @@ Directories={",".join(dirs)}"""
     )
     for sz in (16, 22, 24, 32):
         sections.append(f"[status/{sz}]\nSize={sz}\nContext=Status\nType=Fixed")
+    for sz in (48, 64):
+        sections.append(
+            f"[status/{sz}]\nSize={sz}\nContext=Status\nType=Scalable\nMinSize=32\nMaxSize=128"
+        )
     sections.append(
         "[status/scalable]\nSize=22\nContext=Status\nType=Scalable\nMinSize=16\nMaxSize=64"
     )
@@ -1319,6 +1349,17 @@ def emit_status_and_device_icons(out: Path, default_fg: str, accent: str) -> Non
             misc_monochrome_svg(sz, "suspend-uninhibited", default_fg, accent),
             ("system-suspend-uninhibited", "system-suspend-uninhibited-symbolic"),
         )
+        if sub_dir in ("status/16", "status/22", "status/24", "status/scalable"):
+            write_many(
+                out,
+                sub_dir,
+                misc_monochrome_svg(sz, "suspend-uninhibited", default_fg, accent),
+                ("dialog-password-symbolic",),
+            )
+
+    lock_emblem = dialog_password_emblem_svg(accent)
+    for lsub in ("status/32", "status/48", "status/64"):
+        (out / f"{lsub}/dialog-password.svg").write_text(lock_emblem, encoding="utf-8")
 
     for dev_dir, sz in (("devices/16", 16), ("devices/22", 22), ("devices/24", 24), ("devices/scalable", 22)):
         write_many(
@@ -1396,6 +1437,8 @@ def main() -> None:
             "status/22",
             "status/24",
             "status/32",
+            "status/48",
+            "status/64",
             "status/scalable",
             "devices/16",
             "devices/22",

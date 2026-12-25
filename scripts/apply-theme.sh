@@ -382,8 +382,8 @@ else
       ;;
     dark)
       scheme="UnityAmbiance-Dark"
-      kvantum_theme="UnityAmbiance"
-      widget_style="kvantum-dark"
+      kvantum_theme="UnityAmbiance-Dark"
+      widget_style="kvantum"
       wallpaper_id="UnityAmbiance-Dark"
       icons="UnityAmbiance-Dark"
       fallback_icons="Yaru-dark"
