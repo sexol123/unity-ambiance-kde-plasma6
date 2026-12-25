@@ -9,20 +9,29 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 
 ## Preview
 
-| Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM) | Visual Configurator — Workflows & Ambiance Presets |
-| :---: | :---: |
-| [![Unity Ambiance Dark Desktop on KDE Plasma 6](docs/screenshots/desktop-unity-dark.png)](docs/screenshots/desktop-unity-dark.png) | [![Unity Ambiance Visual Configurator — Workflows & Ambiance Presets](docs/screenshots/configurator-ambiance-presets.png)](docs/screenshots/configurator-ambiance-presets.png) |
-| *Top panel with Unity Global Menu, left classic backlit dock, Unity 7 matte controls, LIM window menubar, and Visual Configurator Setup view.* | *Live Normal/Maximized desktop preview, Ambiance Modern Flat with Hamburger LIM workflow, 10 European languages, and Apps & Integrations.* |
+### Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM)
+[![Unity Ambiance Dark Desktop on KDE Plasma 6](docs/screenshots/desktop-unity-dark.png)](docs/screenshots/desktop-unity-dark.png)
+*Top panel with Unity Global Menu, left classic backlit dock, Unity 7 matte controls, LIM window menubar, and Visual Configurator Setup view.*
 
-| KDE Breeze Base + Unity Session Indicator Menu | Visual Configurator — KDE Breeze (Native) Base |
-| :---: | :---: |
-| [![KDE Breeze Base with Unity Top Panel and Unity Session Indicator](docs/screenshots/desktop-breeze-session.png)](docs/screenshots/desktop-breeze-session.png) | [![Visual Configurator — KDE Breeze Base & Maximized Top-Bar Controls](docs/screenshots/configurator-breeze-presets.png)](docs/screenshots/configurator-breeze-presets.png) |
-| *Native Breeze styling paired with Unity top bar, left dock, 2×2 workspace switcher, and open Unity Session Indicator menu.* | *KDE Breeze (Native) preset switcher (`× ⌄ ◇` Breeze top-bar buttons in maximized window mode), 6 Breeze visual themes, and live Breeze preview.* |
+### KDE Breeze Base + Unity Session Indicator Menu
+[![KDE Breeze Base with Unity Top Panel and Unity Session Indicator](docs/screenshots/desktop-breeze-session.png)](docs/screenshots/desktop-breeze-session.png)
+*Native KDE Breeze styling paired with Unity top panel, left dock, 2×2 workspace switcher, and open Unity Session Indicator menu.*
 
-| 2×2 Virtual Desktop Grid (Expo View) | Visual Configurator — Full Presets Catalog |
-| :---: | :---: |
-| [![Unity 2x2 Virtual Desktop Grid (Expo)](docs/screenshots/desktop-workspaces-expo.png)](docs/screenshots/desktop-workspaces-expo.png) | [![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png) |
-| *KWin 2×2 Workspace Grid across 4 virtual desktops with custom aubergine/orange Unity Ambiance wallpaper.* | *Curated 18-preset grid separating desktop/menu workflows from visual colour & button styles with streaming CLI output console.* |
+### Visual Configurator — Workflows & Ambiance Presets
+[![Unity Ambiance Visual Configurator — Workflows & Ambiance Presets](docs/screenshots/configurator-ambiance-presets.png)](docs/screenshots/configurator-ambiance-presets.png)
+*Live Normal/Maximized desktop preview, Ambiance Modern Flat with Hamburger LIM workflow, 10 European languages, and Apps & Integrations.*
+
+### Visual Configurator — KDE Breeze (Native) Base
+[![Visual Configurator — KDE Breeze Base & Maximized Top-Bar Controls](docs/screenshots/configurator-breeze-presets.png)](docs/screenshots/configurator-breeze-presets.png)
+*KDE Breeze (Native) preset switcher (`× ⌄ ◇` Breeze top-bar buttons in maximized window mode), 6 Breeze visual themes, and live Breeze preview.*
+
+### 2×2 Virtual Desktop Grid (Expo View)
+[![Unity 2x2 Virtual Desktop Grid (Expo)](docs/screenshots/desktop-workspaces-expo.png)](docs/screenshots/desktop-workspaces-expo.png)
+*KWin 2×2 Workspace Grid across 4 virtual desktops with custom aubergine/orange Unity Ambiance wallpaper.*
+
+### Visual Configurator — Full Presets Catalog
+[![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png)
+*Curated 18-preset grid separating desktop/menu workflows from visual colour & button styles with streaming CLI output console.*
 
 ## Highlights
 
