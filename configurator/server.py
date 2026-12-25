@@ -486,24 +486,28 @@ def build_firefox_window_command(exe: str, url: str) -> list[str]:
         chrome_dir = profile_dir / "chrome"
         chrome_dir.mkdir(parents=True, exist_ok=True)
         user_js = profile_dir / "user.js"
-        if not user_js.is_file():
-            user_js.write_text(
-                'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
-                'user_pref("browser.tabs.inTitlebar", 0);\n'
-                'user_pref("browser.shell.checkDefaultBrowser", false);\n'
-                'user_pref("browser.aboutwelcome.enabled", false);\n'
-                'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);\n'
-                'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);\n',
-                encoding="utf-8",
-            )
+        user_js_content = (
+            'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n'
+            'user_pref("browser.tabs.inTitlebar", 0);\n'
+            'user_pref("dom.allow_scripts_to_close_windows", true);\n'
+            'user_pref("browser.shell.checkDefaultBrowser", false);\n'
+            'user_pref("browser.aboutwelcome.enabled", false);\n'
+            'user_pref("trailhead.firstrun.didSeeAboutWelcome", true);\n'
+            'user_pref("browser.startup.homepage_override.mstone", "ignore");\n'
+            'user_pref("browser.sessionstore.resume_from_crash", false);\n'
+            'user_pref("browser.tabs.warnOnClose", false);\n'
+            'user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);\n'
+        )
+        if not user_js.is_file() or user_js.read_text(encoding="utf-8", errors="ignore") != user_js_content:
+            user_js.write_text(user_js_content, encoding="utf-8")
         user_chrome = chrome_dir / "userChrome.css"
-        if not user_chrome.is_file():
-            user_chrome.write_text(
-                "#TabsToolbar, #nav-bar, #PersonalToolbar, #titlebar {\n"
-                "  visibility: collapse !important;\n"
-                "}\n",
-                encoding="utf-8",
-            )
+        user_chrome_content = (
+            "#TabsToolbar, #nav-bar, #PersonalToolbar, #titlebar {\n"
+            "  visibility: collapse !important;\n"
+            "}\n"
+        )
+        if not user_chrome.is_file() or user_chrome.read_text(encoding="utf-8", errors="ignore") != user_chrome_content:
+            user_chrome.write_text(user_chrome_content, encoding="utf-8")
     except OSError:
         pass
     return [
@@ -525,8 +529,10 @@ def build_firefox_window_command(exe: str, url: str) -> list[str]:
 def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
     """Prefer a standalone chromeless window with dedicated Configurator dock icon.
 
-    Tries Chromium-family (--app) and Firefox-family (chromeless --profile + --class)
-    so fresh KDE distros shipping Firefox or Chromium both get the Configurator dock icon.
+    In ``auto`` mode, prefers Firefox/Gecko first because Firefox honours
+    ``--class=unity-ambiance-configurator`` natively on BOTH Wayland and X11
+    (guaranteeing the Configurator's own icon in Plasma's dock), then falls back
+    to Chromium-family (--app) and xdg-open.
     """
     ensure_desktop_entry()
     pref = (preferred_browser or os.environ.get("UNITY_CONFIGURATOR_BROWSER") or "auto").strip().lower()
@@ -568,11 +574,11 @@ def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
                     continue
         return False
 
-    if pref == "firefox":
-        if _try_firefox() or _try_chromium():
+    if pref == "chromium":
+        if _try_chromium() or _try_firefox():
             return True
     else:
-        if _try_chromium() or _try_firefox():
+        if _try_firefox() or _try_chromium():
             return True
 
     if shutil.which("xdg-open"):
