@@ -228,6 +228,13 @@ def test_http_api() -> None:
         check("<svg" in fav, "GET /favicon.svg serves configurator SVG icon")
         desktop_tpl = (ROOT / "configurator/unity-ambiance-configurator.desktop.in").read_text(encoding="utf-8")
         check(f"StartupWMClass={server_mod.APP_WM_CLASS}" in desktop_tpl, "desktop entry declares StartupWMClass for dock icon matching")
+        check(
+            server_mod._desktop_quote_exec(Path("/tmp/My Unity Dir/unity-ambiance-configurator"))
+            == '"/tmp/My Unity Dir/unity-ambiance-configurator"'
+            and server_mod._desktop_quote_exec(Path("/opt/unity/unity-ambiance-configurator"))
+            == "/opt/unity/unity-ambiance-configurator",
+            "desktop Exec quoting handles paths with and without spaces cleanly",
+        )
         app_cmd = server_mod.build_app_window_command("/usr/bin/chromium", "http://127.0.0.1:12345/")
         check(
             f"--class={server_mod.APP_WM_CLASS}" in app_cmd

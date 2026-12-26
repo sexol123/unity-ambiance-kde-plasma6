@@ -291,11 +291,11 @@ PY
 )"
 pass "install manifest references pre-install backup"
 [[ -f "$pre_backup/manifest.json" ]] || fail "pre-install backup manifest missing: $pre_backup"
-assert_eq "$(python3 - "$pre_backup/manifest.json" <<'PY'
+assert_eq "$(python3 - "$pre_backup/manifest.json" "$H2/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1], encoding="utf-8"))
 paths = {e["path"] for e in m["entries"]}
-print("yes" if "/home/serhii/.config/plasma-org.kde.plasma.desktop-appletsrc" in paths or any(p.endswith("plasma-org.kde.plasma.desktop-appletsrc") for p in paths) else "no")
+print("yes" if sys.argv[2] in paths else "no")
 PY
 )" "yes" "pre-install backup includes plasma appletsrc"
 assert_grep "$H2/.local/share/plasma/desktoptheme/UnityAmbiance/sentinel.txt" "legacy sentinel" "legacy UnityAmbiance untouched by install"

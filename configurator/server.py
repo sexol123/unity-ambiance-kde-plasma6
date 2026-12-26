@@ -377,6 +377,15 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
     return Handler
 
 
+def _desktop_quote_exec(path: Path) -> str:
+    """Quote an executable path per the Freedesktop Desktop Entry Spec."""
+    raw = str(path)
+    if any(ch in raw for ch in (' ', '\t', '"', '\\', '$', '`', "'", '&', '|', ';', '<', '>', '(', ')')):
+        escaped = raw.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("`", "\\`")
+        return f'"{escaped}"'
+    return raw
+
+
 def ensure_desktop_entry() -> None:
     """Ensure desktop entries exist with exact Wayland app_id & X11 StartupWMClass mappings
     so KWin/Plasma displays the Configurator icon in the dock for BOTH Chromium and Firefox.
@@ -404,7 +413,8 @@ def ensure_desktop_entry() -> None:
                 icon_changed = True
                 changed = True
 
-        rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", str(launcher))
+        exec_cmd = _desktop_quote_exec(launcher)
+        rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", exec_cmd)
         if not dst.is_file() or dst.read_text(encoding="utf-8", errors="ignore") != rendered:
             apps_dir.mkdir(parents=True, exist_ok=True)
             dst.write_text(rendered, encoding="utf-8")
@@ -418,7 +428,7 @@ def ensure_desktop_entry() -> None:
             "Type=Application\n"
             "Version=1.0\n"
             "Name=Unity Ambiance Configurator\n"
-            f"Exec={launcher}\n"
+            f"Exec={exec_cmd}\n"
             f"Icon={APP_WM_CLASS}\n"
             "Terminal=false\n"
             "NoDisplay=true\n"

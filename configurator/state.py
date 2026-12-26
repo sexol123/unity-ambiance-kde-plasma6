@@ -541,9 +541,10 @@ def _detect_qdbus() -> str:
 def _detect_qt_paths() -> tuple[str, str]:
     plugin_dir = ""
     qml_dir = ""
-    if shutil.which("qtpaths6"):
+    qtpaths_bin = shutil.which("qtpaths6") or shutil.which("qtpaths")
+    if qtpaths_bin:
         try:
-            plugin_dir = subprocess.check_output(["qtpaths6", "--plugin-dir"], text=True, timeout=3).strip()
+            plugin_dir = subprocess.check_output([qtpaths_bin, "--plugin-dir"], text=True, timeout=3).strip()
         except Exception:
             pass
     if shutil.which("qmake6"):
@@ -551,12 +552,32 @@ def _detect_qt_paths() -> tuple[str, str]:
             qml_dir = subprocess.check_output(["qmake6", "-query", "QT_INSTALL_QML"], text=True, timeout=3).strip()
         except Exception:
             pass
-    for d in ("/usr/lib/x86_64-linux-gnu/qt6/plugins", "/usr/lib64/qt6/plugins", "/usr/lib/qt6/plugins"):
+    for d in (
+        "/usr/lib/x86_64-linux-gnu/qt6/plugins",
+        "/usr/lib/aarch64-linux-gnu/qt6/plugins",
+        "/usr/lib64/qt6/plugins",
+        "/usr/lib/qt6/plugins",
+    ):
         if not plugin_dir and Path(d).is_dir():
             plugin_dir = d
-    for d in ("/usr/lib/x86_64-linux-gnu/qt6/qml", "/usr/lib64/qt6/qml", "/usr/lib/qt6/qml"):
+    if not plugin_dir:
+        for d in sorted(Path("/usr/lib").glob("*/qt6/plugins")):
+            if d.is_dir():
+                plugin_dir = str(d)
+                break
+    for d in (
+        "/usr/lib/x86_64-linux-gnu/qt6/qml",
+        "/usr/lib/aarch64-linux-gnu/qt6/qml",
+        "/usr/lib64/qt6/qml",
+        "/usr/lib/qt6/qml",
+    ):
         if not qml_dir and Path(d).is_dir():
             qml_dir = d
+    if not qml_dir:
+        for d in sorted(Path("/usr/lib").glob("*/qt6/qml")):
+            if d.is_dir():
+                qml_dir = str(d)
+                break
     return plugin_dir, qml_dir
 
 

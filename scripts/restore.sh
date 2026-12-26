@@ -71,7 +71,7 @@ if [[ -z "$dry_run" ]]; then
   fi
   if [[ -f "$STATE_DIR/localsend-purpose-state.json" && -f "$PROJECT_ROOT/scripts/configure-localsend.py" ]]; then
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-localsend.py" disable \
-      --data-home "$XDG_DATA_HOME" >/dev/null 2>&1 || true
+      --home "$HOME" --data-home "$XDG_DATA_HOME" >/dev/null 2>&1 || true
   fi
   if [[ -f "$STATE_DIR/gsettings-button-layout.prev" && -f "$PROJECT_ROOT/scripts/gtk-lim.py" ]]; then
     "$PYTHON_BIN" - "$PROJECT_ROOT/scripts/gtk-lim.py" "$STATE_DIR" <<'PY' >/dev/null 2>&1 || true

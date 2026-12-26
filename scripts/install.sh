@@ -639,8 +639,16 @@ fi
 
 if [[ -f "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" && -x "$PROJECT_ROOT/unity-ambiance-configurator" ]]; then
   cfg_desktop_tmp="$(mktemp)"
-  sed "s|@EXEC_PATH@|$PROJECT_ROOT/unity-ambiance-configurator|g" \
-    "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" >"$cfg_desktop_tmp"
+  "$PYTHON_BIN" - "$PROJECT_ROOT/configurator/unity-ambiance-configurator.desktop.in" "$PROJECT_ROOT/unity-ambiance-configurator" "$cfg_desktop_tmp" <<'PY'
+import sys
+from pathlib import Path
+tpl, exe, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+if any(ch in exe for ch in (' ', '\t', '"', '\\', '$', '`', "'", '&', '|', ';', '<', '>', '(', ')')):
+    exe_q = '"' + exe.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('`', '\\`') + '"'
+else:
+    exe_q = exe
+out.write_text(tpl.read_text(encoding='utf-8').replace('@EXEC_PATH@', exe_q), encoding='utf-8')
+PY
   install_one "$cfg_desktop_tmp" "$XDG_DATA_HOME/applications/unity-ambiance-configurator.desktop" file
   rm -f -- "$cfg_desktop_tmp"
 fi
@@ -1131,6 +1139,7 @@ manifest = {
     "qtVersion": qt_ver or None,
     "installedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "home": str(Path.home()),
+    "projectRoot": str(project_root),
     "preInstallBackup": effective_pre_backup,
     "lastInstallBackup": pre_backup,
     "targets": targets,
