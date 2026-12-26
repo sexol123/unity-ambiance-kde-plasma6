@@ -198,7 +198,7 @@
     const vb = $("versionBadge");
     if (vb) {
       const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
-      vb.textContent = `v${vi.repoVersion || "1.5.2"}${sha}`;
+      vb.textContent = `v${vi.repoVersion || "1.5.3"}${sha}`;
     }
     const ub = $("updateBadge");
     const rem = vi.remote || {};

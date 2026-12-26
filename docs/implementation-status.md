@@ -1,6 +1,6 @@
 # Implementation Status — Unity Ambiance for KDE Plasma 6
 
-Last updated: 2026-12-25 (Release `1.5.2` — Full Suite + Visual Configurator + KDE Breeze Base + Unity Session Indicator + Unity Global Menu)
+Last updated: 2026-12-26 (Release `1.5.3` — Full Suite + Visual Configurator + KDE Breeze Base + Unity Session Indicator + Unity Global Menu)
 
 Status values: `Not Started`, `In Progress`, `Blocked`, `Implemented`, `Tested`,
 `Verified`. `Tested` means automated static, CTest, packaging, or isolated

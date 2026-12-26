@@ -48,7 +48,7 @@ default_decoration_stage_dir() {
 if [[ -r "$PROJECT_ROOT/VERSION" ]]; then
   VERSION="$(tr -d '[:space:]' < "$PROJECT_ROOT/VERSION")"
 else
-  VERSION="1.5.2"
+  VERSION="1.5.3"
 fi
 
 log() { printf '==> %s\n' "$*" >&2; }

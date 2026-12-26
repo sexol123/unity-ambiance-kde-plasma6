@@ -4,6 +4,18 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.5.3] — 2026-12-26 — Portability, Atypical Paths & README Preview Gallery
+
+### Fixed & Improved
+
+- **Atypical Launch Paths & Cross-Machine Portability (`setup.sh`, `unity-ambiance-configurator`, `scripts/lib.sh`, `scripts/install.sh`, `scripts/build-decoration.sh`, `scripts/compatibility-check.sh`, `configurator/`):**
+  - Added recursive symlink resolution across `setup.sh`, `unity-ambiance-configurator`, `packaging/debian/build-deb.sh`, and `scripts/*.sh` so invoking entrypoints via symlinks or from arbitrary working directories resolves `PROJECT_ROOT` accurately.
+  - Added automatic XDG fallbacks when the repository resides in a read-only directory (such as `/opt` or `/usr/share`): backups fall back to `${XDG_STATE_HOME:-$HOME/.local/state}/unity-ambiance/backups` and C++ decoration build/staging fall back to `${XDG_CACHE_HOME:-$HOME/.cache}/unity-ambiance/`.
+  - Safely quoted `.desktop` `Exec=` paths per Freedesktop spec (`_desktop_quote_exec`), POSIX-escaped `QT_PLUGIN_PATH`/`QML_IMPORT_PATH` in `unity-ambiance.sh` for paths containing spaces or apostrophes, and recorded `projectRoot` in `install-manifest.json`.
+  - Expanded Qt6 plugin/QML detection in `configurator/state.py` and `scripts/compatibility-check.sh` to support `qtpaths`, `aarch64-linux-gnu`, and `/usr/lib/*/qt6/*` multiarch layouts, passed `--home` consistently in `scripts/restore.sh`, removed the leftover hardcoded test home path in `tests/test-install-sandbox.sh`, and added a hardcoded `/home/<user>` guard in `scripts/validate-project.py`.
+- **Full-Width README Screenshot Gallery (`README.md`, `docs/screenshots/`):**
+  - Added fresh screenshots showcasing KDE Breeze base with Unity Session Indicator, Breeze Configurator preset studio, Ambiance Hamburger LIM workflow, and 2×2 Expo workspace grid, arranged in a single full-width column for clear readability.
+
 ## [1.5.2] — 2026-12-25 — Dedicated Configurator App Icon, Breeze Preview & Panel Polish
 
 ### Added
