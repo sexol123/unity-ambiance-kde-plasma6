@@ -34,10 +34,10 @@ The UI, preset descriptions, terminal startup banner, and `.desktop` launcher sh
 - Green / Amber setup readiness indicator checking theme installation, C++ KDecoration3 LIM plugin, Unity Global Menu QML plugin, GTK3/GTK4 CSS, and optional Humanity icons.
 - One-click **Install / Update Suite** plus dependency, GTK3 Wayland AppMenu, and Humanity icon helpers.
 
-### 2. Presets (12 One-Click Profiles)
-Split into **Desktop & Menu Workflows** and **Visual & Colour Themes** (visual presets preserve your active menu/panel workflow). Click any card to inspect it immediately in the **Live Desktop Preview** (toggle **Normal Window** vs **Maximized**):
-- **Workflows:** Unity LIM + Maximized Global Menu (`unity-lim`), Global Menu + Hamburger LIM (`☰`), Ubuntu Unity 7 Classic Dark, Global Menu Focus, Ambiance Modern (Bottom Panel), Standard Windows.
-- **Visual Themes:** Modern Flat Dark, Modern Flat Light, Pure Light Cream (Radiance), Ubuntu 16.04 Classic Light (dark menus), Neutral Monochrome, Aubergine Studio.
+### 2. Presets (18 One-Click Profiles)
+Split into **Desktop & Menu Workflows** and **Visual & Colour Themes** (visual presets preserve your active menu/panel workflow, switched cleanly between **Unity Ambiance (Kvantum)** and **KDE Breeze (Native)** bases). Click any card to inspect it immediately in the **Live Desktop Preview** (toggle **Normal Window** vs **Maximized**):
+- **Workflows (6):** Unity LIM + Maximized Global Menu (`unity-lim`), Global Menu + Hamburger LIM (`☰`), Ubuntu Unity 7 Classic Dark, Pure Global Menu, Ambiance Modern (Bottom Panel), Traditional Menus.
+- **Visual Themes (12):** 6 Unity Ambiance/Kvantum profiles (Modern Flat Dark, Ambiance Light, Pure Light Cream, Classic Light, Neutral Dark, Classic Backlit) + 6 KDE Breeze profiles (Breeze Dark, Breeze Light, Breeze Twilight, Breeze Neutral Dark, Breeze Light Teal, Breeze Unity Orange).
 
 ### 3. Appearance
 - **Colour Variant:** Dark / Light (light menus) / Light Classic (dark menus) / Pure Light Cream (Radiance)

@@ -53,7 +53,7 @@ window-decoration/material-decoration/ (CMake + Qt6 / KDecoration3)
 7. `tests/test-install-sandbox.sh` — 206-assertion isolated HOME install/apply/layout/restore/uninstall lifecycle
 8. `tests/decoration/test-decoration.sh` — CMake build + CTest (21 suites: `GlobalMenuModelTest`, `UnityVariantsAndMenuTest`, etc.)
 9. `tests/integration/test-setup-and-packaging.sh` — `setup.sh` flags & Debian `.deb` archive checks
-10. `tests/test-configurator.py` — Visual Configurator API, 12 presets, 10 EU locales, CLI builder & security token checks
+10. `tests/test-configurator.py` — Visual Configurator API, 18 presets, 10 EU locales, CLI builder & security token checks
 11. `tests/test-browser-integration.py` — Firefox/Chromium/Vivaldi integration, GTK3/GTK4 menu & symbolic icon checks, top-bar button sync
 12. `tests/test-versioning.py` — SemVer, C++ source hash, Plasma/Qt ABI drift, GitHub payload parsing, `schemaVersion: 2` upgrade migrations
 

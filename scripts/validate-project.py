@@ -624,6 +624,58 @@ for p in sorted(ROOT.rglob("*")):
 
 # --- Docs/forbidden files (full mode) --------------------------------------
 if not QUICK:
+    # Version consistency, CHANGELOG entry, and preset-count parity checks
+    import importlib.util as _bv_util
+    bv_path = ROOT / "scripts" / "bump-version.py"
+    check(bv_path.is_file(), "missing scripts/bump-version.py")
+    if bv_path.is_file():
+        bv_spec = _bv_util.spec_from_file_location("bump_version", str(bv_path))
+        assert bv_spec and bv_spec.loader
+        bv_mod = _bv_util.module_from_spec(bv_spec)
+        bv_spec.loader.exec_module(bv_mod)
+        ver_mismatches = bv_mod.check_versions(ROOT)
+        check(not ver_mismatches, f"bump-version --check mismatches: {ver_mismatches}")
+        repo_ver = bv_mod.read_repo_version(ROOT)
+        changelog_txt = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        check(f"## [{repo_ver}]" in changelog_txt, f"CHANGELOG.md missing release section for VERSION {repo_ver}")
+
+    # Preset count consistency between configurator/state.py and active documentation
+    sys.path.insert(0, str(ROOT / "configurator"))
+    import state as _cfg_state  # noqa: E402
+    preset_count = len(_cfg_state.PRESETS)
+    preset_docs = (
+        "README.md",
+        "packaging/README.md",
+        "docs/components.md",
+        "docs/compatibility.md",
+        "docs/implementation-status.md",
+        "wiki/Home.md",
+        "wiki/Visual-Configurator.md",
+        "wiki/Architecture-and-Development.md",
+    )
+    preset_re = re.compile(r"\b(\d+)\s+(?:(?:curated|ready-made)\s+)?presets\b|\b(\d+)\s+One-Click Profiles\b")
+    for doc_rel in preset_docs:
+        dp = ROOT / doc_rel
+        if not dp.is_file():
+            continue
+        for ln in dp.read_text(encoding="utf-8").splitlines():
+            if "accent" in ln.lower() and "colour" in ln.lower():
+                continue
+            for pm in preset_re.finditer(ln):
+                mentioned = int(pm.group(1) or pm.group(2))
+                check(
+                    mentioned == preset_count,
+                    f"{doc_rel}: stale preset count ({mentioned} != actual {preset_count} in configurator/state.py)",
+                )
+
+    # Desktop icon tracking parity
+    desktop_tpl_txt = (ROOT / "configurator" / "unity-ambiance-configurator.desktop.in").read_text(encoding="utf-8")
+    lib_sh_txt = (ROOT / "scripts" / "lib.sh").read_text(encoding="utf-8")
+    check("Icon=unity-ambiance-configurator" in desktop_tpl_txt, "desktop template must reference Icon=unity-ambiance-configurator")
+    check("unity-ambiance-configurator.svg" in lib_sh_txt, "scripts/lib.sh must track unity-ambiance-configurator.svg")
+    check((ROOT / "AGENTS.md").is_file(), "missing workspace rules AGENTS.md")
+    check((ROOT / ".agents" / "skills" / "release-and-qa-workflow" / "SKILL.md").is_file(), "missing release-and-qa-workflow SKILL.md")
+
     for p in ("README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "docs/architecture.md", "docs/design-system.md", "docs/components.md", "docs/compatibility.md", "docs/installation.md", "docs/testing.md", "docs/troubleshooting.md", "docs/implementation-status.md", "docs/contrast-report.md", "docs/adrs/README.md"):
         check((ROOT / p).is_file(), f"missing documentation file {p}")
     forbidden_names = {".env", "id_rsa", "kdeglobals", "kwinrc", "plasmarc"}

@@ -166,8 +166,72 @@ class JobRunner:
         for jid in running_ids:
             self.cancel(jid)
 
+    def has_running(self) -> bool:
+        with self._lock:
+            return any(bool(j.get("running")) for j in self._jobs.values())
 
-def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
+
+class ClientTracker:
+    """Tracks active browser windows via heartbeats so the server exits when unused."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._clients: dict[str, float] = {}
+        self._had_any: bool = False
+        self._last_closing_at: float | None = None
+
+    def mark_active(self, client_id: str, now: float | None = None) -> None:
+        ts = time.monotonic() if now is None else now
+        cid = (client_id or "default")[:64]
+        with self._lock:
+            self._clients[cid] = ts
+            self._had_any = True
+            self._last_closing_at = None
+
+    def mark_closing(self, client_id: str, now: float | None = None) -> None:
+        ts = time.monotonic() if now is None else now
+        cid = (client_id or "default")[:64]
+        with self._lock:
+            self._clients.pop(cid, None)
+            if not self._clients:
+                self._last_closing_at = ts
+
+    def should_shutdown(
+        self,
+        now: float | None = None,
+        *,
+        job_running: bool = False,
+        browser_proc_exited: bool = False,
+        uptime: float = 0.0,
+        closing_grace: float = 2.5,
+        stale_timeout: float = 18.0,
+        startup_orphan_timeout: float = 15.0,
+    ) -> bool:
+        if job_running:
+            return False
+        ts = time.monotonic() if now is None else now
+        with self._lock:
+            expired = [cid for cid, last_seen in self._clients.items() if (ts - last_seen) > stale_timeout]
+            for cid in expired:
+                self._clients.pop(cid, None)
+            if self._clients:
+                return False
+            if self._had_any:
+                if self._last_closing_at is not None:
+                    return (ts - self._last_closing_at) >= closing_grace
+                return True
+            if browser_proc_exited and uptime >= startup_orphan_timeout:
+                return True
+            return False
+
+
+def make_handler(
+    token: str,
+    runner: JobRunner,
+    server_ref: dict[str, Any],
+    tracker: ClientTracker | None = None,
+) -> type[BaseHTTPRequestHandler]:
+    client_tracker = tracker if tracker is not None else ClientTracker()
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:
             # Keep terminal quiet unless verbose debugging is enabled.
@@ -362,6 +426,16 @@ def make_handler(token: str, runner: JobRunner, server_ref: dict[str, Any]) -> t
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                     return
                 self._send_json(HTTPStatus.OK, res)
+                return
+
+            if path == "/api/heartbeat":
+                cid = str(body.get("clientId") or "default")
+                cstate = str(body.get("state") or "active")
+                if cstate == "closing":
+                    client_tracker.mark_closing(cid)
+                else:
+                    client_tracker.mark_active(cid)
+                self._send_json(HTTPStatus.OK, {"ok": True})
                 return
 
             if path == "/api/shutdown":
@@ -579,7 +653,11 @@ def build_firefox_window_command(exe: str, url: str) -> list[str]:
     ]
 
 
-def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
+def open_app_window(
+    url: str,
+    preferred_browser: str = "auto",
+    proc_out: list[subprocess.Popen[Any]] | None = None,
+) -> bool:
     """Prefer a standalone chromeless window with dedicated Configurator dock icon.
 
     In ``auto`` mode, prefers Firefox/Gecko first because Firefox honours
@@ -597,7 +675,7 @@ def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
             exe = shutil.which(browser)
             if exe:
                 try:
-                    subprocess.Popen(
+                    p = subprocess.Popen(
                         build_app_window_command(exe, url),
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
@@ -605,6 +683,8 @@ def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
                         env=env,
                         start_new_session=True,
                     )
+                    if proc_out is not None:
+                        proc_out.append(p)
                     return True
                 except OSError:
                     continue
@@ -615,13 +695,15 @@ def open_app_window(url: str, preferred_browser: str = "auto") -> bool:
             exe = shutil.which(browser)
             if exe:
                 try:
-                    subprocess.Popen(
+                    p = subprocess.Popen(
                         build_firefox_window_command(exe, url),
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
                         start_new_session=True,
                     )
+                    if proc_out is not None:
+                        proc_out.append(p)
                     return True
                 except OSError:
                     continue
@@ -656,13 +738,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Unity Ambiance for KDE Plasma 6 — Visual Configurator")
     ap.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (0 = auto ephemeral port)")
     ap.add_argument("--no-browser", action="store_true", help="Print URL without opening a browser window")
+    ap.add_argument("--keep-alive", action="store_true", help="Keep server running even after browser window closes")
     ap.add_argument("--browser", choices=("auto", "chromium", "firefox"), default="auto", help="Preferred browser engine for standalone window")
     args = ap.parse_args()
 
     token = secrets.token_urlsafe(24)
     runner = JobRunner()
+    tracker = ClientTracker()
     server_ref: dict[str, Any] = {}
-    handler_cls = make_handler(token, runner, server_ref)
+    handler_cls = make_handler(token, runner, server_ref, tracker)
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), handler_cls)
     server_ref["server"] = httpd
     port = httpd.server_address[1]
@@ -729,10 +813,29 @@ def main() -> int:
     if lang_env.startswith("be"):
         banner_lang = "ru"
     print(startup_banners[banner_lang], flush=True)
+    browser_procs: list[subprocess.Popen[Any]] = []
     if not args.no_browser:
-        open_app_window(url, preferred_browser=args.browser)
+        open_app_window(url, preferred_browser=args.browser, proc_out=browser_procs)
+
+    stop_watchdog = threading.Event()
+    started_at = time.monotonic()
+
+    def _watchdog() -> None:
+        while not stop_watchdog.wait(0.5):
+            proc_exited = bool(browser_procs) and all(p.poll() is not None for p in browser_procs)
+            if tracker.should_shutdown(
+                job_running=runner.has_running(),
+                browser_proc_exited=proc_exited,
+                uptime=time.monotonic() - started_at,
+            ):
+                httpd.shutdown()
+                return
+
+    if not args.keep_alive:
+        threading.Thread(target=_watchdog, daemon=True).start()
 
     def _sig_handler(_sig: int, _frame: Any) -> None:
+        stop_watchdog.set()
         threading.Thread(target=httpd.shutdown, daemon=True).start()
 
     signal.signal(signal.SIGINT, _sig_handler)
@@ -741,6 +844,7 @@ def main() -> int:
     try:
         httpd.serve_forever(poll_interval=0.25)
     finally:
+        stop_watchdog.set()
         runner.cancel_all()
         httpd.server_close()
     return 0

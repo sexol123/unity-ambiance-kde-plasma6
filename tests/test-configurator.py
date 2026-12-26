@@ -626,11 +626,75 @@ def test_backup_deletion_safety() -> None:
                 os.environ[k] = v
 
 
+def test_auto_shutdown_tracker_and_heartbeat() -> None:
+    tr = server_mod.ClientTracker()
+    check(not tr.should_shutdown(now=1.0, uptime=1.0), "tracker does not shut down before any client connects")
+    check(
+        tr.should_shutdown(now=20.0, browser_proc_exited=True, uptime=16.0),
+        "tracker shuts down orphan standalone server when browser exits without connecting",
+    )
+
+    tr.mark_active("tab-1", now=10.0)
+    check(not tr.should_shutdown(now=12.0), "tracker stays alive while client heartbeats")
+    tr.mark_closing("tab-1", now=14.0)
+    check(
+        not tr.should_shutdown(now=15.0, closing_grace=2.5),
+        "tracker waits closing_grace so browser reload does not kill server",
+    )
+    tr.mark_active("tab-1-reloaded", now=15.1)
+    check(
+        not tr.should_shutdown(now=18.0),
+        "reload heartbeat cancels pending close shutdown",
+    )
+    tr.mark_closing("tab-1-reloaded", now=20.0)
+    check(
+        not tr.should_shutdown(now=24.0, job_running=True, closing_grace=2.5),
+        "tracker never shuts down while a background job is running",
+    )
+    check(
+        tr.should_shutdown(now=23.0, job_running=False, closing_grace=2.5),
+        "tracker shuts down after closing_grace once window closes and no job runs",
+    )
+
+    crash_tr = server_mod.ClientTracker()
+    crash_tr.mark_active("crashed", now=10.0)
+    check(
+        crash_tr.should_shutdown(now=30.0, stale_timeout=18.0),
+        "tracker shuts down cleanly after stale_timeout if browser crashes",
+    )
+
+    # Live HTTP /api/heartbeat endpoint check
+    token = secrets.token_urlsafe(12)
+    runner = server_mod.JobRunner()
+    srv_ref: dict = {}
+    live_tr = server_mod.ClientTracker()
+    handler = server_mod.make_handler(token, runner, srv_ref, live_tr)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    srv_ref["server"] = httpd
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+    t.start()
+    try:
+        for state_name in ("active", "closing"):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/heartbeat",
+                data=json.dumps({"clientId": "live-tab", "state": state_name}).encode("utf-8"),
+                headers={"X-Unity-Token": token, "Content-Type": "application/json"},
+                method="POST",
+            )
+            res = json.loads(urllib.request.urlopen(req, timeout=5).read().decode("utf-8"))
+            check(res.get("ok") is True, f"POST /api/heartbeat state={state_name} returns ok=True")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
 def main() -> int:
     test_presets_and_commands()
     test_state_reader_isolated()
     test_http_api()
     test_backup_deletion_safety()
+    test_auto_shutdown_tracker_and_heartbeat()
     test_localsend_purpose_isolated()
     print(f"Configurator tests: PASS ({assertions} assertions)")
     return 0
