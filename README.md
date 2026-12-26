@@ -65,7 +65,7 @@ cd unity-ambiance-kde-plasma6
 
 ---
 
-## Quick Start
+## Start
  
 ```bash
 git clone git@github.com:sexol123/unity-ambiance-kde-plasma6.git
