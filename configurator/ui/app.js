@@ -2,6 +2,11 @@
   "use strict";
 
   const TOKEN = window.__UNITY_TOKEN__ || "";
+  const CLIENT_ID = (window.crypto && typeof window.crypto.randomUUID === "function")
+    ? window.crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  let isShuttingDown = false;
+  let heartbeatTimer = null;
   const I18N_BUNDLE = window.__UNITY_I18N__ || { LANGUAGES: [], UI: {}, PRESET_L10N: {}, ACCENT_L10N: {} };
   const LANGUAGES = I18N_BUNDLE.LANGUAGES || [];
   const UI_STRINGS = I18N_BUNDLE.UI || {};
@@ -1029,7 +1034,37 @@
       } catch (_) {}
     });
 
+    function sendHeartbeat(state) {
+      try {
+        fetch("/api/heartbeat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Unity-Token": TOKEN,
+          },
+          body: JSON.stringify({ clientId: CLIENT_ID, state }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    sendHeartbeat("active");
+    heartbeatTimer = setInterval(() => {
+      if (!isShuttingDown) sendHeartbeat("active");
+    }, 4000);
+
+    const notifyClosing = () => {
+      if (isShuttingDown) return;
+      isShuttingDown = true;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      sendHeartbeat("closing");
+    };
+    window.addEventListener("pagehide", notifyClosing);
+    window.addEventListener("beforeunload", notifyClosing);
+
     $("btnShutdown").addEventListener("click", async () => {
+      isShuttingDown = true;
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
       try { await api("/api/shutdown", "POST", {}); } catch (_) {}
       window.close();
     });
