@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 # shellcheck source=lib.sh
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+_self="${BASH_SOURCE[0]}"; while [[ -L "$_self" ]]; do _d="$(cd -- "$(dirname -- "$_self")" && pwd)"; _self="$(readlink -- "$_self")"; [[ "$_self" != /* ]] && _self="$_d/$_self"; done
+source "$(cd -- "$(dirname -- "$_self")" && pwd)/lib.sh"; unset _self _d
 
 usage() {
   cat <<'EOF'
@@ -445,7 +446,7 @@ for p in "${required_paths[@]}"; do
   [[ -e "$p" ]] || die "Project file missing: $p (run scripts/build.sh)"
 done
 
-decoration_stage="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
+decoration_stage="$(default_decoration_stage_dir)"
 decoration_plugin_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
 decoration_neutral_src="$decoration_stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
 decoration_kcm_src="$decoration_stage/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"
@@ -781,6 +782,8 @@ if [[ "$lim" -eq 1 ]]; then
     menuproxy_envd="UBUNTU_MENUPROXY=0"
     enable_gtk_appmenu_env=0
   fi
+  _qt_plugins_q="$(sh_single_quote "$STATE_DIR/qt6/plugins")"
+  _qt_qml_q="$(sh_single_quote "$STATE_DIR/qt6/qml")"
   env_tmp="$(mktemp)"
   cat >"$env_tmp" <<EOF
 # Managed by Unity Ambiance for KDE Plasma 6 (--lim).
@@ -788,13 +791,13 @@ if [[ "$lim" -eq 1 ]]; then
 if [ -n "\${ZSH_VERSION:-}" ]; then
   emulate -L sh
 fi
-unity_ambiance_qt_plugins='$STATE_DIR/qt6/plugins'
+unity_ambiance_qt_plugins=$_qt_plugins_q
 case ":\${QT_PLUGIN_PATH:-}:" in
   *":\${unity_ambiance_qt_plugins}:"*) ;;
   *) export QT_PLUGIN_PATH="\${unity_ambiance_qt_plugins}\${QT_PLUGIN_PATH:+:\$QT_PLUGIN_PATH}" ;;
 esac
 unset unity_ambiance_qt_plugins
-unity_ambiance_qt_qml='$STATE_DIR/qt6/qml'
+unity_ambiance_qt_qml=$_qt_qml_q
 case ":\${QML_IMPORT_PATH:-}:" in
   *":\${unity_ambiance_qt_qml}:"*) ;;
   *) export QML_IMPORT_PATH="\${unity_ambiance_qt_qml}\${QML_IMPORT_PATH:+:\$QML_IMPORT_PATH}" ;;

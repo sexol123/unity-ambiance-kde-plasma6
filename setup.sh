@@ -12,7 +12,14 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+_setup_src="${BASH_SOURCE[0]}"
+while [[ -L "$_setup_src" ]]; do
+  _setup_dir="$(cd -- "$(dirname -- "$_setup_src")" && pwd)"
+  _setup_src="$(readlink -- "$_setup_src")"
+  [[ "$_setup_src" != /* ]] && _setup_src="$_setup_dir/$_setup_src"
+done
+PROJECT_ROOT="$(cd -- "$(dirname -- "$_setup_src")" && pwd)"
+unset _setup_src _setup_dir
 
 usage() {
   cat <<'EOF'
@@ -1537,7 +1544,14 @@ if [[ "$build_gtk_appmenu" -eq 1 ]] || { [[ "$install_deps" -eq 1 && "$effective
 fi
 
 if [[ "$needs_lim" -eq 1 ]]; then
-  stage_dir="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
+  if [[ -n "${UNITY_AMBIANCE_DECORATION_STAGE:-}" ]]; then
+    stage_dir="$UNITY_AMBIANCE_DECORATION_STAGE"
+  elif [[ -f "$PROJECT_ROOT/window-decoration/stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" || ( -d "$PROJECT_ROOT/window-decoration" && -w "$PROJECT_ROOT/window-decoration" ) ]]; then
+    stage_dir="$PROJECT_ROOT/window-decoration/stage"
+  else
+    stage_dir="${XDG_CACHE_HOME:-$HOME/.cache}/unity-ambiance/stage"
+  fi
+  export UNITY_AMBIANCE_DECORATION_STAGE="$stage_dir"
   plugin_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so"
   neutral_so="$stage_dir/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.neutral.decoration.so"
   kcm_so="$stage_dir/lib/plugins/org.kde.kdecoration3.kcm/unityambiancedecoration_kcm.so"

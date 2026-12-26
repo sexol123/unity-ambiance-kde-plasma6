@@ -583,7 +583,15 @@ def _detect_qt_paths() -> tuple[str, str]:
 
 def _resolve_backup_root(project_root: Path) -> Path:
     env_root = os.environ.get("UNITY_AMBIANCE_BACKUP_ROOT") or os.environ.get("UNITY_AMBIANCE_BACKUP_DIR")
-    return Path(env_root) if env_root else (project_root / "kde-backups")
+    if env_root:
+        return Path(env_root)
+    repo_backups = project_root / "kde-backups"
+    if (repo_backups.is_dir() and os.access(repo_backups, os.W_OK)) or (
+        not repo_backups.exists() and os.access(project_root, os.W_OK)
+    ):
+        return repo_backups
+    state_home = Path(os.environ.get("XDG_STATE_HOME") or (Path.home() / ".local/state"))
+    return state_home / "unity-ambiance" / "backups"
 
 
 def _protected_backup_paths() -> set[Path]:

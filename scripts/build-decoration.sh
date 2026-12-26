@@ -5,7 +5,8 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 # shellcheck source=lib.sh
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+_self="${BASH_SOURCE[0]}"; while [[ -L "$_self" ]]; do _d="$(cd -- "$(dirname -- "$_self")" && pwd)"; _self="$(readlink -- "$_self")"; [[ "$_self" != /* ]] && _self="$_d/$_self"; done
+source "$(cd -- "$(dirname -- "$_self")" && pwd)/lib.sh"; unset _self _d
 
 usage() {
   cat <<'EOF'
@@ -30,8 +31,12 @@ protocol. The installer never runs this script automatically.
 EOF
 }
 
-build_dir="$PROJECT_ROOT/window-decoration/build"
-stage_dir="${UNITY_AMBIANCE_DECORATION_STAGE:-$PROJECT_ROOT/window-decoration/stage}"
+if [[ ( -d "$PROJECT_ROOT/window-decoration/build" && -w "$PROJECT_ROOT/window-decoration/build" ) || ( ! -e "$PROJECT_ROOT/window-decoration/build" && -w "$PROJECT_ROOT/window-decoration" ) ]]; then
+  build_dir="$PROJECT_ROOT/window-decoration/build"
+else
+  build_dir="$XDG_CACHE_HOME/unity-ambiance/decoration-build"
+fi
+stage_dir="$(default_decoration_stage_dir)"
 run_tests=1
 clean=0
 globalmenu_only=0

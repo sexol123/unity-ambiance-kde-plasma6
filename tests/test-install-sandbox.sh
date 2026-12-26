@@ -594,5 +594,31 @@ print(m["action"], len(m["entries"]), m["entries"][0]["kind"])
 PY
 )" "custom-test 1 file" "backup.sh manifest records custom action and file entry"
 
+echo "== 7. Atypical paths: symlinked launcher + HOME with spaces & apostrophe =="
+H7="$SANDBOX/User 'Spaced' Home"
+prepare_home "$H7"
+mkdir -p "$SANDBOX/symlink bin"
+ln -s "$PROJECT_ROOT/setup.sh" "$SANDBOX/symlink bin/unity-setup-link"
+(
+  cd /tmp
+  HOME="$H7" \
+  XDG_CONFIG_HOME="$H7/.config" \
+  XDG_DATA_HOME="$H7/.local/share" \
+  XDG_CACHE_HOME="$H7/.cache" \
+  XDG_STATE_HOME="$H7/.local/state" \
+  UNITY_AMBIANCE_SANDBOX=1 \
+  UNITY_AMBIANCE_BACKUP_ROOT="$SANDBOX/backups-atypical" \
+  UNITY_AMBIANCE_DECORATION_STAGE="$SANDBOX/decoration-stage" \
+  STUB_LOG="$SANDBOX/log/atyp.log" \
+  PATH="$SANDBOX/bin:$PATH" \
+  "$SANDBOX/symlink bin/unity-setup-link" --apply dark --lim --no-system-lim --skip-validation
+) >"$SANDBOX/log/atypical.out" 2>&1 || { cat "$SANDBOX/log/atypical.out" >&2; fail "symlinked setup with spaced/quoted HOME failed"; }
+assert_file "$H7/.config/plasma-workspace/env/unity-ambiance.sh"
+sh -n "$H7/.config/plasma-workspace/env/unity-ambiance.sh" || fail "generated unity-ambiance.sh has invalid quoting for spaced/apostrophe HOME"
+pass "generated unity-ambiance.sh passes sh -n with spaces and apostrophe in path"
+assert_grep "$H7/.local/share/unity-ambiance/install-manifest.json" "\"projectRoot\"" "install-manifest records dynamic projectRoot"
+run_script "$H7" uninstall.sh >"$SANDBOX/log/atypical-uninst.out" 2>&1 || fail "uninstall with spaced/apostrophe HOME failed"
+assert_absent "$H7/.local/share/unity-ambiance"
+
 echo
 printf 'Sandbox integration tests: PASS (%d assertions)\n' "$PASS_COUNT"
