@@ -7,6 +7,14 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 - **Light Classic (`--apply light-classic`)**: authentic Ubuntu 16.04 hybrid — warm light windows paired with dark graphite headers and **dark** context/dropdown menus.
 - **Pure Light Cream (`--apply cream`)**: Radiance-inspired all-light warm cream titlebars (`#EFECE4`), light windows (`#F7F4EE`), crisp dark glyphs, and matching light GTK/Kvantum menus.
 
+## Install
+ 
+```bash
+git clone git@github.com:sexol123/unity-ambiance-kde-plasma6.git
+cd unity-ambiance-kde-plasma6
+./unity-ambiance-configurator
+```
+
 ## Preview
 
 ### Unity Ambiance Desktop (Classic Backlit Dark + Global Menu & LIM)
@@ -81,33 +89,6 @@ cd unity-ambiance-kde-plasma6
 # Option F: Inspect distro dependency command without installing anything
 ./setup.sh --print-deps --lim
 ```
-
-
-```bash
-git clone git@github.com:sexol123/unity-ambiance-kde-plasma6.git unity-ambiance-plasma6
-cd unity-ambiance-kde-plasma6
-
-# Option A: Visual GUI Configurator (easiest for beginners — 18 presets + 10 languages + live preview)
-./unity-ambiance-configurator
-
-# Option B: Interactive terminal wizard (install, configure, doctor, restore, or uninstall)
-./setup.sh
-
-# Option C: One-command full Ubuntu Unity experience (Dark + Global Menu + LIM + 2x2 workspaces + deps)
-./setup.sh --install-deps --apply dark --layout unity-classic --unity-maximized --unity-workspaces --lim
-
-# Option D: Install theme + LIM + Global Menu WITHOUT replacing your existing panels
-./setup.sh --install-deps --apply dark --menu-mode both --lim
-
-# Option E: Neutral (no accent colour on Close button) + smart LIM (hidden when maximized)
-./setup.sh --apply dark --no-button-accent --menu-mode both --hide-lim-maximized --lim
-
-# Option F: Inspect distro dependency command without installing anything
-./setup.sh --print-deps --lim
-```
-
-> **Note:** Never run `./setup.sh` with `sudo ./setup.sh`. Run as your normal user; `setup.sh` invokes `sudo` only when installing OS packages (`--install-deps`) or copying the compiled `.so` plugins into the system Qt6 plugin directory (needed on Wayland when `kwin_wayland` carries `cap_sys_nice`).
-
 ---
 
 ## Global Menu & LIM Matrix
