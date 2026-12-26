@@ -218,6 +218,34 @@ def main() -> int:
             stale_meta.append(f"{mp.relative_to(ROOT)}={mv}")
     check(not stale_meta, f"all package metadata.json files match VERSION {repo_ver} (mismatches: {stale_meta})")
 
+    # 9. Single-command bump-version.py --check and isolated bump round-trip
+    import importlib.util as _iu
+    import shutil as _sh
+    bv_spec = _iu.spec_from_file_location("bump_version", str(ROOT / "scripts/bump-version.py"))
+    assert bv_spec and bv_spec.loader
+    bv = _iu.module_from_spec(bv_spec)
+    bv_spec.loader.exec_module(bv)
+
+    live_mismatches = bv.check_versions(ROOT)
+    check(not live_mismatches, f"bump-version --check passes across live repo (mismatches: {live_mismatches})")
+
+    with tempfile.TemporaryDirectory(prefix="unity-bump-test-") as td:
+        troot = Path(td)
+        (troot / "VERSION").write_text(f"{repo_ver}\n", encoding="utf-8")
+        sample_meta = ROOT / "plasmoids/org.ambiance.unity.session/metadata.json"
+        (troot / "plasmoids/org.ambiance.unity.session").mkdir(parents=True)
+        _sh.copy2(sample_meta, troot / "plasmoids/org.ambiance.unity.session/metadata.json")
+        for rel, _pat, _lbl in bv.PATTERN_SPECS:
+            dst = troot / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            _sh.copy2(ROOT / rel, dst)
+        bv.bump_versions(troot, "9.9.9")
+        tmp_mismatches = bv.check_versions(troot)
+        check(
+            bv.read_repo_version(troot) == "9.9.9" and not tmp_mismatches,
+            f"bump-version.py updates VERSION, metadata.json, fallbacks & docs cleanly (mismatches: {tmp_mismatches})",
+        )
+
     print(f"Versioning & upgrade tests: {'PASS' if failed == 0 else 'FAIL'} ({passed} assertions)")
     return 0 if failed == 0 else 1
 

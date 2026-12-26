@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 # shellcheck source=lib.sh
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+_self="${BASH_SOURCE[0]}"; while [[ -L "$_self" ]]; do _d="$(cd -- "$(dirname -- "$_self")" && pwd)"; _self="$(readlink -- "$_self")"; [[ "$_self" != /* ]] && _self="$_d/$_self"; done
+source "$(cd -- "$(dirname -- "$_self")" && pwd)/lib.sh"; unset _self _d
 
 quiet=0
 for arg in "$@"; do
@@ -133,10 +134,13 @@ else
   say "  [info] libappmenu-gtk-module-wayland.so not found (Qt/KDE LIM works; GTK3 Wayland LIM optional)"
 fi
 sys_qt_plugins=""
-if command -v qtpaths6 >/dev/null 2>&1; then
-  sys_qt_plugins="$(qtpaths6 --plugin-dir 2>/dev/null || true)"
-fi
-[[ -n "$sys_qt_plugins" ]] || for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins; do
+for _qtp in qtpaths6 qtpaths; do
+  if command -v "$_qtp" >/dev/null 2>&1; then
+    sys_qt_plugins="$("$_qtp" --plugin-dir 2>/dev/null || true)"
+    [[ -n "$sys_qt_plugins" ]] && break
+  fi
+done
+[[ -n "$sys_qt_plugins" ]] || for d in /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib/aarch64-linux-gnu/qt6/plugins /usr/lib64/qt6/plugins /usr/lib/qt6/plugins /usr/lib/*/qt6/plugins; do
   [[ -d "$d" ]] && { sys_qt_plugins="$d"; break; }
 done
 kwin_bin="$(command -v kwin_wayland 2>/dev/null || true)"

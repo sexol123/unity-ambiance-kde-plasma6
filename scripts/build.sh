@@ -2,7 +2,8 @@
 # Regenerate and build all Unity Ambiance for KDE Plasma 6 artifacts from tokens.
 # SPDX-License-Identifier: MIT
 set -euo pipefail
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+_self="${BASH_SOURCE[0]}"; while [[ -L "$_self" ]]; do _d="$(cd -- "$(dirname -- "$_self")" && pwd)"; _self="$(readlink -- "$_self")"; [[ "$_self" != /* ]] && _self="$_d/$_self"; done
+source "$(cd -- "$(dirname -- "$_self")" && pwd)/lib.sh"; unset _self _d
 
 usage() {
   cat <<'EOF'

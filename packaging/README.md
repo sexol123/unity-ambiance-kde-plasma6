@@ -27,7 +27,7 @@ documentation:
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Output: packaging/dist/unity-ambiance-plasma6_1.5.2_all.deb
+# Output: packaging/dist/unity-ambiance-plasma6_1.5.3_all.deb
 ```
 
 ## 3. LIM Window Decoration & Unity Global Menu package (`unity-ambiance-decoration`)

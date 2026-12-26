@@ -306,5 +306,5 @@ If you want to reload Plasma Shell after changing panels or plugins without logg
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Produces packaging/dist/unity-ambiance-plasma6_1.5.2_all.deb
+# Produces packaging/dist/unity-ambiance-plasma6_1.5.3_all.deb
 ```

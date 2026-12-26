@@ -609,6 +609,18 @@ check(".config/kvantum/kvantum.kvconfig" not in test_text, "sandbox test must us
 check("--lim" in install_text, "install.sh should document/guard --lim")
 for name in ("build.sh", "validate.sh", "install.sh", "uninstall.sh", "backup.sh", "restore.sh", "compatibility-check.sh", "apply-theme.sh", "apply-layout.sh"):
     check((ROOT / "scripts" / name).is_file(), f"missing script scripts/{name}")
+hardcoded_home_re = re.compile(r"/home/([A-Za-z0-9._-]+)")
+for p in sorted(ROOT.rglob("*")):
+    if not p.is_file():
+        continue
+    rel = str(p.relative_to(ROOT))
+    if rel.startswith((".git/", "kde-backups/", "window-decoration/build/", "window-decoration/stage/", "packaging/dist/")):
+        continue
+    if p.suffix not in {".sh", ".py", ".qml", ".js", ".html", ".css", ".in", ".cc", ".cpp", ".h", ".txt", ".cfg", ".xml"} and p.name not in {"setup.sh", "unity-ambiance-configurator"}:
+        continue
+    txt = p.read_text(encoding="utf-8", errors="ignore")
+    bad_homes = [m.group(0) for m in hardcoded_home_re.finditer(txt) if m.group(1) not in ("user", "my_folder", "my")]
+    check(not bad_homes, f"{rel}: hardcoded user home path ({bad_homes[0] if bad_homes else ''})")
 
 # --- Docs/forbidden files (full mode) --------------------------------------
 if not QUICK:

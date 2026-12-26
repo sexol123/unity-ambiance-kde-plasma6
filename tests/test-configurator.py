@@ -228,6 +228,37 @@ def test_http_api() -> None:
         check("<svg" in fav, "GET /favicon.svg serves configurator SVG icon")
         desktop_tpl = (ROOT / "configurator/unity-ambiance-configurator.desktop.in").read_text(encoding="utf-8")
         check(f"StartupWMClass={server_mod.APP_WM_CLASS}" in desktop_tpl, "desktop entry declares StartupWMClass for dock icon matching")
+        check(
+            server_mod._desktop_quote_exec(Path("/tmp/My Unity Dir/unity-ambiance-configurator"))
+            == '"/tmp/My Unity Dir/unity-ambiance-configurator"'
+            and server_mod._desktop_quote_exec(Path("/opt/unity/unity-ambiance-configurator"))
+            == "/opt/unity/unity-ambiance-configurator",
+            "desktop Exec quoting handles paths with and without spaces cleanly",
+        )
+        with tempfile.TemporaryDirectory(prefix="unity-ro-root-") as ro_td:
+            ro_proj = Path(ro_td) / "ro-repo"
+            ro_proj.mkdir()
+            ro_proj.chmod(0o555)
+            old_b_root = os.environ.pop("UNITY_AMBIANCE_BACKUP_ROOT", None)
+            old_b_dir = os.environ.pop("UNITY_AMBIANCE_BACKUP_DIR", None)
+            old_xdg_state = os.environ.get("XDG_STATE_HOME")
+            os.environ["XDG_STATE_HOME"] = str(Path(ro_td) / "xdg-state")
+            try:
+                resolved_b = state_mod._resolve_backup_root(ro_proj)
+                check(
+                    resolved_b == Path(ro_td) / "xdg-state" / "unity-ambiance" / "backups",
+                    "read-only project root falls back backup directory to XDG_STATE_HOME",
+                )
+            finally:
+                ro_proj.chmod(0o755)
+                if old_b_root is not None:
+                    os.environ["UNITY_AMBIANCE_BACKUP_ROOT"] = old_b_root
+                if old_b_dir is not None:
+                    os.environ["UNITY_AMBIANCE_BACKUP_DIR"] = old_b_dir
+                if old_xdg_state is None:
+                    os.environ.pop("XDG_STATE_HOME", None)
+                else:
+                    os.environ["XDG_STATE_HOME"] = old_xdg_state
         app_cmd = server_mod.build_app_window_command("/usr/bin/chromium", "http://127.0.0.1:12345/")
         check(
             f"--class={server_mod.APP_WM_CLASS}" in app_cmd

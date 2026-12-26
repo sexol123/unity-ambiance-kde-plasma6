@@ -3,5 +3,12 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+_cfg_src="${BASH_SOURCE[0]}"
+while [[ -L "$_cfg_src" ]]; do
+  _cfg_dir="$(cd -- "$(dirname -- "$_cfg_src")" && pwd)"
+  _cfg_src="$(readlink -- "$_cfg_src")"
+  [[ "$_cfg_src" != /* ]] && _cfg_src="$_cfg_dir/$_cfg_src"
+done
+PROJECT_ROOT="$(cd -- "$(dirname -- "$_cfg_src")" && pwd)"
+unset _cfg_src _cfg_dir
 exec python3 "$PROJECT_ROOT/configurator/server.py" "$@"

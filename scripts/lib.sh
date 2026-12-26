@@ -3,20 +3,52 @@
 # SPDX-License-Identifier: MIT
 # shellcheck shell=bash
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+_lib_src="${BASH_SOURCE[0]}"
+while [[ -L "$_lib_src" ]]; do
+  _lib_dir="$(cd -- "$(dirname -- "$_lib_src")" && pwd)"
+  _lib_src="$(readlink -- "$_lib_src")"
+  [[ "$_lib_src" != /* ]] && _lib_src="$_lib_dir/$_lib_src"
+done
+PROJECT_ROOT="$(cd -- "$(dirname -- "$_lib_src")/.." && pwd)"
+unset _lib_src _lib_dir
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 : "${HOME:?HOME must be set}"
 XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-BACKUP_ROOT="${UNITY_AMBIANCE_BACKUP_ROOT:-$PROJECT_ROOT/kde-backups}"
+XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+if [[ -n "${UNITY_AMBIANCE_BACKUP_ROOT:-}" ]]; then
+  BACKUP_ROOT="$UNITY_AMBIANCE_BACKUP_ROOT"
+elif [[ -n "${UNITY_AMBIANCE_BACKUP_DIR:-}" ]]; then
+  BACKUP_ROOT="$UNITY_AMBIANCE_BACKUP_DIR"
+elif [[ ( -d "$PROJECT_ROOT/kde-backups" && -w "$PROJECT_ROOT/kde-backups" ) || ( ! -e "$PROJECT_ROOT/kde-backups" && -w "$PROJECT_ROOT" ) ]]; then
+  BACKUP_ROOT="$PROJECT_ROOT/kde-backups"
+else
+  BACKUP_ROOT="$XDG_STATE_HOME/unity-ambiance/backups"
+fi
 STATE_DIR="$XDG_DATA_HOME/unity-ambiance"
 INSTALL_MANIFEST="$STATE_DIR/install-manifest.json"
+
+sh_single_quote() {
+  local s="$1"
+  printf "'%s'" "${s//\'/\'\\\'\'}"
+}
+
+default_decoration_stage_dir() {
+  if [[ -n "${UNITY_AMBIANCE_DECORATION_STAGE:-}" ]]; then
+    printf '%s\n' "$UNITY_AMBIANCE_DECORATION_STAGE"
+  elif [[ -f "$PROJECT_ROOT/window-decoration/stage/lib/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so" || ( -d "$PROJECT_ROOT/window-decoration" && -w "$PROJECT_ROOT/window-decoration" ) ]]; then
+    printf '%s\n' "$PROJECT_ROOT/window-decoration/stage"
+  else
+    printf '%s\n' "$XDG_CACHE_HOME/unity-ambiance/stage"
+  fi
+}
 
 if [[ -r "$PROJECT_ROOT/VERSION" ]]; then
   VERSION="$(tr -d '[:space:]' < "$PROJECT_ROOT/VERSION")"
 else
-  VERSION="1.5.2"
+  VERSION="1.5.3"
 fi
 
 log() { printf '==> %s\n' "$*" >&2; }

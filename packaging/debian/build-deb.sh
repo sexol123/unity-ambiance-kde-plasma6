@@ -4,7 +4,9 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+_self="${BASH_SOURCE[0]}"; while [[ -L "$_self" ]]; do _d="$(cd -- "$(dirname -- "$_self")" && pwd)"; _self="$(readlink -- "$_self")"; [[ "$_self" != /* ]] && _self="$_d/$_self"; done
+PROJECT_ROOT="$(cd -- "$(dirname -- "$_self")/../.." && pwd)"
+unset _self _d
 # shellcheck source=../../scripts/lib.sh
 source "$PROJECT_ROOT/scripts/lib.sh"
 
