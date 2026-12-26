@@ -41,5 +41,8 @@
     <entry name="confirmPrompts" type="Bool">
       <default>true</default>
     </entry>
+    <entry name="showEllipses" type="Bool">
+      <default>true</default>
+    </entry>
   </group>
 </kcfg>
