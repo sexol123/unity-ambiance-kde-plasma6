@@ -58,10 +58,34 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 ---
 
 ## Quick Start
+ 
+```bash
+git clone git@github.com:sexol123/unity-ambiance-kde-plasma6.git
+cd unity-ambiance-kde-plasma6
+
+# Option A: Visual GUI Configurator (easiest for beginners — 18 presets + 10 languages + live preview)
+./unity-ambiance-configurator
+
+# Option B: Interactive terminal wizard (install, configure, doctor, restore, or uninstall)
+./setup.sh
+
+# Option C: One-command full Ubuntu Unity experience (Dark + Global Menu + LIM + 2x2 workspaces + deps)
+./setup.sh --install-deps --apply dark --layout unity-classic --unity-maximized --unity-workspaces --lim
+
+# Option D: Install theme + LIM + Global Menu WITHOUT replacing your existing panels
+./setup.sh --install-deps --apply dark --menu-mode both --lim
+
+# Option E: Neutral (no accent colour on Close button) + smart LIM (hidden when maximized)
+./setup.sh --apply dark --no-button-accent --menu-mode both --hide-lim-maximized --lim
+
+# Option F: Inspect distro dependency command without installing anything
+./setup.sh --print-deps --lim
+```
+
 
 ```bash
-git clone <repo-url> unity-ambiance-plasma6
-cd unity-ambiance-plasma6
+git clone git@github.com:sexol123/unity-ambiance-kde-plasma6.git unity-ambiance-plasma6
+cd unity-ambiance-kde-plasma6
 
 # Option A: Visual GUI Configurator (easiest for beginners — 18 presets + 10 languages + live preview)
 ./unity-ambiance-configurator
