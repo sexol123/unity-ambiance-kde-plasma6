@@ -20,6 +20,7 @@ KCM.SimpleKCM {
     property alias cfg_showRestart: showRestartCheck.checked
     property alias cfg_showShutdown: showShutdownCheck.checked
     property alias cfg_confirmPrompts: confirmPromptsCheck.checked
+    property alias cfg_showEllipses: showEllipsesCheck.checked
 
     property bool cfg_showUserNameInPanelDefault
     property bool cfg_showAboutComputerDefault
@@ -33,6 +34,7 @@ KCM.SimpleKCM {
     property bool cfg_showRestartDefault
     property bool cfg_showShutdownDefault
     property bool cfg_confirmPromptsDefault
+    property bool cfg_showEllipsesDefault
 
     Kirigami.FormLayout {
         Kirigami.Separator {
@@ -59,17 +61,17 @@ KCM.SimpleKCM {
 
         QQC2.CheckBox {
             id: showHelpCheck
-            text: i18n("Desktop Help...")
+            text: showEllipsesCheck.checked ? i18n("Desktop Help...") : i18n("Desktop Help")
         }
 
         QQC2.CheckBox {
             id: showConfiguratorCheck
-            text: i18n("Unity Configurator...")
+            text: showEllipsesCheck.checked ? i18n("Unity Configurator...") : i18n("Unity Configurator")
         }
 
         QQC2.CheckBox {
             id: showSettingsCheck
-            text: i18n("System Settings...")
+            text: showEllipsesCheck.checked ? i18n("System Settings...") : i18n("System Settings")
         }
 
         QQC2.CheckBox {
@@ -85,7 +87,7 @@ KCM.SimpleKCM {
 
         QQC2.CheckBox {
             id: showLogoutCheck
-            text: i18n("Log Out...")
+            text: showEllipsesCheck.checked ? i18n("Log Out...") : i18n("Log Out")
         }
 
         QQC2.CheckBox {
@@ -95,12 +97,12 @@ KCM.SimpleKCM {
 
         QQC2.CheckBox {
             id: showRestartCheck
-            text: i18n("Restart...")
+            text: showEllipsesCheck.checked ? i18n("Restart...") : i18n("Restart")
         }
 
         QQC2.CheckBox {
             id: showShutdownCheck
-            text: i18n("Shut Down...")
+            text: showEllipsesCheck.checked ? i18n("Shut Down...") : i18n("Shut Down")
         }
 
         Kirigami.Separator {
@@ -112,6 +114,12 @@ KCM.SimpleKCM {
             id: confirmPromptsCheck
             Kirigami.FormData.label: i18n("Confirmation:")
             text: i18n("Prompt before Log Out, Restart, or Shut Down")
+        }
+
+        QQC2.CheckBox {
+            id: showEllipsesCheck
+            Kirigami.FormData.label: i18n("Labels:")
+            text: i18n("Show ellipsis (...) on dialog and app menu items")
         }
     }
 }

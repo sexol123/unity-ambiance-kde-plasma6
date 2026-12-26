@@ -147,6 +147,8 @@ PlasmoidItem {
         ? Sessions.SessionManagement.ForcePrompt
         : Sessions.SessionManagement.Skip
 
+    readonly property bool showEllipses: Plasmoid.configuration.showEllipses
+
     function runShell(cmd) {
         root.execCounter += 1;
         runner.connectSource("sh -c '" + cmd + "' # " + root.execCounter);
@@ -265,7 +267,7 @@ PlasmoidItem {
             onTriggered: root.openAboutComputer()
         },
         PlasmaCore.Action {
-            text: i18n("System Settings...")
+            text: root.showEllipses ? i18n("System Settings...") : i18n("System Settings")
             icon.name: "preferences-system"
             onTriggered: root.openSystemSettings("")
         },
@@ -276,13 +278,13 @@ PlasmoidItem {
             onTriggered: root.triggerLock()
         },
         PlasmaCore.Action {
-            text: i18n("Log Out...")
+            text: root.showEllipses ? i18n("Log Out...") : i18n("Log Out")
             icon.name: "system-log-out"
             enabled: sm.canLogout
             onTriggered: root.triggerLogout()
         },
         PlasmaCore.Action {
-            text: i18n("Shut Down...")
+            text: root.showEllipses ? i18n("Shut Down...") : i18n("Shut Down")
             icon.name: "system-shutdown"
             enabled: sm.canShutdown
             onTriggered: root.triggerShutdown()
@@ -521,14 +523,14 @@ PlasmoidItem {
 
             SessionMenuItem {
                 visible: Plasmoid.configuration.showHelpItem
-                label: i18n("Desktop Help...")
+                label: root.showEllipses ? i18n("Desktop Help...") : i18n("Desktop Help")
                 iconSource: "help-contents-symbolic"
                 onTriggered: root.openHelp()
             }
 
             SessionMenuItem {
                 visible: Plasmoid.configuration.showConfiguratorItem
-                label: i18n("Unity Configurator...")
+                label: root.showEllipses ? i18n("Unity Configurator...") : i18n("Unity Configurator")
                 iconSource: Qt.resolvedUrl("../icons/configurator-symbolic.svg")
                 onTriggered: root.openUnityConfigurator()
             }
@@ -539,7 +541,7 @@ PlasmoidItem {
 
             SessionMenuItem {
                 visible: Plasmoid.configuration.showSystemSettings
-                label: i18n("System Settings...")
+                label: root.showEllipses ? i18n("System Settings...") : i18n("System Settings")
                 iconSource: "preferences-system-symbolic"
                 onTriggered: root.openSystemSettings("")
             }
@@ -624,14 +626,14 @@ PlasmoidItem {
                 SessionMenuItem {
                     visible: sm.canSwitchUser || sessionsModel.canSwitchUser
                     leftPad: 18
-                    label: i18n("Switch User...")
+                    label: root.showEllipses ? i18n("Switch User...") : i18n("Switch User")
                     iconSource: "system-switch-user-symbolic"
                     onTriggered: root.triggerSwitchUserDialog()
                 }
 
                 SessionMenuItem {
                     leftPad: 18
-                    label: i18n("Account Settings...")
+                    label: root.showEllipses ? i18n("Account Settings...") : i18n("Account Settings")
                     iconSource: "preferences-system-symbolic"
                     onTriggered: root.openSystemSettings("kcm_users")
                 }
@@ -647,7 +649,7 @@ PlasmoidItem {
 
             SessionMenuItem {
                 visible: Plasmoid.configuration.showLogout && sm.canLogout
-                label: i18n("Log Out...")
+                label: root.showEllipses ? i18n("Log Out...") : i18n("Log Out")
                 iconSource: Qt.resolvedUrl("../icons/logout-symbolic.svg")
                 itemEnabled: sm.canLogout
                 onTriggered: root.triggerLogout()
@@ -667,7 +669,7 @@ PlasmoidItem {
 
             SessionMenuItem {
                 visible: Plasmoid.configuration.showRestart && sm.canReboot
-                label: i18n("Restart...")
+                label: root.showEllipses ? i18n("Restart...") : i18n("Restart")
                 iconSource: "system-reboot-symbolic"
                 itemEnabled: sm.canReboot
                 onTriggered: root.triggerReboot()
@@ -675,7 +677,7 @@ PlasmoidItem {
 
             SessionMenuItem {
                 visible: Plasmoid.configuration.showShutdown && sm.canShutdown
-                label: i18n("Shut Down...")
+                label: root.showEllipses ? i18n("Shut Down...") : i18n("Shut Down")
                 iconSource: "system-shutdown-symbolic"
                 itemEnabled: sm.canShutdown
                 onTriggered: root.triggerShutdown()
