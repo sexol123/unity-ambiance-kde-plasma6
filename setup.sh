@@ -103,10 +103,10 @@ Setup options:
   -h, --help              Show this help (and scripts/install.sh options).
 
 All theme/layout/menu/LIM/browser flags (--apply light|dark|cream, --theme-base ambiance|breeze,
---style, --button-style auto|modern|unity7|breeze, --no-button-accent, --button-accent,
---accent, --menu-mode, --global-menu-visibility, --lim-visibility, --hide-lim-maximized,
---lim-hamburger, --no-lim-hamburger, --lim-overflow-hover, --no-lim-overflow-hover,
---layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
+--style, --button-style auto|modern|unity7|breeze, --button-position auto|left|right,
+--no-button-accent, --button-accent, --accent, --menu-mode, --global-menu-visibility,
+--lim-visibility, --hide-lim-maximized, --lim-hamburger, --no-lim-hamburger,
+--lim-overflow-hover, --no-lim-overflow-hover, --layout, --dock-size, --lim, --unity-maximized, --unity-workspaces,
 --full-topbar-preset, --menu-density, --toolbar-arrows, --font-mode, --keep-fonts, --font-size,
 --font-weight, --launch-animation, --firefox-mode, --chromium-mode, --no-gtk,
 --rebuild-decoration, --skip-validation)
@@ -1029,12 +1029,14 @@ run_interactive_wizard() {
   printf '  1) Keep existing panels (safe default; syncs existing top-bar widgets)\n'
   printf '  2) Apply Unity Classic (24 px top bar + 52 px left dock + Global Menu)\n'
   printf '  3) Apply Unity Classic + Maximized top-bar merge (BorderlessMaximizedWindows)\n'
-  printf '  4) Apply Ambiance Modern (40 px bottom panel)\n'
+  printf '  4) Apply Ubuntu 26.10 Modern (26 px centered-clock top bar + 56 px left dock + Right buttons)\n'
+  printf '  5) Apply Ambiance Modern (40 px bottom panel)\n'
   read -r -p "Panel layout [1]: " ans
   case "${ans:-1}" in
     2) w_args+=(--layout unity-classic) ;;
     3) w_args+=(--layout unity-classic --unity-maximized) ;;
-    4) w_args+=(--layout ambiance-modern) ;;
+    4) w_args+=(--layout ubuntu-modern --button-position right) ;;
+    5) w_args+=(--layout ambiance-modern) ;;
     *) ;;
   esac
 

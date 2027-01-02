@@ -163,9 +163,56 @@ def detect_kwin_button_order(kwinrc: Path | None) -> tuple[str, str]:
     return default
 
 
-def sync_button_pair(elements_csv: str, first_btn: str, second_btn: str) -> str:
-    """Ensure Minimize and Maximize buttons inside a comma-separated applet element list match (first_btn, second_btn)."""
+def detect_kwin_button_side(kwinrc: Path | None) -> str:
+    """Return 'right' if KWin ButtonsOnRight holds window controls without ButtonsOnLeft, else 'left'."""
+    if not kwinrc or not kwinrc.is_file():
+        return "left"
+    in_sec = False
+    left = ""
+    right = ""
+    for raw in kwinrc.read_text(encoding="utf-8", errors="replace").splitlines():
+        st = raw.strip()
+        if st.startswith("[") and st.endswith("]"):
+            in_sec = st == "[org.kde.kdecoration2]"
+            continue
+        if in_sec and "=" in st and not st.startswith(("#", ";")):
+            k, v = st.split("=", 1)
+            ks = k.strip()
+            if ks == "ButtonsOnLeft":
+                left = v.strip()
+            elif ks == "ButtonsOnRight":
+                right = v.strip()
+    if any(ch in right for ch in ("X", "I", "A")) and not any(ch in left for ch in ("X", "I", "A")):
+        return "right"
+    return "left"
+
+
+def sync_button_pair(elements_csv: str, first_btn: str, second_btn: str, btn_side: str = "auto") -> str:
+    """Ensure Close/Minimize/Maximize inside a comma-separated element list match btn_side and (first_btn, second_btn)."""
     items = [x.strip() for x in elements_csv.split(",") if x.strip()]
+    if btn_side in ("left", "right"):
+        has_close = "windowCloseButton" in items
+        has_first = first_btn in items
+        has_second = second_btn in items
+        if has_close or has_first or has_second:
+            btn_set = {"windowCloseButton", first_btn, second_btn}
+            non_btns = [x for x in items if x not in btn_set]
+            ordered_btns: list[str] = []
+            if btn_side == "right":
+                if has_first:
+                    ordered_btns.append(first_btn)
+                if has_second:
+                    ordered_btns.append(second_btn)
+                if has_close:
+                    ordered_btns.append("windowCloseButton")
+                return ",".join(non_btns + ordered_btns)
+            if has_close:
+                ordered_btns.append("windowCloseButton")
+            if has_first:
+                ordered_btns.append(first_btn)
+            if has_second:
+                ordered_btns.append(second_btn)
+            return ",".join(ordered_btns + non_btns)
     if first_btn in items and second_btn in items:
         i1 = items.index(first_btn)
         i2 = items.index(second_btn)
@@ -186,6 +233,7 @@ def configure(
     buttons_theme: str = "aurorae",
     dash_icon: str = "",
     workspace_tile_style: str = "",
+    button_position: str = "auto",
 ) -> bool:
     if not appletsrc.is_file():
         return False
@@ -234,7 +282,11 @@ def configure(
             saved_before = {}
 
     first_btn, second_btn = detect_kwin_button_order(kwinrc)
-    synced_max_default = f"windowCloseButton,{first_btn},{second_btn},windowTitle"
+    btn_side = detect_kwin_button_side(kwinrc) if button_position == "auto" else button_position
+    if btn_side == "right":
+        synced_max_default = f"windowTitle,{first_btn},{second_btn},windowCloseButton"
+    else:
+        synced_max_default = f"windowCloseButton,{first_btn},{second_btn},windowTitle"
 
     changed = False
     for prefix in titlebar_prefixes:
@@ -269,7 +321,7 @@ def configure(
                 }
             max_val = kv.get("widgetElementsMaximized", "")
             if max_val:
-                synced_max = sync_button_pair(max_val, first_btn, second_btn)
+                synced_max = sync_button_pair(max_val, first_btn, second_btn, btn_side)
                 if synced_max != max_val:
                     updates["widgetElementsMaximized"] = synced_max
             else:
@@ -279,7 +331,7 @@ def configure(
                     updates["overrideElementsMaximized"] = "true"
             norm_val = kv.get("widgetElements", "")
             if norm_val:
-                synced_norm = sync_button_pair(norm_val, first_btn, second_btn)
+                synced_norm = sync_button_pair(norm_val, first_btn, second_btn, btn_side)
                 if synced_norm != norm_val:
                     updates["widgetElements"] = synced_norm
 
@@ -316,6 +368,15 @@ def configure(
     if dash_icon:
         for prefix in dash_prefixes:
             gen_sec = f"{prefix}][Configuration][General"
+            cur_icon = ""
+            for ln in sec_map.get(gen_sec, []):
+                if "=" in ln and not ln.lstrip().startswith(("#", ";")):
+                    k, v = ln.split("=", 1)
+                    if k.strip() == "icon":
+                        cur_icon = v.strip()
+                        break
+            if cur_icon == "view-app-grid-symbolic":
+                continue
             if apply_section_updates(sec_order, sec_map, gen_sec, {"icon": dash_icon}, saved_before):
                 changed = True
 
@@ -389,6 +450,7 @@ def main() -> int:
     p_cfg.add_argument("--buttons-theme", choices=("aurorae", "breeze"), default="aurorae")
     p_cfg.add_argument("--dash-icon", default="")
     p_cfg.add_argument("--workspace-tile-style", default="")
+    p_cfg.add_argument("--button-position", choices=("auto", "left", "right"), default="auto")
     p_unc = sub.add_parser("unconfigure")
     p_unc.add_argument("--appletsrc", type=Path, required=True)
     p_unc.add_argument("--state-file", type=Path, required=True)
@@ -405,6 +467,7 @@ def main() -> int:
             buttons_theme=args.buttons_theme,
             dash_icon=args.dash_icon,
             workspace_tile_style=args.workspace_tile_style,
+            button_position=args.button_position,
         )
     else:
         unconfigure(args.appletsrc, args.state_file)

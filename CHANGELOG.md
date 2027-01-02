@@ -4,6 +4,25 @@ All notable changes to **Unity Ambiance for KDE Plasma 6** are documented here.
 Statuses used in project docs: Not Started, In Progress, Blocked, Implemented,
 Tested, Verified.
 
+## [1.5.4] — 2027-01-01 — Ubuntu 26.10 Modern Layout, Flatpak Packaging & Panel Preservation
+
+### Added
+
+- **Ubuntu 26.10 Modern Layout & Right-Side Window Controls (`layouts/ubuntu-modern/`, `--button-position auto|left|right`, Configurator 20 Presets):**
+  - Added the `ubuntu-modern` Plasma 6 layout template (26 px top panel with Activities pill, centered clock, system tray, and Unity Session Indicator; 56 px left dock with bottom `view-app-grid-symbolic` Show Apps button and `iconSpacing = "1"`).
+  - Added configurable window button placement (`--button-position auto|left|right`) across `setup.sh`, `scripts/install.sh`, `scripts/apply-theme.sh`, `scripts/apply-layout.sh`, `scripts/configure-top-bar.py`, `scripts/gtk-lim.py`, and the Visual Configurator live preview.
+  - Added Ubuntu 26.10 presets (`ubuntu-2610-native` and `ubuntu-2610-lim-hybrid`, bringing the total to **20 presets**) across all 10 UI locales with neutral Yaru window button accents (`noButtonAccent`) by default, plus LIM left-inset spacing support in `window-decoration/material-decoration/src/Decoration.cc`.
+- **Flatpak Package & GitHub Actions Distribution Pipeline (`packaging/flatpak/`, `.github/workflows/flatpak.yml`):**
+  - Added Flatpak manifest (`io.github.sexol123.UnityAmbianceConfigurator`), launcher, desktop entry, and AppStream metadata with `flatpak-spawn --host` command bridging in `configurator/server.py` and `configurator/state.py`.
+  - Added GitHub Actions workflow to build, validate, and publish `.flatpak`, `.deb`, `.flatpakrepo`, and `SHA256SUMS.txt` artifacts and release assets.
+
+### Fixed & Improved
+
+- **Ubuntu Activities Workspace Pill (`plasmoids/org.ambiance.unity.workspaceswitcher/contents/ui/main.qml`):**
+  - Implemented single-row `isPillStrip` Activities geometry (`pillStripPreferredWidth`, translucent inactive dots, borderless `#FFFFFF` active pill floating directly on transparent panel background with subtle hover highlight, and responsive height clamping via `Math.min(tile.width, tile.height)`).
+- **Pinned Dock Launchers & Slot-Aware User Plasmoid Preservation (`scripts/apply-layout.sh`, `scripts/configure-top-bar.py`):**
+  - Preserved pinned taskbar `launchers` (`org.kde.plasma.icontasks` / `taskmanager`) and non-managed custom user plasmoids (sorted by `AppletOrder` with their `[Configuration][...]` groups and relative slots: `left`, `before_tray`, `after_tray`, `end`, and `dock`) when re-applying layouts.
+
 ## [1.5.3] — 2026-12-26 — Portability, Atypical Paths & README Preview Gallery
 
 ### Fixed & Improved

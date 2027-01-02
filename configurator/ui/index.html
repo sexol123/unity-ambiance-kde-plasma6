@@ -19,7 +19,7 @@
           <h1 data-i18n="appTitle">Unity Ambiance Configurator</h1>
           <div class="brand-sub">
             <span id="distroBadge" class="pill pill-muted">Linux</span>
-            <span id="versionBadge" class="pill pill-muted">v1.5.3</span>
+            <span id="versionBadge" class="pill pill-muted">v1.5.4</span>
             <span id="installBadge" class="pill pill-warn">Checking…</span>
             <button id="updateBadge" class="pill pill-update hidden" type="button"></button>
           </div>
@@ -93,20 +93,25 @@
           <div id="desktopStage" class="desktop-stage">
             <!-- Top Panel -->
             <div id="pvTopBar" class="pv-topbar">
+              <div id="pvActivitiesPill" class="pv-activities-pill hidden">
+                <span class="pv-act-dot active"></span><span class="pv-act-dot"></span><span class="pv-act-dot"></span>
+              </div>
               <div id="pvTopButtons" class="pv-win-buttons"></div>
               <span id="pvTopTitle" class="pv-top-title">Dolphin — Home</span>
               <div id="pvGlobalMenu" class="pv-menu-strip">
                 <span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Tools</span>
               </div>
               <div class="pv-spacer"></div>
+              <span id="pvCenterClock" class="pv-clock hidden">11:30</span>
+              <div id="pvRightSpacer" class="pv-spacer hidden"></div>
               <div class="pv-tray">
-                <span>◉</span><span>▲</span><span class="pv-clock">11:30</span>
+                <span>◉</span><span>▲</span><span id="pvRightClock" class="pv-clock">11:30</span>
               </div>
             </div>
 
-            <!-- Left Unity Dock -->
+            <!-- Left Unity / Ubuntu Dock -->
             <div id="pvDock" class="pv-dock">
-              <div class="pv-dock-tile pv-dash">◉</div>
+              <div id="pvDockDashTop" class="pv-dock-tile pv-dash">◉</div>
               <div class="pv-dock-tile active">📁</div>
               <div class="pv-dock-tile">🌐</div>
               <div class="pv-dock-tile">▸_</div>
@@ -115,6 +120,7 @@
                   <span class="on"></span><span></span><span></span><span></span>
                 </div>
               </div>
+              <div id="pvDockShowApps" class="pv-dock-tile pv-show-apps hidden" title="Show Apps">⋮⋮⋮</div>
             </div>
 
             <!-- Application Window -->
@@ -376,6 +382,14 @@
                   <small data-i18n="neutralButtonsDesc">Uses Unity Ambiance Neutral decoration &amp; graphite Close button in KDE, Aurorae, and GTK</small>
                 </span>
               </label>
+              <div class="field-group" style="margin-top:10px;">
+                <label data-i18n="btnPosLabel">Window button placement</label>
+                <div class="seg-group" id="btnPosGroup" role="group" aria-label="Window button placement">
+                  <label class="seg-btn-wrap"><input type="radio" name="buttonPosition" value="left" /><span data-i18n="btnPosLeft">Left (Unity)</span></label>
+                  <label class="seg-btn-wrap"><input type="radio" name="buttonPosition" value="right" /><span data-i18n="btnPosRight">Right (Ubuntu 26.10 / KDE)</span></label>
+                  <label class="seg-btn-wrap"><input type="radio" name="buttonPosition" value="auto" /><span data-i18n="btnPosAuto">Auto</span></label>
+                </div>
+              </div>
             </div>
 
             <div class="card">
@@ -597,6 +611,13 @@
                     <div>
                       <strong data-i18n="layoutUnity">Unity Classic (Top 24 px + Left Dock 52 px)</strong>
                       <span data-i18n="layoutUnityDesc">Classic Ubuntu Unity layout with Dash, Dock, Top Bar &amp; Global Menu</span>
+                    </div>
+                  </label>
+                  <label class="rcard">
+                    <input type="radio" name="layout" value="ubuntu-modern" />
+                    <div>
+                      <strong data-i18n="layoutUbuntuModern">Ubuntu 26.10 Modern (Top 26 px centered clock + Dock 56 px)</strong>
+                      <span data-i18n="layoutUbuntuModernDesc">Modern GNOME-style dock with bottom Show Apps grid, Activities pill, right window buttons &amp; optional LIM</span>
                     </div>
                   </label>
                   <label class="rcard">

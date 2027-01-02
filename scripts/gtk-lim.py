@@ -438,7 +438,17 @@ def cmd_unconfigure(args: argparse.Namespace) -> None:
                 old_filtered = ":".join(m for m in old_mods.split(":") if m and m not in CONFLICT_MODULES)
                 if old_filtered == (current_mods or ""):
                     set_key_preserving(settings, "Settings", "gtk-modules", old_mods)
-        restore_key_if_ours(settings, backup, "gtk-decoration-layout", {"close,minimize,maximize:"})
+        restore_key_if_ours(
+            settings,
+            backup,
+            "gtk-decoration-layout",
+            {
+                "close,minimize,maximize:",
+                "close,maximize,minimize:",
+                ":minimize,maximize,close",
+                ":maximize,minimize,close",
+            },
+        )
         restore_key_if_ours(
             settings,
             backup,

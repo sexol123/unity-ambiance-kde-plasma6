@@ -1,0 +1,19 @@
+{
+  "KPackageStructure": "Plasma/LayoutTemplate",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Unity Ambiance for KDE Plasma 6 contributors"
+      }
+    ],
+    "Description": "Ubuntu 26.10 Modern layout: 26 px top panel with centered clock, Activities pager, system tray and session menu plus a 56 px left dock anchored with a bottom Show Apps launcher. Applied only on explicit request.",
+    "Id": "org.ambiance.ubuntu.modern",
+    "License": "MIT",
+    "Name": "Ubuntu 26.10 Modern",
+    "Version": "1.5.4"
+  },
+  "X-Plasma-ContainmentCategories": [
+    "panel"
+  ],
+  "X-Plasma-Shell": "plasmashell"
+}

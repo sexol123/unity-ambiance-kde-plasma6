@@ -118,7 +118,7 @@ Launch the zero-dependency GUI configurator (works out of the box with Python 3 
 ```
 
 The terminal prints a localized link (`http://127.0.0.1:<port>/`) and opens your default browser automatically (or pass `--no-browser` / `--port <N>`). It provides:
-- **18 one-click presets** (split into Workflow and Visual categories, covering both **Unity Ambiance** and **KDE Breeze** visual bases, plus `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
+- **20 one-click presets** (split into Workflow and Visual categories, covering **Unity Ambiance**, **Ubuntu 26.10**, and **KDE Breeze** bases, plus `unity-lim`: always-on LIM + Global Menu only for maximized/fullscreen windows)
 - **Live Normal / Maximized desktop preview** that updates in real time
 - Full controls for colours, accents, buttons, Neutral mode, menus/LIM, layouts, 2×2 workspaces, GTK3/GTK4, Flatpak, dependencies, and Humanity icons
 - Live streaming console, diagnostics, timestamped backup restore, and safe complete uninstall (with dry-run preview and graphical KDE `kdialog` password prompt for system-level steps)
@@ -306,5 +306,5 @@ If you want to reload Plasma Shell after changing panels or plugins without logg
 
 ```bash
 ./packaging/debian/build-deb.sh
-# Produces packaging/dist/unity-ambiance-plasma6_1.5.3_all.deb
+# Produces packaging/dist/unity-ambiance-plasma6_1.5.4_all.deb
 ```

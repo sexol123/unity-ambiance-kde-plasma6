@@ -26,8 +26,50 @@ UI_DIR = CONFIGURATOR_DIR / "ui"
 ASKPASS_SH = CONFIGURATOR_DIR / "askpass.sh"
 APP_WM_CLASS = "unity-ambiance-configurator"
 APP_URL_PATH = f"/{APP_WM_CLASS}"
+FLATPAK_APP_ID = "io.github.sexol123.UnityAmbianceConfigurator"
 CHROMIUM_WAYLAND_APP_ID = f"chrome-127.0.0.1__{APP_WM_CLASS}-Default"
 CHROMIUM_X11_WM_CLASS = f"127.0.0.1__{APP_WM_CLASS}"
+
+
+def is_flatpak_runtime() -> bool:
+    """Return True when executing inside a Flatpak sandbox (disabled during test sandbox runs)."""
+    if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
+        return False
+    return os.environ.get("UNITY_AMBIANCE_FLATPAK") == "1" or Path("/.flatpak-info").is_file()
+
+
+def wrap_host_command(
+    argv: list[str],
+    cwd: Path,
+    *,
+    askpass_sh: Path | None = None,
+    extra_env: dict[str, str] | None = None,
+) -> list[str]:
+    """Execute a host command via flatpak-spawn --host when inside Flatpak, else return argv unchanged."""
+    if not is_flatpak_runtime():
+        return list(argv)
+    spawn = shutil.which("flatpak-spawn")
+    if not spawn:
+        return list(argv)
+    wrapped = [spawn, "--host", f"--directory={cwd}", "--env=PYTHONUNBUFFERED=1"]
+    if askpass_sh and askpass_sh.is_file():
+        wrapped.append(f"--env=SUDO_ASKPASS={askpass_sh}")
+    for key in (
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_STATE_HOME",
+        "UNITY_AMBIANCE_BACKUP_DIR",
+        "UNITY_AMBIANCE_BACKUP_ROOT",
+    ):
+        val = os.environ.get(key)
+        if val:
+            wrapped.append(f"--env={key}={val}")
+    if extra_env:
+        for k, v in extra_env.items():
+            wrapped.append(f"--env={k}={v}")
+    wrapped.extend(argv)
+    return wrapped
 
 _FALLBACK_FAVICON_SVG = (
     '<?xml version="1.0" encoding="UTF-8"?>'
@@ -65,9 +107,10 @@ class JobRunner:
             if ASKPASS_SH.is_file():
                 env["SUDO_ASKPASS"] = str(ASKPASS_SH)
 
+            cmd = wrap_host_command(argv, cwd, askpass_sh=ASKPASS_SH)
             proc = subprocess.Popen(
-                argv,
-                cwd=str(cwd),
+                cmd,
+                cwd=str(cwd) if not is_flatpak_runtime() else None,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -466,9 +509,10 @@ def ensure_desktop_entry() -> None:
     """
     if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
         return
+    in_flatpak = is_flatpak_runtime()
     tpl = CONFIGURATOR_DIR / "unity-ambiance-configurator.desktop.in"
     launcher = PROJECT_ROOT / "unity-ambiance-configurator"
-    if not tpl.is_file() or not launcher.is_file():
+    if not in_flatpak and (not tpl.is_file() or not launcher.is_file()):
         return
     data_home = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share"))
     apps_dir = data_home / "applications"
@@ -479,7 +523,7 @@ def ensure_desktop_entry() -> None:
     changed = False
     icon_changed = False
     try:
-        if _ICON_SVG_PATH.is_file():
+        if not in_flatpak and _ICON_SVG_PATH.is_file():
             svg_bytes = _ICON_SVG_PATH.read_bytes()
             if not icon_dst.is_file() or icon_dst.read_bytes() != svg_bytes:
                 icon_dir.mkdir(parents=True, exist_ok=True)
@@ -487,12 +531,14 @@ def ensure_desktop_entry() -> None:
                 icon_changed = True
                 changed = True
 
-        exec_cmd = _desktop_quote_exec(launcher)
-        rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", exec_cmd)
-        if not dst.is_file() or dst.read_text(encoding="utf-8", errors="ignore") != rendered:
-            apps_dir.mkdir(parents=True, exist_ok=True)
-            dst.write_text(rendered, encoding="utf-8")
-            changed = True
+        exec_cmd = f"flatpak run {FLATPAK_APP_ID}" if in_flatpak else _desktop_quote_exec(launcher)
+        icon_ref = FLATPAK_APP_ID if in_flatpak else APP_WM_CLASS
+        if not in_flatpak:
+            rendered = tpl.read_text(encoding="utf-8").replace("@EXEC_PATH@", exec_cmd)
+            if not dst.is_file() or dst.read_text(encoding="utf-8", errors="ignore") != rendered:
+                apps_dir.mkdir(parents=True, exist_ok=True)
+                dst.write_text(rendered, encoding="utf-8")
+                changed = True
 
         # Hidden alias matching Chromium Ozone Wayland's generated app_id
         # (chrome-127.0.0.1__unity-ambiance-configurator-Default) and X11 WM_CLASS
@@ -503,7 +549,7 @@ def ensure_desktop_entry() -> None:
             "Version=1.0\n"
             "Name=Unity Ambiance Configurator\n"
             f"Exec={exec_cmd}\n"
-            f"Icon={APP_WM_CLASS}\n"
+            f"Icon={icon_ref}\n"
             "Terminal=false\n"
             "NoDisplay=true\n"
             f"StartupWMClass={CHROMIUM_X11_WM_CLASS}\n"
@@ -668,15 +714,27 @@ def open_app_window(
     ensure_desktop_entry()
     pref = (preferred_browser or os.environ.get("UNITY_CONFIGURATOR_BROWSER") or "auto").strip().lower()
 
+    def _which_browser(name: str) -> str | None:
+        if is_flatpak_runtime():
+            for prefix in ("/run/host/usr/bin", "/run/host/usr/local/bin", "/run/host/bin"):
+                cand = Path(prefix) / name
+                if cand.is_file() and os.access(cand, os.X_OK):
+                    return f"/{'/'.join(cand.parts[3:])}"
+            return None
+        return shutil.which(name)
+
     def _try_chromium() -> bool:
         env = os.environ.copy()
-        env["CHROME_DESKTOP"] = f"{APP_WM_CLASS}.desktop"
+        desktop_id = f"{FLATPAK_APP_ID}.desktop" if is_flatpak_runtime() else f"{APP_WM_CLASS}.desktop"
+        env["CHROME_DESKTOP"] = desktop_id
         for browser in CHROMIUM_BROWSERS:
-            exe = shutil.which(browser)
+            exe = _which_browser(browser)
             if exe:
                 try:
+                    raw_cmd = build_app_window_command(exe, url)
+                    cmd = wrap_host_command(raw_cmd, PROJECT_ROOT, extra_env={"CHROME_DESKTOP": desktop_id})
                     p = subprocess.Popen(
-                        build_app_window_command(exe, url),
+                        cmd,
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
@@ -692,11 +750,13 @@ def open_app_window(
 
     def _try_firefox() -> bool:
         for browser in FIREFOX_BROWSERS:
-            exe = shutil.which(browser)
+            exe = _which_browser(browser)
             if exe:
                 try:
+                    raw_cmd = build_firefox_window_command(exe, url)
+                    cmd = wrap_host_command(raw_cmd, PROJECT_ROOT)
                     p = subprocess.Popen(
-                        build_firefox_window_command(exe, url),
+                        cmd,
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
@@ -715,6 +775,19 @@ def open_app_window(
     else:
         if _try_firefox() or _try_chromium():
             return True
+
+    if is_flatpak_runtime() and shutil.which("flatpak-spawn"):
+        try:
+            subprocess.Popen(
+                ["flatpak-spawn", "--host", "xdg-open", url],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True
+        except OSError:
+            pass
 
     if shutil.which("xdg-open"):
         try:

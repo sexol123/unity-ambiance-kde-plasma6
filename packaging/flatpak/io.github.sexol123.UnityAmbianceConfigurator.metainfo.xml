@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sexol123.UnityAmbianceConfigurator</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Unity Ambiance Configurator</name>
+  <summary>Configure Unity Ambiance, Ubuntu 26.10, KDE Breeze, Global Menu, and LIM on Plasma 6</summary>
+  <description>
+    <p>
+      Visual Configurator and full desktop theming suite for bringing Ubuntu Unity 7
+      Ambiance and modern Ubuntu 26.10 ergonomics to KDE Plasma 6 (Wayland and X11).
+    </p>
+    <p>
+      Features 20 one-click workflow and visual presets across Unity Ambiance (Kvantum)
+      and native KDE Breeze bases, live Normal/Maximized desktop preview, left or right
+      window controls, Locally Integrated Menus (LIM), Global Menu modes, 2×2 workspace
+      switcher, Ubuntu Session Indicator, GTK3/GTK4/libadwaita harmonisation, and safe
+      snapshot backup/restore.
+    </p>
+  </description>
+  <developer id="io.github.sexol123">
+    <name>Unity Ambiance for KDE Plasma 6 contributors</name>
+  </developer>
+  <launchable type="desktop-id">io.github.sexol123.UnityAmbianceConfigurator.desktop</launchable>
+  <url type="homepage">https://github.com/sexol123/unity-ambiance-kde-plasma6</url>
+  <url type="bugtracker">https://github.com/sexol123/unity-ambiance-kde-plasma6/issues</url>
+  <url type="vcs-browser">https://github.com/sexol123/unity-ambiance-kde-plasma6</url>
+  <categories>
+    <category>Settings</category>
+    <category>DesktopSettings</category>
+    <category>Qt</category>
+    <category>KDE</category>
+  </categories>
+  <keywords>
+    <keyword>ubuntu</keyword>
+    <keyword>unity</keyword>
+    <keyword>ambiance</keyword>
+    <keyword>plasma6</keyword>
+    <keyword>kde</keyword>
+    <keyword>breeze</keyword>
+    <keyword>lim</keyword>
+    <keyword>globalmenu</keyword>
+  </keywords>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.5.4" date="2027-01-01">
+      <description>
+        <p>Ubuntu 26.10 Modern layout with right-side window controls and LIM hybrid support, 20 presets across 10 languages, and improved Plasma 6 / Breeze symmetry.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -106,4 +106,32 @@ if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
   pass "System Settings Global Theme switches cleanly between Dark (kvantum-dark) and Light (kvantum)"
 fi
 
+# Verify Flatpak packaging manifest, MetaInfo, desktop file, launcher, and GitHub Actions workflow.
+FP_DIR="$PROJECT_ROOT/packaging/flatpak"
+APP_ID="io.github.sexol123.UnityAmbianceConfigurator"
+[[ -f "$FP_DIR/$APP_ID.yml" ]] || fail "missing Flatpak manifest"
+[[ -f "$FP_DIR/$APP_ID.metainfo.xml" ]] || fail "missing Flatpak metainfo"
+[[ -f "$FP_DIR/$APP_ID.desktop" ]] || fail "missing Flatpak desktop entry"
+[[ -x "$FP_DIR/flatpak-launcher.sh" ]] || fail "flatpak-launcher.sh missing or not executable"
+[[ -f "$PROJECT_ROOT/.github/workflows/flatpak.yml" ]] || fail "missing GitHub Actions flatpak.yml workflow"
+pass "Flatpak packaging files and GitHub Actions workflow present"
+
+bash -n "$FP_DIR/flatpak-launcher.sh" || fail "bash -n failed on flatpak-launcher.sh"
+pass "flatpak-launcher.sh syntax OK"
+
+if command -v appstreamcli >/dev/null 2>&1; then
+  appstreamcli validate --no-net "$FP_DIR/$APP_ID.metainfo.xml" >/dev/null 2>&1 || fail "appstreamcli validate failed"
+  pass "Flatpak AppStream MetaInfo validates cleanly"
+fi
+if command -v desktop-file-validate >/dev/null 2>&1; then
+  desktop-file-validate "$FP_DIR/$APP_ID.desktop" >/dev/null 2>&1 || fail "desktop-file-validate failed on Flatpak desktop entry"
+  pass "Flatpak desktop entry validates cleanly"
+fi
+
+# Verify Flatpak workflow contains build, smoke test, and release upload stages.
+grep -qF "flatpak-builder" "$PROJECT_ROOT/.github/workflows/flatpak.yml" || fail "flatpak.yml missing flatpak-builder step"
+grep -qF "flatpak build-bundle" "$PROJECT_ROOT/.github/workflows/flatpak.yml" || fail "flatpak.yml missing build-bundle step"
+grep -qF "action-gh-release" "$PROJECT_ROOT/.github/workflows/flatpak.yml" || fail "flatpak.yml missing GitHub Release upload"
+pass "GitHub Actions Flatpak build, bundle & release workflow checks pass"
+
 printf 'Setup & packaging integration tests: PASS (%d assertions)\n' "$PASS_COUNT"

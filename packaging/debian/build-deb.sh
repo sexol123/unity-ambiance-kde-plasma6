@@ -46,6 +46,7 @@ for req in \
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu/metadata.json" \
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session/metadata.json" \
   "$PROJECT_ROOT/layouts/unity-classic/metadata.json" \
+  "$PROJECT_ROOT/layouts/ubuntu-modern/metadata.json" \
   "$PROJECT_ROOT/layouts/ambiance-modern/metadata.json" \
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json" \
   "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark/metadata.json" \
@@ -111,6 +112,7 @@ cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" "$share/plasma/
 cp -a -- "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" "$share/plasma/plasmoids/"
 
 cp -a -- "$PROJECT_ROOT/layouts/unity-classic" "$share/plasma/layout-templates/org.ambiance.unity.classic"
+cp -a -- "$PROJECT_ROOT/layouts/ubuntu-modern" "$share/plasma/layout-templates/org.ambiance.ubuntu.modern"
 cp -a -- "$PROJECT_ROOT/layouts/ambiance-modern" "$share/plasma/layout-templates/org.ambiance.modern"
 
 cp -a -- "$PROJECT_ROOT/wallpapers/UnityAmbiance" "$share/wallpapers/"

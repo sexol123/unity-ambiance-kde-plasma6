@@ -26,6 +26,7 @@
     variant: "dark",
     style: "flat",
     buttonStyle: "modern",
+    buttonPosition: "auto",
     noButtonAccent: false,
     accent: "default",
     menuMode: "unity-lim",
@@ -145,6 +146,10 @@
   function smartActionMode() {
     if (!appState || !appState.installed || appState.setupHealth !== "ready") return "install";
     if (settings.layout && settings.layout !== "keep") return "install";
+    const curDeco = String(appState?.status?.decorationLibrary || "");
+    if (settings.lim && ["both", "unity-lim", "lim"].includes(settings.menuMode) && !curDeco.startsWith("org.ambiance.unity.")) {
+      return "install";
+    }
     if (settings.installDeps || settings.rebuildDecoration || settings.buildGtkAppmenu || settings.installHumanity) return "install";
     return "configure";
   }
@@ -203,7 +208,7 @@
     const vb = $("versionBadge");
     if (vb) {
       const sha = vi.repoCommit ? ` (${vi.repoCommit})` : "";
-      vb.textContent = `v${vi.repoVersion || "1.5.3"}${sha}`;
+      vb.textContent = `v${vi.repoVersion || "1.5.4"}${sha}`;
     }
     const ub = $("updateBadge");
     const rem = vi.remote || {};
@@ -360,8 +365,8 @@
         } else {
           const workflowKeys = [
             "menuMode", "globalMenuVisibility", "limVisibility",
-            "hideLimMaximized", "limHamburger", "limOverflowHover",
-            "layout", "unityMaximized", "unityWorkspaces", "lim", "harmonizeGtk",
+            "hideLimMaximized", "limHamburger", "limOverflowMode", "limOverflowIcon", "limOverflowHover",
+            "layout", "dockSize", "buttonPosition", "noButtonAccent", "unityMaximized", "unityWorkspaces", "lim", "harmonizeGtk",
           ];
           for (const k of workflowKeys) {
             if (k in p.settings) settings[k] = p.settings[k];
@@ -552,7 +557,7 @@
     }
   }
 
-  function makeButtonsHtml(isMaximized = false) {
+  function makeButtonsHtml(isMaximized = false, isRight = false) {
     if (settings.buttonStyle === "breeze") {
       const closeCls = settings.noButtonAccent ? "breeze neutral" : "breeze close";
       const svgClose = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.2 3.2L8.8 8.8M8.8 3.2L3.2 8.8"/></svg>';
@@ -560,6 +565,13 @@
       const svgMax = isMaximized
         ? '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><polygon points="6,2.4 9.6,6 6,9.6 2.4,6"/></svg>'
         : '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 7.6L6 4.2L9.4 7.6"/></svg>';
+      if (isRight) {
+        return `
+          <span class="pv-btn-dot breeze">${svgMin}</span>
+          <span class="pv-btn-dot breeze">${svgMax}</span>
+          <span class="pv-btn-dot ${closeCls}">${svgClose}</span>
+        `;
+      }
       return `
         <span class="pv-btn-dot ${closeCls}">${svgClose}</span>
         <span class="pv-btn-dot breeze">${svgMin}</span>
@@ -568,6 +580,13 @@
     }
     const clsExtra = settings.buttonStyle === "unity7" ? " unity7" : "";
     const closeCls = settings.noButtonAccent ? "neutral" : "close";
+    if (isRight) {
+      return `
+        <span class="pv-btn-dot${clsExtra}">−</span>
+        <span class="pv-btn-dot${clsExtra}">□</span>
+        <span class="pv-btn-dot ${closeCls}${clsExtra}">×</span>
+      `;
+    }
     return `
       <span class="pv-btn-dot ${closeCls}${clsExtra}">×</span>
       <span class="pv-btn-dot${clsExtra}">−</span>
@@ -575,8 +594,19 @@
     `;
   }
 
+  function effectiveButtonPosition() {
+    if (settings.buttonPosition === "left" || settings.buttonPosition === "right") {
+      return settings.buttonPosition;
+    }
+    return (settings.layout === "ubuntu-modern" || settings.layout === "ambiance-modern") ? "right" : "left";
+  }
+
   function renderPreview() {
     const isBreeze = settings.themeBase === "breeze";
+    const isUbuntu = settings.layout === "ubuntu-modern";
+    const isBottom = settings.layout === "ambiance-modern";
+    const btnPos = effectiveButtonPosition();
+    const isRightBtns = btnPos === "right";
     const hex = accentHex(settings.accent);
     document.documentElement.style.setProperty("--accent", hex);
 
@@ -584,13 +614,21 @@
     stage.classList.toggle("breeze", isBreeze);
     stage.classList.toggle("breeze-light-shell", isBreeze && (settings.variant === "light" || settings.variant === "cream"));
     stage.classList.toggle("light-wall", settings.variant === "light" || settings.variant === "light-classic" || settings.variant === "cream");
-    stage.classList.toggle("bottom-layout", settings.layout === "ambiance-modern");
+    stage.classList.toggle("bottom-layout", isBottom);
+    stage.classList.toggle("ubuntu-layout", isUbuntu);
 
     const dock = $("pvDock");
     dock.classList.toggle("classic", !isBreeze && settings.style === "classic");
-    const dockPx = Math.max(40, Math.min(64, Number(settings.dockSize) || 52));
+    const dockPx = Math.max(40, Math.min(64, Number(settings.dockSize) || (isUbuntu ? 56 : 52)));
     stage.style.setProperty("--pv-dock-w", `${dockPx}px`);
-    $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces);
+    $("pvDockDashTop")?.classList.toggle("hidden", isUbuntu);
+    $("pvDockShowApps")?.classList.toggle("hidden", !isUbuntu);
+    $("pvExpoTile").classList.toggle("hidden", !settings.unityWorkspaces || isUbuntu);
+    $("pvActivitiesPill")?.classList.toggle("hidden", !isUbuntu);
+    $("pvCenterClock")?.classList.toggle("hidden", !isUbuntu);
+    $("pvRightSpacer")?.classList.toggle("hidden", !isUbuntu);
+    $("pvRightClock")?.classList.toggle("hidden", isUbuntu);
+    $("pvTopTitle")?.classList.toggle("hidden", isUbuntu && !settings.unityMaximized);
 
     const win = $("pvWindow");
     win.classList.toggle("light", settings.variant === "light" || settings.variant === "light-classic" || (isBreeze && settings.variant === "cream"));
@@ -598,11 +636,12 @@
     win.classList.toggle("breeze-light-header", isBreeze && (settings.variant === "light" || settings.variant === "cream"));
     win.classList.toggle("maximized", previewMaximized);
 
-    const isBottom = settings.layout === "ambiance-modern";
     const borderlessMax = previewMaximized && !isBottom && settings.unityMaximized;
 
-    $("pvWinButtons").innerHTML = makeButtonsHtml(false);
-    $("pvTopButtons").innerHTML = makeButtonsHtml(previewMaximized);
+    $("pvTopBar")?.classList.toggle("right-buttons", isRightBtns);
+    $("pvWinHeader")?.classList.toggle("right-buttons", isRightBtns);
+    $("pvWinButtons").innerHTML = makeButtonsHtml(false, isRightBtns);
+    $("pvTopButtons").innerHTML = makeButtonsHtml(previewMaximized, isRightBtns);
     $("pvTopButtons").classList.toggle("hidden", !borderlessMax);
     $("pvWinHeader").classList.toggle("hidden", borderlessMax);
 
@@ -635,7 +674,7 @@
     $("prevNormal").classList.toggle("active", !previewMaximized);
     $("prevMaximized").classList.toggle("active", previewMaximized);
 
-    const cap = `${isBreeze ? "BREEZE" : "AMBIANCE"} • ${settings.variant.toUpperCase()} • ${isBreeze ? "Breeze" : settings.style} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
+    const cap = `${isBreeze ? "BREEZE" : "AMBIANCE"} • ${settings.variant.toUpperCase()} • ${isUbuntu ? "ubuntu 26.10" : (isBreeze ? "Breeze" : settings.style)} • ${btnPos} • ${settings.noButtonAccent ? "Neutral" : settings.buttonStyle} • menu=${settings.menuMode}`;
     $("previewCaption").textContent = cap;
   }
 
@@ -644,6 +683,7 @@
     document.querySelectorAll('input[name="variant"]').forEach((i) => { i.checked = i.value === settings.variant; });
     document.querySelectorAll('input[name="style"]').forEach((i) => { i.checked = i.value === settings.style; });
     document.querySelectorAll('input[name="buttonStyle"]').forEach((i) => { i.checked = i.value === settings.buttonStyle; });
+    document.querySelectorAll('input[name="buttonPosition"]').forEach((i) => { i.checked = i.value === (settings.buttonPosition || "auto"); });
     document.querySelectorAll('input[name="menuMode"]').forEach((i) => { i.checked = i.value === settings.menuMode; });
     document.querySelectorAll('input[name="layout"]').forEach((i) => { i.checked = i.value === settings.layout; });
 
@@ -719,11 +759,11 @@
     $("rowRebuildDeco")?.classList.toggle("is-disabled", noLimBuild);
     $("rowNoSystemLim")?.classList.toggle("is-disabled", noLimBuild);
 
-    const notUnityClassic = settings.layout !== "unity-classic";
+    const notDockTop = settings.layout !== "unity-classic" && settings.layout !== "ubuntu-modern";
     $("optDockSize").disabled = isBottom;
-    $("optUnityMaximized").disabled = notUnityClassic;
+    $("optUnityMaximized").disabled = notDockTop;
     $("rowDockSize")?.classList.toggle("is-disabled", isBottom);
-    $("rowUnityMaximized")?.classList.toggle("is-disabled", notUnityClassic);
+    $("rowUnityMaximized")?.classList.toggle("is-disabled", notDockTop);
   }
 
   async function updateCliPreview() {
@@ -872,7 +912,19 @@
     document.querySelectorAll('input[name="variant"]').forEach((el) => el.addEventListener("change", (e) => { settings.variant = e.target.value; onChange(); }));
     document.querySelectorAll('input[name="style"]').forEach((el) => el.addEventListener("change", (e) => { settings.style = e.target.value; onChange(); }));
     document.querySelectorAll('input[name="buttonStyle"]').forEach((el) => el.addEventListener("change", (e) => { settings.buttonStyle = e.target.value; onChange(); }));
-    document.querySelectorAll('input[name="layout"]').forEach((el) => el.addEventListener("change", (e) => { settings.layout = e.target.value; onChange(); }));
+    document.querySelectorAll('input[name="buttonPosition"]').forEach((el) => el.addEventListener("change", (e) => { settings.buttonPosition = e.target.value; onChange(); }));
+    document.querySelectorAll('input[name="layout"]').forEach((el) => el.addEventListener("change", (e) => {
+      settings.layout = e.target.value;
+      if (settings.layout === "ubuntu-modern") {
+        if (settings.dockSize === 52) settings.dockSize = 56;
+        settings.unityMaximized = false;
+        syncFormFromSettings();
+      } else if (settings.layout === "unity-classic") {
+        if (settings.dockSize === 56) settings.dockSize = 52;
+        syncFormFromSettings();
+      }
+      onChange();
+    }));
 
     document.querySelectorAll('input[name="menuMode"]').forEach((el) => el.addEventListener("change", (e) => {
       settings.menuMode = e.target.value;

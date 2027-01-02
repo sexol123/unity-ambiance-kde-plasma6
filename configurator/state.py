@@ -66,6 +66,7 @@ PRESETS: list[dict[str, Any]] = [
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
+            "buttonPosition": "left",
             "noButtonAccent": False,
             "accent": "default",
             "menuMode": "unity-lim",
@@ -75,7 +76,72 @@ PRESETS: list[dict[str, Any]] = [
             "limHamburger": False,
             "limOverflowHover": True,
             "layout": "keep",
+            "dockSize": 52,
             "unityMaximized": True,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "ubuntu-2610-native",
+        "category": "workflow",
+        "badge_en": "Workflow · Ubuntu 26.10",
+        "badge_ru": "Режим · Ubuntu 26.10",
+        "name_en": "Ubuntu 26.10 Desktop (Native + Right Controls)",
+        "name_ru": "Ubuntu 26.10 (Нативный + кнопки справа)",
+        "desc_en": "26 px dark top bar with centered clock & Activities pill, 56 px left dock with bottom Show Apps grid, right window buttons, and traditional in-window menus.",
+        "desc_ru": "Верхняя панель 26 px с часами по центру и пилюлей Обзора, левый док 56 px с кнопкой «Приложения» внизу, кнопки окон справа и обычные меню без слияния.",
+        "settings": {
+            "themeBase": "ambiance",
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "buttonPosition": "right",
+            "noButtonAccent": True,
+            "accent": "default",
+            "menuMode": "none",
+            "globalMenuVisibility": "always",
+            "limVisibility": "hover",
+            "hideLimMaximized": False,
+            "limHamburger": False,
+            "limOverflowHover": True,
+            "layout": "ubuntu-modern",
+            "dockSize": 56,
+            "unityMaximized": False,
+            "unityWorkspaces": True,
+            "lim": True,
+            "harmonizeGtk": True,
+        },
+    },
+    {
+        "id": "ubuntu-2610-lim-hybrid",
+        "category": "workflow",
+        "badge_en": "Workflow · Ubuntu + LIM",
+        "badge_ru": "Режим · Ubuntu + LIM",
+        "name_en": "Ubuntu 26.10 Modern + Titlebar LIM (Hybrid)",
+        "name_ru": "Ubuntu 26.10 + LIM в заголовках (Гибрид)",
+        "desc_en": "Ubuntu 26.10 dock & centered top bar paired with right-side window controls and compact titlebar LIM (no fullscreen Global Menu).",
+        "desc_ru": "Компоновка Ubuntu 26.10 (док, часы по центру, кнопки окон справа) с меню LIM прямо в заголовках окон — без глобального меню в верхней панели.",
+        "settings": {
+            "themeBase": "ambiance",
+            "variant": "dark",
+            "style": "flat",
+            "buttonStyle": "modern",
+            "buttonPosition": "right",
+            "noButtonAccent": True,
+            "accent": "default",
+            "menuMode": "lim",
+            "globalMenuVisibility": "always",
+            "limVisibility": "always",
+            "hideLimMaximized": False,
+            "limHamburger": False,
+            "limOverflowMode": "full",
+            "limOverflowIcon": "ellipsis",
+            "limOverflowHover": True,
+            "layout": "ubuntu-modern",
+            "dockSize": 56,
+            "unityMaximized": False,
             "unityWorkspaces": True,
             "lim": True,
             "harmonizeGtk": True,
@@ -124,6 +190,7 @@ PRESETS: list[dict[str, Any]] = [
             "variant": "dark",
             "style": "classic",
             "buttonStyle": "unity7",
+            "buttonPosition": "left",
             "noButtonAccent": False,
             "accent": "default",
             "menuMode": "both",
@@ -133,6 +200,7 @@ PRESETS: list[dict[str, Any]] = [
             "limHamburger": False,
             "limOverflowHover": True,
             "layout": "unity-classic",
+            "dockSize": 52,
             "unityMaximized": True,
             "unityWorkspaces": True,
             "lim": True,
@@ -182,6 +250,7 @@ PRESETS: list[dict[str, Any]] = [
             "variant": "dark",
             "style": "flat",
             "buttonStyle": "modern",
+            "buttonPosition": "right",
             "noButtonAccent": False,
             "accent": "teal",
             "menuMode": "lim",
@@ -465,10 +534,33 @@ def _read_ini_key(path: Path, section: str, key: str) -> str:
     return ""
 
 
+def _is_flatpak() -> bool:
+    if os.environ.get("UNITY_AMBIANCE_SANDBOX") == "1":
+        return False
+    return os.environ.get("UNITY_AMBIANCE_FLATPAK") == "1" or Path("/.flatpak-info").is_file()
+
+
+def _host_path(path_str: str) -> Path:
+    if _is_flatpak():
+        cand = Path("/run/host") / path_str.lstrip("/")
+        if cand.exists():
+            return cand
+    return Path(path_str)
+
+
+def _host_which(cmd: str) -> str | None:
+    if _is_flatpak():
+        for prefix in ("/run/host/usr/bin", "/run/host/usr/local/bin", "/run/host/bin"):
+            cand = Path(prefix) / cmd
+            if cand.is_file() and os.access(cand, os.X_OK):
+                return f"/{'/'.join(cand.parts[3:])}"
+    return shutil.which(cmd)
+
+
 def _detect_distro() -> dict[str, Any]:
     pretty = "Linux"
     fam = "unknown"
-    os_release = Path("/etc/os-release")
+    os_release = _host_path("/etc/os-release")
     if os_release.is_file():
         data: dict[str, str] = {}
         for line in os_release.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -492,7 +584,10 @@ def _detect_distro() -> dict[str, Any]:
 def _detect_plasma_info() -> dict[str, Any]:
     ver = ""
     supports_kdec3 = True
-    for base in (Path("/usr/lib/x86_64-linux-gnu"), Path("/usr/lib/aarch64-linux-gnu"), Path("/usr/lib64"), Path("/usr/lib")):
+    lib_dirs = [Path("/usr/lib/x86_64-linux-gnu"), Path("/usr/lib/aarch64-linux-gnu"), Path("/usr/lib64"), Path("/usr/lib")]
+    if _is_flatpak() and Path("/run/host/usr").is_dir():
+        lib_dirs = [Path("/run/host") / str(p).lstrip("/") for p in lib_dirs] + lib_dirs
+    for base in lib_dirs:
         if not base.is_dir():
             continue
         for pat in ("libPlasma.so.6.*", "libkdecorations3.so.6.*"):
@@ -533,7 +628,7 @@ def _detect_plasma_info() -> dict[str, Any]:
 
 def _detect_qdbus() -> str:
     for name in ("qdbus6", "qdbus-qt6", "qdbus"):
-        if shutil.which(name):
+        if _host_which(name):
             return name
     return "qdbus6"
 
@@ -541,27 +636,29 @@ def _detect_qdbus() -> str:
 def _detect_qt_paths() -> tuple[str, str]:
     plugin_dir = ""
     qml_dir = ""
-    qtpaths_bin = shutil.which("qtpaths6") or shutil.which("qtpaths")
-    if qtpaths_bin:
-        try:
-            plugin_dir = subprocess.check_output([qtpaths_bin, "--plugin-dir"], text=True, timeout=3).strip()
-        except Exception:
-            pass
-    if shutil.which("qmake6"):
-        try:
-            qml_dir = subprocess.check_output(["qmake6", "-query", "QT_INSTALL_QML"], text=True, timeout=3).strip()
-        except Exception:
-            pass
+    if not _is_flatpak():
+        qtpaths_bin = shutil.which("qtpaths6") or shutil.which("qtpaths")
+        if qtpaths_bin:
+            try:
+                plugin_dir = subprocess.check_output([qtpaths_bin, "--plugin-dir"], text=True, timeout=3).strip()
+            except Exception:
+                pass
+        if shutil.which("qmake6"):
+            try:
+                qml_dir = subprocess.check_output(["qmake6", "-query", "QT_INSTALL_QML"], text=True, timeout=3).strip()
+            except Exception:
+                pass
     for d in (
         "/usr/lib/x86_64-linux-gnu/qt6/plugins",
         "/usr/lib/aarch64-linux-gnu/qt6/plugins",
         "/usr/lib64/qt6/plugins",
         "/usr/lib/qt6/plugins",
     ):
-        if not plugin_dir and Path(d).is_dir():
-            plugin_dir = d
+        hd = _host_path(d)
+        if not plugin_dir and hd.is_dir():
+            plugin_dir = str(hd)
     if not plugin_dir:
-        for d in sorted(Path("/usr/lib").glob("*/qt6/plugins")):
+        for d in sorted(_host_path("/usr/lib").glob("*/qt6/plugins")):
             if d.is_dir():
                 plugin_dir = str(d)
                 break
@@ -571,10 +668,11 @@ def _detect_qt_paths() -> tuple[str, str]:
         "/usr/lib64/qt6/qml",
         "/usr/lib/qt6/qml",
     ):
-        if not qml_dir and Path(d).is_dir():
-            qml_dir = d
+        hd = _host_path(d)
+        if not qml_dir and hd.is_dir():
+            qml_dir = str(hd)
     if not qml_dir:
-        for d in sorted(Path("/usr/lib").glob("*/qt6/qml")):
+        for d in sorted(_host_path("/usr/lib").glob("*/qt6/qml")):
             if d.is_dir():
                 qml_dir = str(d)
                 break
@@ -765,6 +863,13 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
         button_style = "modern"
 
     deco_lib = _read_ini_key(kwinrc, "org.kde.kdecoration2", "library")
+    cur_left_btns = _read_ini_key(kwinrc, "org.kde.kdecoration2", "ButtonsOnLeft")
+    cur_right_btns = _read_ini_key(kwinrc, "org.kde.kdecoration2", "ButtonsOnRight")
+    button_position = (
+        "right"
+        if any(c in cur_right_btns for c in ("X", "I", "A")) and not any(c in cur_left_btns for c in ("X", "I", "A"))
+        else "left"
+    )
     close_accent_cfg = _read_ini_key(kdecrc, "Windeco", "CloseButtonUsesAccent").lower()
     no_button_accent = (deco_lib == "org.ambiance.unity.neutral.decoration") or (close_accent_cfg == "false")
 
@@ -878,17 +983,19 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
     lim_plugin_installed = bool(
         (state_dir / "qt6/plugins/org.kde.kdecoration3/org.ambiance.unity.decoration.so").is_file()
         or (sys_plugins and (Path(sys_plugins) / "org.kde.kdecoration3/org.ambiance.unity.decoration.so").is_file())
+        or (sys_plugins and (_host_path(sys_plugins) / "org.kde.kdecoration3/org.ambiance.unity.decoration.so").is_file())
     )
     gm_plugin_installed = bool(
         (state_dir / "qt6/qml/org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so").is_file()
         or (sys_qml and (Path(sys_qml) / "org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so").is_file())
+        or (sys_qml and (_host_path(sys_qml) / "org/ambiance/unity/globalmenu/libunityglobalmenuplugin.so").is_file())
     )
 
-    kvantum_available = shutil.which("kvantummanager") is not None
-    flatpak_available = shutil.which("flatpak") is not None
+    kvantum_available = _host_which("kvantummanager") is not None
+    flatpak_available = _host_which("flatpak") is not None
     titlebar_installed = (
         (data_home / "plasma/plasmoids/com.github.antroids.application-title-bar").is_dir()
-        or Path("/usr/share/plasma/plasmoids/com.github.antroids.application-title-bar").is_dir()
+        or _host_path("/usr/share/plasma/plasmoids/com.github.antroids.application-title-bar").is_dir()
     )
 
     browser_state_file = state_dir / "browser-state.json"
@@ -969,11 +1076,11 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
                     font_weight = "regular"
 
     yaru_installed = (
-        Path("/usr/share/icons/Yaru/index.theme").is_file()
+        _host_path("/usr/share/icons/Yaru/index.theme").is_file()
         or (data_home / "icons/Yaru/index.theme").is_file()
     )
     humanity_installed = (
-        Path("/usr/share/icons/Humanity").is_dir()
+        _host_path("/usr/share/icons/Humanity").is_dir()
         or (data_home / "icons/Humanity/index.theme").is_file()
     )
     tray_icons_enabled = False
@@ -1067,6 +1174,7 @@ def read_system_state(project_root: Path) -> dict[str, Any]:
             "variant": variant,
             "style": style,
             "buttonStyle": button_style,
+            "buttonPosition": button_position,
             "noButtonAccent": no_button_accent,
             "accent": accent,
             "menuMode": menu_mode,
@@ -1152,7 +1260,7 @@ def read_version_info(
     mod = _load_version_module(project_root)
     if mod is None:
         return {
-            "repoVersion": "1.5.3",
+            "repoVersion": "1.5.4",
             "installed": False,
             "status": "not-installed",
             "upgradeAvailable": False,
@@ -1271,6 +1379,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     style = _validate_choice(payload.get("style"), ("flat", "classic", "legacy"), "flat")
     default_btn_style = "breeze" if theme_base == "breeze" else "modern"
     button_style = _validate_choice(payload.get("buttonStyle"), ("auto", "modern", "unity7", "breeze"), default_btn_style)
+    button_position = _validate_choice(payload.get("buttonPosition"), ("auto", "left", "right"), "auto")
     accent = _validate_accent(payload.get("accent"))
     menu_mode = _validate_choice(payload.get("menuMode"), ("both", "unity-lim", "global", "lim", "none"), "both")
     gm_vis = _validate_choice(
@@ -1283,7 +1392,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
         ("hover", "always", "always-caption-hover", "active-only", "active-hover"),
         "hover",
     )
-    layout = _validate_choice(payload.get("layout"), ("keep", "unity-classic", "ambiance-modern"), "keep")
+    layout = _validate_choice(payload.get("layout"), ("keep", "unity-classic", "ubuntu-modern", "ambiance-modern"), "keep")
 
     cmd = [setup_sh]
     if action == "configure":
@@ -1302,6 +1411,8 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
     if theme_base == "ambiance":
         cmd.extend(["--style", style])
     cmd.extend(["--button-style", button_style])
+    if button_position != "auto":
+        cmd.extend(["--button-position", button_position])
 
     if payload.get("noButtonAccent"):
         cmd.append("--no-button-accent")
@@ -1386,7 +1497,7 @@ def build_command(action: str, payload: dict[str, Any], project_root: Path) -> l
                 cmd.append("--no-system-lim")
         if layout != "keep":
             cmd.extend(["--layout", layout])
-            if layout == "unity-classic" and payload.get("unityMaximized"):
+            if layout in ("unity-classic", "ubuntu-modern") and payload.get("unityMaximized"):
                 cmd.append("--unity-maximized")
         if payload.get("unityWorkspaces"):
             cmd.append("--unity-workspaces")

@@ -57,6 +57,16 @@ PATTERN_SPECS: list[tuple[str, re.Pattern[str], str]] = [
     ("packaging/README.md", re.compile(r"(unity-ambiance-plasma6_)([0-9][^_\s]+)(_all\.deb)"), "packaging/README.md deb"),
     ("wiki/Home.md", re.compile(r"(\*\*Unity Ambiance for KDE Plasma 6\*\*\s+\(`v)([^`]+)(`\))"), "wiki/Home.md header"),
     ("wiki/Installation.md", re.compile(r"(unity-ambiance-plasma6_)([0-9][^_\s]+)(_all\.deb)"), "wiki/Installation.md deb"),
+    (
+        "packaging/flatpak/io.github.sexol123.UnityAmbianceConfigurator.metainfo.xml",
+        re.compile(r'(<releases>\s*<release version=")([^"]+)(")'),
+        "Flatpak AppStream metainfo release",
+    ),
+    (
+        "README.md",
+        re.compile(r"(UnityAmbianceConfigurator-)([0-9][^-\s]+)(-x86_64\.flatpak)"),
+        "README.md flatpak bundle version",
+    ),
 ]
 
 

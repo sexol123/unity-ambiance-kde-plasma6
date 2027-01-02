@@ -1,6 +1,6 @@
 # Unity Ambiance for KDE Plasma 6 — Wiki
 
-Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** (`v1.5.3`) — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **Kvantum/Ambiance** and **KDE Breeze** bases, **4 coordinated theme/menu variants** (`Dark`, `Light`, `Light Classic`, `Pure Light Cream`), **Visual Configurator (18 presets, 10 European languages, built-in updater, Apps & Integrations, safe backup management)**, **Unity Session Indicator**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, **Firefox/Chromium** integration, and an **optional System Tray Icon Padding Tweak**.
+Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6** (`v1.5.4`) — an original, installable **Ubuntu Unity 7 Ambiance** desktop suite for **KDE Plasma 6** (Wayland & X11), supporting **Kvantum/Ambiance** and **KDE Breeze** bases, **4 coordinated theme/menu variants** (`Dark`, `Light`, `Light Classic`, `Pure Light Cream`), **Visual Configurator (20 presets, 10 European languages, built-in updater, Apps & Integrations, safe backup management)**, **Ubuntu 26.10 Modern layout**, **Unity Session Indicator**, **Unity Global Menu (`unity-lim`)**, **KDecoration3 LIM**, **GTK3/GTK4/libadwaita**, **Firefox/Chromium** integration, and an **optional System Tray Icon Padding Tweak**.
 
 | Unity Ambiance Desktop (Dark + Global Menu & LIM) | Visual Configurator — Presets Studio |
 | :---: | :---: |
@@ -14,7 +14,7 @@ Welcome to the official documentation wiki for **Unity Ambiance for KDE Plasma 6
 git clone https://github.com/sexol123/unity-ambiance-kde-plasma6.git
 cd unity-ambiance-kde-plasma6
 
-# 1. Easiest for beginners — Visual GUI Configurator (18 presets, 10 languages, live preview)
+# 1. Easiest for beginners — Visual GUI Configurator (20 presets, 10 languages, live preview)
 ./unity-ambiance-configurator
 
 # 2. Interactive terminal wizard (install, reconfigure, doctor, restore, uninstall)
@@ -32,7 +32,7 @@ cd unity-ambiance-kde-plasma6
 
 | Page | Description |
 |---|---|
-| **[Visual Configurator](Visual-Configurator)** | Graphical studio (`./unity-ambiance-configurator`), 18 presets, 10 European languages, live Normal/Maximized preview, updates, backups & uninstall |
+| **[Visual Configurator](Visual-Configurator)** | Graphical studio (`./unity-ambiance-configurator`), 20 presets, 10 European languages, live Normal/Maximized preview, updates, backups & uninstall |
 | **[Installation](Installation)** | Supported distros (Debian, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora, Arch, openSUSE, Atomic OS), dependencies, **Smart Upgrade (`--upgrade`)**, Debian `.deb` packaging, restore & uninstall |
 | **[Global Menu and LIM](Global-Menu-and-LIM)** | All menu modes (`both`, `unity-lim`, `global`, `lim`, `none`), Unity Global Menu visibility, LIM overflow (`…`/`☰`), button sync, Application Title Bar & GTK3 AppMenu |
 | **[Appearance and Customization](Appearance-and-Customization)** | 4 colour/menu variants (`dark`, `light`, `light-classic`, `cream`), Modern Flat vs Classic Backlit 3D, Neutral buttons, dynamic accents, **Context Menu Density**, **UI Font Policy**, 2×2 Expo switcher & GTK3/GTK4 |

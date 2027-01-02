@@ -34,15 +34,15 @@ The UI, preset descriptions, terminal startup banner, and `.desktop` launcher sh
 - Green / Amber setup readiness indicator checking theme installation, C++ KDecoration3 LIM plugin, Unity Global Menu QML plugin, GTK3/GTK4 CSS, and optional Humanity icons.
 - One-click **Install / Update Suite** plus dependency, GTK3 Wayland AppMenu, and Humanity icon helpers.
 
-### 2. Presets (18 One-Click Profiles)
+### 2. Presets (20 One-Click Profiles)
 Split into **Desktop & Menu Workflows** and **Visual & Colour Themes** (visual presets preserve your active menu/panel workflow, switched cleanly between **Unity Ambiance (Kvantum)** and **KDE Breeze (Native)** bases). Click any card to inspect it immediately in the **Live Desktop Preview** (toggle **Normal Window** vs **Maximized**):
-- **Workflows (6):** Unity LIM + Maximized Global Menu (`unity-lim`), Global Menu + Hamburger LIM (`☰`), Ubuntu Unity 7 Classic Dark, Pure Global Menu, Ambiance Modern (Bottom Panel), Traditional Menus.
+- **Workflows (8):** Unity LIM + Maximized Global Menu (`unity-lim`), Ubuntu 26.10 Desktop (Native + Right Controls), Ubuntu 26.10 Modern + Titlebar LIM (Hybrid), Global Menu + Hamburger LIM (`☰`), Ubuntu Unity 7 Classic Dark, Pure Global Menu, Ambiance Modern (Bottom Panel), Traditional Menus.
 - **Visual Themes (12):** 6 Unity Ambiance/Kvantum profiles (Modern Flat Dark, Ambiance Light, Pure Light Cream, Classic Light, Neutral Dark, Classic Backlit) + 6 KDE Breeze profiles (Breeze Dark, Breeze Light, Breeze Twilight, Breeze Neutral Dark, Breeze Light Teal, Breeze Unity Orange).
 
 ### 3. Appearance
 - **Colour Variant:** Dark / Light (light menus) / Light Classic (dark menus) / Pure Light Cream (Radiance)
 - **Plasma 6 Style Edition:** Modern Flat / Classic Backlit (52×52 3D glossy tiles) / Legacy
-- **Window Control Buttons:** Modern Flat (Yaru) / Classic Unity 7 (Matte) + **Neutral Close button** toggle
+- **Window Control Buttons:** Modern Flat (Yaru) / Classic Unity 7 (Matte) / KDE Breeze + **Window button placement (Left / Right / Auto)** + **Neutral Close button** toggle
 - **Accent Colour:** 9 curated presets or custom `#RRGGBB` picker
 - **Context Menu Density, Typography & Animations:**
   - Menu item padding: **Comfortable**, **Compact**, or **Spacious** (applied across Kvantum and GTK3/GTK4)

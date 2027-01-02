@@ -43,6 +43,7 @@ install_pkg Plasma/Applet plasmoids/org.ambiance.unity.workspaceswitcher
 install_pkg Plasma/Applet plasmoids/org.ambiance.unity.globalmenu
 install_pkg Plasma/Applet plasmoids/org.ambiance.unity.session
 install_pkg Plasma/LayoutTemplate layouts/unity-classic
+install_pkg Plasma/LayoutTemplate layouts/ubuntu-modern
 install_pkg Plasma/LayoutTemplate layouts/ambiance-modern
 
 [[ -f "$TMP/data/plasma/desktoptheme/UnityAmbiance6/metadata.json" ]] || fail "light style not installed"
@@ -57,6 +58,8 @@ pass "light Global Theme installed in user data dir"
 pass "dark Global Theme splash installed"
 [[ -f "$TMP/data/plasma/layout-templates/org.ambiance.unity.classic/contents/layout.js" ]] || fail "unity classic layout not installed"
 pass "Unity Classic layout template installed"
+[[ -f "$TMP/data/plasma/layout-templates/org.ambiance.ubuntu.modern/contents/layout.js" ]] || fail "ubuntu modern layout not installed"
+pass "Ubuntu 26.10 Modern layout template installed"
 [[ -f "$TMP/data/plasma/layout-templates/org.ambiance.modern/contents/layout.js" ]] || fail "ambiance modern layout not installed"
 pass "Ambiance Modern layout template installed"
 
@@ -81,6 +84,7 @@ for spec in \
   "Plasma/Applet:$TMP/data/plasma/plasmoids/org.ambiance.unity.globalmenu" \
   "Plasma/Applet:$TMP/data/plasma/plasmoids/org.ambiance.unity.session" \
   "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.unity.classic" \
+  "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.ubuntu.modern" \
   "Plasma/LayoutTemplate:$TMP/data/plasma/layout-templates/org.ambiance.modern"; do
   type="${spec%%:*}"; path="${spec#*:}"
   HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" \

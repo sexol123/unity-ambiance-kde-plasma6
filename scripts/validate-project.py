@@ -420,7 +420,11 @@ required_applets = {
     "org.kde.plasma.digitalclock", "org.kde.plasma.kickoff", "org.kde.plasma.pager",
     "org.kde.plasma.panelspacer", "org.kde.plasma.showdesktop",
 }
-for folder, lid in (("unity-classic", "org.ambiance.unity.classic"), ("ambiance-modern", "org.ambiance.modern")):
+for folder, lid in (
+    ("unity-classic", "org.ambiance.unity.classic"),
+    ("ubuntu-modern", "org.ambiance.ubuntu.modern"),
+    ("ambiance-modern", "org.ambiance.modern"),
+):
     d = ROOT / "layouts" / folder
     md = json.loads((d / "metadata.json").read_text(encoding="utf-8"))
     check(md.get("KPackageStructure") == "Plasma/LayoutTemplate", f"layouts/{folder}: bad KPackageStructure")
@@ -437,6 +441,12 @@ for folder, lid in (("unity-classic", "org.ambiance.unity.classic"), ("ambiance-
         check("dock.height = 52" in js and "dock.height = 52" in apply_js, "layouts/unity-classic: left dock must be 52 px (Plasma uses height for vertical panel thickness)")
         check("dock.location = \"left\"" in js, "layouts/unity-classic: dock must be on the left")
         check("org.kde.plasma.icontasks" in js and "org.kde.plasma.icontasks" in apply_js, "layouts/unity-classic: icontasks dock applet missing")
+    elif folder == "ubuntu-modern":
+        check("topPanel.height = 26" in js and "topPanel.height = 26" in apply_js, "layouts/ubuntu-modern: top panel must be 26 px")
+        check("dock.height = 56" in js and "dock.height = 56" in apply_js, "layouts/ubuntu-modern: left dock must be 56 px")
+        check("dock.location = \"left\"" in js, "layouts/ubuntu-modern: dock must be on the left")
+        check("org.kde.plasma.icontasks" in js and "org.kde.plasma.icontasks" in apply_js, "layouts/ubuntu-modern: icontasks dock applet missing")
+        check("view-app-grid-symbolic" in js and "view-app-grid-symbolic" in apply_js, "layouts/ubuntu-modern: Show Apps grid launcher missing")
     else:
         # Phase 2 layout contract: the modern layout does not wire global menu.
         check("org.kde.plasma.appmenu" not in js, f"layouts/{folder}: Phase 3 AppMenu must not be wired")
@@ -535,6 +545,9 @@ for name in ("build-decoration.sh", "gtk-lim.py", "generate-gtk-themes.py", "app
 ws_applet = ROOT / "plasmoids" / "org.ambiance.unity.workspaceswitcher"
 check((ws_applet / "metadata.json").is_file(), "missing Unity Workspace Switcher metadata.json")
 check((ws_applet / "contents" / "ui" / "main.qml").is_file(), "missing Unity Workspace Switcher main.qml")
+ws_qml_txt = (ws_applet / "contents" / "ui" / "main.qml").read_text(encoding="utf-8") if (ws_applet / "contents" / "ui" / "main.qml").is_file() else ""
+check("isPillStrip" in ws_qml_txt and "pillStripPreferredWidth" in ws_qml_txt, "Workspace Switcher must size horizontal 1-row pill strips dynamically")
+check("Math.min(tile.width, tile.height)" in ws_qml_txt, "Workspace Switcher grid padding must scale from min(width, height)")
 check((ws_applet / "contents" / "ui" / "configGeneral.qml").is_file(), "missing Unity Workspace Switcher configGeneral.qml")
 check((ws_applet / "contents" / "ui" / "configAppearance.qml").is_file(), "missing Unity Workspace Switcher configAppearance.qml")
 check((ws_applet / "contents" / "config" / "main.xml").is_file(), "missing Unity Workspace Switcher config/main.xml")

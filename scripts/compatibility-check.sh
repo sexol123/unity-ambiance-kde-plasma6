@@ -81,6 +81,7 @@ if command -v kpackagetool6 >/dev/null 2>&1; then
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/unity-classic" \
+    "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ubuntu-modern" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ambiance-modern"; do
     ptype="${spec%%:*}"; ppath="${spec#*:}"
     if kpackagetool6 --type "$ptype" --show "$ppath" >/dev/null 2>&1; then

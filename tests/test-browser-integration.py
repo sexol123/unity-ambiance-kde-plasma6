@@ -193,6 +193,34 @@ def main() -> int:
             "widgetButtonsIconsTheme=1" in rc_txt3 and "widgetButtonsAuroraeTheme=" in rc_txt3,
             "configure-top-bar selects implicit Breeze icon source (1) rather than Plasma (0) for Breeze base",
         )
+        kwin_right = tb_dir / "kwinrc-right"
+        kwin_right.write_text("[org.kde.kdecoration2]\nButtonsOnLeft=\nButtonsOnRight=IAX\n", encoding="utf-8")
+        app_rc_right = tb_dir / "appletsrc-right"
+        app_rc_right.write_text(
+            "[Containments][1][Applets][2]\n"
+            "plugin=com.github.antroids.application-title-bar\n\n"
+            "[Containments][1][Applets][2][Configuration][Appearance]\n"
+            "widgetButtonsIconsTheme=2\n\n"
+            "[Containments][3][Applets][4]\n"
+            "plugin=org.kde.plasma.kickerdash\n\n"
+            "[Containments][3][Applets][4][Configuration][General]\n"
+            "icon=view-app-grid-symbolic\n",
+            encoding="utf-8",
+        )
+        topbar.configure(
+            app_rc_right,
+            tb_dir / "state-right.json",
+            "UnityAmbiance-Modern",
+            kwinrc=kwin_right,
+            dash_icon="start-here",
+            button_position="auto",
+        )
+        rc_right_txt = app_rc_right.read_text(encoding="utf-8")
+        check(
+            "widgetElementsMaximized=windowTitle,windowMinimizeButton,windowMaximizeButton,windowCloseButton" in rc_right_txt
+            and "icon=view-app-grid-symbolic" in rc_right_txt,
+            "configure-top-bar aligns right-side buttons and preserves Ubuntu Show Apps view-app-grid-symbolic icon",
+        )
 
         # 9. Optional System Tray Icon Padding & Monochrome Tweak (isolated sandbox)
         import xml.etree.ElementTree as ET

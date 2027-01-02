@@ -44,6 +44,10 @@ Options:
                            Unity 7 matte for --style classic, KDE Breeze for --theme-base breeze),
                            modern (flat Ubuntu Yaru circles), unity7 (classic Unity 7 matte
                            circles), or breeze (KDE Breeze chevrons/X).
+  --button-position SIDE   Window button placement: auto (default: right for
+                           ubuntu-modern / ambiance-modern, left for unity-classic),
+                           left (Unity XIAN), or right (Ubuntu 26.10 / KDE
+                           minimize, maximize, close) (alias: --button-pos).
   --no-button-accent       Use Neutral (no accent colour) Close button: selects
                            "Unity Ambiance Neutral" decoration with --lim, sets
                            CloseButtonUsesAccent=false, Neutral Aurorae & GTK buttons
@@ -79,8 +83,8 @@ Options:
                            with Grid View (Expo) + Slide effects (and place the Unity
                            Workspace Switcher tile when combined with --layout).
   --layout NAME            Explicitly apply a panel layout via Plasma Shell:
-                           unity-classic or ambiance-modern (alias classic/modern).
-                           This replaces current panels and applets after a backup.
+                           unity-classic, ubuntu-modern, or ambiance-modern
+                           (aliases: classic, ubuntu, modern). Replaces panels after backup.
   --lim                    Explicit Phase 3 activation: build (if needed) and install
                            the user-local Unity Ambiance Decoration plugin/KCM
                            (via scripts/build-decoration.sh), write the Plasma env
@@ -107,7 +111,7 @@ Options:
   --font-weight WEIGHT     UI font weight: regular (default), medium, light, or bold.
   --launch-animation MODE  App launch & window animation: keep (default), none, bounce,
                            blink, or glide.
-  --dock-size PX           Left dock thickness for unity-classic (40-64, default 52).
+  --dock-size PX           Left dock thickness for unity-classic / ubuntu-modern (40-64).
   --firefox-mode MODE      Optional Firefox/Gecko titlebar/CSD integration:
                            keep (default), ssd (native Unity titlebar; clean maximized
                            under BorderlessMaximizedWindows), csd-hide-max (compact
@@ -137,6 +141,8 @@ apply_variant=""
 theme_base="ambiance"
 style_edition="flat"
 button_style="auto"
+button_position="auto"
+explicit_button_position=0
 no_button_accent=0
 accent_spec=""
 menu_mode="both"
@@ -193,6 +199,11 @@ while [[ $# -gt 0 ]]; do
       button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; shift ;;
+    --button-position|--button-pos)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, left, or right"
+      button_position="$2"; explicit_button_position=1; shift 2 ;;
+    --button-position=*|--button-pos=*)
+      button_position="${1#*=}"; explicit_button_position=1; shift ;;
     --no-button-accent|--neutral-buttons)
       no_button_accent=1; explicit_button_accent=1; shift ;;
     --button-accent)
@@ -234,7 +245,7 @@ while [[ $# -gt 0 ]]; do
     --lim-overflow-hover) lim_overflow_hover="true"; shift ;;
     --no-lim-overflow-hover) lim_overflow_hover="false"; shift ;;
     --layout)
-      [[ $# -ge 2 && "$2" != -* ]] || die "--layout requires unity-classic or ambiance-modern"
+      [[ $# -ge 2 && "$2" != -* ]] || die "--layout requires unity-classic, ubuntu-modern, or ambiance-modern"
       layout_name="$2"; shift 2 ;;
     --layout=*)
       layout_name="${1#*=}"; shift ;;
@@ -330,6 +341,10 @@ case "$button_style" in
   auto|modern|flat|yaru|classic|unity7|unity|breeze|kde) ;;
   *) die "--button-style must be 'auto', 'modern' (or flat), 'unity7' (or classic), or 'breeze'" ;;
 esac
+case "$button_position" in
+  auto|left|right) ;;
+  *) die "--button-position must be 'auto', 'left', or 'right'" ;;
+esac
 case "$menu_mode" in
   both|global|lim|none) ;;
   unity-lim|lim-maximized|hybrid)
@@ -355,8 +370,9 @@ fi
 case "$layout_name" in
   "") ;;
   classic|unity-classic) layout_name="unity-classic" ;;
+  ubuntu|ubuntu-modern) layout_name="ubuntu-modern" ;;
   modern|ambiance-modern) layout_name="ambiance-modern" ;;
-  *) die "--layout must be 'unity-classic' (or classic) or 'ambiance-modern' (or modern)" ;;
+  *) die "--layout must be 'unity-classic', 'ubuntu-modern', or 'ambiance-modern'" ;;
 esac
 case "$firefox_mode" in
   keep|ssd|csd-hide-max|restore) ;;
@@ -425,6 +441,7 @@ required_paths=(
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu/metadata.json"
   "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session/metadata.json"
   "$PROJECT_ROOT/layouts/unity-classic/contents/layout.js"
+  "$PROJECT_ROOT/layouts/ubuntu-modern/contents/layout.js"
   "$PROJECT_ROOT/layouts/ambiance-modern/contents/layout.js"
   "$PROJECT_ROOT/wallpapers/UnityAmbiance/metadata.json"
   "$PROJECT_ROOT/wallpapers/UnityAmbiance-Dark/metadata.json"
@@ -567,6 +584,7 @@ install_one "$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" "$XDG_DATA_HOME
 
 log "Installing layout templates"
 install_one "$PROJECT_ROOT/layouts/unity-classic" "$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.unity.classic" dir
+install_one "$PROJECT_ROOT/layouts/ubuntu-modern" "$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.ubuntu.modern" dir
 install_one "$PROJECT_ROOT/layouts/ambiance-modern" "$XDG_DATA_HOME/plasma/layout-templates/org.ambiance.modern" dir
 
 log "Installing wallpaper packages"
@@ -922,8 +940,31 @@ EOF
   fi
   set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library "$chosen_deco_lib"
   set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 theme "$chosen_deco_theme"
-  set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft "XIAN"
-  set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
+  effective_btn_pos="$button_position"
+  if [[ "$effective_btn_pos" == "auto" ]]; then
+    if [[ "$layout_name" == "ubuntu-modern" || "$layout_name" == "ambiance-modern" ]]; then
+      effective_btn_pos="right"
+    elif [[ "$layout_name" == "unity-classic" ]]; then
+      effective_btn_pos="left"
+    else
+      _cur_r="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight 2>/dev/null || true)"
+      _cur_l="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft 2>/dev/null || true)"
+      if [[ "$_cur_r" == *[XIA]* && "$_cur_l" != *[XIA]* ]]; then
+        effective_btn_pos="right"
+      else
+        effective_btn_pos="left"
+      fi
+    fi
+  fi
+  if [[ "$effective_btn_pos" == "right" ]]; then
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft ""
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight "IAX"
+    lim_gtk_deco_layout=":minimize,maximize,close"
+  else
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft "XIAN"
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
+    lim_gtk_deco_layout="close,minimize,maximize:"
+  fi
   mkdir -p "$XDG_CONFIG_HOME/kdedefaults"
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 library "$chosen_deco_lib"
   set_ini "$XDG_CONFIG_HOME/kdedefaults/kwinrc" org.kde.kdecoration2 theme "$chosen_deco_theme"
@@ -951,6 +992,7 @@ EOF
       --preset-dir "$STATE_DIR/gtk/$lim_gtk_folder"
       --menu-mode "$menu_mode"
       --menu-density "$menu_density"
+      --decoration-layout "$lim_gtk_deco_layout"
     )
     [[ "$theme_base" == "breeze" ]] && gtk_lim_args+=(--gtk-theme Breeze)
     [[ "$font_mode" == "keep" ]] && gtk_lim_args+=(--keep-font)
@@ -1176,6 +1218,15 @@ if [[ -n "$apply_variant" ]]; then
       apply_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
     fi
   fi
+  if [[ "$explicit_button_position" -eq 1 || "$button_position" != "auto" ]]; then
+    apply_args+=("--button-position" "$button_position")
+  elif [[ "$lim" -eq 1 && -n "${effective_btn_pos:-}" ]]; then
+    apply_args+=("--button-position" "$effective_btn_pos")
+  elif [[ "$layout_name" == "ubuntu-modern" || "$layout_name" == "ambiance-modern" ]]; then
+    apply_args+=("--button-position" "right")
+  elif [[ "$layout_name" == "unity-classic" ]]; then
+    apply_args+=("--button-position" "left")
+  fi
   if [[ "$no_button_accent" -eq 1 ]]; then
     apply_args+=("--no-button-accent")
   elif [[ "$explicit_button_accent" -eq 1 ]]; then
@@ -1267,6 +1318,9 @@ if [[ -n "$layout_name" ]]; then
   else
     layout_args+=("--button-style" "$([[ "$style_edition" == "flat" ]] && printf modern || printf unity7)")
   fi
+  if [[ "$explicit_button_position" -eq 1 || "$button_position" != "auto" ]]; then
+    layout_args+=("--button-position" "$button_position")
+  fi
   if [[ "$no_button_accent" -eq 1 ]]; then
     layout_args+=("--no-button-accent")
   fi
@@ -1276,8 +1330,8 @@ if [[ -n "$layout_name" ]]; then
   if [[ "$unity_workspaces" -eq 1 ]]; then
     layout_args+=("--unity-workspaces")
   fi
-  if [[ -n "$dock_size" ]]; then
-    layout_args+=("--dock-size" "$dock_size")
+  if [[ -n "$explicit_dock_size" ]]; then
+    layout_args+=("--dock-size" "$explicit_dock_size")
   fi
   "$PROJECT_ROOT/scripts/apply-layout.sh" "${layout_args[@]}"
 fi
@@ -1288,7 +1342,7 @@ if [[ -z "$apply_variant" ]]; then
   info "Packages are installed but not applied. Use: scripts/install.sh --apply light|dark (or select in System Settings)."
 fi
 if [[ -z "$layout_name" ]]; then
-  info "Panel layout was not changed. Use --layout unity-classic|ambiance-modern only when you want to replace panels."
+  info "Panel layout was not changed. Use --layout unity-classic|ubuntu-modern|ambiance-modern only when you want to replace panels."
 fi
 if [[ "$lim" -eq 1 ]]; then
   sys_qt_plugins="$(detect_sys_qt_plugin_dir)"
@@ -1310,6 +1364,9 @@ if [[ "$lim" -eq 1 ]]; then
   else
     qdbus_bin="$(detect_qdbus || true)"
     if [[ -n "$qdbus_bin" ]] && ! is_sandbox; then
+      if [[ "$menu_mode" != "none" ]]; then
+        timeout 3 "$qdbus_bin" org.kde.kded6 /kded loadModule appmenu >/dev/null 2>&1 || true
+      fi
       timeout 5 "$qdbus_bin" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
     fi
     info "LIM decoration/GTK activation applied. Re-login (or restart Plasma) if GTK/env settings need reloading."

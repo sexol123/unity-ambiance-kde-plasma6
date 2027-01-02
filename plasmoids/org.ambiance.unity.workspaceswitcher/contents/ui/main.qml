@@ -15,13 +15,41 @@ PlasmoidItem {
     readonly property bool verticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool horizontalPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
 
+    readonly property int desktopCount: Math.max(1, vdi.numberOfDesktops)
+    readonly property int gridRows: {
+        const count = desktopCount;
+        const overrideRows = Plasmoid.configuration.customGridRows;
+        if (overrideRows > 0) {
+            return Math.max(1, Math.min(count, overrideRows));
+        }
+        const reported = vdi.desktopLayoutRows;
+        if (reported > 0) {
+            return Math.max(1, Math.min(count, reported));
+        }
+        return count >= 4 ? 2 : 1;
+    }
+    readonly property int gridCols: Math.max(1, Math.ceil(desktopCount / gridRows))
+    readonly property bool isPillStrip: horizontalPanel && gridRows === 1 && desktopCount > 1
+    readonly property int pillStripDotSize: Math.max(6, Math.min(7, Math.round((Math.max(22, height) - 4) * 0.27)))
+    readonly property int pillStripActiveWidth: Math.round(pillStripDotSize * 3.8)
+    readonly property int pillStripGap: Math.max(5, Math.round(pillStripDotSize * 0.85))
+    readonly property int pillStripPreferredWidth: Math.max(
+        Math.max(28, height),
+        pillStripActiveWidth + (desktopCount - 1) * (pillStripDotSize + pillStripGap) + 20
+    )
+    readonly property real horizontalGridAspect: Math.min(2.4, Math.max(1.0, (gridCols / gridRows) * 1.15))
+
     Layout.fillWidth: verticalPanel
     Layout.fillHeight: horizontalPanel
-    Layout.preferredWidth: horizontalPanel ? height : Kirigami.Units.iconSizes.large
+    Layout.preferredWidth: horizontalPanel
+        ? (isPillStrip ? pillStripPreferredWidth : Math.round(Math.max(24, height) * horizontalGridAspect))
+        : Kirigami.Units.iconSizes.large
     Layout.preferredHeight: verticalPanel ? width : Kirigami.Units.iconSizes.large
-    Layout.minimumWidth: horizontalPanel ? Math.max(20, height - 2) : 28
+    Layout.minimumWidth: horizontalPanel
+        ? (isPillStrip ? Math.max(44, pillStripPreferredWidth - 4) : Math.max(24, Math.round((Math.max(20, height) - 2) * horizontalGridAspect)))
+        : 28
     Layout.minimumHeight: verticalPanel ? Math.max(20, width - 2) : 28
-    implicitWidth: 48
+    implicitWidth: isPillStrip ? pillStripPreferredWidth : 48
     implicitHeight: 48
 
     property int wheelDeltaAccumulator: 0
@@ -192,21 +220,6 @@ PlasmoidItem {
             disconnectSource(sourceName);
         }
     }
-
-    readonly property int desktopCount: Math.max(1, vdi.numberOfDesktops)
-    readonly property int gridRows: {
-        const count = desktopCount;
-        const overrideRows = Plasmoid.configuration.customGridRows;
-        if (overrideRows > 0) {
-            return Math.max(1, Math.min(count, overrideRows));
-        }
-        const reported = vdi.desktopLayoutRows;
-        if (reported > 0) {
-            return Math.max(1, Math.min(count, reported));
-        }
-        return count >= 4 ? 2 : 1;
-    }
-    readonly property int gridCols: Math.max(1, Math.ceil(desktopCount / gridRows))
 
     readonly property int currentIndex: {
         const ids = vdi.desktopIds;
@@ -399,7 +412,7 @@ PlasmoidItem {
         id: container
 
         readonly property int tileSpan: {
-            const avail = Math.min(width, height);
+            const avail = root.horizontalPanel ? height : Math.min(width, height);
             const pad = root.horizontalPanel ? 4 : 10;
             const autoSpan = Math.min(46, Math.max(18, Math.round(avail - pad)));
             const custom = Plasmoid.configuration.tileSize;
@@ -408,8 +421,30 @@ PlasmoidItem {
             }
             return autoSpan;
         }
+        readonly property int tileHeight: root.isPillStrip
+            ? Math.max(16, Math.min(24, tileSpan))
+            : tileSpan
+        readonly property int tileWidth: root.isPillStrip
+            ? Math.max(tileHeight + 10, Math.min(Math.max(24, width - 4), root.pillStripPreferredWidth - 6))
+            : (root.horizontalPanel ? Math.min(Math.max(tileSpan, width - 4), Math.round(tileSpan * root.horizontalGridAspect)) : tileSpan)
 
         function quadrantAtContainer(cx, cy) {
+            if (root.isPillStrip && pillRow.width > 0) {
+                const ptPill = container.mapToItem(pillRow, cx, cy);
+                let bestIdx = root.currentIndex;
+                let bestDist = 1e9;
+                for (let i = 0; i < pillRepeater.count; ++i) {
+                    const item = pillRepeater.itemAt(i);
+                    if (!item) continue;
+                    const mid = item.x + item.width * 0.5;
+                    const dist = Math.abs(ptPill.x - mid);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestIdx = i;
+                    }
+                }
+                return Math.max(0, Math.min(root.desktopCount - 1, bestIdx));
+            }
             if (gridContainer.width <= 0 || gridContainer.height <= 0) {
                 return root.currentIndex;
             }
@@ -695,18 +730,31 @@ PlasmoidItem {
 
         Rectangle {
             id: tile
-            width: container.tileSpan
-            height: container.tileSpan
+            width: container.tileWidth
+            height: container.tileHeight
             anchors.centerIn: parent
-            scale: (Plasmoid.configuration.pressAnimation && mouseArea.pressed) ? 0.93 : 1.0
-            radius: Plasmoid.configuration.cornerRadius >= 0
-                ? Math.min(Math.round(width / 2), Plasmoid.configuration.cornerRadius)
-                : Math.max(4, Math.round(width * 0.16))
-            border.width: (!root.isTransparentTile && Plasmoid.configuration.showBorder) ? 1 : 0
+            scale: (Plasmoid.configuration.pressAnimation && mouseArea.pressed) ? 0.94 : 1.0
+            radius: root.isPillStrip
+                ? Math.round(height / 2)
+                : (Plasmoid.configuration.cornerRadius >= 0
+                    ? Math.min(Math.round(Math.min(width, height) / 2), Plasmoid.configuration.cornerRadius)
+                    : Math.max(4, Math.round(Math.min(width, height) * 0.16)))
+            border.width: (!root.isPillStrip && !root.isTransparentTile && Plasmoid.configuration.showBorder) ? 1 : 0
             border.color: root.isLightTile
                 ? Qt.rgba(0, 0, 0, mouseArea.containsMouse ? 0.30 : 0.18)
                 : Qt.rgba(1, 1, 1, mouseArea.containsMouse ? 0.44 : 0.24)
-            color: "transparent"
+            color: root.isPillStrip
+                ? (mouseArea.containsMouse
+                    ? (root.isLightTile
+                        ? Qt.rgba(0, 0, 0, mouseArea.pressed ? 0.16 : 0.09)
+                        : Qt.rgba(1, 1, 1, mouseArea.pressed ? 0.22 : 0.13))
+                    : "transparent")
+                : "transparent"
+
+            Behavior on color {
+                enabled: root.isPillStrip
+                ColorAnimation { duration: 110 }
+            }
 
             Behavior on scale {
                 enabled: Plasmoid.configuration.pressAnimation
@@ -717,7 +765,7 @@ PlasmoidItem {
                 id: tileBg
                 anchors.fill: parent
                 radius: tile.radius
-                visible: !root.isTransparentTile
+                visible: !root.isTransparentTile && !root.isPillStrip
                 opacity: root.tileBgAlpha
 
                 readonly property color topStop: {
@@ -778,9 +826,57 @@ PlasmoidItem {
                 }
             }
 
+            // Ubuntu 26.10 Activities-style pill strip for 1-row horizontal panels
+            Row {
+                id: pillRow
+                visible: root.isPillStrip
+                anchors.centerIn: parent
+                spacing: root.pillStripGap
+
+                Repeater {
+                    id: pillRepeater
+                    model: root.desktopCount
+
+                    delegate: Rectangle {
+                        id: pillDot
+                        required property int index
+                        readonly property bool isCurrent: index === root.currentIndex
+                        readonly property bool isHovered: Plasmoid.configuration.highlightHoveredCell && index === root.hoveredQuadrant && mouseArea.containsMouse
+                        readonly property int winCount: root.windowCountForIndex(index)
+                        readonly property bool urgent: Plasmoid.configuration.highlightDemandingAttention && root.isUrgentForIndex(index)
+
+                        width: isCurrent
+                            ? root.pillStripActiveWidth
+                            : (isHovered ? Math.round(root.pillStripDotSize * 1.45) : root.pillStripDotSize)
+                        height: root.pillStripDotSize
+                        radius: height / 2
+                        color: {
+                            if (urgent) return "#FFD166";
+                            if (isCurrent) {
+                                if (Plasmoid.configuration.activeHighlightStyle === 3) return root.activeCellColor;
+                                return root.isLightTile ? "#2C2C2C" : "#FFFFFF";
+                            }
+                            if (isHovered) return root.isLightTile ? Qt.rgba(0.14, 0.15, 0.16, 0.72) : Qt.rgba(1, 1, 1, 0.78);
+                            if (winCount > 0) return root.isLightTile ? Qt.rgba(0.14, 0.15, 0.16, 0.48) : Qt.rgba(1, 1, 1, 0.56);
+                            return root.isLightTile ? Qt.rgba(0.14, 0.15, 0.16, 0.26) : Qt.rgba(1, 1, 1, 0.38);
+                        }
+                        border.width: 0
+                        border.color: "transparent"
+
+                        Behavior on width {
+                            NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on color {
+                            ColorAnimation { duration: 120 }
+                        }
+                    }
+                }
+            }
+
             Item {
                 id: gridContainer
-                readonly property int pad: root.isTransparentTile ? 1 : Math.max(3, Math.round(tile.width * 0.115))
+                visible: !root.isPillStrip
+                readonly property int pad: root.isTransparentTile ? 1 : Math.max(3, Math.round(Math.min(tile.width, tile.height) * 0.115))
                 readonly property int gap: Math.max(0, Math.min(6, Plasmoid.configuration.cellSpacing))
                 x: pad
                 y: pad
@@ -888,7 +984,7 @@ PlasmoidItem {
             }
 
             Rectangle {
-                visible: !root.isTransparentTile && !root.isFlatTile && Plasmoid.configuration.showGlossHighlight
+                visible: !root.isTransparentTile && !root.isFlatTile && !root.isPillStrip && Plasmoid.configuration.showGlossHighlight
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top

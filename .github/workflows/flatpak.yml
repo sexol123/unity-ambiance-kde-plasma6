@@ -1,0 +1,244 @@
+name: Build and Distribute Flatpak
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'feat/*'
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish GitHub Release with .flatpak & .deb artifacts'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flatpak-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLATPAK_APP_ID: io.github.sexol123.UnityAmbianceConfigurator
+  FLATPAK_RUNTIME_VERSION: '6.10'
+  NO_PROXY: 127.0.0.1,localhost
+  no_proxy: 127.0.0.1,localhost
+
+jobs:
+  validate:
+    name: Validate Project & AppStream
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            appstream desktop-file-utils python3-pil
+
+      - name: Run version consistency & static checks
+        run: |
+          python3 scripts/bump-version.py --check
+          bash scripts/validate.sh --quick --no-packages
+          appstreamcli validate --no-net \
+            packaging/flatpak/${{ env.FLATPAK_APP_ID }}.metainfo.xml
+          desktop-file-validate \
+            packaging/flatpak/${{ env.FLATPAK_APP_ID }}.desktop
+          python3 tests/test-configurator.py
+          python3 tests/test-versioning.py
+
+  build-flatpak:
+    name: Build Flatpak Bundle & Repo
+    needs: validate
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      bundle_name: ${{ steps.meta.outputs.bundle_name }}
+      deb_name: ${{ steps.meta.outputs.deb_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version & artifact metadata
+        id: meta
+        run: |
+          ver="$(tr -d '[:space:]' < VERSION)"
+          bundle="UnityAmbianceConfigurator-${ver}-x86_64.flatpak"
+          deb="unity-ambiance-plasma6_${ver}_all.deb"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          echo "bundle_name=${bundle}" >> "$GITHUB_OUTPUT"
+          echo "deb_name=${deb}" >> "$GITHUB_OUTPUT"
+          echo "owner=${GITHUB_REPOSITORY_OWNER}" >> "$GITHUB_OUTPUT"
+          echo "repo=${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Flatpak & Debian packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            flatpak flatpak-builder appstream desktop-file-utils dpkg-dev fakeroot elfutils
+          # Allow bwrap unprivileged user namespaces inside ubuntu-24.04 GitHub runners
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Cache Flatpak user installation & builder cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/flatpak
+            ~/.cache/flatpak
+          key: flatpak-kde-${{ env.FLATPAK_RUNTIME_VERSION }}-${{ hashFiles('packaging/flatpak/*.yml') }}
+          restore-keys: |
+            flatpak-kde-${{ env.FLATPAK_RUNTIME_VERSION }}-
+
+      - name: Configure Flathub and install KDE 6.10 Platform & SDK
+        run: |
+          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive --or-update flathub \
+            "org.kde.Platform//${FLATPAK_RUNTIME_VERSION}" \
+            "org.kde.Sdk//${FLATPAK_RUNTIME_VERSION}"
+
+      - name: Build Flatpak OSTree repo
+        run: |
+          mkdir -p dist flatpak-repo
+          flatpak-builder \
+            --force-clean \
+            --disable-rofiles-fuse \
+            --user \
+            --repo=flatpak-repo \
+            --default-branch=stable \
+            build-dir \
+            "packaging/flatpak/${{ env.FLATPAK_APP_ID }}.yml"
+          flatpak build-update-repo --generate-static-deltas flatpak-repo
+
+      - name: Create single-file .flatpak bundle & .flatpakrepo descriptor
+        run: |
+          flatpak build-bundle \
+            flatpak-repo \
+            "dist/${{ steps.meta.outputs.bundle_name }}" \
+            "${{ env.FLATPAK_APP_ID }}" \
+            stable \
+            --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
+
+          cat > dist/UnityAmbianceConfigurator.flatpakrepo <<EOF
+          [Flatpak Repo]
+          Title=Unity Ambiance for KDE Plasma 6
+          Comment=Visual Configurator and Unity Ambiance / Ubuntu 26.10 theming suite for KDE Plasma 6
+          Url=https://${{ steps.meta.outputs.owner }}.github.io/${{ steps.meta.outputs.repo }}/flatpak-repo/
+          DefaultBranch=stable
+          EOF
+
+      - name: Build companion Debian .deb package
+        run: |
+          ./packaging/debian/build-deb.sh
+          cp -f "packaging/dist/${{ steps.meta.outputs.deb_name }}" "dist/${{ steps.meta.outputs.deb_name }}"
+          (cd dist && sha256sum "${{ steps.meta.outputs.bundle_name }}" "${{ steps.meta.outputs.deb_name }}" UnityAmbianceConfigurator.flatpakrepo > SHA256SUMS.txt)
+
+      - name: Smoke-test installed .flatpak bundle
+        run: |
+          flatpak install --user --noninteractive --reinstall --bundle "dist/${{ steps.meta.outputs.bundle_name }}"
+          flatpak info --user "${{ env.FLATPAK_APP_ID }}"
+          flatpak run --command=sh "${{ env.FLATPAK_APP_ID }}" -c \
+            'set -e; test -f /app/bin/unity-ambiance-configurator-flatpak; python3 /app/share/unity-ambiance/scripts/validate-project.py --quick; python3 /app/share/unity-ambiance/configurator/server.py --help >/dev/null'
+
+      - name: Upload Flatpak bundle, repo, and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-ambiance-packages-v${{ steps.meta.outputs.version }}
+          path: dist/
+          retention-days: 30
+
+      - name: Upload OSTree Flatpak repo artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-ambiance-flatpak-ostree
+          path: flatpak-repo/
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: build-flatpak
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download built packages
+        uses: actions/download-artifact@v4
+        with:
+          name: unity-ambiance-packages-v${{ needs.build-flatpak.outputs.version }}
+          path: dist/
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', needs.build-flatpak.outputs.version) }}
+          name: Unity Ambiance v${{ needs.build-flatpak.outputs.version }}
+          generate_release_notes: true
+          files: |
+            dist/${{ needs.build-flatpak.outputs.bundle_name }}
+            dist/${{ needs.build-flatpak.outputs.deb_name }}
+            dist/UnityAmbianceConfigurator.flatpakrepo
+            dist/SHA256SUMS.txt
+          body: |
+            ### Quick Install (Flatpak Bundle — x86_64)
+
+            ```bash
+            # Ensure Flathub is configured (needed once for org.kde.Platform 6.10 runtime)
+            flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+            # Install the single-file bundle
+            flatpak install --user "${{ needs.build-flatpak.outputs.bundle_name }}"
+            flatpak run io.github.sexol123.UnityAmbianceConfigurator
+            ```
+
+            ### Quick Install (Debian / Kubuntu / PikaOS `.deb`)
+
+            ```bash
+            sudo apt install ./${{ needs.build-flatpak.outputs.deb_name }}
+            ```
+
+  publish-flatpak-pages:
+    name: Deploy Flatpak OSTree Repo to GitHub Pages
+    needs: build-flatpak
+    if: vars.ENABLE_FLATPAK_PAGES == 'true' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Flatpak OSTree repo & descriptor
+        uses: actions/download-artifact@v4
+        with:
+          name: unity-ambiance-flatpak-ostree
+          path: site/flatpak-repo
+
+      - name: Download .flatpakrepo descriptor & bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: unity-ambiance-packages-v${{ needs.build-flatpak.outputs.version }}
+          path: site/
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+      - name: Deploy Flatpak repository to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

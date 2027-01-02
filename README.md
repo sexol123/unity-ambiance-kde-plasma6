@@ -31,11 +31,11 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 
 ### Visual Configurator — Full Presets Catalog
 [![Unity Ambiance Visual Configurator Presets](docs/screenshots/configurator-presets.png)](docs/screenshots/configurator-presets.png)
-*Curated 18-preset grid separating desktop/menu workflows from visual colour & button styles with streaming CLI output console.*
+*Curated 20-preset grid separating desktop/menu workflows (including Ubuntu 26.10 & LIM hybrids) from visual colour & button styles with streaming CLI output console.*
 
 ## Highlights
 
-- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **18 ready-made presets** split into **Workflow** and **Visual** categories (including **KDE Breeze** presets), live interactive Normal/Maximized desktop preview, full settings tabs (Base Visual Theme: **Unity Ambiance** vs **KDE Breeze**, font size/weight, context menu density, toolbar button arrows, dock width, Hamburger LIM, LIM overflow mode/icon/hover, launch animations, **Apps & Integrations** for Firefox/Chromium/Tray icons/LocalSend Purpose plugin), **Version & Updates** panel (GitHub release/commit check, C++/Plasma ABI drift detection, one-click **Smart Upgrade**), Plasma Shell restart confirmation dialog, copyable backup paths + safe non-baseline backup deletion, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
+- **Visual Configurator App (`./unity-ambiance-configurator` / `./setup.sh --gui`)**: zero-dependency GUI studio in **10 European languages** (`EN, RU, UK, DE, FR, ES, IT, PL, PT, NL`) with a dedicated **Setup & Install** tab (Green/Amber health indicator), **20 ready-made presets** split into **Workflow** (including Ubuntu 26.10 native & LIM hybrid) and **Visual** categories (including **KDE Breeze** presets), live interactive Normal/Maximized desktop preview, full settings tabs (Base Visual Theme: **Unity Ambiance** vs **KDE Breeze**, window button placement left/right/auto, font size/weight, context menu density, toolbar button arrows, dock width, Hamburger LIM, LIM overflow mode/icon/hover, launch animations, **Apps & Integrations** for Firefox/Chromium/Tray icons/LocalSend Purpose plugin), **Version & Updates** panel (GitHub release/commit check, C++/Plasma ABI drift detection, one-click **Smart Upgrade**), Plasma Shell restart confirmation dialog, copyable backup paths + safe non-baseline backup deletion, live streaming console, diagnostics, one-click backup restore, and safe uninstall.
 - **Selectable Visual Base (`--theme-base ambiance|breeze`)**: choose between the default **Unity Ambiance** aesthetic (warm graphite/aubergine, Kvantum, `UnityAmbiance6` Plasma Style, Yaru-based icons & cursors) or native **KDE Breeze** (`BreezeDark`/`BreezeLight`/`BreezeClassic`, `widgetStyle=Breeze`, Breeze Plasma Style, `breeze`/`breeze-dark` icons, `breeze_cursors`, Breeze GTK3/GTK4 styling, and Breeze chevron/X window controls) while keeping **all Unity desktop features identical** (Global Menu, Titlebar LIM, `unity-classic` dock & top bar, 2×2 Expo workspaces, browser integration, fonts, and backups).
 - **Single-Source Versioning, ABI Drift Detection & Smart Upgrade (`VERSION`, `./setup.sh --check-update`, `./setup.sh --upgrade`)**: tracks installed version, git commit, C++ source hash, migration epoch, and KDE Plasma / Qt6 minor ABI in `install-manifest.json` (`schemaVersion: 2`); `--upgrade` preserves all active user settings, clears stale Plasma/icon caches, removes obsolete plugins, and automatically rebuilds C++ plugins whenever C++ sources or Plasma/Qt ABI changed.
 - **Cross-distro & cross-configuration support (`./setup.sh`)**: Debian KDE, Ubuntu/Kubuntu, KDE neon, PikaOS, Fedora KDE, Arch/EndeavourOS/CachyOS/Manjaro, openSUSE Tumbleweed/Slowroll/Leap, atomic/immutable OS detection (Kinoite/Bazzite/SteamOS), automatic `qdbus6`/`qdbus-qt6`/`qdbus` detection, Wayland & X11 session-aware GTK AppMenu, non-systemd `scripts/restart-plasma.sh` fallback, and graceful Plasma 6.0–6.2 fallback (`--globalmenu-only` + Aurorae).
@@ -63,8 +63,12 @@ An original, installable **Unity Ambiance** desktop suite for **KDE Plasma 6** (
 git clone <repo-url> unity-ambiance-plasma6
 cd unity-ambiance-plasma6
 
-# Option A: Visual GUI Configurator (easiest for beginners — 18 presets + 10 languages + live preview)
+# Option A: Visual GUI Configurator (easiest for beginners — 20 presets + 10 languages + live preview)
 ./unity-ambiance-configurator
+
+# Option A2: Flatpak single-file bundle from GitHub Releases / Actions artifacts
+flatpak install --user UnityAmbianceConfigurator-1.5.4-x86_64.flatpak
+flatpak run io.github.sexol123.UnityAmbianceConfigurator
 
 # Option B: Interactive terminal wizard (install, configure, doctor, restore, or uninstall)
 ./setup.sh
@@ -174,7 +178,7 @@ LIM overflow modifiers:
 | Component | Variants | Location |
 |---|---|---|
 | Versioning & Smart Upgrade | Single-source `VERSION`, ABI/C++ drift & GitHub update check | `VERSION`, `scripts/version-check.py`, `setup.sh` |
-| Visual Configurator GUI | 18 presets (Ambiance + Breeze bases), 10 EU locales, live preview, safe backup deletion, Apps & Integrations tab, native dock icon (Firefox/Chromium), `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
+| Visual Configurator GUI | 20 presets (Ambiance + Breeze + Ubuntu 26.10 workflows), 10 EU locales, live preview, safe backup deletion, Apps & Integrations tab, native dock icon (Firefox/Chromium), `.desktop` launcher | `unity-ambiance-configurator`, `configurator/` |
 | Optional Tray Icon Tweak | Opt-in `0–5 px` optical padding (original icons preserved) or monochrome symbolic tray SVGs | `scripts/configure-tray-icons.py` |
 | KDE colour schemes | `UnityAmbiance`, `UnityAmbiance-Dark`, `UnityAmbiance-Cream` | `colors/` |
 | Plasma 6 Styles | `UnityAmbiance6[-Dark]`, `UnityAmbiance6-Classic[-Dark]` | `plasma/` |
@@ -188,7 +192,7 @@ LIM overflow modifiers:
 | Unity 2×2 Workspace Switcher | `org.ambiance.unity.workspaceswitcher` | `plasmoids/` |
 | Unity Global Menu | `org.ambiance.unity.globalmenu` (+ Qt6 QML plugin) | `plasmoids/`, `window-decoration/` |
 | Unity Session Indicator | `org.ambiance.unity.session` | `plasmoids/` |
-| Panel layout templates | `unity-classic`, `ambiance-modern` | `layouts/` |
+| Panel layout templates | `unity-classic`, `ubuntu-modern`, `ambiance-modern` | `layouts/` |
 | Wallpapers & Splash | 1080p / 1440p / 4K original PNGs + QML splash | `wallpapers/`, `splash/` |
 | FollowsColorScheme icon wrappers | `UnityAmbiance`, `UnityAmbiance-Dark` (inheriting Yaru/Breeze) | `icons/` |
 | Debian `.deb` packager | `packaging/debian/build-deb.sh` | `packaging/` |

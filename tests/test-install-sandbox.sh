@@ -399,7 +399,7 @@ widgetElements=windowTitle,spacer
 widgetElementsMaximized=windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle
 EOF
 : >"$SANDBOX/log/apply.log"
-run_install "$H5" --apply dark --style classic --button-style modern --accent blue --unity-workspaces --lim --skip-validation >"$SANDBOX/log/options.out" 2>&1 \
+run_install "$H5" --apply dark --style classic --button-style modern --button-position left --accent blue --unity-workspaces --lim --skip-validation >"$SANDBOX/log/options.out" 2>&1 \
   || { cat "$SANDBOX/log/options.out" >&2; fail "install --style classic --button-style modern --accent blue --unity-workspaces failed"; }
 pass "install.sh --apply dark --style classic --button-style modern --accent blue --unity-workspaces exited 0"
 assert_dir "$H5/.local/share/plasma/desktoptheme/UnityAmbiance6-Classic"
@@ -578,6 +578,71 @@ assert_eq "$(ini_get "$H5BU/.config/kdeglobals" KDE widgetStyle)" "Fusion" "dire
 assert_eq "$(ini_get "$H5BU/.config/kdeglobals" Icons Theme)" "Papirus" "direct breeze uninstall restores pre-install icon theme"
 assert_eq "$(ini_get "$H5BU/.config/kcminputrc" Mouse cursorTheme)" "Bibata" "direct breeze uninstall restores pre-install cursor theme"
 assert_eq "$(ini_get "$H5BU/.config/gtk-3.0/settings.ini" Settings gtk-theme-name)" "Yaru-dark" "direct breeze uninstall restores pre-install GTK3 theme name"
+
+echo "== 5b. Ubuntu 26.10 Modern layout + right-side window controls + LIM hybrid =="
+HU26="$SANDBOX/home-ubuntu26"
+prepare_home "$HU26"
+cat >>"$HU26/.config/plasma-org.kde.plasma.desktop-appletsrc" <<'EOF'
+
+[Containments][1]
+location=3
+
+[Containments][1][General]
+AppletOrder=99;100;101;102;103
+
+[Containments][1][Applets][99]
+plugin=org.kde.plasma.icontasks
+
+[Containments][1][Applets][99][Configuration][General]
+launchers=applications:firefox.desktop,applications:org.kde.konsole.desktop,preferred://filemanager
+
+[Containments][1][Applets][100]
+plugin=org.kde.plasma.weather
+
+[Containments][1][Applets][100][Configuration][General]
+source=bbcukmet|weather|Kyiv|1234
+
+[Containments][1][Applets][101]
+plugin=org.kde.plasma.systemtray
+
+[Containments][1][Applets][102]
+plugin=org.ambiance.unity.session
+
+[Containments][1][Applets][103]
+plugin=io.github.user.fanmonitor
+EOF
+run_install "$HU26" --apply dark --lim --layout ubuntu-modern --menu-mode lim --button-position auto --unity-workspaces --skip-validation \
+  >"$SANDBOX/log/ubuntu26.out" 2>&1 \
+  || { cat "$SANDBOX/log/ubuntu26.out" >&2; fail "install --layout ubuntu-modern --lim failed"; }
+assert_eq "$(ini_get "$HU26/.config/kwinrc" org.kde.kdecoration2 ButtonsOnLeft)" "" "ubuntu-modern auto clears ButtonsOnLeft"
+assert_eq "$(ini_get "$HU26/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)" "IAX" "ubuntu-modern auto puts Minimize-Maximize-Close on right"
+assert_eq "$(ini_get "$HU26/.config/kwinrc" Windows BorderlessMaximizedWindows)" "false" "ubuntu-modern disables borderless top-bar merge by default"
+assert_eq "$(ini_get "$HU26/.config/kdecoration_unityambiancerc" Windeco HideApplicationMenu)" "false" "ubuntu-modern --menu-mode lim enables titlebar LIM"
+assert_eq "$(python3 - "$PROJECT_ROOT" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("ctb", Path(sys.argv[1]) / "scripts/configure-top-bar.py")
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+print(m.sync_button_pair("windowCloseButton,windowMaximizeButton,windowMinimizeButton,windowTitle", "windowMinimizeButton", "windowMaximizeButton", "right"))
+PY
+)" "windowTitle,windowMinimizeButton,windowMaximizeButton,windowCloseButton" "configure-top-bar moves windowCloseButton to right side in synchronized right layout"
+assert_eq "$(ini_get "$HU26/.config/kwinrc" Windows Placement)" "Centered" "ubuntu-modern sets Centered new window placement"
+assert_eq "$(ini_get "$HU26/.config/gtk-3.0/settings.ini" Settings gtk-decoration-layout)" ":minimize,maximize,close" "ubuntu-modern syncs GTK3 buttons to right"
+assert_eq "$(ini_get "$HU26/.config/gtk-4.0/settings.ini" Settings gtk-decoration-layout)" ":minimize,maximize,close" "ubuntu-modern syncs GTK4 buttons to right"
+assert_grep "$SANDBOX/log/apply.log" "topPanel.height = 26" "ubuntu-modern sets 26 px top panel"
+assert_grep "$SANDBOX/log/apply.log" "dock.height = 56" "ubuntu-modern sets 56 px left dock"
+assert_grep "$SANDBOX/log/apply.log" "view-app-grid-symbolic" "ubuntu-modern places Show Apps grid icon at dock bottom"
+assert_grep "$SANDBOX/log/apply.log" "applications:firefox.desktop" "apply-layout preserves pinned taskbar launchers"
+assert_grep "$SANDBOX/log/apply.log" 'tasks.writeConfig("launchers", _preservedLaunchers)' "apply-layout writes preserved launchers onto new icontasks widget"
+assert_grep "$SANDBOX/log/apply.log" "org.kde.plasma.weather" "apply-layout preserves custom top-bar plasmoid plugin ID"
+assert_grep "$SANDBOX/log/apply.log" "bbcukmet|weather|Kyiv|1234" "apply-layout preserves custom top-bar plasmoid settings"
+assert_grep "$SANDBOX/log/apply.log" '"plugin": "io.github.user.fanmonitor"' "apply-layout preserves trailing custom fan monitor plasmoid"
+assert_grep "$SANDBOX/log/apply.log" '"slot": "end"' "apply-layout records right-end slot after session indicator"
+run_script "$HU26" uninstall.sh >"$SANDBOX/log/ubuntu26-uninst.out" 2>&1 || fail "uninstall after ubuntu-modern failed"
+assert_eq "$(ini_get "$HU26/.config/kwinrc" org.kde.kdecoration2 ButtonsOnLeft)" "MNE" "uninstall restores left buttons after ubuntu-modern"
+assert_eq "$(ini_get "$HU26/.config/kwinrc" org.kde.kdecoration2 ButtonsOnRight)" "HFIAX" "uninstall restores right buttons after ubuntu-modern"
+assert_eq "$(ini_get "$HU26/.config/gtk-3.0/settings.ini" Settings gtk-decoration-layout)" "" "uninstall removes right-side GTK3 decoration layout"
 
 echo "== 6. backup.sh custom paths =="
 H4="$SANDBOX/home-backup"

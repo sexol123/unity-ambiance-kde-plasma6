@@ -9,7 +9,7 @@ Zero-dependency Python 3 stdlib local web studio (`http://127.0.0.1:<port>/`),
 also launchable via `./setup.sh --gui` or the installed **Unity Ambiance
 Configurator** KDE application launcher (`configurator/unity-ambiance-configurator.desktop.in`).
 
-- **18 curated presets** (6 Workflow + 12 Visual across Ambiance & KDE Breeze bases) covering Unity 7 Classic, Modern Dark Hybrid, Always-On LIM + Maximized Global Menu (`unity-lim`), Light, Classic Light, Cream, Breeze Unity Dark/Light/Classic, Neutral Monochrome, Global Menu Only, LIM Only, and more.
+- **20 curated presets** (8 Workflow + 12 Visual across Ambiance, Ubuntu 26.10 & KDE Breeze bases) covering Unity 7 Classic, Ubuntu 26.10 Desktop (Native + Right Controls), Ubuntu 26.10 Modern + Titlebar LIM, Modern Dark Hybrid, Always-On LIM + Maximized Global Menu (`unity-lim`), Light, Classic Light, Cream, Breeze Unity Dark/Light/Classic, Neutral Monochrome, Global Menu Only, LIM Only, and more.
 - **10 European languages** (`en`, `ru`, `uk`, `de`, `fr`, `es`, `it`, `pl`,
   `pt`, `nl`) in `configurator/ui/i18n.js`, localized preset cards, localized
   terminal startup banner, and multilingual `.desktop` metadata.
@@ -167,6 +167,11 @@ Four themes installed to `~/.local/share/aurorae/themes/` for the top-panel
   (`[Application Title Bar] [Global Menu / Unity Global Menu] [Spacer] [System Tray] [Digital Clock] [Unity Session Indicator]`)
   + 52 px non-floating left dock (`kickerdash`, `icontasks`, optional
   `org.ambiance.unity.workspaceswitcher`). Applied only on explicit `--layout`.
+- **`ubuntu-modern` (`org.ambiance.ubuntu.modern`):** 26 px top panel
+  (Activities/Workspace Switcher pill, optional Global Menu, centered Digital
+  Clock, System Tray, Unity Session Indicator) + 56 px left dock (`icontasks` +
+  bottom-anchored `kickerdash` Show Apps grid), paired with right-side window
+  controls and optional LIM without fullscreen top-bar merge.
 - **`ambiance-modern` (`org.ambiance.modern`):** 40 px bottom panel (`kickoff`,
   `pager`, `icontasks`, `panelspacer`, `systemtray`, `digitalclock`, `showdesktop`).
 

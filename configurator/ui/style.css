@@ -295,6 +295,79 @@ html, body {
 }
 
 .pv-win-buttons.hidden { display: none; }
+.pv-win-header.right-buttons .pv-win-buttons {
+  order: 4;
+  margin-left: auto;
+}
+.pv-win-header.right-buttons .pv-lim { order: 1; }
+.pv-win-header.right-buttons .pv-win-title { order: 2; }
+.pv-topbar.right-buttons #pvTopButtons {
+  order: 6;
+  margin-left: 6px;
+}
+
+.pv-activities-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.pv-activities-pill.hidden { display: none; }
+.pv-act-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.pv-act-dot.active {
+  width: 12px;
+  border-radius: 999px;
+  background: #fff;
+}
+.desktop-stage.ubuntu-layout .pv-topbar { height: 26px; }
+.desktop-stage.ubuntu-layout .pv-dock { top: 26px; }
+.desktop-stage.ubuntu-layout .pv-window.maximized {
+  top: 26px;
+  height: calc(100% - 26px);
+}
+.pv-clock.hidden,
+.pv-spacer.hidden,
+.pv-dock-tile.hidden { display: none; }
+.pv-dock-tile.pv-show-apps {
+  margin-top: auto;
+  font-size: 13px;
+  letter-spacing: -1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#btnPosGroup {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.seg-btn-wrap {
+  display: inline-flex;
+  cursor: pointer;
+}
+.seg-btn-wrap input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.seg-btn-wrap span {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+}
+.seg-btn-wrap input:checked + span {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
 
 .pv-btn-dot {
   width: 13px;

@@ -1,0 +1,52 @@
+app-id: io.github.sexol123.UnityAmbianceConfigurator
+runtime: org.kde.Platform
+runtime-version: '6.10'
+sdk: org.kde.Sdk
+command: unity-ambiance-configurator-flatpak
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --filesystem=home
+  - --filesystem=host:ro
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.kde.plasmashell
+  - --talk-name=org.kde.KWin
+  - --talk-name=org.freedesktop.Notifications
+
+modules:
+  - name: unity-ambiance-configurator
+    buildsystem: simple
+    build-commands:
+      - |
+        install -d -m 755 \
+          /app/bin \
+          /app/share/unity-ambiance \
+          /app/share/applications \
+          /app/share/metainfo \
+          /app/share/icons/hicolor/scalable/apps
+        for item in \
+          VERSION README.md LICENSE CHANGELOG.md setup.sh unity-ambiance-configurator \
+          aurorae colors configs configurator design gtk icons integrations \
+          kvantum layouts look-and-feel plasma plasmoids scripts wallpapers \
+          window-decoration; do
+          if [ -e "$item" ]; then
+            cp -a "$item" /app/share/unity-ambiance/
+          fi
+        done
+        rm -rf \
+          /app/share/unity-ambiance/window-decoration/build \
+          /app/share/unity-ambiance/window-decoration/stage
+        find /app/share/unity-ambiance -name '__pycache__' -type d -exec rm -rf {} +
+        install -m 755 packaging/flatpak/flatpak-launcher.sh /app/bin/unity-ambiance-configurator-flatpak
+        install -m 644 packaging/flatpak/io.github.sexol123.UnityAmbianceConfigurator.desktop \
+          /app/share/applications/io.github.sexol123.UnityAmbianceConfigurator.desktop
+        install -m 644 packaging/flatpak/io.github.sexol123.UnityAmbianceConfigurator.metainfo.xml \
+          /app/share/metainfo/io.github.sexol123.UnityAmbianceConfigurator.metainfo.xml
+        install -m 644 configurator/unity-ambiance-configurator.svg \
+          /app/share/icons/hicolor/scalable/apps/io.github.sexol123.UnityAmbianceConfigurator.svg
+    sources:
+      - type: dir
+        path: ../..

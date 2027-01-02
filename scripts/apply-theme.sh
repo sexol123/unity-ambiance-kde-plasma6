@@ -34,6 +34,10 @@ Options:
                                     Window button style: modern (flat Ubuntu Yaru), unity7/classic
                                     (matte Unity 7), breeze (KDE Breeze chevrons/X), or auto
                                     (matches --theme-base and --style; default)
+  --button-position auto|left|right
+                                    Window button placement: auto (preserves existing KWin
+                                    side; default), left (Unity XIAN), or right (Ubuntu 26.10 /
+                                    KDE minimize, maximize, close) (alias: --button-pos)
   --no-button-accent                Use Neutral (no accent colour) Close button in decoration,
                                     top-panel Aurorae theme, and GTK3/GTK4 CSD (alias: --neutral-buttons)
   --accent NAME|#RRGGBB             Apply custom or preset accent colour across KDE, Kvantum and GTK
@@ -78,6 +82,8 @@ theme_base="ambiance"
 style_edition="flat"
 button_style="auto"
 explicit_button_style=""
+button_position="auto"
+explicit_button_position=""
 no_button_accent=0
 explicit_button_accent=0
 accent_spec=""
@@ -120,6 +126,11 @@ while [[ $# -gt 0 ]]; do
       button_style="$2"; explicit_button_style="$2"; shift 2 ;;
     --button-style=*|--buttons=*)
       button_style="${1#*=}"; explicit_button_style="$button_style"; shift ;;
+    --button-position|--button-pos)
+      [[ $# -ge 2 && "$2" != -* ]] || die "$1 requires auto, left, or right"
+      button_position="$2"; explicit_button_position="$2"; shift 2 ;;
+    --button-position=*|--button-pos=*)
+      button_position="${1#*=}"; explicit_button_position="$button_position"; shift ;;
     --no-button-accent|--neutral-buttons)
       no_button_accent=1; explicit_button_accent=1; shift ;;
     --button-accent)
@@ -242,6 +253,10 @@ esac
 case "$font_weight" in
   regular|medium|light|bold) ;;
   *) die "--font-weight must be regular, medium, light, or bold (got: $font_weight)" ;;
+esac
+case "$button_position" in
+  auto|left|right) ;;
+  *) die "--button-position must be auto, left, or right (got: $button_position)" ;;
 esac
 case "$launch_animation" in
   keep|none|bounce|blink|glide) ;;
@@ -758,6 +773,18 @@ if [[ "$no_button_accent" -eq 1 ]]; then
   aurorae_btn_theme="${aurorae_base}-Neutral"
 fi
 
+if [[ -n "$explicit_button_position" && "$button_position" != "auto" ]]; then
+  if [[ "$button_position" == "right" ]]; then
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft ""
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight "IAX"
+    info "Window button position: right (IAX / Minimize-Maximize-Close)"
+  else
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft "XIAN"
+    set_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
+    info "Window button position: left (XIAN / Close-Minimize-Maximize)"
+  fi
+fi
+
 kdec_rc="$XDG_CONFIG_HOME/kdecoration_unityambiancerc"
 if [[ -f "$kdec_rc" || "$theme_base" == "breeze" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_mode" || -n "$lim_overflow_icon" || -n "$lim_overflow_hover" || "$variant" == "cream" ]]; then
   if [[ ! -f "$kdec_rc" && -f "$PROJECT_ROOT/configs/kdecoration_unityambiancerc" ]]; then
@@ -888,30 +915,43 @@ PY
   fi
 fi
 
-if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
-   && { [[ "$menu_mode" == "both" || "$menu_mode" == "unity-lim" || "$menu_mode" == "global" || "$menu_mode" == "lim" || "$menu_mode" == "none" || -n "$global_menu_visibility" || -n "$dock_size" ]] \
-        || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu|org\.kde\.plasma\.kickerdash|org\.ambiance\.unity\.workspaceswitcher)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
-  # Detect active KWin Minimize/Maximize order so top-panel maximized buttons and
-  # GTK3/GTK4 CSD buttons stay 100% synchronized with windowed KWin titlebars.
-  kwin_btn_first="windowMinimizeButton"
-  kwin_btn_second="windowMaximizeButton"
-  gtk_deco_layout="close,minimize,maximize:"
-  if [[ -f "$XDG_CONFIG_HOME/kwinrc" ]]; then
-    kwin_left_btns="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft 2>/dev/null || true)"
-    kwin_right_btns="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight 2>/dev/null || true)"
-    for _side in "$kwin_left_btns" "$kwin_right_btns"; do
-      if [[ "$_side" == *I* && "$_side" == *A* ]]; then
-        _pre_i="${_side%%I*}"
-        _pre_a="${_side%%A*}"
-        if (( ${#_pre_a} < ${#_pre_i} )); then
-          kwin_btn_first="windowMaximizeButton"
-          kwin_btn_second="windowMinimizeButton"
+# Detect active KWin window control side & Minimize/Maximize order so top-panel
+# maximized buttons and GTK3/GTK4 CSD buttons stay 100% synchronized with KWin titlebars.
+kwin_btn_first="windowMinimizeButton"
+kwin_btn_second="windowMaximizeButton"
+kwin_btn_side="left"
+gtk_deco_layout="close,minimize,maximize:"
+if [[ -f "$XDG_CONFIG_HOME/kwinrc" ]]; then
+  kwin_left_btns="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft 2>/dev/null || true)"
+  kwin_right_btns="$("$PYTHON_BIN" "$PROJECT_ROOT/scripts/kde-config-merge.py" get "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight 2>/dev/null || true)"
+  if [[ "$button_position" == "right" ]] || { [[ "$button_position" == "auto" ]] && [[ "$kwin_right_btns" == *[XIA]* && "$kwin_left_btns" != *[XIA]* ]]; }; then
+    kwin_btn_side="right"
+    gtk_deco_layout=":minimize,maximize,close"
+  fi
+  for _side in "$kwin_left_btns" "$kwin_right_btns"; do
+    if [[ "$_side" == *I* && "$_side" == *A* ]]; then
+      _pre_i="${_side%%I*}"
+      _pre_a="${_side%%A*}"
+      if (( ${#_pre_a} < ${#_pre_i} )); then
+        kwin_btn_first="windowMaximizeButton"
+        kwin_btn_second="windowMinimizeButton"
+        if [[ "$kwin_btn_side" == "right" ]]; then
+          gtk_deco_layout=":maximize,minimize,close"
+        else
           gtk_deco_layout="close,maximize,minimize:"
         fi
-        break
       fi
-    done
-  fi
+      break
+    fi
+  done
+elif [[ "$button_position" == "right" ]]; then
+  kwin_btn_side="right"
+  gtk_deco_layout=":minimize,maximize,close"
+fi
+
+if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
+   && { [[ "$menu_mode" == "both" || "$menu_mode" == "unity-lim" || "$menu_mode" == "global" || "$menu_mode" == "lim" || "$menu_mode" == "none" || -n "$global_menu_visibility" || -n "$dock_size" || -n "$explicit_button_position" ]] \
+        || grep -qE 'plugin=(com\.github\.antroids\.application-title-bar|org\.kde\.plasma\.appmenu|org\.ambiance\.unity\.globalmenu|org\.kde\.plasma\.kickerdash|org\.ambiance\.unity\.workspaceswitcher)' "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; }; then
 
   topbar_btn_mode="$([[ "$theme_base" == "breeze" || "$resolved_button_style" == "breeze" ]] && printf 'breeze' || printf 'aurorae')"
   topbar_dash_icon="$([[ "$theme_base" == "breeze" ]] && printf 'start-here-kde-plasma' || printf 'start-here')"
@@ -931,6 +971,7 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
     --buttons-theme "$topbar_btn_mode"
     --dash-icon "$topbar_dash_icon"
     --workspace-tile-style "$ws_tile_style"
+    --button-position "${kwin_btn_side:-left}"
     --kwinrc "$XDG_CONFIG_HOME/kwinrc"
   )
   if [[ "$full_topbar_preset" -eq 1 ]]; then
@@ -995,7 +1036,10 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
     live_js="${live_js}
         } else if (w.type === 'org.kde.plasma.kickerdash') {
           w.currentConfigGroup = ['General'];
-          w.writeConfig('icon', '${topbar_dash_icon}');
+          var curDashIcon = String(w.readConfig('icon', ''));
+          if (curDashIcon !== 'view-app-grid-symbolic') {
+            w.writeConfig('icon', '${topbar_dash_icon}');
+          }
         } else if (w.type === 'org.ambiance.unity.workspaceswitcher') {
           w.currentConfigGroup = ['General'];
           w.writeConfig('tileStyle', ${ws_tile_style});
@@ -1011,12 +1055,26 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
           }
           var syncBtnList = function(raw) {
             var arr = String(raw || '').split(',').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
-            var i1 = arr.indexOf('${kwin_btn_first}');
-            var i2 = arr.indexOf('${kwin_btn_second}');
-            if (i1 >= 0 && i2 >= 0 && i1 > i2) {
-              var tmp = arr[i1]; arr[i1] = arr[i2]; arr[i2] = tmp;
+            var btnSet = {windowCloseButton: true, '${kwin_btn_first}': true, '${kwin_btn_second}': true};
+            var nonBtns = [];
+            var hasClose = arr.indexOf('windowCloseButton') >= 0;
+            var hasFirst = arr.indexOf('${kwin_btn_first}') >= 0;
+            var hasSecond = arr.indexOf('${kwin_btn_second}') >= 0;
+            if (!hasClose && !hasFirst && !hasSecond) { return arr.join(','); }
+            for (var bi = 0; bi < arr.length; bi++) {
+              if (!btnSet[arr[bi]]) { nonBtns.push(arr[bi]); }
             }
-            return arr.join(',');
+            var orderedBtns = [];
+            if ('${kwin_btn_side}' === 'right') {
+              if (hasFirst) orderedBtns.push('${kwin_btn_first}');
+              if (hasSecond) orderedBtns.push('${kwin_btn_second}');
+              if (hasClose) orderedBtns.push('windowCloseButton');
+              return nonBtns.concat(orderedBtns).join(',');
+            }
+            if (hasClose) orderedBtns.push('windowCloseButton');
+            if (hasFirst) orderedBtns.push('${kwin_btn_first}');
+            if (hasSecond) orderedBtns.push('${kwin_btn_second}');
+            return orderedBtns.concat(nonBtns).join(',');
           };
           var curMax = String(w.readConfig('widgetElementsMaximized', ''));
           if (curMax.length > 0) {
@@ -1024,7 +1082,11 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
             if (fixedMax !== curMax) { w.writeConfig('widgetElementsMaximized', fixedMax); }
           } else {
             w.writeConfig('overrideElementsMaximized', true);
-            w.writeConfig('widgetElementsMaximized', 'windowCloseButton,${kwin_btn_first},${kwin_btn_second},windowTitle');
+            if ('${kwin_btn_side}' === 'right') {
+              w.writeConfig('widgetElementsMaximized', 'windowTitle,${kwin_btn_first},${kwin_btn_second},windowCloseButton');
+            } else {
+              w.writeConfig('widgetElementsMaximized', 'windowCloseButton,${kwin_btn_first},${kwin_btn_second},windowTitle');
+            }
           }
           var curNorm = String(w.readConfig('widgetElements', ''));
           if (curNorm.length > 0) {
@@ -1056,6 +1118,21 @@ if [[ -f "$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" ]] \
             if (titleBarId.length > 0) {
               var ti = order.indexOf(titleBarId);
               if (ti >= 0) { insertAt = ti + 1; }
+            } else {
+              var anchorId = '';
+              var firstSpacerId = '';
+              p.widgets().forEach(function(pw){
+                if (pw.type === 'org.ambiance.unity.workspaceswitcher' || pw.type === 'org.kde.plasma.pager' || pw.type === 'org.kde.plasma.kickerdash') {
+                  anchorId = String(pw.id);
+                } else if (!firstSpacerId && pw.type === 'org.kde.plasma.panelspacer') {
+                  firstSpacerId = String(pw.id);
+                }
+              });
+              if (anchorId.length > 0 && order.indexOf(anchorId) >= 0) {
+                insertAt = order.indexOf(anchorId) + 1;
+              } else if (firstSpacerId.length > 0 && order.indexOf(firstSpacerId) >= 0) {
+                insertAt = order.indexOf(firstSpacerId);
+              }
             }
             order.splice(insertAt, 0, String(gm.id));
             p.writeConfig('AppletOrder', order.join(';'));
@@ -1102,7 +1179,17 @@ if [[ "$firefox_mode" != "keep" || "$chromium_mode" != "keep" ]]; then
 fi
 
 mkdir -p "$STATE_DIR"
-"$PYTHON_BIN" - "$STATE_DIR/theme-state.json" "$theme_base" "$variant" "$style_edition" "$resolved_button_style" <<'PY'
+state_btn_pos="${kwin_btn_side:-$button_position}"
+if [[ "$state_btn_pos" == "auto" ]]; then
+  _r_cur="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnRight 2>/dev/null || true)"
+  _l_cur="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 ButtonsOnLeft 2>/dev/null || true)"
+  if [[ "$_r_cur" == *[XIA]* && "$_l_cur" != *[XIA]* ]]; then
+    state_btn_pos="right"
+  else
+    state_btn_pos="left"
+  fi
+fi
+"$PYTHON_BIN" - "$STATE_DIR/theme-state.json" "$theme_base" "$variant" "$style_edition" "$resolved_button_style" "$state_btn_pos" <<'PY'
 import json, sys
 from pathlib import Path
 Path(sys.argv[1]).write_text(
@@ -1111,6 +1198,7 @@ Path(sys.argv[1]).write_text(
         "variant": sys.argv[3],
         "style": sys.argv[4],
         "buttonStyle": sys.argv[5],
+        "buttonPosition": sys.argv[6],
     }, indent=2) + "\n",
     encoding="utf-8",
 )
@@ -1143,6 +1231,29 @@ PY
     "$PYTHON_BIN" "$PROJECT_ROOT/scripts/configure-tray-icons.py" enable \
       --mode "$_tr_mode" --padding "$_tr_pad" --accent "$_tr_acc" \
       --data-home "$XDG_DATA_HOME" --cache-home "${XDG_CACHE_HOME:-$HOME/.cache}" >/dev/null 2>&1 || true
+  fi
+fi
+
+# Live-reload KDE AppMenu registrar & KWin decoration when LIM/button settings changed.
+_qdbus_live="$(detect_qdbus || true)"
+if ! is_sandbox && [[ -n "$_qdbus_live" ]]; then
+  if [[ -n "$menu_mode" && "$menu_mode" != "none" ]]; then
+    timeout 3 "$_qdbus_live" org.kde.kded6 /kded loadModule appmenu >/dev/null 2>&1 || true
+  fi
+  if [[ -n "$explicit_button_position" || -n "$explicit_button_style" || "$explicit_button_accent" -eq 1 || -n "$menu_mode" || -n "$lim_visibility" || -n "$hide_lim_maximized" || -n "$lim_hamburger" || -n "$lim_overflow_mode" || -n "$lim_overflow_icon" || -n "$lim_overflow_hover" || "$theme_base" == "breeze" || "$variant" == "cream" ]]; then
+    _cur_lib_live="$(get_ini "$XDG_CONFIG_HOME/kwinrc" org.kde.kdecoration2 library 2>/dev/null || true)"
+    _skip_kwin_reconf=0
+    if [[ "$_cur_lib_live" == "org.ambiance.unity.decoration" || "$_cur_lib_live" == "org.ambiance.unity.neutral.decoration" ]]; then
+      _sys_qt_live="$(detect_sys_qt_plugin_dir)"
+      if [[ -z "$_sys_qt_live" || ! -f "$_sys_qt_live/org.kde.kdecoration3/$_cur_lib_live.so" ]]; then
+        if command -v getcap >/dev/null 2>&1 && command -v kwin_wayland >/dev/null 2>&1 && getcap "$(command -v kwin_wayland)" 2>/dev/null | grep -q 'cap_sys_nice'; then
+          _skip_kwin_reconf=1
+        fi
+      fi
+    fi
+    if [[ "$_skip_kwin_reconf" -eq 0 ]]; then
+      timeout 5 "$_qdbus_live" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    fi
   fi
 fi
 

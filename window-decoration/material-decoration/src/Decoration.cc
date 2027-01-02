@@ -895,6 +895,16 @@ void Decoration::updateButtonsGeometry()
         } else {
             const qreal minCaptionOffset = captionMinWidth() + settings()->smallSpacing();
             QRectF availableRect = centerRect();
+            const qreal edgeInset = m_internalSettings
+                ? qMax(4.0, static_cast<qreal>(m_internalSettings->menuButtonHorzPadding()))
+                : 4.0;
+            if (!isMenuOnRight() && m_leftButtons && m_leftButtons->buttons().isEmpty()
+                && availableRect.left() < edgeInset) {
+                availableRect.setLeft(edgeInset);
+            } else if (isMenuOnRight() && m_rightButtons && m_rightButtons->buttons().isEmpty()
+                       && availableRect.right() > size().width() - edgeInset) {
+                availableRect.setRight(size().width() - edgeInset);
+            }
             qreal captionOffset = minCaptionOffset;
             if (m_internalSettings && m_internalSettings->menuOverflowMode() == InternalSettings::OverflowReserveTitle) {
                 const QString cap = window() ? window()->caption() : QString();
@@ -1767,11 +1777,12 @@ void Decoration::paintCaption(QPainter *painter, const QRectF &repaintRegion) co
     // 2. Baseline constrained geometry (used to determine if space is limited)
     QRectF constrainedRect = centerRect();
     if (appMenuVisible && m_menuButtons->alwaysShow()) {
-        const qreal menuWidth = m_menuButtons->visibleWidth() + appMenuCaptionSpacing();
         if (isMenuOnRight()) {
-            constrainedRect.setRight(constrainedRect.right() - menuWidth);
+            const qreal menuStart = m_menuButtons->pos().x() - appMenuCaptionSpacing();
+            constrainedRect.setRight(qMin(constrainedRect.right(), menuStart));
         } else {
-            constrainedRect.setLeft(constrainedRect.left() + menuWidth);
+            const qreal menuEnd = m_menuButtons->pos().x() + m_menuButtons->visibleWidth() + appMenuCaptionSpacing();
+            constrainedRect.setLeft(qMax(constrainedRect.left(), menuEnd));
         }
     }
 

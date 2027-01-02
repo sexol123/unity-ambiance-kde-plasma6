@@ -210,9 +210,10 @@ PY
   # Phase 3 LIM keys (only restored when they still point at our plugin).
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 library org.ambiance.unity.decoration org.ambiance.unity.neutral.decoration org.ambiance.unity.flat.decoration
   restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 theme "Unity Ambiance" "Unity Ambiance Neutral" "Unity Ambiance Flat"
-  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnLeft XIAN XIA
-  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnRight ""
-  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows BorderlessMaximizedWindows true
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnLeft XIAN XIA ""
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" org.kde.kdecoration2 ButtonsOnRight "" IAX
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows BorderlessMaximizedWindows true false
+  restore_key_if_ours "$XDG_CONFIG_HOME/kwinrc" "$b_kwinrc" Windows Placement Centered
 
   # Sync kdedefaults rollback so System Settings Global Theme stays clean after uninstall.
   if [[ "$was_breeze" -eq 1 ]]; then

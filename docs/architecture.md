@@ -142,7 +142,7 @@ kvantum/                              UnityAmbiance/, UnityAmbiance-Dark/, NOTIC
 look-and-feel/                        org.ambiance.unity{,dark,classic,classicdark}.desktop/
 wallpapers/                           UnityAmbiance{,-Dark}/
 splash/                               UnityAmbiance{,-Dark}/
-layouts/                              unity-classic/, ambiance-modern/
+layouts/                              unity-classic/, ubuntu-modern/, ambiance-modern/
 plasmoids/                            org.ambiance.unity.workspaceswitcher/, org.ambiance.unity.globalmenu/
 aurorae/                              UnityAmbiance{,-Modern,-Neutral,-Modern-Neutral}/
 configs/                              application-title-bar.cfg

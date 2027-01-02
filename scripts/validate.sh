@@ -48,7 +48,7 @@ log "1/7 Shell and Python syntax"
 for sh in "$PROJECT_ROOT"/scripts/*.sh; do
   if bash -n "$sh"; then pass "bash -n $(basename "$sh")"; else fail "bash -n $(basename "$sh")"; fi
 done
-for extra_sh in "$PROJECT_ROOT/setup.sh" "$PROJECT_ROOT/unity-ambiance-configurator" "$PROJECT_ROOT/configurator/askpass.sh" "$PROJECT_ROOT/packaging/debian/build-deb.sh"; do
+for extra_sh in "$PROJECT_ROOT/setup.sh" "$PROJECT_ROOT/unity-ambiance-configurator" "$PROJECT_ROOT/configurator/askpass.sh" "$PROJECT_ROOT/packaging/debian/build-deb.sh" "$PROJECT_ROOT/packaging/flatpak/flatpak-launcher.sh"; do
   if [[ -f "$extra_sh" ]]; then
     if bash -n "$extra_sh"; then pass "bash -n ${extra_sh#"$PROJECT_ROOT"/}"; else fail "bash -n ${extra_sh#"$PROJECT_ROOT"/}"; fi
   fi
@@ -128,6 +128,7 @@ if [[ "$check_packages" -eq 1 ]] && command -v kpackagetool6 >/dev/null 2>&1; th
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.globalmenu" \
     "Plasma/Applet:$PROJECT_ROOT/plasmoids/org.ambiance.unity.session" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/unity-classic" \
+    "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ubuntu-modern" \
     "Plasma/LayoutTemplate:$PROJECT_ROOT/layouts/ambiance-modern"; do
     ptype="${spec%%:*}"; ppath="${spec#*:}"
     if kpackagetool6 --type "$ptype" --show "$ppath" >/dev/null 2>&1; then
@@ -140,6 +141,25 @@ elif [[ "$check_packages" -eq 0 ]]; then
   info "kpackagetool6 checks skipped (--no-packages)"
 else
   info "kpackagetool6 not installed; package checks skipped"
+fi
+if [[ -f "$PROJECT_ROOT/.github/workflows/flatpak.yml" ]]; then
+  pass "GitHub Actions Flatpak workflow present"
+else
+  fail "missing GitHub Actions Flatpak workflow"
+fi
+if command -v appstreamcli >/dev/null 2>&1; then
+  if appstreamcli validate --no-net "$PROJECT_ROOT/packaging/flatpak/io.github.sexol123.UnityAmbianceConfigurator.metainfo.xml" >/dev/null 2>&1; then
+    pass "appstreamcli validates Flatpak metainfo"
+  else
+    fail "appstreamcli rejected Flatpak metainfo"
+  fi
+fi
+if command -v desktop-file-validate >/dev/null 2>&1; then
+  if desktop-file-validate "$PROJECT_ROOT/packaging/flatpak/io.github.sexol123.UnityAmbianceConfigurator.desktop" >/dev/null 2>&1; then
+    pass "desktop-file-validate passes Flatpak .desktop"
+  else
+    fail "desktop-file-validate rejected Flatpak .desktop"
+  fi
 fi
 
 log "6/7 Legacy and system reference integrity"

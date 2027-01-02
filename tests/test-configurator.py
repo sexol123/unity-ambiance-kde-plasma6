@@ -57,6 +57,20 @@ def test_presets_and_commands() -> None:
     check("--theme-base breeze" in breeze_preview, "breeze preset preview includes --theme-base breeze")
     check("--button-style breeze" in breeze_preview, "breeze preset preview includes --button-style breeze")
 
+    u26 = next(p for p in state_mod.PRESETS if p["id"] == "ubuntu-2610-native")
+    u26_cmd = state_mod.format_cli_preview("install", u26["settings"], ROOT)
+    check("--layout ubuntu-modern" in u26_cmd and "--button-position right" in u26_cmd and "--menu-mode none" in u26_cmd, "ubuntu-2610-native preset builds right-button ubuntu-modern command")
+
+    u26_lim = next(p for p in state_mod.PRESETS if p["id"] == "ubuntu-2610-lim-hybrid")
+    u26_lim_cmd = state_mod.format_cli_preview("install", u26_lim["settings"], ROOT)
+    check(
+        "--layout ubuntu-modern" in u26_lim_cmd
+        and "--button-position right" in u26_lim_cmd
+        and "--menu-mode lim" in u26_lim_cmd
+        and "--lim-visibility always" in u26_lim_cmd,
+        "ubuntu-2610-lim-hybrid preset pairs ubuntu-modern right controls with always-visible titlebar LIM",
+    )
+
     # Verify security rejection of invalid actions and path traversal
     for bad_name in ("../etc", "a/b", "..", "nonexistent-backup"):
         failed = False
@@ -180,6 +194,20 @@ def test_state_reader_isolated() -> None:
         check(st_breeze["currentSettings"]["themeBase"] == "breeze", "detects breeze themeBase from BreezeClassic/Breeze")
         check(st_breeze["currentSettings"]["variant"] == "light-classic", "detects light-classic from BreezeClassic")
         check(st_breeze["currentSettings"]["buttonStyle"] == "breeze", "detects breeze buttonStyle from ButtonBreeze")
+
+        # Verify right-side button position detection
+        (cfg / "kwinrc").write_text("[org.kde.kdecoration2]\nButtonsOnLeft=\nButtonsOnRight=IAX\n", encoding="utf-8")
+        try:
+            os.environ["XDG_CONFIG_HOME"] = str(cfg)
+            os.environ["XDG_DATA_HOME"] = str(data)
+            st_right = state_mod.read_system_state(ROOT)
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        check(st_right["currentSettings"]["buttonPosition"] == "right", "detects buttonPosition=right from KWin ButtonsOnRight=IAX")
 
         # When nothing is installed yet, stock KDE Breeze should still default themeBase to ambiance for fresh install
         fresh_cfg = base / "fresh-cfg"
@@ -689,6 +717,57 @@ def test_auto_shutdown_tracker_and_heartbeat() -> None:
         httpd.server_close()
 
 
+def test_flatpak_host_bridge() -> None:
+    import shutil
+    old_env = {
+        k: os.environ.get(k)
+        for k in ("UNITY_AMBIANCE_SANDBOX", "UNITY_AMBIANCE_FLATPAK", "PATH", "XDG_CONFIG_HOME")
+    }
+    try:
+        os.environ["UNITY_AMBIANCE_SANDBOX"] = "1"
+        os.environ["UNITY_AMBIANCE_FLATPAK"] = "1"
+        check(
+            not server_mod.is_flatpak_runtime() and not state_mod._is_flatpak(),
+            "UNITY_AMBIANCE_SANDBOX=1 disables Flatpak detection in isolated test runs",
+        )
+
+        with tempfile.TemporaryDirectory(prefix="unity-fp-bridge-") as td:
+            fake_bin = Path(td) / "bin"
+            fake_bin.mkdir()
+            fake_spawn = fake_bin / "flatpak-spawn"
+            fake_spawn.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fake_spawn.chmod(0o755)
+
+            os.environ.pop("UNITY_AMBIANCE_SANDBOX", None)
+            os.environ["UNITY_AMBIANCE_FLATPAK"] = "1"
+            os.environ["XDG_CONFIG_HOME"] = str(Path(td) / "host-cfg")
+            os.environ["PATH"] = f"{fake_bin}:{old_env.get('PATH') or ''}"
+
+            check(
+                server_mod.is_flatpak_runtime() and state_mod._is_flatpak(),
+                "UNITY_AMBIANCE_FLATPAK=1 activates Flatpak bridge outside sandbox tests",
+            )
+            wrapped = server_mod.wrap_host_command(
+                [str(ROOT / "setup.sh"), "--configure", "--apply", "dark"],
+                ROOT,
+                askpass_sh=ROOT / "configurator/askpass.sh",
+            )
+            check(
+                wrapped[0].endswith("/flatpak-spawn")
+                and "--host" in wrapped
+                and f"--directory={ROOT}" in wrapped
+                and f"--env=XDG_CONFIG_HOME={Path(td) / 'host-cfg'}" in wrapped
+                and wrapped[-4:] == [str(ROOT / "setup.sh"), "--configure", "--apply", "dark"],
+                "wrap_host_command bridges JobRunner commands cleanly via flatpak-spawn --host",
+            )
+    finally:
+        for k, v in old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def main() -> int:
     test_presets_and_commands()
     test_state_reader_isolated()
@@ -696,6 +775,7 @@ def main() -> int:
     test_backup_deletion_safety()
     test_auto_shutdown_tracker_and_heartbeat()
     test_localsend_purpose_isolated()
+    test_flatpak_host_bridge()
     print(f"Configurator tests: PASS ({assertions} assertions)")
     return 0
 
